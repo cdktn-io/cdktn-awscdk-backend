@@ -1,0 +1,139 @@
+{
+ "cfnResourceCount": 27,
+ "tfResourceCount": 29,
+ "tfData": {
+  "cfncompat_availability_zones": 1,
+  "cfncompat_ssm_parameter_value": 1
+ },
+ "byType": {
+  "AWS::EC2::VPC": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_vpc": 1
+   }
+  },
+  "AWS::EC2::Subnet": {
+   "cfn": 4,
+   "tf": {
+    "awscc_ec2_subnet": 4
+   }
+  },
+  "AWS::EC2::RouteTable": {
+   "cfn": 4,
+   "tf": {
+    "awscc_ec2_route_table": 4
+   }
+  },
+  "AWS::EC2::SubnetRouteTableAssociation": {
+   "cfn": 4,
+   "tf": {
+    "awscc_ec2_subnet_route_table_association": 4
+   }
+  },
+  "AWS::EC2::Route": {
+   "cfn": 4,
+   "tf": {
+    "awscc_ec2_route": 4
+   }
+  },
+  "AWS::EC2::EIP": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_eip": 1
+   }
+  },
+  "AWS::EC2::NatGateway": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_nat_gateway": 1
+   }
+  },
+  "AWS::EC2::InternetGateway": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_internet_gateway": 1
+   }
+  },
+  "AWS::EC2::VPCGatewayAttachment": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_vpc_gateway_attachment": 1
+   }
+  },
+  "AWS::S3::Bucket": {
+   "cfn": 1,
+   "tf": {
+    "awscc_s3_bucket": 1
+   }
+  },
+  "AWS::EC2::SecurityGroup": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_security_group": 1
+   }
+  },
+  "AWS::IAM::Role": {
+   "cfn": 1,
+   "tf": {
+    "awscc_iam_role": 1
+   }
+  },
+  "AWS::IAM::Policy": {
+   "cfn": 1,
+   "tf": {
+    "awscc_iam_role_policy": 1
+   }
+  },
+  "AWS::IAM::InstanceProfile": {
+   "cfn": 1,
+   "tf": {
+    "awscc_iam_instance_profile": 1
+   }
+  },
+  "AWS::EC2::Instance": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_instance": 1
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_ec2_eip": 1,
+  "awscc_ec2_instance": 1,
+  "awscc_ec2_internet_gateway": 1,
+  "awscc_ec2_nat_gateway": 1,
+  "awscc_ec2_route": 4,
+  "awscc_ec2_route_table": 4,
+  "awscc_ec2_security_group": 1,
+  "awscc_ec2_subnet": 4,
+  "awscc_ec2_subnet_route_table_association": 4,
+  "awscc_ec2_vpc": 1,
+  "awscc_ec2_vpc_gateway_attachment": 1,
+  "awscc_iam_instance_profile": 1,
+  "awscc_iam_role": 1,
+  "awscc_iam_role_policy": 1,
+  "awscc_s3_bucket": 1,
+  "terraform_data": 2
+ },
+ "cfnOnlySections": [
+  "Parameters: SsmParameterValueawsserviceamiamazonlinuxlatestal2023amikernel61x8664C96584B6F00A464EAD1953AFF4B05118Parameter,BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "BucketName",
+  "InstanceId"
+ ],
+ "tfOutputs": [
+  "BucketName",
+  "GrantApp_BucketRegionalDomain_0197E4EE",
+  "GrantApp_RoleArn_2D2F93C3",
+  "InstanceId"
+ ],
+ "literalChecks": 21,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": [
+  "Data666C94C7 DeletionPolicy=Retain has no Terraform equivalent: dropped (destroy deletes)",
+  "Data666C94C7 UpdateReplacePolicy=Retain has no Terraform equivalent: dropped (destroy deletes)"
+ ]
+}

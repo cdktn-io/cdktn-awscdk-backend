@@ -1,0 +1,8 @@
+set-context OK {"context":"v","stacks":["P"]}
+user-tree OK {"children":["Q"],"foreignAtConstruction":[],"aspectsVisitedBridge":[],"treeJsonBridge":[],"foreignAfterSynth":[]}
+early-native OK {"q2":["${terraform_data.P_Seed_90B2885D.output.n}"],"usesArn":[{"n":"x"},{"arn":"${awscc_sqs_queue.Q63C6E3AB.arn}"}]}
+id-collision OK {"P-terraform":["P4E0919BE","Q63C6E3AB"]}
+digit-lid OK {"queues":["Q23A7FF710","_01234test"],"policies":["_7Pol_Roles"],"roles":["_5Role"],"vars":["_9Param"],"outputs":["_1Out"],"q2":[["${join(\"\", [awscc_sqs_queue._01234test.queue_name, \"-\", var._9Param])}",["awscc_sqs_queue._01234test"]]]}
+validate-once OK {"validations":1}
+no-value-ref OK {"//":{"metadata":{"path":"P/Q/Resource/Cc","uniqueId":"Q63C6E3AB"}}}
+json-undefined OK {"//":{"metadata":{"path":"P/R/Cc","uniqueId":"R"}},"queue_name":"x"}

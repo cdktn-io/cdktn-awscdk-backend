@@ -1,0 +1,8 @@
+out.cond/a-agnostic: terraform validate exit 0 tofu validate exit 0 
+out.cond/a-concrete: terraform validate exit 0 tofu validate exit 0 
+out.cond/b: terraform validate exit 0 tofu validate exit 0 
+out.cond/c: terraform validate exit 0 tofu validate exit 0 
+out3.cond/d: terraform validate exit 0 tofu validate exit 0 
+out3.cond/d-flag: terraform validate exit 0 tofu validate exit 0 
+out3.cond/e: terraform validate exit 0 tofu validate exit 0 
+out3.cond/f: terraform validate exit 0 tofu validate exit 0 

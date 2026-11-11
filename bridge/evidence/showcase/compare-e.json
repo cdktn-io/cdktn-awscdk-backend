@@ -1,0 +1,74 @@
+{
+ "cfnResourceCount": 8,
+ "tfResourceCount": 9,
+ "tfData": {
+  "cfncompat_pseudo_parameters": 1
+ },
+ "byType": {
+  "AWS::Route53::HostedZone": {
+   "cfn": 2,
+   "tf": {
+    "awscc_route53_hosted_zone": 2
+   }
+  },
+  "AWS::IAM::Role": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role": 2
+   }
+  },
+  "AWS::IAM::Policy": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role_policy": 2
+   }
+  },
+  "Custom::CrossAccountZoneDelegation": {
+   "cfn": 1,
+   "tf": {
+    "cfncompat_custom_resource": 1
+   }
+  },
+  "AWS::Lambda::Function": {
+   "cfn": 1,
+   "tf": {
+    "awscc_lambda_function": 1
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_iam_role": 2,
+  "awscc_iam_role_policy": 2,
+  "awscc_lambda_function": 1,
+  "awscc_route53_hosted_zone": 2,
+  "awscc_s3_bucket": 1,
+  "cfncompat_custom_resource": 1
+ },
+ "cfnOnlySections": [
+  "Parameters: BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "ChildNameServers"
+ ],
+ "tfOutputs": [
+  "ChildNameServers"
+ ],
+ "literalChecks": 10,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": [],
+ "warnings": [
+  "raw Fn::Sub object literal at Resources.CustomCrossAccountZoneDelegationCustomResourceProviderRoleED64687B.Properties.ManagedPolicyArns[0] lowered to cfncompat sub",
+  "bridge-owned bucket cfncompat_responses added (custom-resource response transport; no CloudFormation counterpart)"
+ ],
+ "assets": {
+  "cfnManifest": {
+   "27f7377637248794b747eaf1a80e9c56bd288aa4858e111f9006751cfa6963a4": "27f7377637248794b747eaf1a80e9c56bd288aa4858e111f9006751cfa6963a4.zip",
+   "6cc283396063d0eb76ed4cad1e3cfd9e4092be4351f1ae150e9112c1a621095c": "6cc283396063d0eb76ed4cad1e3cfd9e4092be4351f1ae150e9112c1a621095c.json"
+  },
+  "bridgeManifest": {
+   "27f7377637248794b747eaf1a80e9c56bd288aa4858e111f9006751cfa6963a4": "27f7377637248794b747eaf1a80e9c56bd288aa4858e111f9006751cfa6963a4.zip"
+  }
+ }
+}

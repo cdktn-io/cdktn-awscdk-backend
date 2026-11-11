@@ -1,0 +1,4 @@
+docker-asset -> [cdktn-bridge] docker image assets are not supported (Img in Probe)
+raw-getatt -> [cdktn-bridge] raw CloudFormation intrinsic in Resources.Q.Properties.QueueName: {"Fn::GetAtt":["X","Y"]}
+cr-no-token -> [cdktn-bridge] Probe/C (C): custom resource without ServiceToken
+cr-timeout-range -> [cdktn-bridge] Probe/C (C): ServiceTimeout 7200 outside 1..3600

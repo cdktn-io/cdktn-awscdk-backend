@@ -1,0 +1,11 @@
+top-level-override ERROR [cdktn-bridge] P/Q/Resource (Q63C6E3AB): AWS::SQS::Queue (CcQueue) property BogusTopLevel: unknown property: AWS::SQS::Queue has no CloudFormation property of that name at this level
+nested-override OK ["${jsonencode({\"deadLetterTargetArn\" = tostring(awscc_sqs_queue.DCB28BBFE.arn), \"maxReceiveCount\" = 3, \"BogusNested\" = \"y\"})}"]
+resource-key-override ERROR [cdktn-bridge] P/Q/Resource (Q63C6E3AB): unknown resource key Version
+condition ERROR Cannot convert undefined or null to object
+raw-intrinsic OK ["awscc_sqs_queue"]
+escaping OK "lit-$${notatoken}-%%{ if true }x%%{ endif }"
+fn-sub OK [null,"${provider::cfncompat::sub(\"$${AWS::StackName}-$${Name}-$${B08E7C7AF.QueueName}-$${!Literal}\", {\"Name\" = \"n\", \"AWS::StackName\" = data.cfncompat_pseudo_parameters.pseudo.stack_name, \"B08E7C7AF.QueueName\" = awscc_sqs_queue.B08E7C7AF.queue_name})}"]
+retain OK ["Q63C6E3AB DeletionPolicy=Retain has no Terraform equivalent: dropped (destroy deletes)","Q63C6E3AB UpdateReplacePolicy=Retain has no Terraform equivalent: dropped (destroy deletes)"]
+early-handle OK {"Renamed":{"//":{"metadata":{"path":"P/Q/Resource/Cc","uniqueId":"Renamed"}},"lifecycle":{"create_before_destroy":true}}}
+typed-drop-audit OK ["awscc_sqs_queue"]
+roundtrip OK ["InConcat","InFn","InJson","Plain"]

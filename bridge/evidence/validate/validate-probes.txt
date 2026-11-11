@@ -1,0 +1,16 @@
+custom-resource: terraform validate exit 0 tofu validate exit 0 
+deploy-list-element: terraform validate exit 0 tofu validate exit 0 
+deploy-object: terraform validate exit 0 tofu validate exit 0 
+deploy-scalar: terraform validate exit 0 tofu validate exit 0 
+fn-argument: terraform validate exit 0 tofu validate exit 0 
+json-doc-synth-fold: terraform validate exit 0 tofu validate exit 0 
+mapping-concrete-region: terraform validate exit 0 tofu validate exit 0 
+mapping-const: terraform validate exit 0 tofu validate exit 0 
+mapping-lazy: terraform validate exit 0 tofu validate exit 0 
+mapping-region: terraform validate exit 0 tofu validate exit 0 
+nested-and-or-not: terraform validate exit 0 tofu validate exit 0 
+pin-dev: terraform validate exit 0 tofu validate exit 0 
+pin-prod: terraform validate exit 0 tofu validate exit 0 
+strings-escaping: terraform validate exit 0 tofu validate exit 0 
+synth-concrete-region: terraform validate exit 0 tofu validate exit 0 
+synth-true-false: terraform validate exit 0 tofu validate exit 0 

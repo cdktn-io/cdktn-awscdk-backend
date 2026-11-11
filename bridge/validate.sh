@@ -1,0 +1,11 @@
+#!/bin/bash
+# Usage: validate.sh <outdir> <name> — offline terraform + tofu validate of <outdir>/terraform/stacks/*/cdk.tf.json
+set -u
+OUT=$1; NAME=$2; HERE=$(cd "$(dirname "$0")" && pwd); PLUG=${PLUGIN_DIR:-$HERE/../plugins}
+for TOOL in terraform tofu; do
+  D=$HERE/validate/$NAME-$TOOL; rm -rf "$D"; mkdir -p "$D"
+  cp "$OUT"/terraform/stacks/*/cdk.tf.json "$D/"
+  if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
+  ( cd "$D" && CHECKPOINT_DISABLE=1 mise x $V -- $TOOL init -backend=false -plugin-dir="$PLUG" -input=false -no-color > init.log 2>&1; echo "init exit $?" ;
+    CHECKPOINT_DISABLE=1 mise x $V -- $TOOL validate -no-color > validate.log 2>&1; echo "$TOOL validate exit $?"; tail -n 30 validate.log )
+done

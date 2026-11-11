@@ -1,0 +1,21 @@
+#!/bin/bash
+# Usage: run-probes.sh — runs every probe set against src/ and compares each outcome list with the recorded one in
+# evidence/probes/. Synth only (no terraform/tofu, no AWS). Outputs go to out/probes/ and out/probe-* (probes.ts).
+set -u
+cd "$(dirname "$0")"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+T="${TSX:-mise x node@22 -- node_modules/.bin/tsx}"
+F='^provider::\|escape sequences'
+O=out/probes; mkdir -p "$O"
+$T probes.ts 2>&1 | grep -v "$F" > "$O/probes.txt"
+$T probes3.ts "$O/p3" 2>&1 | grep -v "$F" > "$O/probes3.txt"
+$T probes-defects.ts src "$O/defects" 2>&1 | grep -v "$F" > "$O/probes-defects.txt"
+$T probes-fromcfn.ts src "$O/fromcfn" 2>&1 | grep -v "$F" > "$O/probes-fromcfn.txt"
+$T probes-canon.ts src "$O/canon" 2>&1 | grep -v "$F" > "$O/probes-canon.txt"
+$T probes-conditions.ts src "$O/conditions" 2>&1 | grep -v "$F" > "$O/probes-conditions.txt"
+rc=0
+for n in probes probes3 probes-defects probes-fromcfn probes-canon probes-conditions; do
+  if diff -q "evidence/probes/$n.txt" "$O/$n.txt" > /dev/null; then echo "SAME $n ($(wc -l < "$O/$n.txt" | tr -d ' ') lines)"
+  else echo "DIFF $n"; diff "evidence/probes/$n.txt" "$O/$n.txt"; rc=1; fi
+done
+exit $rc

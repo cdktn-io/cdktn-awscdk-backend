@@ -1,0 +1,70 @@
+{
+ "cfnResourceCount": 6,
+ "tfResourceCount": 7,
+ "tfData": {
+  "cfncompat_pseudo_parameters": 1
+ },
+ "byType": {
+  "AWS::IAM::Role": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role": 2
+   }
+  },
+  "AWS::Lambda::Function": {
+   "cfn": 2,
+   "tf": {
+    "awscc_lambda_function": 2
+   }
+  },
+  "AWS::IAM::Policy": {
+   "cfn": 1,
+   "tf": {
+    "awscc_iam_role_policy": 1
+   }
+  },
+  "Custom::Greeting": {
+   "cfn": 1,
+   "tf": {
+    "cfncompat_custom_resource": 1
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_iam_role": 2,
+  "awscc_iam_role_policy": 1,
+  "awscc_lambda_function": 2,
+  "awscc_s3_bucket": 1,
+  "cfncompat_custom_resource": 1
+ },
+ "cfnOnlySections": [
+  "Parameters: BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "Message",
+  "PhysicalId"
+ ],
+ "tfOutputs": [
+  "Message",
+  "PhysicalId"
+ ],
+ "literalChecks": 12,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": [],
+ "warnings": [
+  "bridge-owned bucket cfncompat_responses added (custom-resource response transport; no CloudFormation counterpart)"
+ ],
+ "assets": {
+  "cfnManifest": {
+   "f3e59ceeabcf12658bb3dc374e2f3dfc9e40b2328124e86ad529d0c20e4ff175": "f3e59ceeabcf12658bb3dc374e2f3dfc9e40b2328124e86ad529d0c20e4ff175.zip",
+   "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip",
+   "bf019a47034b9a835b3a1b242a7ed3d8a3ade00665833fac504bab67605f24e0": "bf019a47034b9a835b3a1b242a7ed3d8a3ade00665833fac504bab67605f24e0.json"
+  },
+  "bridgeManifest": {
+   "f3e59ceeabcf12658bb3dc374e2f3dfc9e40b2328124e86ad529d0c20e4ff175": "f3e59ceeabcf12658bb3dc374e2f3dfc9e40b2328124e86ad529d0c20e4ff175.zip",
+   "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e": "775803ec04ddcc7cbb5479b0d84ac848097d215c16587dc92070925fac5cbf3e.zip"
+  }
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "cfnResourceCount": 12,
+ "tfResourceCount": 13,
+ "tfData": {
+  "cfncompat_pseudo_parameters": 1
+ },
+ "byType": {
+  "AWS::S3::Bucket": {
+   "cfn": 1,
+   "tf": {
+    "awscc_s3_bucket": 1
+   }
+  },
+  "AWS::IAM::Policy": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role_policy": 2
+   }
+  },
+  "Custom::S3BucketNotifications": {
+   "cfn": 2,
+   "tf": {
+    "cfncompat_custom_resource": 2
+   }
+  },
+  "AWS::Lambda::Permission": {
+   "cfn": 1,
+   "tf": {
+    "awscc_lambda_permission": 1
+   }
+  },
+  "AWS::SQS::Queue": {
+   "cfn": 1,
+   "tf": {
+    "awscc_sqs_queue": 1
+   }
+  },
+  "AWS::SQS::QueuePolicy": {
+   "cfn": 1,
+   "tf": {
+    "awscc_sqs_queue_inline_policy": 1
+   }
+  },
+  "AWS::IAM::Role": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role": 2
+   }
+  },
+  "AWS::Lambda::Function": {
+   "cfn": 2,
+   "tf": {
+    "awscc_lambda_function": 2
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_iam_role": 2,
+  "awscc_iam_role_policy": 2,
+  "awscc_lambda_function": 2,
+  "awscc_lambda_permission": 1,
+  "awscc_s3_bucket": 2,
+  "awscc_sqs_queue": 1,
+  "awscc_sqs_queue_inline_policy": 1,
+  "cfncompat_custom_resource": 2
+ },
+ "cfnOnlySections": [
+  "Parameters: BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "QueueUrl",
+  "OwnedBucket"
+ ],
+ "tfOutputs": [
+  "OwnedBucket",
+  "QueueUrl"
+ ],
+ "literalChecks": 15,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": [],
+ "warnings": [
+  "bridge-owned bucket cfncompat_responses added (custom-resource response transport; no CloudFormation counterpart)"
+ ],
+ "assets": {
+  "cfnManifest": {
+   "305e9fda36ebefe76f7dd0c1491d23588aa2a86adccf833fa8c6584e0fb5bd7e": "305e9fda36ebefe76f7dd0c1491d23588aa2a86adccf833fa8c6584e0fb5bd7e.json"
+  },
+  "bridgeManifest": {}
+ }
+}

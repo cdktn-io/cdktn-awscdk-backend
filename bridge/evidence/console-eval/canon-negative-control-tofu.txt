@@ -1,0 +1,4 @@
+d0 negctl neg-action-changed: DIFFERENT
+d1 negctl neg-dup-dropped: DIFFERENT
+d2 negctl neg-static-value: DIFFERENT
+total 3: equal 0, equal JSON (bytes) 0, equal JSON up to list order 0, different 3

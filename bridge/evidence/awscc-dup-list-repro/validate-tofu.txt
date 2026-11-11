@@ -1,0 +1,9 @@
+
+Error: Duplicate List Value
+
+  with awscc_elasticloadbalancingv2_listener.l,
+  on main.tf line 12, in resource "awscc_elasticloadbalancingv2_listener" "l":
+  12: resource "awscc_elasticloadbalancingv2_listener" "l" {
+
+This attribute contains duplicate values of:
+{"target_group_arn":<unknown>,"weight":1}

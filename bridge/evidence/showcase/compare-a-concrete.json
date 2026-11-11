@@ -1,0 +1,92 @@
+{
+ "cfnResourceCount": 38,
+ "tfResourceCount": 40,
+ "tfData": {},
+ "byType": {
+  "AWS::EC2::VPC": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_vpc": 1
+   }
+  },
+  "AWS::EC2::Subnet": {
+   "cfn": 9,
+   "tf": {
+    "awscc_ec2_subnet": 9
+   }
+  },
+  "AWS::EC2::RouteTable": {
+   "cfn": 9,
+   "tf": {
+    "awscc_ec2_route_table": 9
+   }
+  },
+  "AWS::EC2::SubnetRouteTableAssociation": {
+   "cfn": 9,
+   "tf": {
+    "awscc_ec2_subnet_route_table_association": 9
+   }
+  },
+  "AWS::EC2::Route": {
+   "cfn": 6,
+   "tf": {
+    "awscc_ec2_route": 6
+   }
+  },
+  "AWS::EC2::EIP": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_eip": 1
+   }
+  },
+  "AWS::EC2::NatGateway": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_nat_gateway": 1
+   }
+  },
+  "AWS::EC2::InternetGateway": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_internet_gateway": 1
+   }
+  },
+  "AWS::EC2::VPCGatewayAttachment": {
+   "cfn": 1,
+   "tf": {
+    "awscc_ec2_vpc_gateway_attachment": 1
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_ec2_eip": 1,
+  "awscc_ec2_internet_gateway": 1,
+  "awscc_ec2_nat_gateway": 1,
+  "awscc_ec2_route": 6,
+  "awscc_ec2_route_table": 9,
+  "awscc_ec2_subnet": 9,
+  "awscc_ec2_subnet_route_table_association": 9,
+  "awscc_ec2_vpc": 1,
+  "awscc_ec2_vpc_gateway_attachment": 1,
+  "terraform_data": 2
+ },
+ "cfnOnlySections": [
+  "Parameters: BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "VpcId",
+  "PublicSubnetIds",
+  "PrivateAzs"
+ ],
+ "tfOutputs": [
+  "PrivateAzs",
+  "PublicSubnetIds",
+  "VpcApp_FirstPrivateSubnetCidr_C5C6EDD1",
+  "VpcId"
+ ],
+ "literalChecks": 38,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": []
+}

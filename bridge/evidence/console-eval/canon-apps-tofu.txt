@@ -1,0 +1,17 @@
+d0 a-agnostic output.PrivateAzs.value: EQUAL
+d1 a-agnostic output.PublicSubnetIds.value: EQUAL
+d10 f awscc_iam_role_policy.ProviderframeworkonEventServiceRoleDefaultPolicy48CD2133_Roles.policy_document: EQUAL
+d2 a-concrete output.PublicSubnetIds.value: EQUAL
+d3 b awscc_ec2_instance.InstanceC1063A87.user_data: EQUAL
+d4 b awscc_iam_role_policy.InstanceInstanceRoleDefaultPolicy4ACE9290_Roles.policy_document: EQUAL-JSON up to list order
+    reordered $.Statement[0].Action: ["s3:GetObject*","s3:GetBucket*","s3:List*"] -> ["s3:GetBucket*","s3:GetObject*","s3:List*"]
+d5 b terraform_data.GrantApp_BucketFacts_D6983240.input.objects: EQUAL
+d6 c awscc_iam_role_policy.MachineRoleDefaultPolicy7E8F0778_Roles.policy_document: EQUAL
+d7 d-flag awscc_sqs_queue_inline_policy.EventsPolicyE4A9312A_Queues.policy_document: EQUAL-JSON up to list order
+    reordered $.Statement[0].Action: ["sqs:SendMessage","sqs:GetQueueAttributes","sqs:GetQueueUrl"] -> ["sqs:GetQueueAttributes","sqs:GetQueueUrl","sqs:SendMessage"]
+    reordered $.Statement[1].Action: ["sqs:SendMessage","sqs:GetQueueAttributes","sqs:GetQueueUrl"] -> ["sqs:GetQueueAttributes","sqs:GetQueueUrl","sqs:SendMessage"]
+d8 d awscc_sqs_queue_inline_policy.EventsPolicyE4A9312A_Queues.policy_document: EQUAL-JSON up to list order
+    reordered $.Statement[0].Action: ["sqs:SendMessage","sqs:GetQueueAttributes","sqs:GetQueueUrl"] -> ["sqs:GetQueueAttributes","sqs:GetQueueUrl","sqs:SendMessage"]
+    reordered $.Statement[1].Action: ["sqs:SendMessage","sqs:GetQueueAttributes","sqs:GetQueueUrl"] -> ["sqs:GetQueueAttributes","sqs:GetQueueUrl","sqs:SendMessage"]
+d9 e awscc_iam_role.CustomCrossAccountZoneDelegationCustomResourceProviderRoleED64687B.assume_role_policy_document: EQUAL-JSON (bytes differ only)
+total 11: equal 7, equal JSON (bytes) 1, equal JSON up to list order 3, different 0

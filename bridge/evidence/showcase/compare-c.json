@@ -1,0 +1,71 @@
+{
+ "cfnResourceCount": 7,
+ "tfResourceCount": 9,
+ "tfData": {
+  "cfncompat_pseudo_parameters": 1
+ },
+ "byType": {
+  "AWS::IAM::Role": {
+   "cfn": 2,
+   "tf": {
+    "awscc_iam_role": 2
+   }
+  },
+  "AWS::Lambda::Function": {
+   "cfn": 1,
+   "tf": {
+    "awscc_lambda_function": 1
+   }
+  },
+  "AWS::SQS::Queue": {
+   "cfn": 1,
+   "tf": {
+    "awscc_sqs_queue": 1
+   }
+  },
+  "AWS::DynamoDB::Table": {
+   "cfn": 1,
+   "tf": {
+    "awscc_dynamodb_table": 1
+   }
+  },
+  "AWS::IAM::Policy": {
+   "cfn": 1,
+   "tf": {
+    "awscc_iam_role_policy": 1
+   }
+  },
+  "AWS::StepFunctions::StateMachine": {
+   "cfn": 1,
+   "tf": {
+    "awscc_stepfunctions_state_machine": 1
+   }
+  }
+ },
+ "tfTotals": {
+  "awscc_dynamodb_table": 1,
+  "awscc_iam_role": 2,
+  "awscc_iam_role_policy": 1,
+  "awscc_lambda_function": 1,
+  "awscc_sqs_queue": 1,
+  "awscc_stepfunctions_state_machine": 1,
+  "terraform_data": 2
+ },
+ "cfnOnlySections": [
+  "Parameters: BootstrapVersion",
+  "Rules: CheckBootstrapVersion"
+ ],
+ "cfnOutputs": [
+  "StateMachineArn",
+  "QueueUrl"
+ ],
+ "tfOutputs": [
+  "QueueUrl",
+  "SfnApp_TableArn_32827C82",
+  "StateMachineArn"
+ ],
+ "literalChecks": 5,
+ "propertiesWithoutCounterpart": [],
+ "mappedButNotInCfnTemplate": [],
+ "losses": []
+}

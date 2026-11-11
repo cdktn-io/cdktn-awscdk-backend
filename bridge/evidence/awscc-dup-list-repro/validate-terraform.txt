@@ -1,0 +1,12 @@
+
+Error: Duplicate List Value
+
+  with awscc_elasticloadbalancingv2_listener.l,
+  on main.tf line 17, in resource "awscc_elasticloadbalancingv2_listener" "l":
+  17:       target_groups = [
+  18:         { target_group_arn = terraform_data.one.id, weight = 1 },
+  19:         { target_group_arn = terraform_data.two.id, weight = 1 },
+  20:       ]
+
+This attribute contains duplicate values of:
+{"target_group_arn":<unknown>,"weight":1}
