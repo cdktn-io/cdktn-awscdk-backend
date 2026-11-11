@@ -1,0 +1,319 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-apigateway__test__integ.restapi-import.lit",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-cross-region-references",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-deps",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stack",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-assets",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi-refs",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs3",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.codepipeline-with-nested-stack",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  },
+  {
+   "id": "aws-dynamodb__test__integ.global",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.custom-addons",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-tags",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-grant-access-with-type",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-hybrid-nodes",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-standard-access-entry",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-subnet-updates",
+   "was": "nested stacks"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-stack-ssm-source",
+   "was": "nested stacks"
+  },
+  {
+   "id": "cloudformation-include__test__integ.nested-stacks",
+   "was": "Missing required argument: The argument \"stack_name\" is required, but no definition was found."
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.183]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.183]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.212]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.177]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.185]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.189]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.189]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.193]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.193]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.174]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.335]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.319]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-addon",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-al2023-nodegroup",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-bottlerocket-ng",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-deletion-protection",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-handlers-vpc",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.374]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.374]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.321]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.321]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-private-endpoint",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.337]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.336]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.336]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.359]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.359]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.333]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-oidc-provider",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-pod-identities",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-provisioned-control-plane",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-windows-ng",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.fargate-cluster",
+   "was": "nested stacks",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDummyVpcB6C30D0CtypeAWSEC2VPCattrRefkindstring97371838.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-eks__test__integ.helm-chart-logging",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.17]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.18]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.18]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.7]}:",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such e",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such el"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eks__integ.call",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.job-submission-workflow",
+   "was": "nested stacks",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "core__test__integ.nested-stack-suppress-template-indentation",
+   "was": "Invalid function argument: Invalid value for \"source\" parameter: argument must not be null.",
+   "now": "bridge: [cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)"
+  }
+ ],
+ "missing": []
+}

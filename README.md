@@ -150,6 +150,8 @@ true), and its root's synthesize renders the whole group into the root's one `cd
     234 / 298; CloudFormation types absent from awscc (27 types, led by CodeBuild Project, CloudFront Distribution,
     Cognito UserPool) 238 / 279; `UpdatePolicy` 70 / 80; nested stacks 51 / 60; Docker image assets 46 / 48.
   - Details: `coverage/results-cond/`. Earlier runs: `results/` (665 passes) and `results-r1/` (715).
+  - Nested stacks flattened (branch `feat/nested-flatten`): **775 of 1,493**, against 757 for `main` on the same fork
+    build and environment (18 fixed, 0 regressed; `coverage/results-nested/`).
 
 ## Known limits
 
