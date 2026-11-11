@@ -8,7 +8,7 @@ import { interopStats } from './src/interop';
 const tImport = performance.now();
 
 const [appName, mode, outdir, variant = 'agnostic'] = process.argv.slice(2);
-const mod = require(`./apps/${{ a: 'a-vpc', b: 'b-grant', c: 'c-sfn', d: 'd-notifications', e: 'e-zone-delegation', f: 'f-asset-provider' }[appName as 'a']}`);
+const mod = require(`./apps/${{ a: 'a-vpc', b: 'b-grant', c: 'c-sfn', d: 'd-notifications', e: 'e-zone-delegation', f: 'f-asset-provider', g: 'g-nested-conditions' }[appName as 'a']}`);
 const tf = mode === 'tf';
 fs.rmSync(outdir, { recursive: true, force: true });
 const app = new cdk.App({
@@ -31,5 +31,7 @@ if (tf) {
   summary.ms.materialize = Math.round(r.ms.materialize); summary.ms.hostedSynth = Math.round(r.ms.hostedSynth);
   summary.report = r; summary.interop = interopStats;
   summary.files = fs.readdirSync(path.join(outdir, 'terraform', 'stacks'));
+  // flattened nested stacks keep their own report (conditions, parameters, losses)
+  if (r.nestedStacks) { summary.nestedReports = Object.fromEntries(stack.node.findAll().filter(c => cdk.NestedStack.isNestedStack(c)).map(n => [n.node.path, reportFor(n as cdk.Stack)])); }
 }
 console.log(JSON.stringify(summary, null, 1));

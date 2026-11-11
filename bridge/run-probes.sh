@@ -13,8 +13,9 @@ $T probes-defects.ts src "$O/defects" 2>&1 | grep -v "$F" > "$O/probes-defects.t
 $T probes-fromcfn.ts src "$O/fromcfn" 2>&1 | grep -v "$F" > "$O/probes-fromcfn.txt"
 $T probes-canon.ts src "$O/canon" 2>&1 | grep -v "$F" > "$O/probes-canon.txt"
 $T probes-conditions.ts src "$O/conditions" 2>&1 | grep -v "$F" > "$O/probes-conditions.txt"
+$T probes-nested.ts src "$O/nested" 2>&1 | grep -v "$F" > "$O/probes-nested.txt"
 rc=0
-for n in probes probes3 probes-defects probes-fromcfn probes-canon probes-conditions; do
+for n in probes probes3 probes-defects probes-fromcfn probes-canon probes-conditions probes-nested; do
   if diff -q "evidence/probes/$n.txt" "$O/$n.txt" > /dev/null; then echo "SAME $n ($(wc -l < "$O/$n.txt" | tr -d ' ') lines)"
   else echo "DIFF $n"; diff "evidence/probes/$n.txt" "$O/$n.txt"; rc=1; fi
 done

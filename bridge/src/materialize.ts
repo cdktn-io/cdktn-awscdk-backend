@@ -7,7 +7,7 @@
  */
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
-import { TerraformStack, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
 import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
@@ -49,6 +49,8 @@ export interface BridgeReport {
   assetManifest?: string;
   /** CFN condition → how it was decided: `true`/`false` at synth, or the Terraform local holding the expression */
   conditions?: Record<string, string>;
+  /** NestedStacks flattened into this stack's Terraform module: CfnStack logical id → path, name prefix, AWS::StackName */
+  nestedStacks?: Record<string, { path: string; prefix: string; stackName: string }>;
 }
 
 /** context key fixing CfnParameter values at synth: `{ "<ParameterLogicalId>": value }` (no Terraform variable) */
@@ -69,6 +71,9 @@ const PSEUDO_ATTR: Record<string, string> = {
   'AWS::StackName': 'stackName', 'AWS::StackId': 'stackId', 'AWS::NotificationARNs': 'notificationArns',
 };
 const SSM_PARAM = /^AWS::SSM::Parameter::Value<(.+)>$/;
+const CFN_STACK = 'AWS::CloudFormation::Stack';
+/** pseudo parameters whose value differs in a nested stack */
+const STACK_OWN_PSEUDO = new Set(['AWS::StackName', 'AWS::StackId', 'AWS::NotificationARNs']);
 const TF_MARKER = /\$\{TfToken\[[^\]]+\]\}/;
 
 /** a composite handle for a decomposed resource (IAM::Policy etc.): one for_each Cc per target type */
@@ -83,7 +88,7 @@ export class StackBridge {
   private pseudo?: DataCfncompatPseudoParameters;
   private readonly azs = new Map<string, DataCfncompatAvailabilityZones>();
   private materialized = false;
-  private readonly pendingDeps: Array<{ made: TerraformResource[]; deps: string[]; where: string }> = [];
+  private readonly pendingDeps: Array<{ made: TerraformResource[] | (() => TerraformResource[]); deps: string[]; where: string }> = [];
   private tf?: TerraformStack;
   /** constructs the bridge created under aws-cdk constructs (Cc under L1s, Tf under outputs/parameters) */
   private readonly attached: IConstruct[] = [];
@@ -96,30 +101,72 @@ export class StackBridge {
   private readonly pinned = new Map<string, any>();
   /** logical id of a resource or output → the condition that is false at synth */
   private readonly absent = new Map<string, string>();
+  private items: Array<{ el: cdk.CfnElement; section: string; lid: string; def: any }> = [];
+
+  // ---- nested stacks (flattened into the root's TerraformStack, README "Nested stacks")
+  /** the bridge of the parent stack, for a NestedStack; undefined for a top-level stack */
+  public readonly parentBridge?: StackBridge;
+  /** bridges of the NestedStacks directly inside this stack, in bind order */
+  public readonly children: StackBridge[] = [];
+  /** Terraform name prefix: '' for a top-level stack, `<Names.uniqueId(nested)>_` for a nested one */
+  public readonly prefix: string;
+  /** AWS::CloudFormation::Stack logical id (in this stack) → the nested stack's bridge */
+  private readonly nestedByLid = new Map<string, StackBridge>();
+  /** the nested stack's AWS::CloudFormation::Stack resource definition in the parent (set by the parent's collect) */
+  private nestedDef?: { lid: string; def: any };
+  /** the CfnStack is removed by a false Condition (or an ancestor's is): nothing of this stack is emitted */
+  private skipped = false;
+  private readonly paramMemo = new Map<string, Const | 'evaluating'>();
+  private readonly outputMemo = new Set<string>();
 
   constructor(
     public readonly synthesizer: CdktnStackSynthesizer,
     public readonly cdkStack: cdk.Stack,
     private readonly createTf: () => TerraformStack,
     private readonly opts: { region: string; concreteRegion?: string; retainPolicy: 'record' | 'prevent_destroy' },
+    parentBridge?: StackBridge,
   ) {
     bridges.set(cdkStack, this);
+    this.parentBridge = parentBridge;
+    // Names.uniqueId is [A-Za-z0-9] and unique per construct path, so `<uid>_<name>` cannot equal a name of another stack
+    this.prefix = parentBridge ? `${cdk.Names.uniqueId(cdkStack)}_` : '';
+    parentBridge?.children.push(this);
   }
 
-  /** the hosted TerraformStack, a child of the aws-cdk Stack created on first use (never during plain construction) */
-  public get tfStack(): TerraformStack { return (this.tf ??= this.createTf()); }
-  public get hasTfStack(): boolean { return this.tf !== undefined; }
+  /** the top-level stack's bridge (this one for a top-level stack) */
+  public get root(): StackBridge { return this.parentBridge ? this.parentBridge.root : this; }
+  /** this bridge and every nested descendant, parents before children */
+  public get group(): StackBridge[] { return [this, ...this.children.flatMap(c => c.group)]; }
+
+  /** the hosted TerraformStack, a child of the aws-cdk Stack created on first use (never during plain construction); a nested stack renders into its root's */
+  public get tfStack(): TerraformStack { return this.parentBridge ? this.parentBridge.tfStack : (this.tf ??= this.createTf()); }
+  public get hasTfStack(): boolean { return this.parentBridge ? this.parentBridge.hasTfStack : this.tf !== undefined; }
 
   /** after HostedSynthesis: take the hosted stack and the bridge's constructs out of the aws-cdk tree (handles stay usable) */
   public detach() {
     for (const c of this.attached.splice(0)) { c.node.scope?.node.tryRemoveChild(c.node.id); }
+    for (const child of this.children) { child.detach(); }
     if (this.tf) { this.cdkStack.node.tryRemoveChild(this.tf.node.id); }
+  }
+
+  /** the Terraform name of a CFN logical id in this stack (prefixed for a nested stack) */
+  private tfName(lid: string): string { return this.prefix + tfName(lid); }
+
+  /**
+   * AWS::StackName: the top-level stack's name; for a nested stack `<parent's name>-<CfnStack logical id>`, which is
+   * CloudFormation's nested-stack name without its random suffix (a stated divergence).
+   */
+  public get stackNameLiteral(): string {
+    if (!this.parentBridge) { return this.cdkStack.stackName; }
+    const lid = this.parentBridge.cdkStack.resolve((this.cdkStack.nestedStackResource as cdk.CfnResource).logicalId);
+    return `${this.parentBridge.stackNameLiteral}-${lid}`;
   }
 
   private own<T extends IConstruct>(c: T): T { this.attached.push(c); return c; }
 
   /** the provider region of this stack */
   public get region(): string { return this.opts.region; }
+  public get concreteRegion(): string | undefined { return this.opts.concreteRegion; }
 
   // ---------------------------------------------------------------- public handles
 
@@ -131,7 +178,7 @@ export class StackBridge {
     if (isCustomType(l1.cfnResourceType)) {
       // service_token is required by the binding: filled from the fragment at synth (customResource)
       const cr = this.own(new CfncompatCustomResource(l1, 'Cc', { serviceToken: '' }));
-      cr.overrideLogicalId(tfName(this.cdkStack.resolve(l1.logicalId)));
+      cr.overrideLogicalId(this.tfName(this.cdkStack.resolve(l1.logicalId)));
       this.cc.set(l1, cr);
       return cr;
     }
@@ -144,14 +191,32 @@ export class StackBridge {
     const res: TerraformResource = this.own(new K(l1, 'Cc', {}));
     // address = CFN logical id; set again at synth from the final fragment (lazy logical ids: references
     // taken before the final override still follow it)
-    res.overrideLogicalId(tfName(this.cdkStack.resolve(l1.logicalId)));
+    res.overrideLogicalId(this.tfName(this.cdkStack.resolve(l1.logicalId)));
     this.cc.set(l1, res);
     return res;
   }
 
   // ---------------------------------------------------------------- materialize
 
+  /**
+   * A top-level stack and its nested stacks, in phases over the whole group (parents before children), so that a
+   * nested parameter can read its parent's expression and a parent can read a nested output whatever their order.
+   * A single stack runs the same steps in the same order as before nested stacks existed.
+   */
   public materialize() {
+    if (this.parentBridge) { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path} is a nested stack: its root materializes it`); }
+    const group = this.group;
+    for (const b of group) { b.collect(); }
+    for (const b of group) { b.defineParameters(); }
+    for (const b of group) { b.decidePresence(); }
+    for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
+    for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
+    for (const it of this.items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
+    for (const b of group) { b.materialized = true; }
+    if (group.length > 1) { assertUniqueAddresses(this.tfStack); }
+  }
+
+  private collect() {
     const stack = this.cdkStack;
     const missing = cdk.SynthesisBackendSupportBeta1.missingContext(stack);
     if (missing.length) {
@@ -161,8 +226,7 @@ export class StackBridge {
     if (stack.templateOptions.description) { this.report.losses.push(`template Description "${stack.templateOptions.description}" dropped`); }
     void this.tfStack; // elements below are created under the L1s and find their stack through the host
 
-    type Item = { el: cdk.CfnElement; section: string; lid: string; def: any };
-    const items: Item[] = [];
+    const items = this.items;
     for (const el of stack.node.findAll()) {
       if (!cdk.CfnElement.isCfnElement(el) || cdk.Stack.of(el) !== stack) { continue; }
       const frag = stack.resolve(cdk.SynthesisBackendSupportBeta1.templateFragment(el as cdk.CfnElement));
@@ -182,11 +246,32 @@ export class StackBridge {
     for (const it of items) {
       if (it.section === 'Conditions') { this.condDefs.set(it.lid, it.def); }
       if (it.section === 'Mappings') { this.mapDefs.set(it.lid, it.def); }
+      // a NestedStack's AWS::CloudFormation::Stack: flattened (a CfnStack the app builds itself stays a resource)
+      const child = it.section === 'Resources' && it.def.Type === CFN_STACK ? this.children.find(c => c.cdkStack.nestedStackResource === it.el) : undefined;
+      if (child) {
+        this.nestedByLid.set(it.lid, child);
+        child.nestedDef = { lid: it.lid, def: it.def };
+      }
     }
-    for (const it of items.filter(i => i.section === 'Parameters')) { this.parameter(it.lid, it.def); }
-    // a resource/output Condition decides presence at synth (deploy-time inputs: error); then every Fn::If and
-    // Fn::FindInMap whose inputs are known at synth is folded, so only deploy-time ones reach rendering
-    for (const it of items) {
+  }
+
+  private defineParameters() {
+    for (const it of this.items.filter(i => i.section === 'Parameters')) {
+      if (this.parentBridge) { this.nestedParameter(it.lid, it.def); } else { this.parameter(it.lid, it.def); }
+    }
+  }
+
+  // a resource/output Condition decides presence at synth (deploy-time inputs: error); then every Fn::If and
+  // Fn::FindInMap whose inputs are known at synth is folded, so only deploy-time ones reach rendering
+  private decidePresence() {
+    const p = this.parentBridge;
+    if (p && !this.nestedDef) { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: no AWS::CloudFormation::Stack for it in ${p.cdkStack.node.path}`); }
+    if (p && (p.skipped || p.absent.has(this.nestedDef!.lid))) {
+      this.skipped = true;
+      this.report.warnings.push(`nested stack not emitted: its AWS::CloudFormation::Stack is removed by a Condition that is false at synth`);
+      return;
+    }
+    for (const it of this.items) {
       if ((it.section !== 'Resources' && it.section !== 'Outputs') || it.def.Type === 'AWS::CDK::Metadata') { continue; }
       if (it.def.Condition !== undefined && !this.present(it.section === 'Resources' ? 'resource' : 'output', it.el.node.path, it.lid, it.def.Condition)) {
         this.absent.set(it.lid, it.def.Condition);
@@ -194,7 +279,10 @@ export class StackBridge {
       }
       it.def = this.fold(it.def);
     }
-    for (const it of items) {
+  }
+
+  private materializeResources() {
+    for (const it of this.items) {
       if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings') { continue; }
       if (it.section !== 'Resources') { throw new Error(`[cdktn-bridge] template section ${it.section} (${it.lid} at ${it.el.node.path}) is not supported`); }
       if (it.def.Type === 'AWS::CDK::Metadata') { this.report.losses.push(`AWS::CDK::Metadata ${it.lid} skipped`); continue; }
@@ -203,16 +291,153 @@ export class StackBridge {
         this.report.mapping[it.lid] = { type: it.def.Type, tf: [], path: it.el.node.path };
         continue;
       }
+      if (this.nestedByLid.has(it.lid)) { this.nestedStackResource(it.el, it.lid, it.def); continue; }
       this.resource(it.el as cdk.CfnResource, it.lid, it.def);
     }
+  }
+
+  private resolveDependsOn() {
     for (const { made, deps, where } of this.pendingDeps) {
       // a resource that a false Condition removed has nothing to wait for
       for (const d of deps.filter(x => this.absent.has(x))) { this.report.warnings.push(`${where}: DependsOn ${d} dropped (Condition ${this.absent.get(d)} is false at synth)`); }
       const targets = deps.filter(d => !this.absent.has(d)).flatMap(d => this.addressesOf(d, where));
-      for (const r of made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
+      for (const r of typeof made === 'function' ? made() : made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
     }
-    for (const it of items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
-    this.materialized = true;
+  }
+
+  // ---------------------------------------------------------------- nested stacks (flattened)
+
+  /**
+   * A NestedStack's AWS::CloudFormation::Stack: not emitted. Its Parameters are read by the child (nestedParamValue),
+   * its DependsOn applies to every resource of the child, its DeletionPolicy/UpdateReplacePolicy are inherited by them.
+   */
+  private nestedStackResource(el: cdk.CfnElement, lid: string, def: any) {
+    const child = this.nestedByLid.get(lid)!;
+    const where = `${el.node.path} (${lid})`;
+    for (const k of Object.keys(def)) { if (!KNOWN_RESOURCE_KEYS.has(k)) { throw new Error(`[cdktn-bridge] ${where}: unknown resource key ${k}`); } }
+    for (const k of ['CreationPolicy', 'UpdatePolicy']) { if (def[k] !== undefined) { throw new Error(`[cdktn-bridge] ${where}: ${k} is not supported`); } }
+    for (const k of Object.keys(def.Properties ?? {})) {
+      if (k === 'Parameters' || k === 'Tags' || def.Properties[k] === undefined) { continue; } // read by the child (TemplateURL: no template)
+      if (k === 'NotificationARNs' && isLiteralList(def.Properties[k])) { continue; } // the child's AWS::NotificationARNs
+      if (k === 'TimeoutInMinutes' || k === 'NotificationARNs') { this.report.losses.push(`${lid} ${k}=${JSON.stringify(def.Properties[k])} of the flattened nested stack dropped`); continue; }
+      throw new Error(`[cdktn-bridge] ${where}: nested stack property ${k} is not supported`);
+    }
+    for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+    if (def.DependsOn?.length) { this.pendingDeps.push({ made: () => child.allResources(), deps: def.DependsOn, where }); }
+    this.report.mapping[lid] = { type: def.Type, tf: [], path: el.node.path };
+    (this.report.nestedStacks ??= {})[lid] = { path: child.cdkStack.node.path, prefix: child.prefix, stackName: child.stackNameLiteral };
+  }
+
+  /** every Terraform resource of this (nested) stack and its nested stacks: the target of a DependsOn on its CfnStack */
+  private allResources(): TerraformResource[] {
+    if (this.skipped) { return []; }
+    const own = [...this.cc.values()].flatMap(h => (h instanceof TerraformResource ? [h] : Object.values((h as Decomposed).children)));
+    return [...own, ...this.children.flatMap(c => c.allResources())];
+  }
+
+  /** DeletionPolicy/UpdateReplacePolicy other than Delete on the CfnStack of this stack or of an ancestor */
+  private inheritedPolicy(p: string): string | undefined {
+    if (!this.parentBridge) { return undefined; }
+    const v = this.nestedDef?.def[p];
+    return v !== undefined && v !== 'Delete' ? v : this.parentBridge.inheritedPolicy(p);
+  }
+
+  /** a nested stack's parameter: no variable; its value is the parent's expression, or its Default when not passed */
+  private nestedParameter(lid: string, def: any) {
+    for (const k of Object.keys(def)) {
+      if (!['Type', 'Default', 'Description', 'NoEcho'].includes(k)) { this.report.losses.push(`Parameter ${lid}.${k}=${JSON.stringify(def[k])} not mapped`); }
+    }
+    if (SSM_PARAM.test(def.Type)) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} in nested stack ${this.cdkStack.node.path} is not supported`); }
+    const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
+    if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
+      this.report.warnings.push(`context ${PARAMETER_VALUES_CONTEXT} pin for ${lid} ignored here: a nested stack's parameter takes its parent's value`);
+    }
+    const passed = this.passedValue(lid);
+    if (passed === undefined && def.Default === undefined) { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} has no value from the parent and no Default (CloudFormation fails the deployment)`); }
+    this.report.parameters[lid] = passed !== undefined ? `the parent's value (flattened)` : `its Default ${JSON.stringify(def.Default)} (not passed by the parent)`;
+  }
+
+  /** the raw value the parent passes for a parameter (CfnStack Parameters), in the parent's frame */
+  private passedValue(lid: string): any {
+    const ps = this.nestedDef?.def.Properties?.Parameters;
+    return ps && typeof ps === 'object' && Object.prototype.hasOwnProperty.call(ps, lid) ? ps[lid] : undefined;
+  }
+
+  private paramDef(lid: string): any {
+    const it = this.items.find(i => i.section === 'Parameters' && i.lid === lid);
+    if (!it) { throw new Error(`[cdktn-bridge] Ref to parameter ${lid}, which ${this.cdkStack.node.path} does not declare`); }
+    return it.def;
+  }
+
+  /** a nested parameter's Default as CloudFormation delivers it (a list type splits the text) */
+  private paramDefault(def: any): any {
+    const list = def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>';
+    return list && typeof def.Default === 'string' ? def.Default.split(',') : def.Default;
+  }
+
+  /** the value of a parameter of this stack as a cdktn value */
+  private paramValue(lid: string): any {
+    if (!this.parentBridge) {
+      if (!this.params.has(lid)) { throw new Error(`[cdktn-bridge] Ref to parameter ${lid} before it was materialized`); }
+      return this.params.get(lid);
+    }
+    const c = this.paramConst(lid);
+    if (c.c) { return c.v; }
+    const p = this.parentBridge;
+    const v = p.val(p.fold(this.passedValue(lid)));
+    const def = this.paramDef(lid);
+    // CloudFormation passes text: a list-typed parameter splits it
+    return (def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>') && typeof v === 'string' ? Fn.split(',', v) : v;
+  }
+
+  /** a parameter known at synth: a pin (top-level stack), or a nested parameter whose parent value is known (or its Default) */
+  private paramConst(lid: string): Const {
+    if (!this.parentBridge) { return this.pinned.has(lid) ? { c: true, v: this.pinned.get(lid) } : NO; }
+    const hit = this.paramMemo.get(lid);
+    if (hit === 'evaluating') { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} depends on itself`); }
+    if (hit) { return hit; }
+    this.paramMemo.set(lid, 'evaluating');
+    const def = this.paramDef(lid);
+    const passed = this.passedValue(lid);
+    let c: Const;
+    if (passed === undefined) {
+      c = { c: true, v: this.paramDefault(def) };
+    } else {
+      const p = this.parentBridge;
+      c = p.constOf(p.fold(passed));
+      if (c.c && (def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>') && typeof c.v === 'string') { c = { c: true, v: c.v.split(',') }; }
+    }
+    this.paramMemo.set(lid, c);
+    return c;
+  }
+
+  private nestedOutputDef(name: string, where: string): any {
+    const it = this.items.find(i => i.section === 'Outputs' && i.lid === name);
+    if (!it) { throw new Error(`[cdktn-bridge] ${where}: nested stack ${this.cdkStack.node.path} has no output ${name}`); }
+    if (this.absent.has(name)) { throw new Error(`[cdktn-bridge] ${where}: output ${name} of ${this.cdkStack.node.path} is removed by Condition ${this.absent.get(name)} (CloudFormation rejects the reference too)`); }
+    for (const k of Object.keys(it.def)) {
+      if (k === 'Export') { throw new Error(`[cdktn-bridge] Output ${name}.${k} is not supported (C7)`); }
+      if (k !== 'Value' && k !== 'Description' && k !== 'Condition') { throw new Error(`[cdktn-bridge] Output ${name}: unknown key ${k}`); }
+    }
+    return it.def;
+  }
+
+  /** `GetAtt <CfnStack>.Outputs.X` in the parent: the child's output expression, rendered by the child */
+  private nestedOutputValue(name: string, where: string): any {
+    if (this.outputMemo.has(name)) { throw new Error(`[cdktn-bridge] ${where}: output ${name} of ${this.cdkStack.node.path} depends on itself`); }
+    this.outputMemo.add(name);
+    try {
+      const def = this.nestedOutputDef(name, where);
+      const c = this.constOf(this.fold(def.Value));
+      return c.c ? c.v : this.val(this.fold(def.Value));
+    } finally { this.outputMemo.delete(name); }
+  }
+
+  private nestedOutputConst(name: string): Const {
+    const it = this.items.find(i => i.section === 'Outputs' && i.lid === name);
+    if (!it || this.absent.has(name) || this.outputMemo.has(name)) { return NO; }
+    this.outputMemo.add(name);
+    try { return this.constOf(this.fold(it.def.Value)); } finally { this.outputMemo.delete(name); }
   }
 
   // ---------------------------------------------------------------- conditions and mappings (synth-time part)
@@ -221,9 +446,20 @@ export class StackBridge {
   private present(kind: string, path: string, lid: string, name: string): boolean {
     const c = this.condition(name);
     if (c.c) { return c.v; }
-    throw new Error(`[cdktn-bridge] ${path} (${lid}): ${kind} Condition ${name} depends on deploy-time values (${deployInputs(c.node).join(', ')}). `
+    throw new Error(`[cdktn-bridge] ${path} (${lid}): ${kind} Condition ${name} depends on deploy-time values (${this.deployInputsOf(c.node).join(', ')}). `
       + `Terraform has no conditional ${kind} without count/for_each, which the bridge does not use. Fix the input at synth with context `
-      + `"${PARAMETER_VALUES_CONTEXT}": {"<ParameterLogicalId>": <value>} (parameters), or give the stack a concrete env (pseudo parameters)`);
+      + `"${PARAMETER_VALUES_CONTEXT}": {"<ParameterLogicalId>": <value>} (parameters${this.parentBridge ? ' of the top-level stack: a nested parameter takes the value its parent passes' : ''}), or give the stack a concrete env (pseudo parameters)`);
+  }
+
+  /** the deploy-time inputs of a condition; a nested parameter is traced to the top-level inputs that feed it */
+  private deployInputsOf(node: any): string[] {
+    const own = deployInputs(node);
+    if (!this.parentBridge) { return own; }
+    return [...new Set(own.flatMap(i => {
+      const m = /^parameter (.+)$/.exec(i);
+      const passed = m ? this.passedValue(m[1]) : undefined;
+      return passed === undefined ? [i] : this.parentBridge!.deployInputsOf(this.parentBridge!.fold(passed)).map(x => `${x} (via nested parameter ${m![1]})`);
+    }))];
   }
 
   /** a named condition, folded: constant at synth, or the expression that stays (memoized; cycles are errors) */
@@ -235,7 +471,7 @@ export class StackBridge {
     this.conds.set(name, 'evaluating');
     const c = this.boolOf(this.condDefs.get(name), `Condition ${name}`);
     this.conds.set(name, c);
-    (this.report.conditions ??= {})[name] = c.c ? String(c.v) : `deploy-time (local.condition_${name})`;
+    (this.report.conditions ??= {})[name] = c.c ? String(c.v) : `deploy-time (local.${this.prefix}condition_${name})`;
     return c;
   }
 
@@ -283,7 +519,9 @@ export class StackBridge {
     switch (n.t) {
       case 'null': return { c: true, v: undefined };
       case 'pseudo': return this.pseudoConst(n.name);
-      case 'param': return this.pinned.has(n.lid) ? { c: true, v: this.pinned.get(n.lid) } : NO;
+      case 'param': return this.paramConst(n.lid);
+      case 'ref': return n.type === CFN_STACK && n.attr.startsWith('Outputs.') && this.nestedByLid.has(n.lid) && !this.absent.has(n.lid)
+        ? this.nestedByLid.get(n.lid)!.nestedOutputConst(n.attr.slice('Outputs.'.length)) : NO;
       case 'concat': { const p = all(n.parts); return p ? { c: true, v: p.join('') } : NO; }
       case 'join': {
         const d = this.constOf(n.delim); const xs = Array.isArray(n.values) ? all(n.values) : undefined;
@@ -313,7 +551,7 @@ export class StackBridge {
       case 'AWS::Partition': return region ? fact(RegionInfo.get(region).partition) : NO;
       case 'AWS::URLSuffix': return region ? fact(RegionInfo.get(region).domainSuffix) : NO;
       case 'AWS::AccountId': return Token.isUnresolved(this.cdkStack.account) ? NO : fact(this.cdkStack.account);
-      case 'AWS::StackName': return fact(this.cdkStack.stackName);
+      case 'AWS::StackName': return fact(this.stackNameLiteral);
     }
     return NO;
   }
@@ -358,8 +596,8 @@ export class StackBridge {
     if (c.c) { return c.v; }
     let l = this.condLocals.get(name);
     if (!l) {
-      l = new TerraformLocal(this.tfStack, `Condition_${name}`, this.val(c.node));
-      l.overrideLogicalId(`condition_${name}`);
+      l = new TerraformLocal(this.tfStack, `${this.prefix}Condition_${name}`, this.val(c.node));
+      l.overrideLogicalId(`${this.prefix}condition_${name}`);
       this.condLocals.set(name, l);
     }
     return l.asBoolean;
@@ -373,8 +611,8 @@ export class StackBridge {
       if (hasDynamic(m)) { throw new Error(`[cdktn-bridge] Mapping ${name}: a value is not a literal (CloudFormation allows none)`); }
       const text = (x: any): any => (Array.isArray(x) ? x.map(text) : x && typeof x === 'object'
         ? Object.fromEntries(Object.entries(x).map(([k, y]) => [cfnText(k), text(y)])) : cfnText(String(x)));
-      l = new TerraformLocal(this.tfStack, `Mapping_${name}`, text(m));
-      l.overrideLogicalId(`mapping_${name}`);
+      l = new TerraformLocal(this.tfStack, `${this.prefix}Mapping_${name}`, text(m));
+      l.overrideLogicalId(`${this.prefix}mapping_${name}`);
       this.mapLocals.set(name, l);
     }
     return l.expression;
@@ -424,7 +662,7 @@ export class StackBridge {
       made.push(this.customResource(l1, lid, def.Type, def.Properties ?? {}, where));
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
-      res.overrideLogicalId(tfName(lid));
+      res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, def.Properties ?? {}, where, true);
       made.push(res);
     } else {
@@ -436,7 +674,8 @@ export class StackBridge {
     if (def.DependsOn?.length) { this.pendingDeps.push({ made, deps: def.DependsOn, where }); }
     for (const r of made) {
       for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
-        const v = def[p];
+        // a Retain/Snapshot on the CfnStack of a flattened nested stack keeps all of its resources, as CloudFormation does
+        const v = def[p] === undefined || def[p] === 'Delete' ? this.inheritedPolicy(p) ?? def[p] : def[p];
         if (v === undefined || v === 'Delete') { continue; }
         if (this.opts.retainPolicy === 'prevent_destroy') {
           r.addOverride('lifecycle.prevent_destroy', true);
@@ -454,6 +693,8 @@ export class StackBridge {
 
   /** DependsOn target → the TerraformResource objects it became */
   private addressesOf(lid: string, where: string): TerraformResource[] {
+    const nested = this.nestedByLid.get(lid);
+    if (nested) { return nested.allResources(); } // DependsOn a nested stack: on every resource it holds
     const l1 = this.l1ByLid.get(lid);
     const h = l1 && this.cc.get(l1);
     if (h instanceof TerraformResource) { return [h]; }
@@ -484,7 +725,7 @@ export class StackBridge {
    * merging into the CFN bag before hydration. Resource tags win; a list is sorted by Key.
    */
   private mergeStackTags(shape: CfnShape, cfn: any, where: string) {
-    const tags = this.cdkStack.tags.tagValues();
+    const tags = this.stackTags();
     const keys = Object.keys(tags).filter(k => !k.startsWith('aws:'));
     const entry = shape.l[0].Tags;
     if (!keys.length || entry === undefined) { return; }
@@ -531,7 +772,7 @@ export class StackBridge {
       const it = TerraformIterator.fromMap(map);
       const K = ccClass(child);
       const res: TerraformResource = this.own(new K(l1, `Cc${t.property}`, { forEach: it }));
-      res.overrideLogicalId(tfName(`${lid}_${t.property}`));
+      res.overrideLogicalId(this.tfName(`${lid}_${t.property}`));
       const cbag: any = {};
       for (const cp of e.copiedProperties) { if (bag[cp] !== undefined) { cbag[cp] = bag[cp]; } }
       this.hydrate(res, cbag, `${where}[${t.property}]`, false);
@@ -551,12 +792,12 @@ export class StackBridge {
     const { ServiceToken, ServiceTimeout, ...rest } = bag;
     if (ServiceToken === undefined) { throw new Error(`[cdktn-bridge] ${where}: custom resource without ServiceToken`); }
     const cr = this.resourceFor(l1) as CfncompatCustomResource;
-    cr.overrideLogicalId(tfName(lid));
+    cr.overrideLogicalId(this.tfName(lid));
     cr.serviceToken = cfnText(this.str(ServiceToken));
     cr.resourceType = type;
     cr.logicalResourceId = lid;
     cr.stackId = this.pseudoToken('AWS::StackId');
-    cr.responseBucket = responseBucketFor(this, this.synthesizer.options);
+    cr.responseBucket = responseBucketFor(this.root, this.synthesizer.options);
     if (ServiceTimeout !== undefined) {
       if (isCarrier(ServiceTimeout)) { throw new Error(`[cdktn-bridge] ${where}: ServiceTimeout must be a literal`); }
       const n = Number(ServiceTimeout);
@@ -662,10 +903,7 @@ export class StackBridge {
   private tokenOf(n: Node): any {
     switch (n.t) {
       case 'ref': return this.attrToken(n.lid, n.type, n.attr, n.kind);
-      case 'param': {
-        if (!this.params.has(n.lid)) { throw new Error(`[cdktn-bridge] Ref to parameter ${n.lid} before it was materialized`); }
-        return this.params.get(n.lid);
-      }
+      case 'param': return this.paramValue(n.lid);
       case 'pseudo': return this.pseudoToken(n.name);
       case 'azs': return this.azsOf(n.region).names;
       case 'fn': return this.fnToken(n);
@@ -705,6 +943,13 @@ export class StackBridge {
 
   private attrToken(lid: string, cfnType: string, attr: string, kind?: Kind): any {
     if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
+    const nested = cfnType === CFN_STACK ? this.nestedByLid.get(lid) : undefined;
+    if (nested) {
+      // Ref = the nested stack's (synthetic) stack id; GetAtt Outputs.X = the child's expression for output X
+      if (attr === 'Ref') { return nested.pseudoToken('AWS::StackId'); }
+      if (attr.startsWith('Outputs.')) { return nested.nestedOutputValue(attr.slice('Outputs.'.length), `${this.cdkStack.node.path} ${lid}.${attr}`); }
+      throw new Error(`[cdktn-bridge] ${lid}.${attr}: a flattened nested stack has no attribute ${attr}`);
+    }
     const l1 = this.l1ByLid.get(lid) ?? this.findL1(lid);
     const res = this.resourceFor(l1 as cdk.CfnResource) as TerraformResource;
     if (isCustomType(cfnType)) {
@@ -727,14 +972,30 @@ export class StackBridge {
   }
 
   private pseudoToken(name: string): any {
+    // a nested stack shares its root's account, region, partition and URL suffix; its own data source carries its name
+    if (this.parentBridge && !STACK_OWN_PSEUDO.has(name)) { return this.root.pseudoToken(name); }
     if (!this.pseudo) {
-      this.pseudo = new DataCfncompatPseudoParameters(this.tfStack, 'Pseudo', { stackName: this.cdkStack.stackName });
-      this.pseudo.overrideLogicalId('pseudo');
+      const arns = this.nestedDef?.def.Properties?.NotificationARNs;
+      this.pseudo = new DataCfncompatPseudoParameters(this.tfStack, `${this.prefix}Pseudo`, { stackName: this.stackNameLiteral, ...(isLiteralList(arns) ? { notificationArns: arns } : {}) });
+      this.pseudo.overrideLogicalId(`${this.prefix}pseudo`);
     }
     return (this.pseudo as any)[PSEUDO_ATTR[name]];
   }
 
+  /** stack tags as CloudFormation propagates them: a nested stack's resources get its ancestors' tags, then the CfnStack's Tags, then its own */
+  private stackTags(): Record<string, string> {
+    if (!this.parentBridge) { return this.cdkStack.tags.tagValues(); }
+    const cfnStackTags = this.nestedDef?.def.Properties?.Tags;
+    const own: Record<string, string> = {};
+    for (const t of Array.isArray(cfnStackTags) ? cfnStackTags : []) {
+      if (typeof t?.Key !== 'string' || typeof t?.Value !== 'string') { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: a nested stack tag is not a literal`); }
+      own[t.Key] = t.Value;
+    }
+    return { ...this.parentBridge.stackTags(), ...own, ...this.cdkStack.tags.tagValues() };
+  }
+
   private azsOf(region: any): DataCfncompatAvailabilityZones {
+    if (this.parentBridge) { return this.root.azsOf(region); } // same region: one data source per module
     const r = region === '' || region === undefined ? '' : cfnText(this.str(region));
     if (!this.azs.has(r)) {
       const d = new DataCfncompatAvailabilityZones(this.tfStack, `Azs${this.azs.size}`, r === '' ? {} : { region: r });
@@ -752,7 +1013,10 @@ export class StackBridge {
     switch (n.fn) {
       case 'base64': r = cf.base64(s(0)); break;
       case 'select': r = cf.select(a[0], a[1]); break;
-      case 'split': r = cf.split(s(0), s(1)); break;
+      case 'split':
+        // CloudFormation rejects an absent source; one the bridge sees is e.g. the TemplateURL of a flattened nested stack
+        if (n.args[1] === undefined || n.args[1] === null) { throw new Error(`[cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)`); }
+        r = cf.split(s(0), s(1)); break;
       case 'cidr': r = cf.cidr(s(0), a[1], a[2]); break;
       case 'length': r = cf.lengthOf(a[0]); break;
       case 'condition_equals': r = cf.conditionEquals(a[0], a[1]); break;
@@ -776,10 +1040,11 @@ export class StackBridge {
       const [rlid, attr] = name.split('.', 2);
       const l1: any = this.l1ByLid.get(rlid) ?? this.findL1(rlid);
       if (l1 instanceof cdk.CfnParameter) {
-        const p = this.params.get(rlid);
-        vars[name] = this.pinned.has(rlid) ? exprText(String(p)) : Token.asString(p); // a pinned parameter is a literal
+        const c = this.paramConst(rlid);
+        vars[name] = c.c ? exprText(String(c.v)) : Token.asString(this.paramValue(rlid)); // a pinned parameter is a literal
         continue;
       }
+      if (this.nestedByLid.has(rlid)) { vars[name] = this.attrToken(rlid, CFN_STACK, name.slice(rlid.length + 1), 'string'); continue; }
       vars[name] = this.attrToken(rlid, l1.cfnResourceType, attr ?? 'Ref', 'string');
     }
     return this.cf.sub(exprText(n.body), vars);
@@ -925,3 +1190,20 @@ function shortHash(s: string): string {
   return `p${h.toString(16)}`;
 }
 
+const isLiteralList = (v: any) => Array.isArray(v) && v.every(x => typeof x === 'string');
+
+/**
+ * A flattened group writes several stacks into one module: every address must be unique. The prefixes make a clash
+ * impossible by construction; this check turns a broken assumption into an error instead of a silently merged key.
+ */
+function assertUniqueAddresses(tf: TerraformStack) {
+  const seen = new Map<string, string>();
+  for (const el of (tf as any).findAll(TerraformElement.isTerraformElement) as TerraformElement[]) {
+    const kind = el instanceof TerraformDataSource ? `data.${el.terraformResourceType}` : el instanceof TerraformResource ? el.terraformResourceType
+      : el instanceof TerraformLocal ? 'local' : el instanceof TerraformOutput ? 'output' : el instanceof TerraformVariable ? 'var' : undefined;
+    if (!kind) { continue; }
+    const key = `${kind}.${el.friendlyUniqueId}`;
+    if (seen.has(key)) { throw new Error(`[cdktn-bridge] two elements render as ${key}: ${seen.get(key)} and ${el.node.path}`); }
+    seen.set(key, el.node.path);
+  }
+}

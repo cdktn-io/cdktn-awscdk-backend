@@ -1,0 +1,14 @@
+g cfn synth exit 0
+g unpinned tf synth exit 1
+g ifs-only tf synth exit 0
+g prod tf synth exit 0
+g dev tf synth exit 0
+unpinned: resource Condition RoleOutsideProd depends on deploy-time values (parameter DeploymentStage (via nested parameter Stage))
+6 conditions in the CloudFormation nested templates
+condition | use | ifs-only (unpinned) | pinned prod | pinned dev
+SmallOutsideProd | Fn::If | deploy-time (local.SegmentedAppCompute041D833F_condition_SmallOutsideProd) | false | true
+AlertsOutsideProd | gates AWS::SNS::Topic DebugAlerts | (gates a resource: synth error unpinned) | false | true
+SeedOutsideProd | Fn::If | deploy-time (local.SegmentedAppCompute041D833F_condition_SeedOutsideProd) | false | true
+ProdEndpoint | Fn::If | deploy-time (local.SegmentedAppConfigB8A54B95_condition_ProdEndpoint) | true | false
+RoleOutsideProd | gates AWS::IAM::Role DebugRole | (gates a resource: synth error unpinned) | false | true
+PolicyOutsideProd | gates AWS::IAM::ManagedPolicy DebugPolicy | (gates a resource: synth error unpinned) | false | true

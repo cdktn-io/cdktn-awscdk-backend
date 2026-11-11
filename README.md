@@ -33,10 +33,10 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | Path | What |
 |---|---|
 | `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `carrier`, `interop`, `assets`, `bridge-data`, `index` |
-| `bridge/apps/` | six showcase apps (below) |
+| `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect and Conditions/Mappings probes |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings and nested-stack probes (`validate-nested.sh`, `eval-nested.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -82,7 +82,7 @@ All commands run from `bridge/`. The scripts set `NODE_OPTIONS=--preserve-symlin
 aws-cdk-lib, constructs and cdktn.
 
 - **Showcase synth:** `./run-fromcfn.sh out out3` synthesizes all eight variants. For one app:
-  `NODE_OPTIONS=--preserve-symlinks npx tsx run.ts <a..f> tf <outdir> [agnostic|concrete|flag]` (`cfn` instead of `tf` gives the CloudFormation baseline).
+  `NODE_OPTIONS=--preserve-symlinks npx tsx run.ts <a..g> tf <outdir> [agnostic|concrete|flag|unpinned|ifs-only|prod|dev]` (`cfn` instead of `tf` gives the CloudFormation baseline).
 - **Validate (offline):** `./validate.sh out/b b` (apps A to C) and `./validate3.sh out3/e e` (apps D to F, with assets).
 - **Plan (read-only, needs AWS credentials in the environment, `AWS_REGION` defaults to `us-east-1`):**
   `./plan.sh out/b b [terraform|tofu]`. App D's imported bucket name comes from `BRIDGE3_IMPORTED_BUCKET`, and app E's
@@ -103,6 +103,35 @@ aws-cdk-lib, constructs and cdktn.
 | D `d-notifications` | S3 notifications through `Custom::S3BucketNotifications`; owned and imported bucket; `flag` variant | 12 → 13 |
 | E `e-zone-delegation` | `CrossAccountZoneDelegationRecord`: core `CustomResourceProvider` with a file asset | 8 → 9 |
 | F `f-asset-provider` | `cr.Provider` with a Lambda from `Code.fromAsset`, `CustomResource` attributes as outputs | 6 → 7 |
+| G `g-nested-conditions` | two `NestedStack`s, six conditions on nested parameters fed by one root parameter; variants `unpinned`, `ifs-only`, `prod`, `dev` | flattened |
+
+## Nested stacks (flattened)
+
+A `NestedStack` is not a separate template or module. The seam binds it to the bridge's synthesizer (`stack.nested`
+true), and its root's synthesize renders the whole group into the root's one `cdk.tf.json`:
+
+- **Names.** A nested resource is `<Names.uniqueId(nested)>_<logical id>` (also its locals, `pseudo` data source and
+  decomposed resources). A top-level name has no such prefix, and a uniqueId differs per construct path, so names
+  cannot collide. A group with nested stacks also checks that every address is unique (loud error otherwise).
+- **Parameters and outputs disappear.** A nested parameter is the expression its parent passes (`referenceto…` or a
+  user `parameters` prop), read in the parent's frame; one the parent does not pass is its `Default`, a constant.
+  `GetAtt <CfnStack>.Outputs.X` is the child's expression for X. No variable or output is emitted for either.
+- **Conditions.** A condition on a nested parameter folds when the parent's value is known at synth: a pinned root
+  parameter (`@cdktn/bridge:parameterValues`) decides nested conditions, including resource `Condition`s. Unpinned,
+  an `Fn::If` becomes a local over the root variable; a resource `Condition` stays a synth error (no `count`).
+  A pin names a top-level parameter; a pin on a nested parameter's name is ignored with a warning.
+- **The `AWS::CloudFormation::Stack` resource** is not emitted. Its `DependsOn` applies to every resource of the
+  nested stack (and theirs); a `DependsOn` on it waits for all of them. A `Retain`/`Snapshot` policy on it is applied
+  to its resources (`retainPolicy`). `TimeoutInMinutes` is a loss; literal `NotificationARNs` feed the child's
+  `AWS::NotificationARNs`; a `Condition` on it removes the whole nested stack (decided at synth).
+- **Pseudo parameters.** Account, region, partition and URL suffix are the root's. `AWS::StackName` is
+  `<parent stack name>-<CfnStack logical id>` (CloudFormation adds a random suffix: a stated divergence);
+  `AWS::StackId` is cfncompat's deterministic ARN for that name, so `Ref <CfnStack>` and `nested.stackName` read from
+  the parent agree with the child. A custom resource in a nested stack gets the nested stack id.
+- **Tags, assets.** A nested resource gets the stack tags of its ancestors, then the CfnStack's `Tags`, then its own
+  stack's tags. Nested file assets go to the root's asset manifest. `tree.json` holds the stock paths.
+- A `CfnStack` the app builds itself (with its own `templateUrl`) is not a nested stack: it stays an
+  `awscc_cloudformation_stack` as before.
 
 ## Current results
 
@@ -124,7 +153,7 @@ aws-cdk-lib, constructs and cdktn.
 
 ## Known limits
 
-- Not supported: nested stacks, cross-stack `Export`/`Fn::ImportValue`, `UpdatePolicy`/`CreationPolicy`, Docker image
+- Not supported: cross-stack `Export`/`Fn::ImportValue`, `UpdatePolicy`/`CreationPolicy`, Docker image
   assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
@@ -141,6 +170,9 @@ aws-cdk-lib, constructs and cdktn.
 
 - All scripts call tools through `mise x node@22`, `terraform@1.17.0` and `opentofu@1.13.2`. Without mise, replace those prefixes.
 - `coverage/run-*.sh` prepend `~/.local/corepack-bin` to `PATH` (yarn/pnpm for lambda-nodejs bundling); adjust or drop.
+- The coverage harness needs `NODE_PATH=<fork>/node_modules` when the bridge lives outside the fork's parent tree:
+  aws-cdk-lib's bundled-asset packages (`@aws-cdk/asset-node-proxy-agent-v6`, `asset-awscli-v1`) resolve only from
+  the fork's root `node_modules`. Without it, 37+ apps (most of the EKS ones) fail with the stock backend too.
 - `coverage/run-pilot.sh` regenerates `coverage/lists/` from `$COV_FORK`. A fork at another aws-cdk version changes the lists.
 
 ## License

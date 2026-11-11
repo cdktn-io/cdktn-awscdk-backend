@@ -1,0 +1,16 @@
+== terraform
+PASS A-ssm-value {"DeploymentStage":"prod"} -> "https://api.example.com"
+PASS A-ssm-value {"DeploymentStage":"dev"} -> "dev"
+PASS D-lambda-memory {"DeploymentStage":"prod"} -> 1024
+PASS D-lambda-memory {"DeploymentStage":"dev"} -> 128
+PASS F-custom-resource-items {"DeploymentStage":"prod"} -> [{"name":"x","size":"10"},{"name":"y","size":"20"}]
+PASS F-custom-resource-items {"DeploymentStage":"dev"} -> [{"name":"a","size":"1"},{"name":"b","size":"2"}]
+6/6 pass
+== tofu
+PASS A-ssm-value {"DeploymentStage":"prod"} -> "https://api.example.com"
+PASS A-ssm-value {"DeploymentStage":"dev"} -> "dev"
+PASS D-lambda-memory {"DeploymentStage":"prod"} -> 1024
+PASS D-lambda-memory {"DeploymentStage":"dev"} -> 128
+PASS F-custom-resource-items {"DeploymentStage":"prod"} -> [{"name":"x","size":"10"},{"name":"y","size":"20"}]
+PASS F-custom-resource-items {"DeploymentStage":"dev"} -> [{"name":"a","size":"1"},{"name":"b","size":"2"}]
+6/6 pass

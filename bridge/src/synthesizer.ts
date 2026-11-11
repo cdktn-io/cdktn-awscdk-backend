@@ -59,7 +59,8 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
   }
 
   public stackDone(b: StackBridge, session: cdk.ISynthesisSession) {
-    const all = [...bridges.values()].filter(x => x.synthesizer === this && cdk.Stage.of(x.cdkStack) === cdk.Stage.of(b.cdkStack));
+    // nested stacks are part of their root's group (flattened): only top-level stacks are counted and written
+    const all = [...bridges.values()].filter(x => x.synthesizer === this && !x.parentBridge && cdk.Stage.of(x.cdkStack) === cdk.Stage.of(b.cdkStack));
     const done = this.pending.get(session.outdir) ?? new Set();
     done.add(b);
     this.pending.set(session.outdir, done);
@@ -110,6 +111,13 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
     super();
     this.bind(stack);
+    if (stack.nested) {
+      // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
+      const pb = bridges.get(stack.nestedStackParent!);
+      if (!pb) { throw new Error(`[cdktn-bridge] nested stack ${stack.node.path}: its parent ${stack.nestedStackParent!.node.path} is not on the cdktn backend`); }
+      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' }, pb);
+      return;
+    }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
     const region = parent.options.region ?? concreteRegion;
     if (!region) { throw new Error(`[cdktn-bridge] ${stack.node.path} is env-agnostic: pass a provider region`); }
@@ -133,6 +141,8 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
    * returned location become Fn::Sub, which the backend renders with cfncompat's sub and pseudo parameters.
    */
   public addFileAsset(asset: cdk.FileAssetSource): cdk.FileAssetLocation {
+    // a nested stack's assets go to its root's asset manifest (one publish step per Terraform module)
+    if (this.boundStack.nested) { return this.rootSynthesizer().addFileAsset(asset); }
     if (asset.executable) { throw new Error(`[cdktn-bridge] executable file assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`); }
     const bucketName = assetsBucketFor(this.boundStack, this.parent.options);
     const dest = this.assetManifest.defaultAddFileAsset(this.boundStack, asset, { bucketName }, { displayName: asset.displayName });
@@ -140,13 +150,22 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     return this.cloudFormationLocationFromFileAsset(dest);
   }
   public addDockerImageAsset(asset: cdk.DockerImageAssetSource): cdk.DockerImageAssetLocation {
+    if (this.boundStack.nested) { return this.rootSynthesizer().addDockerImageAsset(asset); }
     throw new Error(`[cdktn-bridge] docker image assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`);
+  }
+
+  private rootSynthesizer(): BoundCdktnStackSynthesizer {
+    const root = bridges.get(this.boundStack)!.root.cdkStack;
+    if (!(root.synthesizer instanceof BoundCdktnStackSynthesizer)) { throw new Error(`[cdktn-bridge] ${root.node.path} is not bound to the cdktn synthesizer`); }
+    return root.synthesizer;
   }
 
   public synthesize(session: cdk.ISynthesisSession): void {
     const b = bridges.get(this.boundStack)!;
+    // a nested stack is materialized and written by its root, which synthesizes after it (post-order)
+    if (b.parentBridge) { return; }
     const strict = this.parent.options.strictMissingContext ?? process.env.CDKTN_BRIDGE_STRICT_CONTEXT === '1';
-    const missing = cdk.SynthesisBackendSupportBeta1.missingContext(this.boundStack);
+    const missing = b.group.flatMap(x => cdk.SynthesisBackendSupportBeta1.missingContext(x.cdkStack));
     if (missing.length && !strict) {
       // like the CloudFormation synthesizer: report to manifest.json `missing` so the CDK CLI runs the lookups and
       // re-runs the app. The values are dummies in this pass, so no cdk.tf.json (a dummy-valued file must not look real).
