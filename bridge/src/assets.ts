@@ -1,0 +1,65 @@
+/**
+ * File assets the standard aws-cdk way, and the bridge-owned per-stack custom-resource response bucket.
+ *
+ * Uploading is the asset pipeline's job (cdk-assets / a CLI), never a Terraform resource. addFileAsset records
+ * the asset (aws-cdk staged and hashed it already: cdk.out/asset.<sourceHash>) in a standard cloud-assembly
+ * asset manifest (<artifactId>.assets.json, built with aws-cdk's AssetManifestBuilder) and returns the
+ * bucket/key it will be published to. Publishing must happen strictly before `terraform apply`; Terraform
+ * has no dependency edge on it.
+ */
+import * as cdk from 'aws-cdk-lib';
+import { generated } from './bridge-data';
+import { ccClass } from './materialize';
+import type { StackBridge } from './materialize';
+
+export interface BridgeAssetOptions {
+  /**
+   * Destination bucket for file assets (no CDK bootstrap needed; must exist before publish). May contain
+   * ${AWS::AccountId} / ${AWS::Region} placeholders. Default: the CDK bootstrap staging bucket
+   * cdk-<qualifier>-assets-${AWS::AccountId}-${AWS::Region} (bootstrap is then a prerequisite).
+   */
+  readonly assetsBucketName?: string;
+  /** bootstrap qualifier for the default bucket name; default hnb659fds */
+  readonly qualifier?: string;
+  /** existing bucket for custom-resource responses; default: a bucket created in each stack that has a custom resource */
+  readonly customResourceResponseBucket?: string;
+}
+
+export const DEFAULT_QUALIFIER = 'hnb659fds';
+
+/**
+ * The asset destination bucket for a stack, specialized like aws-cdk's StringSpecializer: ${Qualifier} always,
+ * account/region only when the stack env is concrete (the rest stays a placeholder: cdk-assets fills it from
+ * its credentials at publish time, and the location returned to the L2 becomes Fn::Sub → cfncompat sub).
+ */
+export function assetsBucketFor(stack: cdk.Stack, opts: BridgeAssetOptions): string {
+  let name = opts.assetsBucketName ?? 'cdk-${Qualifier}-assets-${AWS::AccountId}-${AWS::Region}';
+  name = name.replace(/\$\{Qualifier\}/g, opts.qualifier ?? DEFAULT_QUALIFIER);
+  if (!cdk.Token.isUnresolved(stack.account)) { name = name.replace(/\$\{AWS::AccountId\}/g, stack.account); }
+  if (!cdk.Token.isUnresolved(stack.region)) { name = name.replace(/\$\{AWS::Region\}/g, stack.region); }
+  return name;
+}
+
+const responseBuckets = new WeakMap<StackBridge, string>();
+
+/**
+ * Response transport for cfncompat_custom_resource: lazily, one awscc_s3_bucket per stack. cfncompat deletes each
+ * response object after reading it; the 1-day expiration only sweeps objects left by a timed-out handler
+ * (awscc_s3_bucket has no force_destroy, so a leftover object would block destroy until it expires).
+ */
+export function responseBucketFor(b: StackBridge, opts: BridgeAssetOptions): string {
+  if (opts.customResourceResponseBucket) { return opts.customResourceResponseBucket; }
+  let name = responseBuckets.get(b);
+  if (!name) {
+    const K = ccClass(generated('AWS::S3::Bucket'));
+    const tags = Object.entries(b.cdkStack.tags.tagValues()).filter(([k]) => !k.startsWith('aws:')).map(([key, value]) => ({ key, value }));
+    const res = new K(b.tfStack, 'CfncompatResponses', {
+      lifecycleConfiguration: { rules: [{ id: 'expire-leftover-responses', status: 'Enabled', expirationInDays: 1 }] },
+      ...(tags.length ? { tags } : {}),
+    });
+    res.overrideLogicalId('cfncompat_responses');
+    b.report.warnings.push('bridge-owned bucket cfncompat_responses added (custom-resource response transport; no CloudFormation counterpart)');
+    responseBuckets.set(b, name = res.bucketName as string);
+  }
+  return name;
+}

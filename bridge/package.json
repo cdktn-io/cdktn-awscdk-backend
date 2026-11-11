@@ -1,0 +1,14 @@
+{
+  "name": "awscdk-bridge-poc",
+  "private": true,
+  "version": "0.0.0",
+  "dependencies": {
+    "cdktn": "file:../local-packages/cdktn-0.26.0-awscdkbridge.1.tgz",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.3",
+    "@types/node": "^22.0.0"
+  }
+}

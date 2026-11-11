@@ -1,0 +1,927 @@
+/**
+ * Per-stack bridge: at synth, every synthesizing aws-cdk L1 becomes a TYPED Cc* instance created as a
+ * child of that L1 (shared tree; logical id overridden to the CFN logical id). Carriers become cdktn
+ * tokens here; the typed class is then filled by the runtime's `hydrateFromCfn`, which owns property
+ * naming, coercion and literal escaping and rejects anything it cannot represent (CfnShapeError).
+ * Deliberate approximations are recorded in report.losses.
+ */
+import * as path from 'path';
+import * as cdk from 'aws-cdk-lib';
+import { TerraformStack, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
+import { RegionInfo } from 'aws-cdk-lib/region-info';
+import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
+import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
+import { DataCfncompatAvailabilityZones } from '../gen/.gen/providers/cfncompat/data-cfncompat-availability-zones';
+import { DataCfncompatSsmParameterValue } from '../gen/.gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
+import { CustomResource as CfncompatCustomResource } from '../gen/.gen/providers/cfncompat/custom-resource';
+import { responseBucketFor } from './assets';
+// the TypeScript-only runtime entry point (published subpath; tsconfig `paths` maps it to awscc-generated/_from-cfn.ts)
+import { CfnShape, CfnShapeError, cfnShapeOf, hydrateFromCfn, cfnText, cfnDocument } from '@cdktn/awscc/bridge';
+import { entryOf, generated, tfAttr, refParts, camel, Generated, Override } from './bridge-data';
+import { isCarrier, carrier, CARRIER, Node, Kind } from './carrier';
+import { IfValue, HclExpr, containsIf, mayBeNull, exprData, exprToken, typedIfs } from './conditions';
+import { tfValues } from './interop';
+import type { CdktnStackSynthesizer } from './synthesizer';
+import type { IConstruct } from 'constructs';
+
+const AWSCC = path.join(__dirname, '..', 'awscc-generated');
+const ccModules = new Map<string, any>();
+export function ccClass(e: Generated): any {
+  if (!ccModules.has(e.module)) { ccModules.set(e.module, require(`${AWSCC}/${e.module}`)); }
+  const k = ccModules.get(e.module)[e.className];
+  if (!k) { throw new Error(`[cdktn-bridge] ${e.binding} not exported by awscc ${e.module}`); }
+  return k;
+}
+
+export const bridges = new Map<cdk.Stack, StackBridge>();
+
+export interface BridgeReport {
+  /** CFN logical id → [CFN type, Terraform addresses] */
+  mapping: Record<string, { type: string; tf: string[]; path: string }>;
+  outputs: string[];
+  parameters: Record<string, string>;
+  losses: string[];
+  warnings: string[];
+  ms: Record<string, number>;
+  /** file assets recorded in the asset manifest (published outside Terraform, before apply) */
+  assets: Array<{ sourceHash: string; packaging: string; displayName?: string; bucketName: string; objectKey: string }>;
+  /** artifact id of the emitted asset manifest (<id>.json in the assembly) */
+  assetManifest?: string;
+  /** CFN condition → how it was decided: `true`/`false` at synth, or the Terraform local holding the expression */
+  conditions?: Record<string, string>;
+}
+
+/** context key fixing CfnParameter values at synth: `{ "<ParameterLogicalId>": value }` (no Terraform variable) */
+export const PARAMETER_VALUES_CONTEXT = '@cdktn/bridge:parameterValues';
+
+/** a synth-time value: `c` true when every input is known at synth */
+type Const = { c: true; v: any } | { c: false };
+/** a condition: a boolean decided at synth, or a carrier tree (constant sub-terms folded) evaluated by Terraform */
+type Cond = { c: true; v: boolean } | { c: false; node: any };
+const NO: Const = { c: false };
+
+/** CFN custom resource types: AWS::CloudFormation::CustomResource and Custom::<name> → cfncompat_custom_resource */
+export const isCustomType = (t: string) => t === 'AWS::CloudFormation::CustomResource' || t.startsWith('Custom::');
+
+const KNOWN_RESOURCE_KEYS = new Set(['Type', 'Properties', 'DependsOn', 'DeletionPolicy', 'UpdateReplacePolicy', 'Metadata', 'Condition', 'CreationPolicy', 'UpdatePolicy']);
+const PSEUDO_ATTR: Record<string, string> = {
+  'AWS::AccountId': 'accountId', 'AWS::Region': 'region', 'AWS::Partition': 'partition', 'AWS::URLSuffix': 'urlSuffix',
+  'AWS::StackName': 'stackName', 'AWS::StackId': 'stackId', 'AWS::NotificationARNs': 'notificationArns',
+};
+const SSM_PARAM = /^AWS::SSM::Parameter::Value<(.+)>$/;
+const TF_MARKER = /\$\{TfToken\[[^\]]+\]\}/;
+
+/** a composite handle for a decomposed resource (IAM::Policy etc.): one for_each Cc per target type */
+export interface Decomposed { readonly cfnType: string; readonly children: Record<string, TerraformResource> }
+
+export class StackBridge {
+  public readonly report: BridgeReport = { mapping: {}, outputs: [], parameters: {}, losses: [], warnings: [], ms: {}, assets: [] };
+  private readonly cc = new Map<cdk.CfnElement, TerraformResource | Decomposed>();
+  private readonly l1ByLid = new Map<string, cdk.CfnElement>();
+  private readonly params = new Map<string, any>();
+  private readonly cf = new CfncompatProviderFunctions('cfncompat');
+  private pseudo?: DataCfncompatPseudoParameters;
+  private readonly azs = new Map<string, DataCfncompatAvailabilityZones>();
+  private materialized = false;
+  private readonly pendingDeps: Array<{ made: TerraformResource[]; deps: string[]; where: string }> = [];
+  private tf?: TerraformStack;
+  /** constructs the bridge created under aws-cdk constructs (Cc under L1s, Tf under outputs/parameters) */
+  private readonly attached: IConstruct[] = [];
+  private readonly condDefs = new Map<string, any>();
+  private readonly conds = new Map<string, Cond | 'evaluating'>();
+  private readonly condLocals = new Map<string, TerraformLocal>();
+  private readonly mapDefs = new Map<string, any>();
+  private readonly mapLocals = new Map<string, TerraformLocal>();
+  /** parameters fixed at synth by PARAMETER_VALUES_CONTEXT */
+  private readonly pinned = new Map<string, any>();
+  /** logical id of a resource or output → the condition that is false at synth */
+  private readonly absent = new Map<string, string>();
+
+  constructor(
+    public readonly synthesizer: CdktnStackSynthesizer,
+    public readonly cdkStack: cdk.Stack,
+    private readonly createTf: () => TerraformStack,
+    private readonly opts: { region: string; concreteRegion?: string; retainPolicy: 'record' | 'prevent_destroy' },
+  ) {
+    bridges.set(cdkStack, this);
+  }
+
+  /** the hosted TerraformStack, a child of the aws-cdk Stack created on first use (never during plain construction) */
+  public get tfStack(): TerraformStack { return (this.tf ??= this.createTf()); }
+  public get hasTfStack(): boolean { return this.tf !== undefined; }
+
+  /** after HostedSynthesis: take the hosted stack and the bridge's constructs out of the aws-cdk tree (handles stay usable) */
+  public detach() {
+    for (const c of this.attached.splice(0)) { c.node.scope?.node.tryRemoveChild(c.node.id); }
+    if (this.tf) { this.cdkStack.node.tryRemoveChild(this.tf.node.id); }
+  }
+
+  private own<T extends IConstruct>(c: T): T { this.attached.push(c); return c; }
+
+  /** the provider region of this stack */
+  public get region(): string { return this.opts.region; }
+
+  // ---------------------------------------------------------------- public handles
+
+  /** typed Cc handle for an L1; created props-less on first request, hydrated at synth */
+  public resourceFor(l1: cdk.CfnResource): TerraformResource | Decomposed {
+    const have = this.cc.get(l1);
+    if (have) { return have; }
+    void this.tfStack; // TerraformStack.of(l1) resolves through the host: the stack must exist first
+    if (isCustomType(l1.cfnResourceType)) {
+      // service_token is required by the binding: filled from the fragment at synth (customResource)
+      const cr = this.own(new CfncompatCustomResource(l1, 'Cc', { serviceToken: '' }));
+      cr.overrideLogicalId(tfName(this.cdkStack.resolve(l1.logicalId)));
+      this.cc.set(l1, cr);
+      return cr;
+    }
+    const e = entryOf(l1.cfnResourceType);
+    if (e.state !== 'generated') {
+      if (!this.materialized) { throw new Error(`[cdktn-bridge] resourceFor(${l1.node.path}): ${l1.cfnResourceType} is decomposed; its handle exists only after synth`); }
+      throw new Error(`[cdktn-bridge] resourceFor(${l1.node.path}): decomposed resource did not synthesize`);
+    }
+    const K = ccClass(e);
+    const res: TerraformResource = this.own(new K(l1, 'Cc', {}));
+    // address = CFN logical id; set again at synth from the final fragment (lazy logical ids: references
+    // taken before the final override still follow it)
+    res.overrideLogicalId(tfName(this.cdkStack.resolve(l1.logicalId)));
+    this.cc.set(l1, res);
+    return res;
+  }
+
+  // ---------------------------------------------------------------- materialize
+
+  public materialize() {
+    const stack = this.cdkStack;
+    const missing = cdk.SynthesisBackendSupportBeta1.missingContext(stack);
+    if (missing.length) {
+      throw new Error(`[cdktn-bridge] ${stack.node.path} has unresolved context lookups (the CDK CLI would fill them): ${missing.map(m => m.key).join(', ')}`);
+    }
+    if (stack.templateOptions.transforms?.length) { throw new Error(`[cdktn-bridge] template transforms ${stack.templateOptions.transforms} are not supported`); }
+    if (stack.templateOptions.description) { this.report.losses.push(`template Description "${stack.templateOptions.description}" dropped`); }
+    void this.tfStack; // elements below are created under the L1s and find their stack through the host
+
+    type Item = { el: cdk.CfnElement; section: string; lid: string; def: any };
+    const items: Item[] = [];
+    for (const el of stack.node.findAll()) {
+      if (!cdk.CfnElement.isCfnElement(el) || cdk.Stack.of(el) !== stack) { continue; }
+      const frag = stack.resolve(cdk.SynthesisBackendSupportBeta1.templateFragment(el as cdk.CfnElement));
+      for (const [section, body] of Object.entries<any>(frag)) {
+        for (const [lid, def] of Object.entries<any>(body)) {
+          items.push({ el: el as cdk.CfnElement, section, lid, def });
+          this.l1ByLid.set(lid, el as cdk.CfnElement);
+        }
+      }
+    }
+    // the final fragments must hold only carriers: any raw intrinsic is a hard error (C8)
+    for (const it of items) {
+      it.def = lowerRawSub(it.def, `${it.section}.${it.lid}`, this.report.warnings);
+      assertNoRawIntrinsic(it.def, `${it.section}.${it.lid}`);
+    }
+
+    for (const it of items) {
+      if (it.section === 'Conditions') { this.condDefs.set(it.lid, it.def); }
+      if (it.section === 'Mappings') { this.mapDefs.set(it.lid, it.def); }
+    }
+    for (const it of items.filter(i => i.section === 'Parameters')) { this.parameter(it.lid, it.def); }
+    // a resource/output Condition decides presence at synth (deploy-time inputs: error); then every Fn::If and
+    // Fn::FindInMap whose inputs are known at synth is folded, so only deploy-time ones reach rendering
+    for (const it of items) {
+      if ((it.section !== 'Resources' && it.section !== 'Outputs') || it.def.Type === 'AWS::CDK::Metadata') { continue; }
+      if (it.def.Condition !== undefined && !this.present(it.section === 'Resources' ? 'resource' : 'output', it.el.node.path, it.lid, it.def.Condition)) {
+        this.absent.set(it.lid, it.def.Condition);
+        continue;
+      }
+      it.def = this.fold(it.def);
+    }
+    for (const it of items) {
+      if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings') { continue; }
+      if (it.section !== 'Resources') { throw new Error(`[cdktn-bridge] template section ${it.section} (${it.lid} at ${it.el.node.path}) is not supported`); }
+      if (it.def.Type === 'AWS::CDK::Metadata') { this.report.losses.push(`AWS::CDK::Metadata ${it.lid} skipped`); continue; }
+      if (this.absent.has(it.lid)) {
+        if (this.cc.has(it.el)) { throw new Error(`[cdktn-bridge] ${it.el.node.path} (${it.lid}): Condition ${this.absent.get(it.lid)} is false at synth, but a Terraform handle was taken for it`); }
+        this.report.mapping[it.lid] = { type: it.def.Type, tf: [], path: it.el.node.path };
+        continue;
+      }
+      this.resource(it.el as cdk.CfnResource, it.lid, it.def);
+    }
+    for (const { made, deps, where } of this.pendingDeps) {
+      // a resource that a false Condition removed has nothing to wait for
+      for (const d of deps.filter(x => this.absent.has(x))) { this.report.warnings.push(`${where}: DependsOn ${d} dropped (Condition ${this.absent.get(d)} is false at synth)`); }
+      const targets = deps.filter(d => !this.absent.has(d)).flatMap(d => this.addressesOf(d, where));
+      for (const r of made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
+    }
+    for (const it of items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
+    this.materialized = true;
+  }
+
+  // ---------------------------------------------------------------- conditions and mappings (synth-time part)
+
+  /** a resource/output Condition: its value at synth, or an error naming its deploy-time inputs */
+  private present(kind: string, path: string, lid: string, name: string): boolean {
+    const c = this.condition(name);
+    if (c.c) { return c.v; }
+    throw new Error(`[cdktn-bridge] ${path} (${lid}): ${kind} Condition ${name} depends on deploy-time values (${deployInputs(c.node).join(', ')}). `
+      + `Terraform has no conditional ${kind} without count/for_each, which the bridge does not use. Fix the input at synth with context `
+      + `"${PARAMETER_VALUES_CONTEXT}": {"<ParameterLogicalId>": <value>} (parameters), or give the stack a concrete env (pseudo parameters)`);
+  }
+
+  /** a named condition, folded: constant at synth, or the expression that stays (memoized; cycles are errors) */
+  private condition(name: string): Cond {
+    const hit = this.conds.get(name);
+    if (hit === 'evaluating') { throw new Error(`[cdktn-bridge] Condition ${name} refers to itself`); }
+    if (hit) { return hit; }
+    if (!this.condDefs.has(name)) { throw new Error(`[cdktn-bridge] Condition ${name} is not defined in ${this.cdkStack.node.path}`); }
+    this.conds.set(name, 'evaluating');
+    const c = this.boolOf(this.condDefs.get(name), `Condition ${name}`);
+    this.conds.set(name, c);
+    (this.report.conditions ??= {})[name] = c.c ? String(c.v) : `deploy-time (local.condition_${name})`;
+    return c;
+  }
+
+  private boolOf(v: any, at: string): Cond {
+    if (typeof v === 'boolean') { return { c: true, v }; }
+    const n = isCarrier(v) ? (v[CARRIER] as any) : undefined;
+    if (n?.t === 'cond') { const c = this.condition(n.lid); return c.c ? c : { c: false, node: v }; }
+    if (n?.t !== 'fn' || !n.fn.startsWith('condition_')) { throw new Error(`[cdktn-bridge] ${at}: ${JSON.stringify(v).slice(0, 200)} is not a condition function`); }
+    const expr = (args: any[]): Cond => ({ c: false, node: carrier({ ...n, args }) });
+    switch (n.fn) {
+      case 'condition_equals': case 'condition_contains': {
+        const args = n.args.map((x: any) => this.fold(x));
+        const [a, b] = args.map((x: any) => this.constOf(x));
+        if (!a.c || !b.c) { return expr(args); }
+        return { c: true, v: n.fn === 'condition_equals' ? cfnEquals(a.v, b.v) : Array.isArray(a.v) && a.v.some((x: any) => cfnEquals(x, b.v)) };
+      }
+      case 'condition_not': {
+        const c = this.boolOf(n.args[0], at);
+        return c.c ? { c: true, v: !c.v } : expr([c.node]);
+      }
+      case 'condition_and': case 'condition_or': {
+        if (!Array.isArray(n.args[0])) { throw new Error(`[cdktn-bridge] ${at}: ${n.fn} over a list token`); }
+        const and = n.fn === 'condition_and';
+        const cs = n.args[0].map((x: any) => this.boolOf(x, at));
+        // And with one false / Or with one true is decided whatever the deploy-time terms evaluate to
+        if (cs.some((c: Cond) => c.c && c.v !== and)) { return { c: true, v: !and }; }
+        if (cs.every((c: Cond) => c.c)) { return { c: true, v: and }; }
+        return expr([cs.map((c: Cond) => (c.c ? c.v : c.node))]);
+      }
+    }
+    throw new Error(`[cdktn-bridge] ${at}: ${n.fn} is not supported in a condition`);
+  }
+
+  /** the value of a (folded) CFN value when every input is known at synth */
+  private constOf(v: any): Const {
+    if (v === null || typeof v === 'number' || typeof v === 'boolean') { return { c: true, v }; }
+    if (typeof v === 'string') { return TF_MARKER.test(v) ? NO : { c: true, v }; }
+    if (Array.isArray(v)) { const xs = v.map(x => this.constOf(x)); return xs.every(x => x.c) ? { c: true, v: xs.map(x => (x as any).v).filter(x => x !== undefined) } : NO; }
+    if (!isCarrier(v)) {
+      if (v && typeof v === 'object') { const xs = Object.entries(v).map(([k, x]) => [k, this.constOf(x)] as const); return xs.every(([, x]) => x.c) ? { c: true, v: Object.fromEntries(xs.map(([k, x]) => [k, (x as any).v])) } : NO; }
+      return NO;
+    }
+    const n = v[CARRIER] as any;
+    const all = (xs: any[]) => { const cs = xs.map(x => this.constOf(x)); return cs.every(c => c.c) ? cs.map(c => (c as any).v) : undefined; };
+    switch (n.t) {
+      case 'null': return { c: true, v: undefined };
+      case 'pseudo': return this.pseudoConst(n.name);
+      case 'param': return this.pinned.has(n.lid) ? { c: true, v: this.pinned.get(n.lid) } : NO;
+      case 'concat': { const p = all(n.parts); return p ? { c: true, v: p.join('') } : NO; }
+      case 'join': {
+        const d = this.constOf(n.delim); const xs = Array.isArray(n.values) ? all(n.values) : undefined;
+        return d.c && xs ? { c: true, v: xs.filter(x => x !== undefined).join(d.v) } : NO;
+      }
+      case 'fn': {
+        const a = all(n.args);
+        if (!a) { return NO; }
+        if (n.fn === 'select' && Array.isArray(a[1]) && Number(a[0]) < a[1].length) { return { c: true, v: a[1][Number(a[0])] }; }
+        if (n.fn === 'split' && typeof a[1] === 'string') { return { c: true, v: a[1].split(a[0]) }; }
+        return NO;
+      }
+    }
+    return NO; // if/fim are folded before; refs, attributes, SSM, azs, toCdk values are deploy-time
+  }
+
+  /**
+   * Pseudo parameters known at synth: the region of a stack whose concrete env region is the provider region, and
+   * what follows from it (partition, URL suffix); a concrete account; the stack name (the bridge passes it literally).
+   * In an env-agnostic stack the region and partition are deploy-time.
+   */
+  private pseudoConst(name: string): Const {
+    const region = this.opts.concreteRegion !== undefined && this.opts.concreteRegion === this.opts.region ? this.opts.region : undefined;
+    const fact = (f: string | undefined): Const => (f === undefined ? NO : { c: true, v: f });
+    switch (name) {
+      case 'AWS::Region': return fact(region);
+      case 'AWS::Partition': return region ? fact(RegionInfo.get(region).partition) : NO;
+      case 'AWS::URLSuffix': return region ? fact(RegionInfo.get(region).domainSuffix) : NO;
+      case 'AWS::AccountId': return Token.isUnresolved(this.cdkStack.account) ? NO : fact(this.cdkStack.account);
+      case 'AWS::StackName': return fact(this.cdkStack.stackName);
+    }
+    return NO;
+  }
+
+  /** every Fn::If / Fn::FindInMap decidable at synth replaced by its result (NoValue stays the null carrier) */
+  private fold(v: any): any {
+    if (Array.isArray(v)) { return v.map(x => this.fold(x)); }
+    if (isCarrier(v)) {
+      const n = v[CARRIER] as any;
+      if (n.t === 'if') {
+        const c = this.condition(condName(n.cond));
+        return c.c ? this.fold(c.v ? n.a : n.b) : carrier({ ...n, a: this.fold(n.a), b: this.fold(n.b) });
+      }
+      if (n.t === 'fim') { return this.foldFindInMap(n); }
+      return { [CARRIER]: Object.fromEntries(Object.entries(n).map(([k, x]) => [k, this.fold(x)])) };
+    }
+    if (v && typeof v === 'object') { return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, this.fold(x)])); }
+    return v;
+  }
+
+  private foldFindInMap(n: any): any {
+    const m = this.mapDefs.get(n.map);
+    if (!m) { throw new Error(`[cdktn-bridge] Fn::FindInMap: no mapping ${n.map} in ${this.cdkStack.node.path}`); }
+    const k1 = this.fold(n.k1), k2 = this.fold(n.k2), def = n.hasDef ? this.fold(n.def) : undefined;
+    const c1 = this.constOf(k1), c2 = this.constOf(k2);
+    const own = (o: any, k: any) => o != null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, String(k));
+    if (c1.c && !own(m, c1.v) && n.hasDef) { return def; }
+    if (c1.c && c2.c) {
+      if (own(m, c1.v) && own(m[c1.v], c2.v)) { return m[c1.v][c2.v]; }
+      if (n.hasDef) { return def; }
+      throw new Error(`[cdktn-bridge] Fn::FindInMap ${n.map}: no entry ${c1.v}/${c2.v} and no DefaultValue (CloudFormation would fail the deployment)`);
+    }
+    return carrier({ ...n, k1, k2, ...(n.hasDef ? { def } : {}) });
+  }
+
+  // ---------------------------------------------------------------- conditions and mappings (deploy-time part)
+
+  /** a condition as a Terraform value: a boolean decided at synth, or `local.condition_<name>` */
+  private condToken(cond: any): any {
+    const name = condName(cond);
+    const c = this.condition(name);
+    if (c.c) { return c.v; }
+    let l = this.condLocals.get(name);
+    if (!l) {
+      l = new TerraformLocal(this.tfStack, `Condition_${name}`, this.val(c.node));
+      l.overrideLogicalId(`condition_${name}`);
+      this.condLocals.set(name, l);
+    }
+    return l.asBoolean;
+  }
+
+  /** a mapping used with a deploy-time key: emitted once per stack as `local.mapping_<name>` (leaves as CFN delivers them: strings) */
+  private mappingLocal(name: string): any {
+    let l = this.mapLocals.get(name);
+    if (!l) {
+      const m = this.mapDefs.get(name);
+      if (hasDynamic(m)) { throw new Error(`[cdktn-bridge] Mapping ${name}: a value is not a literal (CloudFormation allows none)`); }
+      const text = (x: any): any => (Array.isArray(x) ? x.map(text) : x && typeof x === 'object'
+        ? Object.fromEntries(Object.entries(x).map(([k, y]) => [cfnText(k), text(y)])) : cfnText(String(x)));
+      l = new TerraformLocal(this.tfStack, `Mapping_${name}`, text(m));
+      l.overrideLogicalId(`mapping_${name}`);
+      this.mapLocals.set(name, l);
+    }
+    return l.expression;
+  }
+
+  private parameter(lid: string, def: any) {
+    const m = SSM_PARAM.exec(def.Type);
+    for (const k of Object.keys(def)) {
+      if (!['Type', 'Default', 'Description', 'NoEcho'].includes(k)) { this.report.losses.push(`Parameter ${lid}.${k}=${JSON.stringify(def[k])} not mapped`); }
+    }
+    const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
+    if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
+      // the escape hatch for conditions on parameters: the value is a synth-time constant everywhere (no variable)
+      this.pinned.set(lid, pins[lid]);
+      this.params.set(lid, pins[lid]);
+      this.report.parameters[lid] = `fixed at synth by context ${PARAMETER_VALUES_CONTEXT}: ${JSON.stringify(pins[lid])}`;
+      return;
+    }
+    if (m) {
+      if (def.Default === undefined) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} without Default: no value source`); }
+      // CFN resolves the SSM value at deploy; cfncompat resolves it at plan/refresh (latest version each plan)
+      const d = this.own(new DataCfncompatSsmParameterValue(this.l1ByLid.get(lid)!, 'Tf', { name: def.Default, valueType: m[1] }));
+      d.overrideLogicalId(tfName(lid));
+      this.params.set(lid, d.value);
+      this.report.parameters[lid] = `data.cfncompat_ssm_parameter_value.${tfName(lid)} (${def.Type}, name ${def.Default})`;
+      return;
+    }
+    const type = def.Type === 'Number' ? 'number' : def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>' ? 'list(string)' : 'string';
+    if (def.Type !== 'String' && type === 'string') { this.report.losses.push(`Parameter ${lid} type ${def.Type} rendered as string without AWS-specific validation`); }
+    // a list parameter's Default is CFN text "a,b"; the list(string) variable needs the list
+    const dflt = type === 'list(string)' && typeof def.Default === 'string' ? def.Default.split(',') : def.Default;
+    const v = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'Tf', { type, default: dflt, description: def.Description, sensitive: def.NoEcho === true || def.NoEcho === 'true' }));
+    v.overrideLogicalId(tfName(lid));
+    this.params.set(lid, type === 'number' ? v.numberValue : type === 'list(string)' ? v.listValue : v.stringValue);
+    this.report.parameters[lid] = `var.${tfName(lid)} (${def.Type})`;
+  }
+
+  private resource(l1: cdk.CfnResource, lid: string, def: any) {
+    const where = `${l1.node.path} (${lid})`;
+    for (const k of Object.keys(def)) { if (!KNOWN_RESOURCE_KEYS.has(k)) { throw new Error(`[cdktn-bridge] ${where}: unknown resource key ${k}`); } }
+    for (const k of ['CreationPolicy', 'UpdatePolicy']) { // Condition: decided in materialize (true here)
+      if (def[k] !== undefined) { throw new Error(`[cdktn-bridge] ${where}: ${k} is not supported`); }
+    }
+    const e = isCustomType(def.Type) ? undefined : entryOf(def.Type);
+    const made: TerraformResource[] = [];
+    if (!e) {
+      made.push(this.customResource(l1, lid, def.Type, def.Properties ?? {}, where));
+    } else if (e.state === 'generated') {
+      const res = this.resourceFor(l1) as TerraformResource;
+      res.overrideLogicalId(tfName(lid));
+      this.hydrate(res, def.Properties ?? {}, where, true);
+      made.push(res);
+    } else {
+      const children = this.decompose(l1, lid, e, def.Properties ?? {}, where);
+      this.cc.set(l1, { cfnType: def.Type, children });
+      made.push(...Object.values(children));
+    }
+    // DependsOn is resolved after every resource is materialized: a decomposed target has no handle before
+    if (def.DependsOn?.length) { this.pendingDeps.push({ made, deps: def.DependsOn, where }); }
+    for (const r of made) {
+      for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
+        const v = def[p];
+        if (v === undefined || v === 'Delete') { continue; }
+        if (this.opts.retainPolicy === 'prevent_destroy') {
+          r.addOverride('lifecycle.prevent_destroy', true);
+          this.report.losses.push(`${lid} ${p}=${v} approximated as lifecycle.prevent_destroy`);
+        } else {
+          this.report.losses.push(`${lid} ${p}=${v} has no Terraform equivalent: dropped (destroy deletes)`);
+        }
+      }
+      const cdkPath = def.Metadata?.['aws:cdk:path'];
+      if (cdkPath) { r.node.addMetadata('aws:cdk:path', cdkPath); }
+      for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+    }
+    this.report.mapping[lid] = { type: def.Type, tf: made.map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+  }
+
+  /** DependsOn target → the TerraformResource objects it became */
+  private addressesOf(lid: string, where: string): TerraformResource[] {
+    const l1 = this.l1ByLid.get(lid);
+    const h = l1 && this.cc.get(l1);
+    if (h instanceof TerraformResource) { return [h]; }
+    if (h) { return Object.values((h as Decomposed).children); }
+    if (l1 && cdk.CfnResource.isCfnResource(l1)) { return [this.resourceFor(l1) as TerraformResource]; } // not yet hydrated
+    throw new Error(`[cdktn-bridge] ${where}: DependsOn ${lid} is not a materialized resource`);
+  }
+
+  /**
+   * Fill a Cc instance from the CFN Properties: carriers become cdktn tokens, literal text stays raw (fromCfn
+   * escapes it), stack tags are merged in CFN shape, then one `hydrateFromCfn` call (loss-free or CfnShapeError).
+   */
+  private hydrate(res: TerraformResource, bag: any, where: string, stackTags: boolean) {
+    const K = res.constructor as any;
+    try {
+      let cfn = this.val(bag);
+      if (stackTags) { this.mergeStackTags(cfnShapeOf(K), cfn, where); }
+      cfn = typedIfs(cfnShapeOf(K), cfn); // deploy-time Fn::If → expression tokens the runtime passes through
+      hydrateFromCfn(res, cfn);
+    } catch (err) {
+      if (err instanceof CfnShapeError) { throw new Error(`[cdktn-bridge] ${where}: ${err.resourceType} (${K.name}) property ${err.path || '<root>'}: ${err.reason}`); }
+      throw err;
+    }
+  }
+
+  /**
+   * CFN stack tags (manifest-only in aws-cdk; CloudFormation propagates them): emulated on every taggable Cc by
+   * merging into the CFN bag before hydration. Resource tags win; a list is sorted by Key.
+   */
+  private mergeStackTags(shape: CfnShape, cfn: any, where: string) {
+    const tags = this.cdkStack.tags.tagValues();
+    const keys = Object.keys(tags).filter(k => !k.startsWith('aws:'));
+    const entry = shape.l[0].Tags;
+    if (!keys.length || entry === undefined) { return; }
+    const code = entry === 1 ? 's' : entry === 0 ? '0' : typeof entry === 'string' ? entry : entry[0];
+    const cur = cfn.Tags;
+    if (cur !== undefined && Token.isUnresolved(cur)) { throw new Error(`[cdktn-bridge] ${where}: tags are a token, cannot merge stack tags`); }
+    if (containsIf(cur)) { throw new Error(`[cdktn-bridge] ${where}: tags hold a deploy-time Fn::If, cannot merge stack tags`); }
+    const level = /^[[(]@(\d+)[\])]$/.exec(code);
+    if (code === '<s>') {
+      cfn.Tags = { ...Object.fromEntries(keys.map(k => [k, tags[k]])), ...(cur ?? {}) };
+    } else if (level && 'Key' in shape.l[Number(level[1])] && 'Value' in shape.l[Number(level[1])]) {
+      const have = new Set((cur ?? []).map((t: any) => t.Key));
+      cfn.Tags = [...(cur ?? []), ...keys.filter(k => !have.has(k)).map(k => ({ Key: k, Value: tags[k] }))]
+        .sort((a: any, b: any) => (a.Key < b.Key ? -1 : a.Key > b.Key ? 1 : 0));
+    } else {
+      this.report.losses.push(`${where}: stack tags not applied (tags shape ${code})`);
+    }
+  }
+
+  /** IAM::Policy-style decomposition: one for_each resource per target type, static keys = principal labels */
+  private decompose(l1: cdk.CfnResource, lid: string, e: Override, bag: any, where: string): Record<string, TerraformResource> {
+    if (e.kind !== 'decompose') { throw new Error(`[cdktn-bridge] ${where}: override kind ${e.kind} not handled`); }
+    for (const k of Object.keys(bag)) {
+      if (!e.copiedProperties.includes(k) && !e.targets.some(t => t.property === k)) {
+        throw new Error(`[cdktn-bridge] ${where}: ${k} is neither a principal list nor a copied property of decomposed ${l1.cfnResourceType}`);
+      }
+    }
+    const out: Record<string, TerraformResource> = {};
+    for (const t of e.targets) {
+      const principals = bag[t.property];
+      if (principals === undefined) { continue; }
+      if (!Array.isArray(principals)) { throw new Error(`[cdktn-bridge] ${where}: ${t.property} is a list token; for_each needs static keys`); }
+      const child = generated(t.childCfnType);
+      const principalCfnKey = Object.entries(child.properties).find(([, tk]) => tk === t.principalKey)?.[0];
+      if (!principalCfnKey) { throw new Error(`[cdktn-bridge] ${t.childCfnType} has no CFN property for ${t.principalKey}`); }
+      const map: Record<string, any> = {};
+      for (const pr of principals) {
+        if (containsIf(this.val(pr))) { throw new Error(`[cdktn-bridge] ${where}: a deploy-time Fn::If in ${t.property}; for_each needs static keys`); }
+        const n = isCarrier(pr) ? pr[CARRIER] : undefined;
+        const label = n?.t === 'ref' ? n.lid : typeof pr === 'string' ? pr.replace(/[^A-Za-z0-9_-]/g, '') : shortHash(JSON.stringify(pr));
+        if (label in map) { throw new Error(`[cdktn-bridge] ${where}: duplicate principal label ${label}`); }
+        map[label] = cfnText(this.str(pr)); // the for_each map is a template position
+      }
+      const it = TerraformIterator.fromMap(map);
+      const K = ccClass(child);
+      const res: TerraformResource = this.own(new K(l1, `Cc${t.property}`, { forEach: it }));
+      res.overrideLogicalId(tfName(`${lid}_${t.property}`));
+      const cbag: any = {};
+      for (const cp of e.copiedProperties) { if (bag[cp] !== undefined) { cbag[cp] = bag[cp]; } }
+      this.hydrate(res, cbag, `${where}[${t.property}]`, false);
+      (res as any)[camel(t.principalKey)] = it.value;
+      out[t.property] = res;
+    }
+    return out;
+  }
+
+  /**
+   * CFN custom resource → cfncompat_custom_resource. ServiceToken/ServiceTimeout are resource arguments; every
+   * other property goes to resource_properties with CloudFormation's delivery semantics: scalar leaves become
+   * strings (CFN sends `Managed: false` as "false", `TTL: 60` as "60"). StackId is cfncompat's deterministic
+   * pseudo stack_id (stable across applies), the response bucket is lazily created per stack.
+   */
+  private customResource(l1: cdk.CfnResource, lid: string, type: string, bag: any, where: string): TerraformResource {
+    const { ServiceToken, ServiceTimeout, ...rest } = bag;
+    if (ServiceToken === undefined) { throw new Error(`[cdktn-bridge] ${where}: custom resource without ServiceToken`); }
+    const cr = this.resourceFor(l1) as CfncompatCustomResource;
+    cr.overrideLogicalId(tfName(lid));
+    cr.serviceToken = cfnText(this.str(ServiceToken));
+    cr.resourceType = type;
+    cr.logicalResourceId = lid;
+    cr.stackId = this.pseudoToken('AWS::StackId');
+    cr.responseBucket = responseBucketFor(this, this.synthesizer.options);
+    if (ServiceTimeout !== undefined) {
+      if (isCarrier(ServiceTimeout)) { throw new Error(`[cdktn-bridge] ${where}: ServiceTimeout must be a literal`); }
+      const n = Number(ServiceTimeout);
+      if (!Number.isInteger(n) || n < 1 || n > 3600) { throw new Error(`[cdktn-bridge] ${where}: ServiceTimeout ${ServiceTimeout} outside 1..3600`); }
+      cr.serviceTimeout = n;
+    }
+    if (Object.keys(rest).length) { cr.resourceProperties = this.crValue(rest); }
+    return cr;
+  }
+
+  /**
+   * A custom-resource property value as CloudFormation delivers it: scalars → strings, structure kept. Strings and
+   * keys sit in template positions of resource_properties, so they are rendered by `cfnText`.
+   */
+  private crValue(v: any): any {
+    // a deploy-time Fn::If, or a list/map holding one that may be NoValue (removed in CFN, null in Terraform): one
+    // expression, every leaf a string as CloudFormation delivers it
+    const filtered = Array.isArray(v) ? v.some(x => mayBeNull(this.val(x))) : v && typeof v === 'object' && !isCarrier(v) && Object.values(v).some(x => mayBeNull(this.val(x)));
+    if (filtered || (isCarrier(v) && this.val(v) instanceof IfValue)) { return exprToken(exprData(this.val(v), crScalar)); }
+    if (isCarrier(v)) {
+      const n = v[CARRIER] as any;
+      const t = this.val(v);
+      if (n.kind === 'number' || n.kind === 'bool') { return Token.asString(Fn.tostring(t)); }
+      return typeof t === 'string' ? cfnText(t) : t;
+    }
+    if (typeof v === 'number' || typeof v === 'boolean') { return String(v); }
+    if (typeof v === 'string') { return cfnText(v); }
+    if (Array.isArray(v)) { return v.map(x => this.crValue(x)).filter(x => x !== undefined); }
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v).map(([a, b]) => [cfnText(a), this.crValue(b)]).filter(([, b]) => b !== undefined));
+    }
+    return v;
+  }
+
+  private output(el: cdk.CfnElement, lid: string, o: any) {
+    for (const k of Object.keys(o)) {
+      if (k === 'Export') { throw new Error(`[cdktn-bridge] Output ${lid}.${k} is not supported (C7)`); }
+      if (k !== 'Value' && k !== 'Description' && k !== 'Condition') { throw new Error(`[cdktn-bridge] Output ${lid}: unknown key ${k}`); } // Condition: true at synth here
+    }
+    const value = this.val(o.Value); // a string (template position) or a list/number token
+    const rendered = containsIf(value) ? exprToken(exprData(value)) : typeof value === 'string' ? cfnText(value) : value;
+    const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description }));
+    out.overrideLogicalId(tfName(lid));
+    this.report.outputs.push(lid);
+  }
+
+  // ---------------------------------------------------------------- carrier → cdktn
+
+  /** an aws-cdk resolved value (from a foreign token) → cdktn value; the position is unknown, so expression-safe */
+  public toTf(v: any): any { return this.arg(v); }
+
+  /**
+   * Carriers → cdktn tokens; literal text stays raw (CloudFormation text). Whoever writes the value renders it:
+   * fromCfn for Cc properties, `cfnText` for the bridge's template positions, `exprText` for expressions.
+   */
+  private val(v: any): any {
+    if (isCarrier(v)) { return this.tokenOf(v[CARRIER]); }
+    if (v instanceof IfValue) { return v; }
+    if (Array.isArray(v)) { return v.map(x => this.val(x)).filter(x => x !== undefined); }
+    if (v && typeof v === 'object') {
+      return Object.fromEntries(Object.entries(v).map(([a, b]) => [a, this.val(b)]).filter(([, b]) => b !== undefined));
+    }
+    return v;
+  }
+
+  private str(v: any): string {
+    const x = this.val(v);
+    if (typeof x === 'string') { return x; }
+    if (containsIf(x)) { return exprToken(exprData(x, crScalar)); } // a NoValue branch is null
+    if (typeof x === 'number' || typeof x === 'boolean') { return String(x); }
+    if (Array.isArray(x)) { throw new Error(`[cdktn-bridge] a list value used in a string position`); }
+    return Token.asString(x);
+  }
+
+  /** a value as a provider-function argument (an expression position): every string by `exprText` */
+  private arg(v: any): any {
+    const x = this.val(v);
+    return containsIf(x) ? new HclExpr(exprData(x)) : strings(x, exprText);
+  }
+
+  /** literal parts and carriers concatenated raw (Fn::Join over a static list, concat); rendered by the writer */
+  private concat(parts: any[]): string {
+    // inside a concatenation a NoValue branch is the empty string (CloudFormation's Fn::Join drops the element)
+    return parts.map(p => {
+      if (typeof p === 'string') { return p; }
+      const x = this.val(p);
+      return containsIf(x) ? exprToken(exprData(emptyForNoValue(x), crScalar)) : this.str(p);
+    }).join('');
+  }
+
+  /**
+   * Stack.toJsonString: the runtime's `cfnDocument` (provider-canonical; `jsonencode` when it holds a token, which
+   * is one token for every writer). A static one stays raw text (escapeInterpolation false), like any literal.
+   */
+  private json(value: any): string {
+    const label = 'Stack.toJsonString';
+    if (!hasDynamic(value)) { return cfnDocument(value, { label, escapeInterpolation: false }); }
+    const x = this.val(value);
+    if (containsIf(x)) { throw new Error(`[cdktn-bridge] ${label}: a deploy-time Fn::If inside a JSON document is not supported`); }
+    return cfnDocument(x, { label });
+  }
+
+  private tokenOf(n: Node): any {
+    switch (n.t) {
+      case 'ref': return this.attrToken(n.lid, n.type, n.attr, n.kind);
+      case 'param': {
+        if (!this.params.has(n.lid)) { throw new Error(`[cdktn-bridge] Ref to parameter ${n.lid} before it was materialized`); }
+        return this.params.get(n.lid);
+      }
+      case 'pseudo': return this.pseudoToken(n.name);
+      case 'azs': return this.azsOf(n.region).names;
+      case 'fn': return this.fnToken(n);
+      case 'join': {
+        if (Array.isArray(n.values)) {
+          const values = n.values.filter((x: any) => !(isCarrier(x) && x[CARRIER].t === 'null')); // NoValue: no element, no delimiter
+          // an element that may be NoValue at deploy time: cfncompat join over the filtered list
+          if (values.some((x: any) => mayBeNull(this.val(x)))) { return this.cf.join(exprText(n.delim), this.arg(values)); }
+          const parts = values.flatMap((x: any, i: number) => (i ? [n.delim, x] : [x]));
+          return this.concat(parts);
+        }
+        return this.cf.join(exprText(n.delim), this.arg(n.values));
+      }
+      case 'concat': return this.concat(n.parts);
+      case 'sub': return this.subToken(n);
+      case 'json': return n.value === undefined ? undefined : this.json(n.value); // toJsonString(undefined): CFN omits it
+      case 'tf': {
+        if (!(n.id in tfValues)) { throw new Error(`[cdktn-bridge] unknown toCdk value ${n.id}`); }
+        return tfValues[n.id];
+      }
+      case 'null': return undefined;
+      case 'cond': return this.condToken(n.lid);
+      case 'if': {
+        // folded in materialize; a value reaching here unfolded (a foreign token) is folded now
+        const c = this.condition(condName(n.cond));
+        return c.c ? this.val(c.v ? n.a : n.b) : new IfValue(this.condToken(n.cond), this.val(n.a), this.val(n.b));
+      }
+      case 'fim': {
+        const f = this.foldFindInMap(n);
+        if (!isCarrier(f) || f[CARRIER].t !== 'fim') { return this.val(f); }
+        const m = f[CARRIER] as any;
+        const r = this.cf.findInMap(this.mappingLocal(m.map), exprText(this.str(m.k1)), exprText(this.str(m.k2)), m.hasDef ? [this.arg(m.def)] : []);
+        return Token.asString(r); // a string or a list of strings; a single token stands for either
+      }
+    }
+  }
+
+  private attrToken(lid: string, cfnType: string, attr: string, kind?: Kind): any {
+    if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
+    const l1 = this.l1ByLid.get(lid) ?? this.findL1(lid);
+    const res = this.resourceFor(l1 as cdk.CfnResource) as TerraformResource;
+    if (isCustomType(cfnType)) {
+      // Ref = the handler's PhysicalResourceId; GetAtt X = the response Data["X"]
+      if (attr === 'Ref') { return res.getStringAttribute('physical_resource_id'); }
+      const a = `data[${JSON.stringify(attr)}]`;
+      return kind === 'list' ? res.getListAttribute(a) : kind === 'number' ? res.getNumberAttribute(a) : res.getStringAttribute(a);
+    }
+    const one = (a: string) => (kind === 'list' ? res.getListAttribute(a) : kind === 'number' ? res.getNumberAttribute(a) : res.getStringAttribute(a));
+    if (attr !== 'Ref') { return one(tfAttr(cfnType, attr)); }
+    const r = refParts(cfnType);
+    return r.composite ? r.attributes.map(a => res.getStringAttribute(a)).join('|') : one(r.attributes[0]);
+  }
+
+  private findL1(lid: string): cdk.CfnElement {
+    const el = this.cdkStack.node.findAll().find(c => cdk.CfnElement.isCfnElement(c) && this.cdkStack.resolve((c as cdk.CfnElement).logicalId) === lid);
+    if (!el) { throw new Error(`[cdktn-bridge] reference to unknown logical id ${lid}`); }
+    this.l1ByLid.set(lid, el as cdk.CfnElement);
+    return el as cdk.CfnElement;
+  }
+
+  private pseudoToken(name: string): any {
+    if (!this.pseudo) {
+      this.pseudo = new DataCfncompatPseudoParameters(this.tfStack, 'Pseudo', { stackName: this.cdkStack.stackName });
+      this.pseudo.overrideLogicalId('pseudo');
+    }
+    return (this.pseudo as any)[PSEUDO_ATTR[name]];
+  }
+
+  private azsOf(region: any): DataCfncompatAvailabilityZones {
+    const r = region === '' || region === undefined ? '' : cfnText(this.str(region));
+    if (!this.azs.has(r)) {
+      const d = new DataCfncompatAvailabilityZones(this.tfStack, `Azs${this.azs.size}`, r === '' ? {} : { region: r });
+      d.overrideLogicalId(r === '' ? 'azs' : `azs_${this.azs.size}`);
+      this.azs.set(r, d);
+    }
+    return this.azs.get(r)!;
+  }
+
+  private fnToken(n: Extract<Node, { t: 'fn' }>): any {
+    const a = n.args.map(x => this.arg(x));
+    const s = (i: number) => exprText(this.str(n.args[i]));
+    const cf = this.cf;
+    let r: any;
+    switch (n.fn) {
+      case 'base64': r = cf.base64(s(0)); break;
+      case 'select': r = cf.select(a[0], a[1]); break;
+      case 'split': r = cf.split(s(0), s(1)); break;
+      case 'cidr': r = cf.cidr(s(0), a[1], a[2]); break;
+      case 'length': r = cf.lengthOf(a[0]); break;
+      case 'condition_equals': r = cf.conditionEquals(a[0], a[1]); break;
+      case 'condition_and': r = cf.conditionAnd(a[0]); break;
+      case 'condition_or': r = cf.conditionOr(a[0]); break;
+      case 'condition_not': r = cf.conditionNot(a[0]); break;
+      case 'condition_contains': r = cf.conditionContains(a[0], a[1]); break;
+      default: throw new Error(`[cdktn-bridge] no cfncompat binding for ${n.fn}`);
+    }
+    return n.kind === 'string' && typeof r !== 'string' ? Token.asString(r) : r;
+  }
+
+  /** Fn::Sub: implicit ${Name} / ${Name.Attr} / ${AWS::X} are resolved here into explicit variables */
+  private subToken(n: Extract<Node, { t: 'sub' }>): any {
+    const vars: Record<string, string> = {};
+    for (const [k, v] of Object.entries(n.vars ?? {})) { vars[k] = exprText(this.str(v)); }
+    for (const m of n.body.matchAll(/\$\{([^!}][^}]*)\}/g)) {
+      const name = m[1];
+      if (name in vars) { continue; }
+      if (name.startsWith('AWS::')) { vars[name] = this.pseudoToken(name); continue; }
+      const [rlid, attr] = name.split('.', 2);
+      const l1: any = this.l1ByLid.get(rlid) ?? this.findL1(rlid);
+      if (l1 instanceof cdk.CfnParameter) {
+        const p = this.params.get(rlid);
+        vars[name] = this.pinned.has(rlid) ? exprText(String(p)) : Token.asString(p); // a pinned parameter is a literal
+        continue;
+      }
+      vars[name] = this.attrToken(rlid, l1.cfnResourceType, attr ?? 'Ref', 'string');
+    }
+    return this.cf.sub(exprText(n.body), vars);
+  }
+}
+
+// ---------------------------------------------------------------- helpers
+
+/**
+ * The Terraform name of a CFN logical id. CFN allows a leading digit, a Terraform name must start with a letter or
+ * `_`. CFN logical ids are [A-Za-z0-9] only, so the `_`-prefixed form cannot collide with another one.
+ */
+export const tfName = (lid: string) => (/^[0-9]/.test(lid) ? `_${lid}` : lid);
+
+/** every string of a plain value through `f` (keys are left alone: provider-function maps have plain keys) */
+function strings(v: any, f: (s: string) => string): any {
+  if (typeof v === 'string') { return f(v); }
+  if (Array.isArray(v)) { return Token.isUnresolved(v) ? v : v.map(x => strings(x, f)); }
+  if (v && typeof v === 'object' && !Token.isUnresolved(v)) { return Object.fromEntries(Object.entries(v).map(([a, b]) => [a, strings(b, f)])); }
+  return v;
+}
+
+/**
+ * A string inside an expression (provider-function argument) or in a position the bridge cannot see (toTf). A
+ * token or a mixed string: `cfnText` (one token, or `join()`, valid in both). A whole literal: `lit()`, because
+ * cfnText's whole-literal form is template text, which cdktn prints raw between quotes inside an expression.
+ */
+function exprText(s: string): string {
+  const t = cfnText(s);
+  return Token.isUnresolved(t) ? t : lit(s);
+}
+
+/**
+ * A whole literal (no token) → a token that renders as exactly that text in either context: inside an expression
+ * an HCL-quoted string, in a template the runtime's whole-literal rule (`$${`, `%%{`; with a bare CR one quoted
+ * expression). Text cdktn prints unchanged in both passes through. Fn.rawString is NOT used: outside
+ * expressions it renders a literal backslash before every '"' and turns newlines into a literal "\n".
+ */
+function lit(s: string): string {
+  return NEEDS_QUOTING.test(s) ? Token.asString(new RawLiteral(s)) : s;
+}
+const NEEDS_QUOTING = /[\\"\u0000-\u001f]|\$\{|%\{/;
+class RawLiteral implements IResolvable {
+  public readonly creationStack: string[] = [];
+  constructor(private readonly text: string) {}
+  public resolve(context: IResolveContext): any {
+    if (!context.suppressBraces) { return /\r(?!\n)/.test(this.text) ? `\${${quoted(this.text)}}` : escapeTemplate(this.text); }
+    return quoted(this.text);
+  }
+  public toString() { return this.text; }
+}
+const escapeTemplate = (x: string) => x.replace(/\$\{/g, () => '$${').replace(/%\{/g, () => '%%{');
+/** an HCL quoted string literal (HCL escapes: \\ \" \n \r \t \uNNNN), its ${ / %{ escaped */
+function quoted(x: string): string {
+  const ESC: Record<string, string> = { '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+  return `"${escapeTemplate(x.replace(/[\\"\u0000-\u001f]/g, c => ESC[c] ?? `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`))}"`;
+}
+
+function hasDynamic(v: any): boolean {
+  if (isCarrier(v)) { return true; }
+  if (typeof v === 'string') { return TF_MARKER.test(v); }
+  return v != null && typeof v === 'object' && Object.values(v).some(hasDynamic);
+}
+
+/**
+ * A raw `{"Fn::Sub": "<string>"}` object literal (aws-cdk core writes one for the CustomResourceProvider role's
+ * managed policy ARN instead of an Fn.sub token, so it never reaches the backend) → the sub carrier the backend
+ * would have produced. Only the string form; any other raw intrinsic stays a hard error (assertNoRawIntrinsic).
+ */
+function lowerRawSub(v: any, at: string, warnings: string[]): any {
+  if (Array.isArray(v)) { return v.map((x, i) => lowerRawSub(x, `${at}[${i}]`, warnings)); }
+  if (!v || typeof v !== 'object' || isCarrier(v)) { return v; }
+  const ks = Object.keys(v);
+  if (ks.length === 1 && ks[0] === 'Fn::Sub' && typeof v['Fn::Sub'] === 'string') {
+    warnings.push(`raw Fn::Sub object literal at ${at} lowered to cfncompat sub`);
+    return { [CARRIER]: { t: 'sub', body: v['Fn::Sub'] } };
+  }
+  return Object.fromEntries(ks.map(k => [k, lowerRawSub(v[k], `${at}.${k}`, warnings)]));
+}
+
+function assertNoRawIntrinsic(v: any, at: string) {
+  if (Array.isArray(v)) { v.forEach((x, i) => assertNoRawIntrinsic(x, `${at}[${i}]`)); return; }
+  if (v && typeof v === 'object') {
+    if (isCarrier(v)) { return; }
+    const ks = Object.keys(v);
+    if (ks.length === 1 && (ks[0] === 'Ref' || ks[0].startsWith('Fn::') || ks[0] === 'Condition')) {
+      throw new Error(`[cdktn-bridge] raw CloudFormation intrinsic in ${at}: ${JSON.stringify(v).slice(0, 200)}`);
+    }
+    if (ks.some(k => k === 'Fn::Tf')) { throw new Error(`[cdktn-bridge] overridden carrier (sibling keys, C6) in ${at}`); }
+    for (const k of ks) { assertNoRawIntrinsic(v[k], `${at}.${k}`); }
+  }
+}
+
+/** the condition name of an Fn::If first argument (a name, or a CfnCondition reference) */
+function condName(cond: any): string {
+  if (typeof cond === 'string') { return cond; }
+  if (isCarrier(cond) && cond[CARRIER].t === 'cond') { return (cond[CARRIER] as any).lid; }
+  throw new Error(`[cdktn-bridge] Fn::If condition ${JSON.stringify(cond).slice(0, 120)} is not a condition name`);
+}
+
+/** Fn::Equals at synth, as cfncompat's condition_equals compares: canonical strings of strings, numbers and booleans */
+function cfnEquals(a: any, b: any): boolean {
+  const s = (x: any) => {
+    if (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean') { return String(x); }
+    throw new Error(`[cdktn-bridge] Fn::Equals operand ${JSON.stringify(x)} must be a string, number or boolean`);
+  };
+  return s(a) === s(b);
+}
+
+/** the deploy-time inputs of a condition expression, for error messages */
+function deployInputs(node: any): string[] {
+  const out = new Set<string>();
+  const walk = (v: any) => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v || typeof v !== 'object') { return; }
+    if (isCarrier(v)) {
+      const n = v[CARRIER] as any;
+      if (n.t === 'param') { out.add(`parameter ${n.lid}`); } else if (n.t === 'pseudo') { out.add(n.name); } else if (n.t === 'ref') { out.add(`${n.lid}.${n.attr}`); } else if (n.t === 'cond') { out.add(`condition ${n.lid}`); } else if (n.t === 'tf') { out.add('a cdktn value'); }
+      Object.values(n).forEach(walk);
+      return;
+    }
+    Object.values(v).forEach(walk);
+  };
+  walk(node);
+  return out.size ? [...out] : ['unknown'];
+}
+
+/** a leaf as CloudFormation delivers it to a custom resource (and in string positions): a string */
+function crScalar(x: any): any {
+  if (typeof x === 'number') { return Token.isUnresolved(x) ? Token.asString(Fn.tostring(x)) : String(x); }
+  if (typeof x === 'boolean') { return String(x); }
+  return x;
+}
+
+/** NoValue branches of an Fn::If inside a concatenation: the empty string */
+function emptyForNoValue(x: any): any {
+  return x instanceof IfValue ? new IfValue(x.cond, x.a === undefined ? '' : emptyForNoValue(x.a), x.b === undefined ? '' : emptyForNoValue(x.b)) : x;
+}
+
+function shortHash(s: string): string {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+  return `p${h.toString(16)}`;
+}
+

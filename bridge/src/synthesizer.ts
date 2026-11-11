@@ -1,0 +1,166 @@
+/**
+ * CdktnStackSynthesizer: nominated by the backend (backend.stackSynthesizer). reusableBind(stack) runs in
+ * the aws-cdk Stack constructor and only registers the StackBridge: the hosted TerraformStack is created on
+ * first need (materialize, or an explicit terraformStackFor / resourceFor), so the user's Stack has no extra
+ * child during construction. synthesize(session) materializes the stack and writes it with HostedSynthesis
+ * into <outdir>/terraform once every bound stack of that outdir is done, then detaches the bridge's constructs.
+ */
+import * as path from 'path';
+import * as cdk from 'aws-cdk-lib';
+import { TerraformStack, TerraformElement, TerraformProvider, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
+import { Construct, IConstruct } from 'constructs';
+import { CfncompatProvider } from '../gen/.gen/providers/cfncompat/provider';
+import { StackBridge, bridges } from './materialize';
+import { foreignResolver } from './interop';
+import { awsccProviderVersion } from './bridge-data';
+import { assetsBucketFor, BridgeAssetOptions } from './assets';
+
+/** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
+class AwsccProvider extends TerraformProvider {
+  constructor(scope: Construct, id: string, private readonly region: string, version: string) {
+    super(scope, id, {
+      terraformResourceType: 'awscc',
+      terraformGeneratorMetadata: { providerName: 'awscc', providerVersionConstraint: version },
+      terraformProviderSource: 'hashicorp/awscc',
+    });
+  }
+  protected synthesizeAttributes() { return { region: this.region }; }
+}
+
+export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
+  /** provider region; required for env-agnostic stacks */
+  readonly region?: string;
+  /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
+  readonly cfncompatVersion?: string;
+  /** DeletionPolicy/UpdateReplacePolicy Retain|Snapshot: record as loss (default) or map to prevent_destroy */
+  readonly retainPolicy?: 'record' | 'prevent_destroy';
+  /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
+  readonly strictMissingContext?: boolean;
+}
+
+export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.IReusableStackSynthesizer {
+  private readonly pending = new Map<string, Set<StackBridge>>();
+  /** outdirs with at least one stack that reported missing context: no Terraform output in that pass */
+  private readonly deferred = new Set<string>();
+  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) { super(); }
+
+  public reusableBind(stack: cdk.Stack): cdk.IBoundStackSynthesizer {
+    return new BoundCdktnStackSynthesizer(this, stack);
+  }
+  public addFileAsset(): cdk.FileAssetLocation { throw new Error('[cdktn-bridge] assets are not supported'); }
+  public addDockerImageAsset(): cdk.DockerImageAssetLocation { throw new Error('[cdktn-bridge] assets are not supported'); }
+  public synthesize(): void { throw new Error('[cdktn-bridge] use through reusableBind'); }
+
+  /** "after all stacks": HostedSynthesis once the last bound stack of the assembly has materialized */
+  public deferStack(b: StackBridge, session: cdk.ISynthesisSession) {
+    this.deferred.add(session.outdir);
+    b.report.warnings.push('context lookups pending: Terraform output deferred (reported in manifest.json missing)');
+    this.stackDone(b, session);
+  }
+
+  public stackDone(b: StackBridge, session: cdk.ISynthesisSession) {
+    const all = [...bridges.values()].filter(x => x.synthesizer === this && cdk.Stage.of(x.cdkStack) === cdk.Stage.of(b.cdkStack));
+    const done = this.pending.get(session.outdir) ?? new Set();
+    done.add(b);
+    this.pending.set(session.outdir, done);
+    if (all.every(x => done.has(x)) && !this.deferred.has(session.outdir)) {
+      const restore = maskForeignValidations(all.map(x => x.cdkStack));
+      try {
+        HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
+      } finally { restore(); }
+      // out of the aws-cdk tree again: tree.json (written after the stacks) shows only the user's constructs
+      for (const x of all) { x.detach(); }
+    }
+  }
+}
+
+/**
+ * Workaround for cdktn core: a hosted stack's validation pass (`runAllValidations`) calls `node.validate()` on every
+ * construct of the host subtree, so aws-cdk validations run a second time. Some are not idempotent (integ-tests'
+ * IntegTestCase calls attachCustomSynthesis: "Cannot redefine property"). aws-cdk already validated its constructs
+ * in this synth, so during HostedSynthesis only cdktn constructs (stacks, elements and their subtrees) validate.
+ */
+function maskForeignValidations(stacks: cdk.Stack[]): () => void {
+  const masked = new Set<IConstruct>();
+  const visit = (c: IConstruct, cdktn: boolean) => {
+    const own = cdktn || TerraformStack.isStack(c) || TerraformElement.isTerraformElement(c);
+    if (!own && !masked.has(c)) {
+      Object.defineProperty(c.node, 'validate', { value: () => [], configurable: true, writable: true });
+      masked.add(c);
+    }
+    for (const child of c.node.children) { visit(child, own); }
+  };
+  for (const s of stacks) { visit(s, false); }
+  return () => { for (const c of masked) { delete (c.node as any).validate; } };
+}
+
+/**
+ * The hosted TerraformStack's construct id, which also names <outdir>/terraform/stacks/<id>: the artifact id, or
+ * `<artifactId>-terraform` when the user's Stack already has a child of that name (created on first need, so the
+ * user's children exist by then; an id the user adds after an early terraformStackFor still collides).
+ */
+function hostedStackId(stack: cdk.Stack): string {
+  let id = stack.artifactId;
+  for (let n = 1; stack.node.tryFindChild(id); n++) { id = `${stack.artifactId}-terraform${n > 1 ? n : ''}`; }
+  return id;
+}
+
+class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
+  private readonly assetManifest = new cdk.AssetManifestBuilder();
+  constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
+    super();
+    this.bind(stack);
+    const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
+    const region = parent.options.region ?? concreteRegion;
+    if (!region) { throw new Error(`[cdktn-bridge] ${stack.node.path} is env-agnostic: pass a provider region`); }
+    const createTf = () => {
+      const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
+      new LocalBackend(tf, { path: 'terraform.tfstate' });
+      new AwsccProvider(tf, 'awscc', region, awsccProviderVersion);
+      new CfncompatProvider(tf, 'cfncompat', { region });
+      tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0-dev');
+      return tf;
+    };
+    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
+    if (concreteRegion && concreteRegion !== region) {
+      b.report.warnings.push(`stack env region ${concreteRegion} != provider region ${region}: literal ARNs built by aws-cdk keep ${concreteRegion}`);
+    }
+    Tokenization.registerForeignTokenResolver(foreignResolver);
+  }
+  /**
+   * file assets, as CliCredentialsStackSynthesizer does: recorded in <artifactId>.assets.json (no publishing role,
+   * no bootstrap-version check), published by the asset pipeline before apply. Env-agnostic placeholders in the
+   * returned location become Fn::Sub, which the backend renders with cfncompat's sub and pseudo parameters.
+   */
+  public addFileAsset(asset: cdk.FileAssetSource): cdk.FileAssetLocation {
+    if (asset.executable) { throw new Error(`[cdktn-bridge] executable file assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`); }
+    const bucketName = assetsBucketFor(this.boundStack, this.parent.options);
+    const dest = this.assetManifest.defaultAddFileAsset(this.boundStack, asset, { bucketName }, { displayName: asset.displayName });
+    bridges.get(this.boundStack)!.report.assets.push({ sourceHash: asset.sourceHash, packaging: asset.packaging ?? 'zip', displayName: asset.displayName, bucketName: dest.bucketName, objectKey: dest.objectKey });
+    return this.cloudFormationLocationFromFileAsset(dest);
+  }
+  public addDockerImageAsset(asset: cdk.DockerImageAssetSource): cdk.DockerImageAssetLocation {
+    throw new Error(`[cdktn-bridge] docker image assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`);
+  }
+
+  public synthesize(session: cdk.ISynthesisSession): void {
+    const b = bridges.get(this.boundStack)!;
+    const strict = this.parent.options.strictMissingContext ?? process.env.CDKTN_BRIDGE_STRICT_CONTEXT === '1';
+    const missing = cdk.SynthesisBackendSupportBeta1.missingContext(this.boundStack);
+    if (missing.length && !strict) {
+      // like the CloudFormation synthesizer: report to manifest.json `missing` so the CDK CLI runs the lookups and
+      // re-runs the app. The values are dummies in this pass, so no cdk.tf.json (a dummy-valued file must not look real).
+      for (const m of missing) { session.assembly.addMissing(m); }
+      this.parent.deferStack(b, session);
+      return;
+    }
+    const t0 = performance.now();
+    b.materialize();
+    b.report.ms.materialize = performance.now() - t0;
+    // registered as an orphan cdk:asset-manifest artifact: no CloudFormation stack artifact depends on it
+    if (this.assetManifest.hasAssets) { b.report.assetManifest = this.assetManifest.emitManifest(this.boundStack, session); }
+    const t1 = performance.now();
+    this.parent.stackDone(b, session);
+    b.report.ms.hostedSynth = performance.now() - t1;
+  }
+}

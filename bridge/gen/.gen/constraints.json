@@ -1,0 +1,10 @@
+{
+  "cdktf": "0.0.0",
+  "providers": {
+    "cfncompat": "~> 0.1"
+  },
+  "cli": {
+    "name": "terraform",
+    "version": "1.17.0"
+  }
+}
