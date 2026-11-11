@@ -3,7 +3,7 @@
  * Each case builds a small app twice: with the bridge (Terraform JSON) and with the stock CloudFormation backend
  * (the reference: which values cross the boundary, and the stock tree.json). It prints OK/ERROR plus static checks:
  * the Terraform addresses, the references that replace nested Parameters/Outputs, and whether tree.json has exactly
- * the stock paths. `validate-nested.sh` runs terraform/tofu validate on every <outdir>/<case>/terraform output.
+ * the stock paths and construct types. `validate-nested.sh` runs terraform/tofu validate on every <outdir>/<case>/terraform output.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -13,6 +13,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3assets from 'aws-cdk-lib/aws-s3-assets';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { Fn, Aws, CfnCondition, CfnParameter, CfnOutput, CustomResource, NestedStack, RemovalPolicy } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 const [srcDir, outRoot] = process.argv.slice(2);
@@ -22,11 +23,11 @@ fs.mkdirSync(outRoot, { recursive: true });
 const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
 const PIN = '@cdktn/bridge:parameterValues';
 
-/** the paths of a tree.json, without the DefaultStackSynthesizer's bootstrap-version constructs (absent under every bridge stack) */
-const BOOTSTRAP = /\/(BootstrapVersion|CheckBootstrapVersion)$/;
+/** the paths and construct types of a tree.json, without the DefaultStackSynthesizer's bootstrap-version constructs (absent under every bridge stack) */
+const BOOTSTRAP = /\/(BootstrapVersion|CheckBootstrapVersion) /;
 function treePaths(file: string): string[] {
   const out: string[] = [];
-  const walk = (n: any, p: string) => { for (const [k, v] of Object.entries<any>(n.children ?? {})) { out.push(`${p}/${k}`); walk(v, `${p}/${k}`); } };
+  const walk = (n: any, p: string) => { for (const [k, v] of Object.entries<any>(n.children ?? {})) { out.push(`${p}/${k} ${v.constructInfo?.fqn ?? '-'}`); walk(v, `${p}/${k}`); } };
   walk(JSON.parse(fs.readFileSync(file, 'utf8')).tree, '');
   return out.filter(p => !BOOTSTRAP.test(p)).sort();
 }
@@ -250,5 +251,109 @@ run('loud-param-no-value', app => {
   const n = new Child(p, 'Child');
   const x = new CfnParameter(n, 'Unset', { type: 'String' });
   new sqs.CfnQueue(n, 'Q', { queueName: x.valueAsString });
+  return p;
+}, () => 'unexpected');
+
+// ---- verifier round: fixes to the first flattening (each case differs before the fix)
+
+// 10. AWS-specific list types (List<AWS::EC2::Subnet::Id> ...) are lists like CommaDelimitedList: passed text and a Default split,
+// Fn::Select and Fn::Join take the list (before: the raw text "subnet-1,subnet-2", which cfncompat select rejects)
+run('aws-list-param', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const n = new Child(p, 'Child', { parameters: { Subnets: 'subnet-1,subnet-2' } });
+  const sub = new CfnParameter(n, 'Subnets', { type: 'List<AWS::EC2::Subnet::Id>' });
+  const sgs = new CfnParameter(n, 'Groups', { type: 'List<AWS::EC2::SecurityGroup::Id>', default: 'sg-1,sg-2' });
+  new sqs.CfnQueue(n, 'Q', { queueName: Fn.join('-', [Fn.select(1, sub.valueAsList), Fn.select(0, sgs.valueAsList)]) });
+  new sns.CfnTopic(n, 'T', { displayName: Fn.join('+', sub.valueAsList) });
+  return p;
+}, tf => ({ queueName: Object.values<any>(res(tf, 'awscc_sqs_queue'))[0].queue_name, topic: Object.values<any>(res(tf, 'awscc_sns_topic'))[0].display_name }));
+// top level: the variable is list(string) (before: string) and Ref is the list; a nested parameter fed by it gets the list
+run('aws-list-param-top', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const sub = new CfnParameter(p, 'Subnets', { type: 'List<AWS::EC2::Subnet::Id>', default: 'subnet-1,subnet-2' });
+  new sqs.CfnQueue(p, 'Q', { queueName: Fn.select(1, sub.valueAsList) });
+  const n = new Child(p, 'Child', { parameters: { Subnets: Fn.join(',', sub.valueAsList) } });
+  const ns = new CfnParameter(n, 'Subnets', { type: 'List<AWS::EC2::Subnet::Id>' });
+  new sns.CfnTopic(n, 'T', { displayName: Fn.select(0, ns.valueAsList) });
+  return p;
+}, (tf, s) => ({ variable: tf.variable, queueName: res(tf, 'awscc_sqs_queue').Q.queue_name, topic: Object.values<any>(res(tf, 'awscc_sns_topic'))[0].display_name, losses: bridge.reportFor(s).losses }));
+// a pin for a list-typed parameter: CFN text "a,b" or a JSON list is the list (before: the text stayed a string)
+run('aws-list-param-pinned', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const sub = new CfnParameter(p, 'Subnets', { type: 'List<AWS::EC2::Subnet::Id>' });
+  const names = new CfnParameter(p, 'Names', { type: 'CommaDelimitedList' });
+  const n = new Child(p, 'Child', { parameters: { Subnets: Fn.join(',', sub.valueAsList) } });
+  const ns = new CfnParameter(n, 'Subnets', { type: 'List<AWS::EC2::Subnet::Id>' });
+  const two = new CfnCondition(n, 'HasTwo', { expression: Fn.conditionEquals(Fn.select(1, ns.valueAsList), 'subnet-2') });
+  const q = new sqs.CfnQueue(n, 'OnlyWithTwo'); q.cfnOptions.condition = two;
+  new sqs.CfnQueue(p, 'Q', { queueName: Fn.join('-', [Fn.select(1, sub.valueAsList), Fn.select(1, names.valueAsList)]) });
+  return p;
+}, tf => ({ variables: Object.keys(tf.variable ?? {}), queues: Object.keys(res(tf, 'awscc_sqs_queue')), queueName: res(tf, 'awscc_sqs_queue').Q.queue_name }),
+{ context: { [PIN]: { Subnets: 'subnet-1,subnet-2', Names: ['a', 'b'] } } });
+
+// 11. a nested output whose Condition is deploy-time: dropped with a loss when nothing reads it (before: synth error);
+// read by the parent it stays a loud error
+const condOutput = (read: boolean) => (app: cdk.App) => {
+  const p = new cdk.Stack(app, 'Parent');
+  const stage = new CfnParameter(p, 'Stage', { default: 'dev' });
+  const n = new Child(p, 'Child', { parameters: { S: stage.valueAsString } });
+  const s = new CfnParameter(n, 'S');
+  const isDev = new CfnCondition(n, 'IsDev', { expression: Fn.conditionEquals(s.valueAsString, 'dev') });
+  const q = new sqs.CfnQueue(n, 'Q');
+  const o = new CfnOutput(n, 'QArn', { value: q.attrArn, condition: isDev });
+  if (read) { new sns.CfnTopic(p, 'Reader', { displayName: n.nestedStackResource!.getAtt(`Outputs.${n.resolve(o.logicalId)}`).toString() }); }
+  return p;
+};
+run('cond-output-unread', condOutput(false), (tf, s) => ({
+  addresses: addresses(tf), outputs: tf.output ?? null,
+  childLosses: bridge.reportFor(s.node.findAll().find((c: any) => NestedStack.isNestedStack(c))).losses,
+}));
+run('cond-output-read', condOutput(true), () => 'unexpected');
+
+// 12. policies of the nested stack: UpdateReplacePolicy is not inherited (CloudFormation applies it to the stack resource
+// only), DeletionPolicy Retain is; Snapshot is inherited only by types that support it (before: every child got both)
+run('policies', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const a = new Child(p, 'Replace');
+  (a.nestedStackResource as cdk.CfnResource).cfnOptions.updateReplacePolicy = cdk.CfnDeletionPolicy.RETAIN;
+  new sqs.CfnQueue(a, 'Q');
+  const b = new Child(p, 'Snap');
+  (b.nestedStackResource as cdk.CfnResource).cfnOptions.deletionPolicy = cdk.CfnDeletionPolicy.SNAPSHOT;
+  // the stock validator rejects Snapshot on AWS::CloudFormation::Stack (F3016); acknowledged to keep the probe output to one line
+  cdk.Validations.of(b.nestedStackResource!).acknowledge({ id: 'CloudFormation-Validate::F3016', reason: 'probe of the flattened inheritance' });
+  new sqs.CfnQueue(b, 'Q');
+  new ec2.CfnVolume(b, 'Vol', { availabilityZone: 'us-east-1a', size: 1 });
+  return p;
+}, (tf, s) => ({
+  addresses: addresses(tf), lifecycle: addresses(tf).filter(a => JSON.stringify(res(tf, a.split('.')[0])[a.split('.')[1]]).includes('lifecycle')),
+  rootLosses: bridge.reportFor(s).losses.filter((l: string) => /Policy/.test(l)),
+  childLosses: Object.fromEntries(s.node.findAll().filter((c: any) => NestedStack.isNestedStack(c)).map((c: any) => [c.node.id, bridge.reportFor(c).losses])),
+}));
+
+// 13. DependsOn on a nested stack without resources, and on one a false Condition removes: no `depends_on: []` (before: emitted)
+run('depends-on-empty', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const stage = new CfnParameter(p, 'Stage', { default: 'dev' });
+  const prod = new CfnCondition(p, 'IsProd', { expression: Fn.conditionEquals(stage.valueAsString, 'prod') });
+  const empty = new Child(p, 'Empty');
+  const gated = new Child(p, 'Gated'); new sqs.CfnQueue(gated, 'Q');
+  gated.nestedStackResource!.cfnOptions.condition = prod;
+  const after = new s3.CfnBucket(p, 'After');
+  after.node.addDependency(empty, gated);
+  // the stock validator flags the DependsOn on a conditional resource (E3005, W2502); the bridge drops it with a warning
+  cdk.Validations.of(after).acknowledge({ id: 'CloudFormation-Validate::E3005', reason: 'probe' }, { id: 'CloudFormation-Validate::W2502', reason: 'probe' });
+  return p;
+}, tf => ({ addresses: addresses(tf), after: res(tf, 'awscc_s3_bucket').After }), { context: { [PIN]: { Stage: 'dev' } } });
+
+// 14. names: a clash is possible in contrived code (a top-level IAM::Policy whose logical id is the nested prefix, so its
+// decomposed `<lid>_Roles` equals the nested RolePolicy `Roles`): the duplicate-address check fails the synth loudly
+run('decompose-clash', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const n = new Child(p, 'Child');
+  const doc = { Statement: [{ Effect: 'Allow', Action: 's3:*', Resource: '*' }] };
+  const role = new iam.CfnRole(p, 'R', { assumeRolePolicyDocument: { Statement: [{ Effect: 'Allow', Action: 'sts:AssumeRole', Principal: { Service: 'lambda.amazonaws.com' } }] } });
+  const pol = new iam.CfnPolicy(p, 'Pol', { policyName: 'x', roles: [role.ref], policyDocument: doc });
+  pol.overrideLogicalId(cdk.Names.uniqueId(n));
+  new iam.CfnRolePolicy(n, 'RP', { roleName: role.ref, policyName: 'y', policyDocument: doc }).overrideLogicalId('Roles');
   return p;
 }, () => 'unexpected');

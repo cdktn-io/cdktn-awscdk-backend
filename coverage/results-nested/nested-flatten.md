@@ -23,3 +23,10 @@ nested-stack, nested-stacks-assets, nested-stacks-multi, nested-stacks-multi-ref
 aws-codepipeline-actions codepipeline-with-nested-stack; aws-dynamodb global; aws-eks custom-addons, eks-cluster-tags,
 eks-grant-access-with-type, eks-hybrid-nodes, eks-standard-access-entry, eks-subnet-updates; aws-s3-deployment
 bucket-deployment-cross-stack-ssm-source; cloudformation-include nested-stacks.
+
+## Verifier round (list-typed parameters, unread conditional outputs, policies, `depends_on: []`)
+
+Same harness, fork build and environment, after the verifier-round fixes. `compare-runs.js all-after.json
+all-verifyround.json` (`compare-verifier.json`): **775 / 1,493**, 0 fixed, **0 regressed**, 15 changed first-error
+keys, all of them token numbers inside the same message (12 eks token-in-map-key, iam condition-with-ref and
+permissions-boundary, ssm import-parameter). No app changes outcome.

@@ -71,7 +71,14 @@ const PSEUDO_ATTR: Record<string, string> = {
   'AWS::StackName': 'stackName', 'AWS::StackId': 'stackId', 'AWS::NotificationARNs': 'notificationArns',
 };
 const SSM_PARAM = /^AWS::SSM::Parameter::Value<(.+)>$/;
+/** a list-typed parameter (CommaDelimitedList, List<Number>, List<AWS::EC2::Subnet::Id>, ...): Ref gives a list; SSM types are handled before */
+const isListParam = (type: any) => type === 'CommaDelimitedList' || (typeof type === 'string' && /^List<.+>$/.test(type));
+/** a list parameter's value as CloudFormation delivers it: the text "a,b" split; a list (pin) kept */
+const asParamList = (type: any, v: any) => (isListParam(type) && typeof v === 'string' ? v.split(',') : v);
 const CFN_STACK = 'AWS::CloudFormation::Stack';
+/** the types DeletionPolicy Snapshot applies to (CloudFormation "DeletionPolicy attribute") */
+const SNAPSHOT_TYPES = new Set(['AWS::DocDB::DBCluster', 'AWS::EC2::Volume', 'AWS::ElastiCache::CacheCluster', 'AWS::ElastiCache::ReplicationGroup',
+  'AWS::Neptune::DBCluster', 'AWS::RDS::DBCluster', 'AWS::RDS::DBInstance', 'AWS::Redshift::Cluster']);
 /** pseudo parameters whose value differs in a nested stack */
 const STACK_OWN_PSEUDO = new Set(['AWS::StackName', 'AWS::StackId', 'AWS::NotificationARNs']);
 const TF_MARKER = /\$\{TfToken\[[^\]]+\]\}/;
@@ -118,6 +125,8 @@ export class StackBridge {
   private skipped = false;
   private readonly paramMemo = new Map<string, Const | 'evaluating'>();
   private readonly outputMemo = new Set<string>();
+  /** nested outputs whose Condition is deploy-time: fine unread, a synth error when read (nestedOutputDef) */
+  private readonly deployCondOutputs = new Set<string>();
 
   constructor(
     public readonly synthesizer: CdktnStackSynthesizer,
@@ -128,7 +137,7 @@ export class StackBridge {
   ) {
     bridges.set(cdkStack, this);
     this.parentBridge = parentBridge;
-    // Names.uniqueId is [A-Za-z0-9] and unique per construct path, so `<uid>_<name>` cannot equal a name of another stack
+    // Names.uniqueId is unique per construct path; contrived logical ids can still clash (assertUniqueAddresses fails loudly)
     this.prefix = parentBridge ? `${cdk.Names.uniqueId(cdkStack)}_` : '';
     parentBridge?.children.push(this);
   }
@@ -273,6 +282,17 @@ export class StackBridge {
     }
     for (const it of this.items) {
       if ((it.section !== 'Resources' && it.section !== 'Outputs') || it.def.Type === 'AWS::CDK::Metadata') { continue; }
+      // a nested output is never emitted: a deploy-time Condition on it only matters to a reader (nestedOutputDef)
+      if (p && it.section === 'Outputs' && it.def.Condition !== undefined) {
+        const c = this.condition(it.def.Condition);
+        if (c.c && !c.v) { this.absent.set(it.lid, it.def.Condition); continue; }
+        if (!c.c) {
+          this.deployCondOutputs.add(it.lid);
+          this.report.losses.push(`Output ${it.lid} dropped: Condition ${it.def.Condition} depends on deploy-time values and nothing reads it (a flattened nested stack emits no outputs)`);
+        }
+        it.def = this.fold(it.def);
+        continue;
+      }
       if (it.def.Condition !== undefined && !this.present(it.section === 'Resources' ? 'resource' : 'output', it.el.node.path, it.lid, it.def.Condition)) {
         this.absent.set(it.lid, it.def.Condition);
         continue;
@@ -301,6 +321,7 @@ export class StackBridge {
       // a resource that a false Condition removed has nothing to wait for
       for (const d of deps.filter(x => this.absent.has(x))) { this.report.warnings.push(`${where}: DependsOn ${d} dropped (Condition ${this.absent.get(d)} is false at synth)`); }
       const targets = deps.filter(d => !this.absent.has(d)).flatMap(d => this.addressesOf(d, where));
+      if (!targets.length) { continue; } // e.g. only removed or empty nested stacks: no `depends_on: []`
       for (const r of typeof made === 'function' ? made() : made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
     }
   }
@@ -309,7 +330,8 @@ export class StackBridge {
 
   /**
    * A NestedStack's AWS::CloudFormation::Stack: not emitted. Its Parameters are read by the child (nestedParamValue),
-   * its DependsOn applies to every resource of the child, its DeletionPolicy/UpdateReplacePolicy are inherited by them.
+   * its DependsOn applies to every resource of the child, its DeletionPolicy is inherited by them (UpdateReplacePolicy
+   * governs only the stack resource, which does not exist: a loss).
    */
   private nestedStackResource(el: cdk.CfnElement, lid: string, def: any) {
     const child = this.nestedByLid.get(lid)!;
@@ -323,6 +345,9 @@ export class StackBridge {
       throw new Error(`[cdktn-bridge] ${where}: nested stack property ${k} is not supported`);
     }
     for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+    if (def.UpdateReplacePolicy !== undefined && def.UpdateReplacePolicy !== 'Delete') {
+      this.report.losses.push(`${lid} UpdateReplacePolicy=${def.UpdateReplacePolicy} of the flattened nested stack dropped (it governs the stack resource, not its resources)`);
+    }
     if (def.DependsOn?.length) { this.pendingDeps.push({ made: () => child.allResources(), deps: def.DependsOn, where }); }
     this.report.mapping[lid] = { type: def.Type, tf: [], path: el.node.path };
     (this.report.nestedStacks ??= {})[lid] = { path: child.cdkStack.node.path, prefix: child.prefix, stackName: child.stackNameLiteral };
@@ -335,7 +360,7 @@ export class StackBridge {
     return [...own, ...this.children.flatMap(c => c.allResources())];
   }
 
-  /** DeletionPolicy/UpdateReplacePolicy other than Delete on the CfnStack of this stack or of an ancestor */
+  /** a policy other than Delete on the CfnStack of this stack or of an ancestor (the nearest wins) */
   private inheritedPolicy(p: string): string | undefined {
     if (!this.parentBridge) { return undefined; }
     const v = this.nestedDef?.def[p];
@@ -370,10 +395,7 @@ export class StackBridge {
   }
 
   /** a nested parameter's Default as CloudFormation delivers it (a list type splits the text) */
-  private paramDefault(def: any): any {
-    const list = def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>';
-    return list && typeof def.Default === 'string' ? def.Default.split(',') : def.Default;
-  }
+  private paramDefault(def: any): any { return asParamList(def.Type, def.Default); }
 
   /** the value of a parameter of this stack as a cdktn value */
   private paramValue(lid: string): any {
@@ -387,7 +409,7 @@ export class StackBridge {
     const v = p.val(p.fold(this.passedValue(lid)));
     const def = this.paramDef(lid);
     // CloudFormation passes text: a list-typed parameter splits it
-    return (def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>') && typeof v === 'string' ? Fn.split(',', v) : v;
+    return isListParam(def.Type) && typeof v === 'string' ? Fn.split(',', v) : v;
   }
 
   /** a parameter known at synth: a pin (top-level stack), or a nested parameter whose parent value is known (or its Default) */
@@ -405,7 +427,7 @@ export class StackBridge {
     } else {
       const p = this.parentBridge;
       c = p.constOf(p.fold(passed));
-      if (c.c && (def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>') && typeof c.v === 'string') { c = { c: true, v: c.v.split(',') }; }
+      if (c.c) { c = { c: true, v: asParamList(def.Type, c.v) }; }
     }
     this.paramMemo.set(lid, c);
     return c;
@@ -415,6 +437,7 @@ export class StackBridge {
     const it = this.items.find(i => i.section === 'Outputs' && i.lid === name);
     if (!it) { throw new Error(`[cdktn-bridge] ${where}: nested stack ${this.cdkStack.node.path} has no output ${name}`); }
     if (this.absent.has(name)) { throw new Error(`[cdktn-bridge] ${where}: output ${name} of ${this.cdkStack.node.path} is removed by Condition ${this.absent.get(name)} (CloudFormation rejects the reference too)`); }
+    if (this.deployCondOutputs.has(name)) { this.present('output', `${this.cdkStack.node.path} read by ${where}`, name, it.def.Condition); } // throws: deploy-time
     for (const k of Object.keys(it.def)) {
       if (k === 'Export') { throw new Error(`[cdktn-bridge] Output ${name}.${k} is not supported (C7)`); }
       if (k !== 'Value' && k !== 'Description' && k !== 'Condition') { throw new Error(`[cdktn-bridge] Output ${name}: unknown key ${k}`); }
@@ -435,7 +458,7 @@ export class StackBridge {
 
   private nestedOutputConst(name: string): Const {
     const it = this.items.find(i => i.section === 'Outputs' && i.lid === name);
-    if (!it || this.absent.has(name) || this.outputMemo.has(name)) { return NO; }
+    if (!it || this.absent.has(name) || this.deployCondOutputs.has(name) || this.outputMemo.has(name)) { return NO; }
     this.outputMemo.add(name);
     try { return this.constOf(this.fold(it.def.Value)); } finally { this.outputMemo.delete(name); }
   }
@@ -524,7 +547,9 @@ export class StackBridge {
         ? this.nestedByLid.get(n.lid)!.nestedOutputConst(n.attr.slice('Outputs.'.length)) : NO;
       case 'concat': { const p = all(n.parts); return p ? { c: true, v: p.join('') } : NO; }
       case 'join': {
-        const d = this.constOf(n.delim); const xs = Array.isArray(n.values) ? all(n.values) : undefined;
+        // a list token known at synth (a pinned list parameter) joins like a literal list
+        const whole = Array.isArray(n.values) ? undefined : this.constOf(n.values);
+        const d = this.constOf(n.delim); const xs = Array.isArray(n.values) ? all(n.values) : whole?.c && Array.isArray(whole.v) ? whole.v : undefined;
         return d.c && xs ? { c: true, v: xs.filter(x => x !== undefined).join(d.v) } : NO;
       }
       case 'fn': {
@@ -626,9 +651,11 @@ export class StackBridge {
     const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
     if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
       // the escape hatch for conditions on parameters: the value is a synth-time constant everywhere (no variable)
-      this.pinned.set(lid, pins[lid]);
-      this.params.set(lid, pins[lid]);
-      this.report.parameters[lid] = `fixed at synth by context ${PARAMETER_VALUES_CONTEXT}: ${JSON.stringify(pins[lid])}`;
+      // a list-typed parameter pinned as CFN text "a,b" is the list, as CloudFormation delivers it
+      const pin = m ? pins[lid] : asParamList(def.Type, pins[lid]);
+      this.pinned.set(lid, pin);
+      this.params.set(lid, pin);
+      this.report.parameters[lid] = `fixed at synth by context ${PARAMETER_VALUES_CONTEXT}: ${JSON.stringify(pin)}`;
       return;
     }
     if (m) {
@@ -640,10 +667,10 @@ export class StackBridge {
       this.report.parameters[lid] = `data.cfncompat_ssm_parameter_value.${tfName(lid)} (${def.Type}, name ${def.Default})`;
       return;
     }
-    const type = def.Type === 'Number' ? 'number' : def.Type === 'CommaDelimitedList' || def.Type === 'List<Number>' ? 'list(string)' : 'string';
-    if (def.Type !== 'String' && type === 'string') { this.report.losses.push(`Parameter ${lid} type ${def.Type} rendered as string without AWS-specific validation`); }
+    const type = def.Type === 'Number' ? 'number' : isListParam(def.Type) ? 'list(string)' : 'string';
+    if (!['String', 'Number', 'CommaDelimitedList', 'List<Number>'].includes(def.Type)) { this.report.losses.push(`Parameter ${lid} type ${def.Type} rendered as ${type} without AWS-specific validation`); }
     // a list parameter's Default is CFN text "a,b"; the list(string) variable needs the list
-    const dflt = type === 'list(string)' && typeof def.Default === 'string' ? def.Default.split(',') : def.Default;
+    const dflt = asParamList(def.Type, def.Default);
     const v = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'Tf', { type, default: dflt, description: def.Description, sensitive: def.NoEcho === true || def.NoEcho === 'true' }));
     v.overrideLogicalId(tfName(lid));
     this.params.set(lid, type === 'number' ? v.numberValue : type === 'list(string)' ? v.listValue : v.stringValue);
@@ -672,11 +699,19 @@ export class StackBridge {
     }
     // DependsOn is resolved after every resource is materialized: a decomposed target has no handle before
     if (def.DependsOn?.length) { this.pendingDeps.push({ made, deps: def.DependsOn, where }); }
+    // a DeletionPolicy on the CfnStack of a flattened nested stack governs all of its resources on delete, as in
+    // CloudFormation (Snapshot only where the type supports it); its UpdateReplacePolicy governs only the stack resource
+    const ownPolicy = (p: string) => (def[p] === 'Delete' ? undefined : def[p]);
+    let inherited = ownPolicy('DeletionPolicy') === undefined ? this.inheritedPolicy('DeletionPolicy') : undefined;
+    if (inherited === 'Snapshot' && !SNAPSHOT_TYPES.has(def.Type)) {
+      this.report.losses.push(`${lid} DeletionPolicy=Snapshot of the flattened nested stack not applied: ${def.Type} does not support Snapshot`);
+      inherited = undefined;
+    }
+    const policies: Record<string, any> = { DeletionPolicy: ownPolicy('DeletionPolicy') ?? inherited, UpdateReplacePolicy: ownPolicy('UpdateReplacePolicy') };
     for (const r of made) {
       for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
-        // a Retain/Snapshot on the CfnStack of a flattened nested stack keeps all of its resources, as CloudFormation does
-        const v = def[p] === undefined || def[p] === 'Delete' ? this.inheritedPolicy(p) ?? def[p] : def[p];
-        if (v === undefined || v === 'Delete') { continue; }
+        const v = policies[p];
+        if (v === undefined) { continue; }
         if (this.opts.retainPolicy === 'prevent_destroy') {
           r.addOverride('lifecycle.prevent_destroy', true);
           this.report.losses.push(`${lid} ${p}=${v} approximated as lifecycle.prevent_destroy`);
@@ -1193,8 +1228,8 @@ function shortHash(s: string): string {
 const isLiteralList = (v: any) => Array.isArray(v) && v.every(x => typeof x === 'string');
 
 /**
- * A flattened group writes several stacks into one module: every address must be unique. The prefixes make a clash
- * impossible by construction; this check turns a broken assumption into an error instead of a silently merged key.
+ * A flattened group writes several stacks into one module: every address must be unique. The prefixes keep ordinary
+ * names apart, not all (a top-level decomposed `<lid>_Roles` can equal a nested `Roles`): a clash is an error, not a merged key.
  */
 function assertUniqueAddresses(tf: TerraformStack) {
   const seen = new Map<string, string>();
