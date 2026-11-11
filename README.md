@@ -1,0 +1,148 @@
+# awscdk-bridge-poc
+
+A proof of concept: unmodified `aws-cdk-lib` constructs (L1 and L2) are synthesized to Terraform/OpenTofu JSON instead of
+a CloudFormation template. The bridge runs through [cdktn](https://github.com/open-constructs/cdk-terrain), the
+`hashicorp/awscc` provider and the [`cdktn-io/cfncompat`](https://github.com/cdktn-io/terraform-provider-cfncompat) provider.
+
+**This is a PoC, not a product.** There is no support, no stability promise and no release. Nothing here is published to
+a package registry. The bridge **cannot run on stock aws-cdk-lib**: it needs an aws-cdk fork with a synthesis-backend
+seam that is **not published** (see Prerequisites).
+
+## Architecture in brief
+
+- **Seam (aws-cdk fork).** `new cdk.App({ synthesisBackendBeta1: backend })` hands synthesis to a backend. The backend
+  nominates the stack synthesizer, receives each construct's CloudFormation template fragment, and resolves references,
+  intrinsics, conditions and pseudo parameters into its own values.
+- **Bridge (`bridge/src`).** `CdktnSynthesisBackend` hosts one cdktn `TerraformStack` per aws-cdk `Stack` and, at synth:
+  - turns each CloudFormation resource into a typed awscc class (`Cc*`, from the `@cdktn/awscc` generator), filled by
+    `hydrateFromCfn`, which refuses unknown properties. The CloudFormation logical id stays the Terraform name.
+  - decomposes types awscc models differently (e.g. `AWS::IAM::Policy` → one `awscc_iam_role_policy` with `for_each`
+    over the roles) and maps `Custom::*` resources to `cfncompat_custom_resource`.
+  - maps intrinsics to Terraform expressions and cfncompat provider functions (`sub`, `base64`, `cidr`, `condition_*`,
+    `find_in_map`, ...), pseudo parameters and AZs to cfncompat data sources, an SSM-typed `CfnParameter` to
+    `cfncompat_ssm_parameter_value` and other parameters to variables. Conditions and Mappings fold at synth when their
+    inputs are known and become locals otherwise.
+  - leaves file assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
+- **Interop and loudness.** `toCdk`, foreign-token resolution, `terraformStackFor`, `resourceFor` and `reportFor`
+  (mappings, losses, warnings). Anything without a faithful mapping fails the synth with the construct path.
+
+Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.json` when the stack has file assets.
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `carrier`, `interop`, `assets`, `bridge-data`, `index` |
+| `bridge/apps/` | six showcase apps (below) |
+| `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
+| `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect and Conditions/Mappings probes |
+| `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
+| `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
+| `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
+| `coverage/` | harness that runs the upstream aws-cdk integ apps through the bridge, plus result summaries (`results*/`) |
+
+## Prerequisites
+
+All of these must be built locally. Three code dependencies are unpublished branches.
+
+| Dependency | State | Where it goes |
+|---|---|---|
+| aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | **not published.** The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
+| cdktn core (cdk-terrain), branch `poc/awscdk-bridge` | not published; tested at version string `0.26.0-awscdkbridge.1` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.1.tgz` |
+| `@cdktn/awscc` generator (cdktn-awscc), branch `feat/from-cfn` | not published; tested at commit `3216710` | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
+| cfncompat provider 0.4.0 | unreleased (cfncompat PR #23); the bridge pins `0.4.0-dev` | plugin dir `plugins/` |
+| awscc provider 1.109.0 | released | plugin dir `plugins/` |
+| Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev) | |
+
+Setup, from the repository root:
+
+1. **aws-cdk fork.** Build `aws-cdk-lib` (and `@aws-cdk/integ-tests-alpha` for the coverage harness) as described in
+   aws-cdk's `CONTRIBUTING.md`, e.g. `npx lerna run build --scope=aws-cdk-lib --include-dependencies`.
+2. **cdktn.** In cdk-terrain on `poc/awscdk-bridge`, run `pnpm install`, then `pnpm build` and `pnpm package:js` in
+   `packages/cdktn`. Copy `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz` to
+   `local-packages/cdktn-0.26.0-awscdkbridge.1.tgz`. The name without `@` matters: macOS `tar` cannot open the original
+   name. The version string only shows up in the `//` metadata of `cdk.tf.json`.
+3. **awscc classes and bridge data.** In cdktn-awscc on `feat/from-cfn`, run
+   `ln -s <cdktn-awscc>/generated bridge/awscc-generated` (or copy it). Then run `pnpm install`, `pnpm schema:fetch`
+   (awscc 1.109.0 schema) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
+4. **Providers.** Create `plugins/` in the `-plugin-dir` layout for both `registry.terraform.io` and
+   `registry.opentofu.org`:
+   - awscc 1.109.0 via `terraform providers mirror` and `tofu providers mirror`;
+   - cfncompat built from the PR #23 branch with `go build -ldflags "-X main.version=0.4.0-dev"`, installed as
+     `plugins/<host>/cdktn-io/cfncompat/0.4.0-dev/<os_arch>/terraform-provider-cfncompat_v0.4.0-dev`.
+
+   The scripts take another location from `PLUGIN_DIR`.
+5. **Node deps.** In `bridge/`, run `npm install` (not `npm ci`: your tarball's integrity differs from the lock file),
+   **then** create the `aws-cdk-lib` symlink. A later `npm install` can remove it.
+
+## Running
+
+All commands run from `bridge/`. The scripts set `NODE_OPTIONS=--preserve-symlinks` so there is one copy each of
+aws-cdk-lib, constructs and cdktn.
+
+- **Showcase synth:** `./run-fromcfn.sh out out3` synthesizes all eight variants. For one app:
+  `NODE_OPTIONS=--preserve-symlinks npx tsx run.ts <a..f> tf <outdir> [agnostic|concrete|flag]` (`cfn` instead of `tf` gives the CloudFormation baseline).
+- **Validate (offline):** `./validate.sh out/b b` (apps A to C) and `./validate3.sh out3/e e` (apps D to F, with assets).
+- **Plan (read-only, needs AWS credentials in the environment, `AWS_REGION` defaults to `us-east-1`):**
+  `./plan.sh out/b b [terraform|tofu]`. App D's imported bucket name comes from `BRIDGE3_IMPORTED_BUCKET`, and app E's
+  zone name from `BRIDGE3_PARENT_ZONE`. Both have placeholders.
+- **Probes:** `./run-probes.sh` runs every probe set and diffs it against `evidence/probes/`.
+  `./eval-conditions.sh src` and `./eval-canon-probes.sh src` evaluate the renderings in `terraform console` and
+  `tofu console`.
+- **Coverage harness:** set `COV_FORK=<aws-cdk fork>` and run `bash ../coverage/run-all.sh` (8 workers, 120 s per app,
+  about 20 minutes). No AWS: credentials are stripped and providers are only validated. Then `classify.js` and
+  `summarize-all.js` write `results/summary.json` and `results/tables.md`. `run-r1.sh` and `run-cond.sh` repeat the
+  sweep into separate dirs and compare against the previous run's `all*.json`, which is not committed.
+
+| App | What it builds | CFN → TF resources |
+|---|---|---|
+| A `a-vpc` | `ec2.Vpc`, 3 subnet groups, 1 NAT; env-agnostic (`Fn::GetAZs`) and concrete (3 AZs, context pre-filled) | 27 → 29, 38 → 40 |
+| B `b-grant` | Vpc, `s3.Bucket`, `ec2.Instance` (AL2023 AMI via SSM parameter), `bucket.grantRead(instance)` | 27 → 29 |
+| C `c-sfn` | Step Functions: LambdaInvoke, Choice, Parallel(SQS, DynamoDB), Succeed, Fail | 7 → 9 |
+| D `d-notifications` | S3 notifications through `Custom::S3BucketNotifications`; owned and imported bucket; `flag` variant | 12 → 13 |
+| E `e-zone-delegation` | `CrossAccountZoneDelegationRecord`: core `CustomResourceProvider` with a file asset | 8 → 9 |
+| F `f-asset-provider` | `cr.Provider` with a Lambda from `Code.fromAsset`, `CustomResource` attributes as outputs | 6 → 7 |
+
+## Current results
+
+- **Showcase:** all 8 variants synthesize. 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
+  - Read-only plans in us-east-1 gave 29/40/29/9/13/13/9/7 resources to add and 0 errors. The TF counts include
+    `terraform_data` interop demos (A to C) or a bridge-owned custom-resource response bucket (D to F).
+  - Every CloudFormation property has a Terraform counterpart in all 8 (`evidence/showcase/compare-*.json`).
+- **Probes:** every probe set gives its recorded outcome (`evidence/probes/`). Console evaluation on both tools:
+  - 33/33 Conditions/Mappings cases match CloudFormation semantics;
+  - 22/22 bridge-owned escaping cases are exact (`evidence/console-eval/`).
+- **Coverage, upstream aws-cdk integ apps (v2.275.0):** **756 of 1,493** (50.6%) synthesize through the bridge and pass
+  `terraform validate`. 1,443 synthesize with the stock CloudFormation backend; the other 50 need env vars, lookups or
+  fixtures and stay in the denominator. One more app passes after a fix made after that sweep.
+  - Caveats: `validate` is schema-only. No integ app was planned or applied, and no CFN-vs-TF comparison was made for them.
+  - Top blockers among the 687 baseline-OK apps that fail (first error / anywhere): cross-stack `Export`/`Fn::ImportValue`
+    234 / 298; CloudFormation types absent from awscc (27 types, led by CodeBuild Project, CloudFront Distribution,
+    Cognito UserPool) 238 / 279; `UpdatePolicy` 70 / 80; nested stacks 51 / 60; Docker image assets 46 / 48.
+  - Details: `coverage/results-cond/`. Earlier runs: `results/` (665 passes) and `results-r1/` (715).
+
+## Known limits
+
+- Not supported: nested stacks, cross-stack `Export`/`Fn::ImportValue`, `UpdatePolicy`/`CreationPolicy`, Docker image
+  assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+  `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
+- `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
+- Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
+  (Terraform has no dependency edge on the object); the default destination is the CDK bootstrap bucket.
+- Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
+- Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
+  after apply is not shown here.
+- Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
+  cdktn re-runs aws-cdk validations in hosted mode (masked); awscc's unique-list validator rejects distinct unknown
+  values (`evidence/awscc-dup-list-repro/`).
+
+## Machine-specific, needs editing
+
+- All scripts call tools through `mise x node@22`, `terraform@1.17.0` and `opentofu@1.13.2`. Without mise, replace those prefixes.
+- `coverage/run-*.sh` prepend `~/.local/corepack-bin` to `PATH` (yarn/pnpm for lambda-nodejs bundling); adjust or drop.
+- `coverage/run-pilot.sh` regenerates `coverage/lists/` from `$COV_FORK`. A fork at another aws-cdk version changes the lists.
+
+## License
+
+Apache-2.0 (see `LICENSE`), the same license as aws-cdk and cdk-terrain.
