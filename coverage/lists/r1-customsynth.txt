@@ -1,0 +1,4 @@
+aws-iam/test/integ.user-import.ts
+aws-cloudfront/test/integ.cloudfront-vpc-origin.ts
+aws-cloudfront/test/integ.realtime-log-config.ts
+aws-ecs/test/fargate/integ.availability-zone-rebalancing.ts

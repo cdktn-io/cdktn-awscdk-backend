@@ -1,0 +1,475 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-vpc-origin",
+   "was": "Cannot redefine property: Symbol(@aws-cdk/core:customSynthesis)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.realtime-log-config",
+   "was": "Cannot redefine property: Symbol(@aws-cdk/core:customSynthesis)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.cfn-template-from-repo.lit",
+   "was": "bridge: [cdktn-bridge] <path> (PipelineC660917D): Stack.toJsonString (CcPipeline) property <root>: expected JSON-seria"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.lambda-pipeline",
+   "was": "bridge: [cdktn-bridge] <path> (PipelineC660917D): Stack.toJsonString (CcPipeline) property <root>: expected JSON-seria"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-cfn-cross-region",
+   "was": "bridge: [cdktn-bridge] <path> (MyPipelineAED38ECF): Stack.toJsonString (CcPipeline) property <root>: expected JSON-ser"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-cfn-with-action-role",
+   "was": "bridge: [cdktn-bridge] <path> (MyPipelineAED38ECF): Stack.toJsonString (CcPipeline) property <root>: expected JSON-ser"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-type-v2-by-default",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-with-stage-conditions",
+   "was": "bridge: [cdktn-bridge] <path> (PipelineC660917D): Stack.toJsonString (CcPipeline) property <root>: expected JSON-seria"
+  },
+  {
+   "id": "aws-dynamodb__test__integ.table-with-customized-role",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.bastion-host-arm-support",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.bastion-host-disable-al2023-feature-flag",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.bastion-host-userdatacausesreplacement",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.bastion-host",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.graviton3",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-public-and-privateip",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-public",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2-no-key-name",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-with-public-ip",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances.lit",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.ports",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.reserved-private-subnet",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.share-vpcs.lit",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.userdata",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.volume",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-azs",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-egress-only-igw-feature-flag",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-endpoint-eusc",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-endpoint.lit",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-filter-subnets",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs-customformat",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs-interval",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-gateway",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-global-endpoint",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-reserved-azs",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.l3-autocreate",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-ecs__test__fargate__integ.availability-zone-rebalancing",
+   "was": "Cannot redefine property: Symbol(@aws-cdk/core:customSynthesis)"
+  },
+  {
+   "id": "aws-ecs__test__fargate__integ.cluster-existing-namespace",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.extended.log",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.log.imported-bucket",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.log",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-iam__test__integ.customize-role",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-iam__test__integ.customize-roles-restapi",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-iam__test__integ.user-import",
+   "was": "Cannot redefine property: Symbol(@aws-cdk/core:customSynthesis)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.bundling-user",
+   "was": "timeout (stock CFN synth)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-customize-roles",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda_with_dualStack_vpc",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id"
+  },
+  {
+   "id": "aws-route53__test__integ.cidr-routing-config",
+   "was": "Error: There is already a Construct with name 'CidrRoutingConfig' in TestStack [CidrRoutingConfig]"
+  },
+  {
+   "id": "core__test__integ.logical-id",
+   "was": "terraform init failed: "
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-autoscaling__test__integ.asg-keypair",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "UpdatePolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-asg-integ/AsgWithKeyPair/ASG (AsgWithKeyPairASG41E76E3F): UpdatePolicy is not supported"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-lt",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "UpdatePolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-asg-integ/AsgFromLT/ASG (AsgFromLTASG089B7C3A): UpdatePolicy is not supported"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-secret",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "type:AWS::Cognito::UserPool",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::Cognito::UserPool is absent from the bridge-data type index (awscc 1.109.0): un"
+  },
+  {
+   "id": "aws-ec2__test__integ.core-cross-stack-string-list-references",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::ImportValue is "
+  },
+  {
+   "id": "aws-ec2__test__integ.enable-sum-timeout-instance-init",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "CreationPolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] integ-init/Instance2/Resource (Instance255F35265517621a4238fb70e): CreationPolicy is not supported"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-init",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "CreationPolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] integ-init/Instance2/Resource (Instance255F35265517621a4238fb70e): CreationPolicy is not supported"
+  },
+  {
+   "id": "aws-ec2__test__integ.machine-image",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "UpdatePolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] integ-ec2-machine-image-test/ASG/ASG (ASG46ED3070): UpdatePolicy is not supported"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2-arm",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidHttpProxyPrivateApiA55E154DtypeAWSApiGatewayV2ApiattrRefkindstringE86C696D.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2-custom",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidHttpProxyPrivateApiA55E154DtypeAWSApiGatewayV2ApiattrRefkindstringE86C696D.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidHttpProxyPrivateApiA55E154DtypeAWSApiGatewayV2ApiattrRefkindstringE86C696D.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::ImportValue is not supported (at "
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-ipam",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidAwsIpamVpcD3A1DAEEtypeAWSEC2VPCattrVpcIdkindstring16053785.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-lookup",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:returnA",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] StackUnderTest has unresolved context lookups (the CDK CLI would fill them): vpc-provider:account=123456789012:filter.isDefault=true:region=us-ea"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-networkacl",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "type:AWS::EC2::NetworkAclEntry",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EC2::NetworkAclEntry is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpn-pre-shared-key-token",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "type:AWS::EC2::VPNGatewayRoutePropagation",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EC2::VPNGatewayRoutePropagation is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpn-two-tunnels",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "type:AWS::EC2::VPNGatewayRoutePropagation",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EC2::VPNGatewayRoutePropagation is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpn",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "type:AWS::EC2::VPNGatewayRoutePropagation",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EC2::VPNGatewayRoutePropagation is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.multiple-application-load-balanced-ecs-service-idle-timeout",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "UpdatePolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-ecs-integ-alb-idle-timeout/Cluster/DefaultAutoScalingGroup/ASG (ClusterDefaultAutoScalingGroupASG0F98E147): UpdatePolicy is not supported"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-custom-cpu-scaling",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (aws-ecs-patterns-queue-custom-cpu-scaling/QueueProcessingTaskDef/QueueProcessingContainer/AssetImag"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-no-cpu-scaling",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (aws-ecs-patterns-queue-no-cpu-scaling/QueueProcessingTaskDef/QueueProcessingContainer/AssetImage in"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-handlers-vpc",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-cdk-e"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-windows-ng",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-cdk-e"
+  },
+  {
+   "id": "aws-eks__test__integ.fargate-cluster",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-cdk-e"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.two-target-groups",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Duplicate List Value\",\"detail\":\"This attribute contains duplicate values of: {\\\"target_group_arn\\\":<unknown>,\\\"weight\\\":1}\",\"address\":\"awscc_elasti"
+  },
+  {
+   "id": "aws-events__test__integ.eventbus-grants",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::ImportValue is not supported (at EventBusGrantsIntegWithAndWithoutFeatureFlag/DefaultTe"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-run-task-ref-definition",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (TaskDef/Container/AssetImage in aws-sfn-tasks-ecs-run-task-ref-task-definition)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-run-task",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (TaskDef/Container/AssetImage in aws-sfn-tasks-ecs-run-task)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-task",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (TaskDef/Container/AssetImage in aws-sfn-tasks-ecs-task)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.fargate-run-task",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (TaskDef/TheContainer/AssetImage in aws-sfn-tasks-ecs-fargate-run-task)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.fargate-task",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Docker image asset",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] docker image assets are not supported (TaskDef/TheContainer/AssetImage in aws-sfn-tasks-ecs-fargate-task)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eks__integ.call",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-stepf"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.job-submission-workflow",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-stepf"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.start-job-run",
+   "was": "hosted TerraformStack child breaks stack.node.setContext()",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at aws-stepf"
+  },
+  {
+   "id": "cloudformation-include__test__integ.autoscaling-update-policy",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "UpdatePolicy",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Stack/Stack/ASG (ASG): UpdatePolicy is not supported"
+  },
+  {
+   "id": "cloudformation-include__test__integ.intrinsic-deletion-policy",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "While synthesizing Stack/Stack/Bucket: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at Stack)."
+  },
+  {
+   "id": "cloudformation-include__test__integ.nested-stacks",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'ParentStack/ParentStack/ChildStack' uses the synthesis backend 'cdktn:awscc' but its stack synthesizer writes a C"
+  },
+  {
+   "id": "cloudformation-include__test__integ.resource-tags-wtih-intrinsics",
+   "was": "hosted TerraformStack child id (= artifactId) collides with an app construct id",
+   "now": "Conditions (Fn::If)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::If is not supported (at Stack/Stack/Bucket)..."
+  }
+ ],
+ "missing": []
+}

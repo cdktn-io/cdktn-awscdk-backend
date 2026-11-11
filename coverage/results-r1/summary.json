@@ -1,0 +1,2367 @@
+{
+ "totals": {
+  "apps": 1493,
+  "baselineOk": 1439,
+  "baselineFail": 54,
+  "pass": 715,
+  "synthOk": 718,
+  "validateOk": 715,
+  "passIgnoreAssertion": 715,
+  "passIgnoreAssertionIndeterminate": 4,
+  "outcomes": {
+   "synth-fail": 721,
+   "pass": 715,
+   "baseline-failure": 54,
+   "validate-fail": 3
+  },
+  "timeouts": 0
+ },
+ "perModule": [
+  {
+   "module": "aws-stepfunctions-tasks",
+   "apps": 87,
+   "baselineOk": 87,
+   "pass": 43,
+   "passIgnoreAssertion": 43
+  },
+  {
+   "module": "aws-ecs",
+   "apps": 77,
+   "baselineOk": 77,
+   "pass": 39,
+   "passIgnoreAssertion": 39
+  },
+  {
+   "module": "aws-ec2",
+   "apps": 76,
+   "baselineOk": 70,
+   "pass": 48,
+   "passIgnoreAssertion": 48
+  },
+  {
+   "module": "aws-rds",
+   "apps": 61,
+   "baselineOk": 59,
+   "pass": 51,
+   "passIgnoreAssertion": 51
+  },
+  {
+   "module": "aws-lambda",
+   "apps": 47,
+   "baselineOk": 47,
+   "pass": 31,
+   "passIgnoreAssertion": 31
+  },
+  {
+   "module": "aws-codepipeline-actions",
+   "apps": 45,
+   "baselineOk": 42,
+   "pass": 19,
+   "passIgnoreAssertion": 19
+  },
+  {
+   "module": "aws-ecs-patterns",
+   "apps": 45,
+   "baselineOk": 43,
+   "pass": 20,
+   "passIgnoreAssertion": 20
+  },
+  {
+   "module": "aws-apigateway",
+   "apps": 43,
+   "baselineOk": 42,
+   "pass": 28,
+   "passIgnoreAssertion": 28
+  },
+  {
+   "module": "aws-appsync",
+   "apps": 43,
+   "baselineOk": 42,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "aws-codebuild",
+   "apps": 41,
+   "baselineOk": 41,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-cloudfront",
+   "apps": 40,
+   "baselineOk": 39,
+   "pass": 7,
+   "passIgnoreAssertion": 7
+  },
+  {
+   "module": "aws-dynamodb",
+   "apps": 34,
+   "baselineOk": 34,
+   "pass": 26,
+   "passIgnoreAssertion": 26
+  },
+  {
+   "module": "aws-elasticloadbalancingv2",
+   "apps": 34,
+   "baselineOk": 31,
+   "pass": 24,
+   "passIgnoreAssertion": 24
+  },
+  {
+   "module": "aws-s3",
+   "apps": 34,
+   "baselineOk": 31,
+   "pass": 24,
+   "passIgnoreAssertion": 24
+  },
+  {
+   "module": "aws-stepfunctions",
+   "apps": 34,
+   "baselineOk": 34,
+   "pass": 10,
+   "passIgnoreAssertion": 10
+  },
+  {
+   "module": "aws-bedrockagentcore",
+   "apps": 33,
+   "baselineOk": 33,
+   "pass": 10,
+   "passIgnoreAssertion": 10
+  },
+  {
+   "module": "aws-eks",
+   "apps": 32,
+   "baselineOk": 32,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-cognito",
+   "apps": 29,
+   "baselineOk": 28,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-s3-deployment",
+   "apps": 27,
+   "baselineOk": 27,
+   "pass": 14,
+   "passIgnoreAssertion": 14
+  },
+  {
+   "module": "aws-iam",
+   "apps": 25,
+   "baselineOk": 22,
+   "pass": 18,
+   "passIgnoreAssertion": 18
+  },
+  {
+   "module": "aws-lambda-event-sources",
+   "apps": 25,
+   "baselineOk": 25,
+   "pass": 17,
+   "passIgnoreAssertion": 17
+  },
+  {
+   "module": "aws-events-targets",
+   "apps": 24,
+   "baselineOk": 24,
+   "pass": 12,
+   "passIgnoreAssertion": 12
+  },
+  {
+   "module": "aws-autoscaling",
+   "apps": 23,
+   "baselineOk": 23,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-cloudfront-origins",
+   "apps": 23,
+   "baselineOk": 23,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "custom-resources",
+   "apps": 23,
+   "baselineOk": 23,
+   "pass": 16,
+   "passIgnoreAssertion": 16
+  },
+  {
+   "module": "aws-eks-v2",
+   "apps": 22,
+   "baselineOk": 22,
+   "pass": 3,
+   "passIgnoreAssertion": 3
+  },
+  {
+   "module": "aws-cloudwatch",
+   "apps": 21,
+   "baselineOk": 21,
+   "pass": 20,
+   "passIgnoreAssertion": 20
+  },
+  {
+   "module": "aws-opensearchservice",
+   "apps": 20,
+   "baselineOk": 20,
+   "pass": 14,
+   "passIgnoreAssertion": 14
+  },
+  {
+   "module": "aws-logs",
+   "apps": 19,
+   "baselineOk": 19,
+   "pass": 12,
+   "passIgnoreAssertion": 12
+  },
+  {
+   "module": "core",
+   "apps": 19,
+   "baselineOk": 19,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-glue",
+   "apps": 18,
+   "baselineOk": 18,
+   "pass": 16,
+   "passIgnoreAssertion": 16
+  },
+  {
+   "module": "pipelines",
+   "apps": 18,
+   "baselineOk": 17,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-apigatewayv2-integrations",
+   "apps": 17,
+   "baselineOk": 17,
+   "pass": 10,
+   "passIgnoreAssertion": 10
+  },
+  {
+   "module": "aws-route53",
+   "apps": 17,
+   "baselineOk": 17,
+   "pass": 13,
+   "passIgnoreAssertion": 13
+  },
+  {
+   "module": "aws-lambda-nodejs",
+   "apps": 15,
+   "baselineOk": 10,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-scheduler-targets",
+   "apps": 15,
+   "baselineOk": 15,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-cloudformation",
+   "apps": 13,
+   "baselineOk": 10,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-route53-targets",
+   "apps": 13,
+   "baselineOk": 12,
+   "pass": 8,
+   "passIgnoreAssertion": 8
+  },
+  {
+   "module": "aws-synthetics",
+   "apps": 13,
+   "baselineOk": 13,
+   "pass": 11,
+   "passIgnoreAssertion": 11
+  },
+  {
+   "module": "aws-batch",
+   "apps": 12,
+   "baselineOk": 12,
+   "pass": 9,
+   "passIgnoreAssertion": 9
+  },
+  {
+   "module": "aws-kinesisfirehose",
+   "apps": 12,
+   "baselineOk": 12,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-ses",
+   "apps": 12,
+   "baselineOk": 11,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-apigatewayv2",
+   "apps": 10,
+   "baselineOk": 9,
+   "pass": 9,
+   "passIgnoreAssertion": 9
+  },
+  {
+   "module": "aws-events",
+   "apps": 10,
+   "baselineOk": 10,
+   "pass": 8,
+   "passIgnoreAssertion": 8
+  },
+  {
+   "module": "aws-kms",
+   "apps": 10,
+   "baselineOk": 9,
+   "pass": 8,
+   "passIgnoreAssertion": 8
+  },
+  {
+   "module": "aws-sns-subscriptions",
+   "apps": 10,
+   "baselineOk": 7,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-docdb",
+   "apps": 9,
+   "baselineOk": 9,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-appconfig",
+   "apps": 8,
+   "baselineOk": 8,
+   "pass": 7,
+   "passIgnoreAssertion": 7
+  },
+  {
+   "module": "aws-efs",
+   "apps": 8,
+   "baselineOk": 8,
+   "pass": 7,
+   "passIgnoreAssertion": 7
+  },
+  {
+   "module": "aws-s3-assets",
+   "apps": 8,
+   "baselineOk": 8,
+   "pass": 8,
+   "passIgnoreAssertion": 8
+  },
+  {
+   "module": "aws-codedeploy",
+   "apps": 7,
+   "baselineOk": 7,
+   "pass": 2,
+   "passIgnoreAssertion": 2
+  },
+  {
+   "module": "aws-ecr",
+   "apps": 7,
+   "baselineOk": 6,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-s3-notifications",
+   "apps": 7,
+   "baselineOk": 7,
+   "pass": 3,
+   "passIgnoreAssertion": 3
+  },
+  {
+   "module": "aws-sns",
+   "apps": 7,
+   "baselineOk": 7,
+   "pass": 6,
+   "passIgnoreAssertion": 6
+  },
+  {
+   "module": "aws-ssm",
+   "apps": 7,
+   "baselineOk": 6,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-elasticsearch",
+   "apps": 6,
+   "baselineOk": 6,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-fsx",
+   "apps": 6,
+   "baselineOk": 6,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-kinesis",
+   "apps": 6,
+   "baselineOk": 6,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-secretsmanager",
+   "apps": 6,
+   "baselineOk": 6,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-cloudtrail",
+   "apps": 5,
+   "baselineOk": 5,
+   "pass": 5,
+   "passIgnoreAssertion": 5
+  },
+  {
+   "module": "aws-codecommit",
+   "apps": 5,
+   "baselineOk": 5,
+   "pass": 5,
+   "passIgnoreAssertion": 5
+  },
+  {
+   "module": "aws-servicecatalog",
+   "apps": 5,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "cloudformation-include",
+   "apps": 5,
+   "baselineOk": 5,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-apigatewayv2-authorizers",
+   "apps": 4,
+   "baselineOk": 4,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "aws-chatbot",
+   "apps": 4,
+   "baselineOk": 4,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-config",
+   "apps": 4,
+   "baselineOk": 4,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-ecr-assets",
+   "apps": 4,
+   "baselineOk": 4,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-servicediscovery",
+   "apps": 4,
+   "baselineOk": 4,
+   "pass": 4,
+   "passIgnoreAssertion": 4
+  },
+  {
+   "module": "aws-certificatemanager",
+   "apps": 3,
+   "baselineOk": 0,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-elasticloadbalancingv2-targets",
+   "apps": 3,
+   "baselineOk": 3,
+   "pass": 2,
+   "passIgnoreAssertion": 2
+  },
+  {
+   "module": "aws-globalaccelerator",
+   "apps": 3,
+   "baselineOk": 3,
+   "pass": 3,
+   "passIgnoreAssertion": 3
+  },
+  {
+   "module": "aws-logs-destinations",
+   "apps": 3,
+   "baselineOk": 3,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-sqs",
+   "apps": 3,
+   "baselineOk": 3,
+   "pass": 2,
+   "passIgnoreAssertion": 2
+  },
+  {
+   "module": "aws-appmesh",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-backup",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 2,
+   "passIgnoreAssertion": 2
+  },
+  {
+   "module": "aws-cloudwatch-actions",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "aws-codeguruprofiler",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 2,
+   "passIgnoreAssertion": 2
+  },
+  {
+   "module": "aws-elasticloadbalancing",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "aws-lambda-destinations",
+   "apps": 2,
+   "baselineOk": 2,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-route53-patterns",
+   "apps": 2,
+   "baselineOk": 0,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-autoscaling-hooktargets",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-cognito-identitypool",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-elasticloadbalancingv2-actions",
+   "apps": 1,
+   "baselineOk": 0,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-globalaccelerator-endpoints",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "aws-scheduler",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-ses-actions",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  },
+  {
+   "module": "aws-signer",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "lambda-layer-awscli",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "lambda-layer-kubectl",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "lambda-layer-node-proxy-agent",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 1,
+   "passIgnoreAssertion": 1
+  },
+  {
+   "module": "triggers",
+   "apps": 1,
+   "baselineOk": 1,
+   "pass": 0,
+   "passIgnoreAssertion": 0
+  }
+ ],
+ "baseline": {
+  "app needs user-provided env var/resource (stock CFN synth fails too)": {
+   "n": 21,
+   "examples": [
+    "aws-apigateway__test__integ.domain-name",
+    "aws-apigatewayv2__test__http__integ.api-domain-name"
+   ]
+  },
+  "app fails with the stock CFN backend too: «CannotFind» cannot find <aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/aws-clo": {
+   "n": 3,
+   "examples": [
+    "aws-cloudformation__test__integ.core-custom-resources-node-18",
+    "aws-cloudformation__test__integ.core-custom-resources-service-timeout"
+   ]
+  },
+  "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)": {
+   "n": 4,
+   "examples": [
+    "aws-codepipeline-actions__test__integ.cross-account-pipeline-cfn-action",
+    "aws-sns-subscriptions__test__integ.sns-lambda-cross-region"
+   ]
+  },
+  "app fails with the stock CFN backend too: └─ CdkPipelineStepFunctionsActionStack (aws-cdk-lib.Stack)": {
+   "n": 1,
+   "examples": [
+    "aws-codepipeline-actions__test__integ.cross-account-pipeline-sfn-action"
+   ]
+  },
+  "app fails with the stock CFN backend too: [aws-cdk-codepipeline-with-pipeline-triggers/codepipeline-integ-trigger-test] Triggers can only be u": {
+   "n": 1,
+   "examples": [
+    "aws-codepipeline-actions__test__integ.pipeline-with-pipeline-triggers"
+   ]
+  },
+  "app fails with the stock CFN backend too: «CannotFind» cannot find <aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/aws-ec2": {
+   "n": 1,
+   "examples": [
+    "aws-ec2__test__integ.client-vpn-endpoint"
+   ]
+  },
+  "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider vpc-provider since acco": {
+   "n": 1,
+   "examples": [
+    "aws-ec2__test__integ.import-default-vpc.lit"
+   ]
+  },
+  "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider ssm since account/regio": {
+   "n": 2,
+   "examples": [
+    "aws-ec2__test__integ.machine-image-cached",
+    "aws-ssm__test__integ.value-from-lookup-with-default"
+   ]
+  },
+  "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a": {
+   "n": 5,
+   "examples": [
+    "aws-ec2__test__integ.prefix-list-lookup",
+    "aws-ecr__test__integ.repository-lookup"
+   ]
+  },
+  "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11]}": {
+   "n": 1,
+   "examples": [
+    "aws-iam__test__integ.permissions-boundary"
+   ]
+  },
+  "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider key-provider since acco": {
+   "n": 1,
+   "examples": [
+    "aws-kms__test__integ.key-from-lookup-dummy"
+   ]
+  },
+  "timeout (stock CFN synth)": {
+   "n": 4,
+   "examples": [
+    "aws-lambda-nodejs__test__integ.dependencies-bun-lock",
+    "aws-lambda-nodejs__test__integ.dependencies-bun"
+   ]
+  },
+  "app fails with the stock CFN backend too: «CommandExitedWithNonZeroStatus» bash exited with status: 1": {
+   "n": 1,
+   "examples": [
+    "aws-lambda-nodejs__test__integ.specifycode"
+   ]
+  },
+  "app fails with the stock CFN backend too: «CannotFind» cannot find <aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/aws-s3/": {
+   "n": 2,
+   "examples": [
+    "aws-s3__test__integ.bucket-auto-delete-objects-mixin",
+    "aws-s3__test__integ.bucket-auto-delete-objects"
+   ]
+  },
+  "app fails with the stock CFN backend too: «CannotEnableLogDeliveryBucket» Cannot enable log delivery to this bucket because the bucket's ACL h": {
+   "n": 1,
+   "examples": [
+    "aws-s3__test__integ.bucket-import-server-access-logs"
+   ]
+  },
+  "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function": {
+   "n": 4,
+   "examples": [
+    "aws-servicecatalog__test__integ.nested-stack-in-product-stack",
+    "aws-servicecatalog__test__integ.product.encrypted.asset"
+   ]
+  },
+  "app fails with the stock CFN backend too: └─ Pipeline (aws-cdk-lib.pipelines.CodePipeline)": {
+   "n": 1,
+   "examples": [
+    "pipelines__test__integ.cross-account-pipeline-action"
+   ]
+  }
+ },
+ "blockers": [
+  {
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "group": "engine-unsupported",
+   "first": 214,
+   "any": 294,
+   "sole": 209,
+   "soleMainStack": 209,
+   "examples": [
+    "aws-apigateway__test__authorizers__integ.token-authorizer",
+    "aws-apigateway__test__integ.lambda-api"
+   ]
+  },
+  {
+   "key": "Conditions (Fn::If)",
+   "group": "engine-unsupported",
+   "first": 78,
+   "any": 81,
+   "sole": 32,
+   "soleMainStack": 32,
+   "examples": [
+    "aws-dynamodb__test__integ.dynamodb-v2.ondemand",
+    "aws-dynamodb__test__integ.dynamodb.kinesis-stream"
+   ]
+  },
+  {
+   "key": "UpdatePolicy",
+   "group": "engine-unsupported",
+   "first": 70,
+   "any": 80,
+   "sole": 67,
+   "soleMainStack": 67,
+   "examples": [
+    "aws-autoscaling-hooktargets__test__integ.queue-hook",
+    "aws-autoscaling__test__integ.amazonlinux2"
+   ]
+  },
+  {
+   "key": "type:AWS::CodeBuild::Project",
+   "group": "cfn-type-missing",
+   "first": 59,
+   "any": 73,
+   "sole": 42,
+   "soleMainStack": 42,
+   "examples": [
+    "aws-codebuild__test__integ.asset-build-spec",
+    "aws-codebuild__test__integ.aws-deep-learning-container-build-image"
+   ]
+  },
+  {
+   "key": "nested stacks",
+   "group": "engine-unsupported",
+   "first": 21,
+   "any": 60,
+   "sole": 12,
+   "soleMainStack": 12,
+   "examples": [
+    "aws-apigateway__test__integ.restapi-import.lit",
+    "aws-cloudformation__test__integ.core-cross-region-references"
+   ]
+  },
+  {
+   "key": "type:AWS::CloudFront::Distribution",
+   "group": "cfn-type-missing",
+   "first": 52,
+   "any": 54,
+   "sole": 39,
+   "soleMainStack": 39,
+   "examples": [
+    "aws-cloudfront-origins__test__integ.function-url-origin-ip-address-type",
+    "aws-cloudfront-origins__test__integ.function-url-origin-oac-alias"
+   ]
+  },
+  {
+   "key": "type:AWS::Cognito::UserPool",
+   "group": "cfn-type-missing",
+   "first": 49,
+   "any": 51,
+   "sole": 34,
+   "soleMainStack": 34,
+   "examples": [
+    "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-method",
+    "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-proxy"
+   ]
+  },
+  {
+   "key": "Docker image asset",
+   "group": "asset-docker-image",
+   "first": 46,
+   "any": 48,
+   "sole": 29,
+   "soleMainStack": 29,
+   "examples": [
+    "aws-batch__test__integ.ecs-job-definition",
+    "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-application-log-group"
+   ]
+  },
+  {
+   "key": "type:AWS::EKS::Nodegroup",
+   "group": "",
+   "first": 0,
+   "any": 35,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "Mappings (Fn::FindInMap)",
+   "group": "engine-unsupported",
+   "first": 26,
+   "any": 32,
+   "sole": 10,
+   "soleMainStack": 10,
+   "examples": [
+    "aws-ec2__test__integ.vpc-flow-logs-firehose",
+    "aws-events-targets__test__firehose__integ.firehose-delivery-stream"
+   ]
+  },
+  {
+   "key": "type:AWS::AppSync::GraphQLSchema",
+   "group": "cfn-type-missing",
+   "first": 26,
+   "any": 29,
+   "sole": 23,
+   "soleMainStack": 23,
+   "examples": [
+    "aws-appsync__test__integ.api-import",
+    "aws-appsync__test__integ.appsync-disable-introspection"
+   ]
+  },
+  {
+   "key": "type:AWS::DocDB::DBCluster",
+   "group": "cfn-type-missing",
+   "first": 9,
+   "any": 9,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-docdb__test__integ.cluster-copy-tags-to-snapshot",
+    "aws-docdb__test__integ.cluster-instance-ca-certificate"
+   ]
+  },
+  {
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget",
+   "group": "cfn-type-missing",
+   "first": 2,
+   "any": 9,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-identity-outbound",
+    "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-no-auth"
+   ]
+  },
+  {
+   "key": "type:AWS::DocDB::DBInstance",
+   "group": "",
+   "first": 0,
+   "any": 8,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "CreationPolicy",
+   "group": "engine-unsupported",
+   "first": 7,
+   "any": 7,
+   "sole": 4,
+   "soleMainStack": 4,
+   "examples": [
+    "aws-ec2__test__integ.enable-sum-timeout-instance-init",
+    "aws-ec2__test__integ.instance-init-multiple"
+   ]
+  },
+  {
+   "key": "type:AWS::Elasticsearch::Domain",
+   "group": "cfn-type-missing",
+   "first": 6,
+   "any": 6,
+   "sole": 6,
+   "soleMainStack": 6,
+   "examples": [
+    "aws-elasticsearch__test__integ.elasticsearch-vpc",
+    "aws-elasticsearch__test__integ.elasticsearch.advancedsecurity"
+   ]
+  },
+  {
+   "key": "type:AWS::FSx::FileSystem",
+   "group": "cfn-type-missing",
+   "first": 6,
+   "any": 6,
+   "sole": 6,
+   "soleMainStack": 6,
+   "examples": [
+    "aws-fsx__test__integ.lustre-file-system-automatic-backup",
+    "aws-fsx__test__integ.lustre-file-system-file-system-type-version"
+   ]
+  },
+  {
+   "key": "cross-region reference (Fn::GetStackOutput)",
+   "group": "engine-unsupported",
+   "first": 4,
+   "any": 6,
+   "sole": 4,
+   "soleMainStack": 4,
+   "examples": [
+    "core__test__integ.cross-region-references-both",
+    "core__test__integ.cross-region-references-weak"
+   ]
+  },
+  {
+   "key": "template section Transform",
+   "group": "",
+   "first": 0,
+   "any": 6,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "CfnInclude",
+   "group": "",
+   "first": 0,
+   "any": 5,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::IAM::AccessKey",
+   "group": "cfn-type-missing",
+   "first": 4,
+   "any": 4,
+   "sole": 4,
+   "soleMainStack": 4,
+   "examples": [
+    "aws-apigatewayv2-authorizers__test__http__integ.iam",
+    "aws-apigatewayv2-authorizers__test__websocket__integ.iam"
+   ]
+  },
+  {
+   "key": "type:AWS::EC2::VPNGatewayRoutePropagation",
+   "group": "cfn-type-missing",
+   "first": 3,
+   "any": 3,
+   "sole": 3,
+   "soleMainStack": 3,
+   "examples": [
+    "aws-ec2__test__integ.vpn-pre-shared-key-token",
+    "aws-ec2__test__integ.vpn-two-tunnels"
+   ]
+  },
+  {
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "group": "other",
+   "first": 3,
+   "any": 3,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "pipelines__test__integ.newpipeline-with-codestar-connection",
+    "pipelines__test__integ.newpipeline-with-vpc"
+   ]
+  },
+  {
+   "key": "type:AWS::Serverless::Application",
+   "group": "cfn-type-missing",
+   "first": 2,
+   "any": 3,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-rds__test__integ.cluster-rotation.lit",
+    "aws-rds__test__integ.cluster-snapshot"
+   ]
+  },
+  {
+   "key": "type:AWS::AppMesh::Mesh",
+   "group": "cfn-type-missing",
+   "first": 2,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "key": "type:AWS::Logs::Transformer",
+   "group": "cfn-type-missing",
+   "first": 2,
+   "any": 2,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-logs__test__integ.loggroup-transformer",
+    "aws-logs__test__integ.transformer"
+   ]
+  },
+  {
+   "key": "type:AWS::SES::ReceiptRule",
+   "group": "cfn-type-missing",
+   "first": 2,
+   "any": 2,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-ses-actions__test__integ.actions",
+    "aws-ses__test__integ.receipt"
+   ]
+  },
+  {
+   "key": "type:AWS::AppMesh::VirtualRouter",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::AppMesh::Route",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::AppMesh::VirtualNode",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::AppMesh::VirtualGateway",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::AppMesh::GatewayRoute",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "type:AWS::AppMesh::VirtualService",
+   "group": "",
+   "first": 0,
+   "any": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actions.PR",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-appconfig__test__integ.extension"
+   ]
+  },
+  {
+   "key": "type:AWS::WAFv2::WebACL",
+   "group": "cfn-type-missing",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-cloudfront__test__integ.cloudfront-with-webacl"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeline::CustomActionTy",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-codepipeline-actions__test__integ.pipeline-jenkins"
+   ]
+  },
+  {
+   "key": "type:AWS::Pinpoint::App",
+   "group": "cfn-type-missing",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-cognito__test__integ.user-pool-client-analytics"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property Lau",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-ec2__test__integ.launch-template-volume-initialization-rate"
+   ]
+  },
+  {
+   "key": "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:returnA",
+   "group": "missing-context",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-ec2__test__integ.vpc-lookup"
+   ]
+  },
+  {
+   "key": "type:AWS::EC2::NetworkAclEntry",
+   "group": "cfn-type-missing",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-ec2__test__integ.vpc-networkacl"
+   ]
+  },
+  {
+   "key": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-iam__test__integ.condition-with-ref"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFunction) property FileSystemCo",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-lambda__test__integ.lambda.s3files-filesystem"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (LogGroupLambdaAC756C5B): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: ",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-logs__test__integ.log-group"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (LogGroupF5B46931): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled:",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-logs__test__integ.loggroup-deletionprotection"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-rds__test__integ.serverless-cluster-secret-rotation-custom-names"
+   ]
+  },
+  {
+   "key": "context lookup: availability-zones:account=123456789012:region=us-east-1",
+   "group": "missing-context",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-route53__test__integ.cross-account-zone-delegation"
+   ]
+  },
+  {
+   "key": "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permissions\"",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-s3__test__integ.bucket.notifications-scoped-permissions"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::SecretsM",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-secretsmanager__test__integ.hosted-rotation"
+   ]
+  },
+  {
+   "key": "intrinsic Fn::EachMemberIn",
+   "group": "engine-unsupported",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-servicecatalog__test__integ.portfolio"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such e",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-ssm__test__integ.import-parameter"
+   ]
+  },
+  {
+   "key": "type:AWS::DataBrew::Recipe",
+   "group": "cfn-type-missing",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-stepfunctions-tasks__test__databrew__integ.start-job-run"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (StateMachineWithCMKEncryptionConfiguration10773462): AWS::StepFunctions::StateMachine (",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-stepfunctions__test__integ.state-machine-and-activity-cmk"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (StateMachineWithCMKWithCWLEncryptionE07EB791): AWS::StepFunctions::StateMachine (CcStat",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-stepfunctions__test__integ.state-machine-cmk-with-cwl-encryption"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (Canary11957FE2): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormatio",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-synthetics__test__integ.canary-environment-variables-encryption"
+   ]
+  },
+  {
+   "key": "template section AWSTemplateFormatVersion",
+   "group": "engine-unsupported",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "cloudformation-include__test__integ.novalue-nonstring"
+   ]
+  },
+  {
+   "key": "bridge: [cdktn-bridge] <path> (MyBucketF68F3FF0): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property:",
+   "group": "bridge-refusal",
+   "first": 1,
+   "any": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "core__test__integ.cloudformation-validate-plugin"
+   ]
+  },
+  {
+   "key": "«NoCfnExecutionRoleForCrossAccountRefs» Stack \"CrossAccountMultiConsumerOne\" cannot reference {CrossAccountMul",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "core__test__integ.cross-account-references-multi-consumer"
+   ]
+  },
+  {
+   "key": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "pipelines__test__integ.newpipeline-reduce-stagerole-scope"
+   ]
+  },
+  {
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "pipelines__test__integ.newpipeline-single-publisher"
+   ]
+  },
+  {
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStack/us-east-1') should contain at least one Stack",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "pipelines__test__integ.newpipeline-with-cross-region-replication-buckets"
+   ]
+  },
+  {
+   "key": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   "group": "other",
+   "first": 1,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "pipelines__test__integ.pipeline-with-stack-outputs-in-custom-step"
+   ]
+  },
+  {
+   "key": "type:AWS::EMRContainers::VirtualCluster",
+   "group": "",
+   "first": 0,
+   "any": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": []
+  },
+  {
+   "key": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   "group": "validate-error",
+   "first": 2,
+   "any": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-elasticloadbalancingv2__test__integ.alb.two-target-groups",
+    "aws-elasticloadbalancingv2__test__integ.alb.weighte-random-algorithm"
+   ]
+  },
+  {
+   "key": "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   "group": "validate-error",
+   "first": 1,
+   "any": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-codedeploy__test__ecs__integ.deployment-group"
+   ]
+  }
+ ],
+ "missingTypes": [
+  {
+   "type": "AWS::CodeBuild::Project",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_bedrock_data_automation_project",
+    "awscc_bedrockmantle_project",
+    "awscc_codebuild_fleet",
+    "awscc_codebuild_report_group"
+   ],
+   "apps": 73,
+   "first": 59,
+   "sole": 42,
+   "soleMainStack": 42,
+   "examples": [
+    "aws-codebuild__test__integ.asset-build-spec",
+    "aws-codebuild__test__integ.aws-deep-learning-container-build-image"
+   ]
+  },
+  {
+   "type": "AWS::CloudFront::Distribution",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_cloudfront_cache_policy",
+    "awscc_cloudfront_cloudfront_origin_access_identity",
+    "awscc_cloudfront_connection_function",
+    "awscc_cloudfront_connection_group"
+   ],
+   "apps": 54,
+   "first": 52,
+   "sole": 39,
+   "soleMainStack": 39,
+   "examples": [
+    "aws-cloudfront-origins__test__integ.function-url-origin-ip-address-type",
+    "aws-cloudfront-origins__test__integ.function-url-origin-oac-alias"
+   ]
+  },
+  {
+   "type": "AWS::Cognito::UserPool",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_cognito_identity_pool",
+    "awscc_cognito_identity_pool_principal_tag",
+    "awscc_cognito_identity_pool_role_attachment",
+    "awscc_cognito_log_delivery_configuration"
+   ],
+   "apps": 51,
+   "first": 49,
+   "sole": 34,
+   "soleMainStack": 34,
+   "examples": [
+    "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-method",
+    "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-proxy"
+   ]
+  },
+  {
+   "type": "AWS::EKS::Nodegroup",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_eks_access_entry",
+    "awscc_eks_addon",
+    "awscc_eks_capability",
+    "awscc_eks_certificate_authority"
+   ],
+   "apps": 35,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-eks-v2__test__integ.eks-al2023-nodegroup",
+    "aws-eks-v2__test__integ.eks-cluster-imported"
+   ]
+  },
+  {
+   "type": "AWS::AppSync::GraphQLSchema",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_appsync_api",
+    "awscc_appsync_api_cache",
+    "awscc_appsync_api_key",
+    "awscc_appsync_channel_namespace"
+   ],
+   "apps": 29,
+   "first": 26,
+   "sole": 23,
+   "soleMainStack": 23,
+   "examples": [
+    "aws-appsync__test__integ.api-import",
+    "aws-appsync__test__integ.appsync-disable-introspection"
+   ]
+  },
+  {
+   "type": "AWS::BedrockAgentCore::GatewayTarget",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_bedrockagentcore_api_key_credential_provider",
+    "awscc_bedrockagentcore_browser_custom",
+    "awscc_bedrockagentcore_browser_profile",
+    "awscc_bedrockagentcore_capacity_provider"
+   ],
+   "apps": 9,
+   "first": 2,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-bedrockagentcore__test__agentcore__gateway__integ.api-gateway-target",
+    "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-auto-generated-name"
+   ]
+  },
+  {
+   "type": "AWS::DocDB::DBCluster",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_docdb_db_cluster_parameter_group",
+    "awscc_docdb_db_subnet_group",
+    "awscc_docdb_event_subscription",
+    "awscc_docdb_global_cluster"
+   ],
+   "apps": 9,
+   "first": 9,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-docdb__test__integ.cluster-copy-tags-to-snapshot",
+    "aws-docdb__test__integ.cluster-instance-ca-certificate"
+   ]
+  },
+  {
+   "type": "AWS::DocDB::DBInstance",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_docdb_db_cluster_parameter_group",
+    "awscc_docdb_db_subnet_group",
+    "awscc_docdb_event_subscription",
+    "awscc_docdb_global_cluster"
+   ],
+   "apps": 8,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-docdb__test__integ.cluster-copy-tags-to-snapshot",
+    "aws-docdb__test__integ.cluster-instance-ca-certificate"
+   ]
+  },
+  {
+   "type": "AWS::Elasticsearch::Domain",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_amplify_domain",
+    "awscc_apigateway_domain_name",
+    "awscc_apigateway_domain_name_access_association",
+    "awscc_apigateway_domain_name_v2"
+   ],
+   "apps": 6,
+   "first": 6,
+   "sole": 6,
+   "soleMainStack": 6,
+   "examples": [
+    "aws-elasticsearch__test__integ.elasticsearch-vpc",
+    "aws-elasticsearch__test__integ.elasticsearch.advancedsecurity"
+   ]
+  },
+  {
+   "type": "AWS::FSx::FileSystem",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_efs_file_system",
+    "awscc_fsx_data_repository_association",
+    "awscc_fsx_s3_access_point_attachment",
+    "awscc_fsx_snapshot"
+   ],
+   "apps": 6,
+   "first": 6,
+   "sole": 6,
+   "soleMainStack": 6,
+   "examples": [
+    "aws-fsx__test__integ.lustre-file-system-automatic-backup",
+    "aws-fsx__test__integ.lustre-file-system-file-system-type-version"
+   ]
+  },
+  {
+   "type": "AWS::IAM::AccessKey",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_iam_group",
+    "awscc_iam_group_policy",
+    "awscc_iam_instance_profile",
+    "awscc_iam_managed_policy"
+   ],
+   "apps": 4,
+   "first": 4,
+   "sole": 4,
+   "soleMainStack": 4,
+   "examples": [
+    "aws-apigatewayv2-authorizers__test__http__integ.iam",
+    "aws-apigatewayv2-authorizers__test__websocket__integ.iam"
+   ]
+  },
+  {
+   "type": "AWS::Serverless::Application",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_accountaccess_application",
+    "awscc_appconfig_application",
+    "awscc_appintegrations_application",
+    "awscc_applicationautoscaling_scalable_target"
+   ],
+   "apps": 3,
+   "first": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-docdb__test__integ.cluster-rotation.lit",
+    "aws-rds__test__integ.cluster-rotation.lit"
+   ]
+  },
+  {
+   "type": "AWS::EC2::VPNGatewayRoutePropagation",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_ec2_application_status_check",
+    "awscc_ec2_capacity_manager_data_export",
+    "awscc_ec2_capacity_reservation",
+    "awscc_ec2_capacity_reservation_fleet"
+   ],
+   "apps": 3,
+   "first": 3,
+   "sole": 3,
+   "soleMainStack": 3,
+   "examples": [
+    "aws-ec2__test__integ.vpn-pre-shared-key-token",
+    "aws-ec2__test__integ.vpn-two-tunnels"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::Mesh",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 2,
+   "first": 2,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::VirtualRouter",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::Route",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_apigatewayv2_route",
+    "awscc_apigatewayv2_route_response",
+    "awscc_bedrock_intelligent_prompt_router",
+    "awscc_ec2_client_vpn_route"
+   ],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::VirtualNode",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::VirtualGateway",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::GatewayRoute",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_apigateway_gateway_response",
+    "awscc_apigateway_request_validator",
+    "awscc_apigateway_resource",
+    "awscc_apigateway_rest_api"
+   ],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::AppMesh::VirtualService",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 2,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-appmesh__test__integ.mesh-port-match",
+    "aws-appmesh__test__integ.mesh"
+   ]
+  },
+  {
+   "type": "AWS::Logs::Transformer",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_b2bi_transformer",
+    "awscc_glue_ml_transform",
+    "awscc_healthlake_data_transformation_profile",
+    "awscc_logs_account_policy"
+   ],
+   "apps": 2,
+   "first": 2,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-logs__test__integ.loggroup-transformer",
+    "aws-logs__test__integ.transformer"
+   ]
+  },
+  {
+   "type": "AWS::SES::ReceiptRule",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_ses_configuration_set",
+    "awscc_ses_configuration_set_event_destination",
+    "awscc_ses_contact_list",
+    "awscc_ses_custom_verification_email_template"
+   ],
+   "apps": 2,
+   "first": 2,
+   "sole": 2,
+   "soleMainStack": 2,
+   "examples": [
+    "aws-ses-actions__test__integ.actions",
+    "aws-ses__test__integ.receipt"
+   ]
+  },
+  {
+   "type": "AWS::WAFv2::WebACL",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_wafv2_ip_set",
+    "awscc_wafv2_logging_configuration",
+    "awscc_wafv2_regex_pattern_set",
+    "awscc_wafv2_web_acl_association"
+   ],
+   "apps": 1,
+   "first": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-cloudfront__test__integ.cloudfront-with-webacl"
+   ]
+  },
+  {
+   "type": "AWS::Pinpoint::App",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_accountaccess_application",
+    "awscc_amplify_app",
+    "awscc_apigateway_base_path_mapping",
+    "awscc_apigateway_base_path_mapping_v2"
+   ],
+   "apps": 1,
+   "first": 1,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-cognito__test__integ.user-pool-client-analytics"
+   ]
+  },
+  {
+   "type": "AWS::EC2::NetworkAclEntry",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_ec2_application_status_check",
+    "awscc_ec2_capacity_manager_data_export",
+    "awscc_ec2_capacity_reservation",
+    "awscc_ec2_capacity_reservation_fleet"
+   ],
+   "apps": 1,
+   "first": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-ec2__test__integ.vpc-networkacl"
+   ]
+  },
+  {
+   "type": "AWS::DataBrew::Recipe",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [
+    "awscc_databrew_dataset",
+    "awscc_databrew_job",
+    "awscc_databrew_project",
+    "awscc_databrew_ruleset"
+   ],
+   "apps": 1,
+   "first": 1,
+   "sole": 1,
+   "soleMainStack": 1,
+   "examples": [
+    "aws-stepfunctions-tasks__test__databrew__integ.start-job-run"
+   ]
+  },
+  {
+   "type": "AWS::EMRContainers::VirtualCluster",
+   "cls": "absent-from-awscc",
+   "awscc": null,
+   "near": [],
+   "apps": 1,
+   "first": 0,
+   "sole": 0,
+   "soleMainStack": 0,
+   "examples": [
+    "aws-stepfunctions-tasks__test__emrcontainers__integ.start-job-run"
+   ]
+  }
+ ],
+ "bridgeDefects": [
+  {
+   "key": "other | «GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "apps": 3,
+   "first": 3,
+   "message": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack\n    ...CodePipeline.addStage in aws-cdk-lib...",
+   "frames": [
+    "at new PipelineStack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-codestar-connection.ts:29:14)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-codestar-connection.ts:49:15)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-codestar-connection.ts:53:2)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "pipelines__test__integ.newpipeline-with-codestar-connection",
+    "pipelines__test__integ.newpipeline-with-vpc"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actions.PR",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-appconfig-extension/MyLambdaExtension/Resource (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actions.PRE_CREATE_HOSTED_CONFIGURATION_VERSION: CloudFormation models this as array<object>, which awscc types differently; there is no typed equivalent",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-appconfig__test__integ.extension"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeline::CustomActionTy",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-cdk-codepipeline-jenkins/JenkinsProvider/JenkinsBuildProviderResource/Resource (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeline::CustomActionType (CcCustomActionType) property Provider: a CloudFormation property that awscc has no settable attribute for",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-codepipeline-actions__test__integ.pipeline-jenkins"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property Lau",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] launchtemplate-volume-initialization-rate-stack/LTWithVolumeInitRate/Resource (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property LaunchTemplateData.BlockDeviceMappings[0].Ebs.VolumeInitializationRate: a CloudFormation property that awscc has no settab",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-ec2__test__integ.launch-template-volume-initialization-rate"
+   ]
+  },
+  {
+   "key": "other | Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key",
+   "apps": 1,
+   "first": 1,
+   "message": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[\"aws:PrincipalTag/\",{\"Fn::Tf\":{\"t\":\"param\",\"lid\":\"PrincipalTag\"}}]}}. Consider using \"CfnJson\" to ",
+   "frames": [],
+   "examples": [
+    "aws-iam__test__integ.condition-with-ref"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFunction) property FileSystemCo",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] test-lambda-s3files-integ/MyLambdaDirectS3Read/Resource (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFunction) property FileSystemConfigs[0].S3FilesConfig: a CloudFormation property that awscc has no settable attribute for",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-lambda__test__integ.lambda.s3files-filesystem"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (LogGroupLambdaAC756C5B): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: ",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-cdk-log-group-integ/LogGroupLambda/Resource (LogGroupLambdaAC756C5B): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: a CloudFormation property that awscc has no settable attribute for",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-logs__test__integ.log-group"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (LogGroupF5B46931): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled:",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-cdk-loggroup-grantreads-integ/LogGroup/Resource (LogGroupF5B46931): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled: a CloudFormation property that awscc has no settable attribute for",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-logs__test__integ.loggroup-deletionprotection"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
+   "frames": [
+    "at StackBridge.materialize (bridge/src/materialize.ts:138:59)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)",
+    "at BoundCdktnStackSynthesizer.synthesize (bridge/src/synthesizer.ts:158:7)",
+    "at bridge/node_modules/aws-cdk-lib/core/lib/private/synthesis.js:315:35"
+   ],
+   "examples": [
+    "aws-rds__test__integ.serverless-cluster-secret-rotation-custom-names"
+   ]
+  },
+  {
+   "key": "other | CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permissions\"",
+   "apps": 1,
+   "first": 1,
+   "message": "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permissions\"",
+   "frames": [
+    "at CloudAssembly.getStackArtifact (bridge/node_modules/aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-api/lib/cloud-assembly.ts:181:13)",
+    "at toTemplate (bridge/node_modules/aws-cdk-lib/assertions/lib/template.js:363:21)",
+    "at Template.fromStack (bridge/node_modules/aws-cdk-lib/assertions/lib/template.js:83:29)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/aws-s3/test/integ.bucket.notifications-scoped-permissions.ts:41:27)"
+   ],
+   "examples": [
+    "aws-s3__test__integ.bucket.notifications-scoped-permissions"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::SecretsM",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16 are not supported",
+   "frames": [
+    "at StackBridge.materialize (bridge/src/materialize.ts:138:59)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)",
+    "at BoundCdktnStackSynthesizer.synthesize (bridge/src/synthesizer.ts:158:7)",
+    "at bridge/node_modules/aws-cdk-lib/core/lib/private/synthesis.js:315:35"
+   ],
+   "examples": [
+    "aws-secretsmanager__test__integ.hosted-rotation"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such e",
+   "apps": 1,
+   "first": 1,
+   "message": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such element in Import-SSM-Parameter (at Import-SSM-Parameter/ImportedWithIntrinsicOutput)..",
+   "frames": [
+    "at CdktnSynthesisBackend.stringAddressed (bridge/src/backend.ts:96:22)",
+    "at CdktnSynthesisBackend.resolveIntrinsic (bridge/src/backend.ts:82:21)",
+    "at FnRef.resolve (bridge/node_modules/aws-cdk-lib/core/lib/cfn-fn.js:488:68)",
+    "at RememberingTokenResolver.resolveToken (bridge/node_modules/aws-cdk-lib/core/lib/resolvable.js:66:30)"
+   ],
+   "examples": [
+    "aws-ssm__test__integ.import-parameter"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (StateMachineWithCMKEncryptionConfiguration10773462): AWS::StepFunctions::StateMachine (",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig/StateMachineWithCMKEncryptionConfiguration/Resource (StateMachineWithCMKEncryptionConfiguration10773462): AWS::StepFunctions::StateMachine (CcStateMachine) property EncryptionConfiguration: a CloudFormation property",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-stepfunctions__test__integ.state-machine-and-activity-cmk"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (StateMachineWithCMKWithCWLEncryptionE07EB791): AWS::StepFunctions::StateMachine (CcStat",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig/StateMachineWithCMKWithCWLEncryption/Resource (StateMachineWithCMKWithCWLEncryptionE07EB791): AWS::StepFunctions::StateMachine (CcStateMachine) property EncryptionConfiguration: a CloudFormation property that awscc ",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-stepfunctions__test__integ.state-machine-cmk-with-cwl-encryption"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (Canary11957FE2): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormatio",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] canary-environment-variables-encryption/Canary/Resource (Canary11957FE2): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormation property that awscc has no settable attribute for",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "aws-synthetics__test__integ.canary-environment-variables-encryption"
+   ]
+  },
+  {
+   "key": "bridge-refusal | bridge: [cdktn-bridge] <path> (MyBucketF68F3FF0): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property:",
+   "apps": 1,
+   "first": 1,
+   "message": "[cdktn-bridge] CloudFormationValidatePluginStack/MyBucket/Resource (MyBucketF68F3FF0): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property: AWS::S3::Bucket has no CloudFormation property of that name at this level",
+   "frames": [
+    "at StackBridge.hydrate (bridge/src/materialize.ts:258:49)",
+    "at StackBridge.resource (bridge/src/materialize.ts:210:12)",
+    "at StackBridge.materialize (bridge/src/materialize.ts:165:12)",
+    "at StackBridge.StackBridge.materialize (coverage/shim/preload.ts:70:26)"
+   ],
+   "examples": [
+    "core__test__integ.cloudformation-validate-plugin"
+   ]
+  },
+  {
+   "key": "other | «NoCfnExecutionRoleForCrossAccountRefs» Stack \"CrossAccountMultiConsumerOne\" cannot reference {CrossAccountMul",
+   "apps": 1,
+   "first": 1,
+   "message": "«NoCfnExecutionRoleForCrossAccountRefs» Stack \"CrossAccountMultiConsumerOne\" cannot reference {CrossAccountMultiConsumerProducer/ParamOne/Resource[Value]} in stack \"CrossAccountMultiConsumerProducer\". Could not find a CloudFormation execution role for the consumer stack. Use a stack synthesizer that",
+   "frames": [
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/core/test/integ.cross-account-references-multi-consumer.ts:70:5)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/core/test/integ.cross-account-references-multi-consumer.ts:70:11)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "core__test__integ.cross-account-references-multi-consumer"
+   ]
+  },
+  {
+   "key": "other | «GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   "apps": 1,
+   "first": 1,
+   "message": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least one Stack\n    ...CodePipeline.addStage in aws-cdk-lib...",
+   "frames": [
+    "at new PipelineStack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-reduce-stagerole-scope.ts:67:14)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-reduce-stagerole-scope.ts:82:15)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-reduce-stagerole-scope.ts:89:11)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "pipelines__test__integ.newpipeline-reduce-stagerole-scope"
+   ]
+  },
+  {
+   "key": "other | «GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   "apps": 1,
+   "first": 1,
+   "message": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least one Stack\n    ...CodePipeline.addStage in aws-cdk-lib...",
+   "frames": [
+    "at new PipelineStack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-single-publisher.ts:30:14)",
+    "at stack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-single-publisher.ts:51:15)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-single-publisher.ts:54:2)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "pipelines__test__integ.newpipeline-single-publisher"
+   ]
+  },
+  {
+   "key": "other | «GivenStageConstruct» The given Stage construct ('PipelineStack/us-east-1') should contain at least one Stack",
+   "apps": 1,
+   "first": 1,
+   "message": "«GivenStageConstruct» The given Stage construct ('PipelineStack/us-east-1') should contain at least one Stack\n    ...Wave.addStage in aws-cdk-lib...",
+   "frames": [
+    "at new PipelineStack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-cross-region-replication-buckets.ts:63:12)",
+    "at crossRegionReplicationBuckets (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-cross-region-replication-buckets.ts:102:23)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.newpipeline-with-cross-region-replication-buckets.ts:116:11)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "pipelines__test__integ.newpipeline-with-cross-region-replication-buckets"
+   ]
+  },
+  {
+   "key": "other | «GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   "apps": 1,
+   "first": 1,
+   "message": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least one Stack\n    ...CodePipeline.addStage in aws-cdk-lib...",
+   "frames": [
+    "at new PipelineStack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.pipeline-with-stack-outputs-in-custom-step.ts:78:14)",
+    "at stack (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.pipeline-with-stack-outputs-in-custom-step.ts:92:15)",
+    "at <anonymous> (<aws-cdk-fork>/packages/@aws-cdk-testing/framework-integ/test/pipelines/test/integ.pipeline-with-stack-outputs-in-custom-step.ts:98:11)",
+    "at Function.Module._load (coverage/shim/preload.ts:31:22)"
+   ],
+   "examples": [
+    "pipelines__test__integ.pipeline-with-stack-outputs-in-custom-step"
+   ]
+  }
+ ],
+ "timings": {
+  "appsMsTotal": 9492394,
+  "meanMs": 6358,
+  "p50": 6034,
+  "p95": 8585,
+  "p99": 9668,
+  "max": 240021,
+  "slowest": [
+   [
+    "aws-lambda-nodejs__test__integ.latest",
+    240021
+   ],
+   [
+    "aws-lambda-nodejs__test__integ.dependencies-pnpm",
+    197789
+   ],
+   [
+    "aws-lambda-nodejs__test__integ.dependencies-bun-lock",
+    196193
+   ],
+   [
+    "aws-lambda-nodejs__test__integ.dependencies-bun",
+    195106
+   ],
+   [
+    "aws-lambda-nodejs__test__integ.bundling-user",
+    71975
+   ]
+  ]
+ },
+ "other": {
+  "firstErrorInAssertionStack": 4,
+  "failedAppsWithErrorInBothStackKinds": 208,
+  "failedAppsOnlyAssertionErrors": 0,
+  "failedAppsUncaughtErrors": 320,
+  "lossesInPassingApps": [
+   [
+    "<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    113
+   ],
+   [
+    "<x> Metadata.aws:cdk:do-not-refactor dropped",
+    19
+   ],
+   [
+    "my<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    10
+   ],
+   [
+    "myapi<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    7
+   ],
+   [
+    "myapi<x> Metadata.aws:cdk:do-not-refactor dropped",
+    7
+   ],
+   [
+    "Key961B73FD <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    4
+   ],
+   [
+    "keyFEDD6EC0 <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    3
+   ],
+   [
+    "corsapitest<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    2
+   ],
+   [
+    "corsapitest<x> Metadata.aws:cdk:do-not-refactor dropped",
+    2
+   ],
+   [
+    "lambdarestapi<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",
+    2
+   ]
+  ],
+  "passingResourceTypes": 217,
+  "passingResources": 10364,
+  "passingDataSources": 774,
+  "validateFailures": 3
+ },
+ "missingTypeClasses": {
+  "absent-from-awscc": {
+   "types": 27,
+   "apps": 279
+  }
+ },
+ "firstErrorGroups": {
+  "cfn-type-missing": 228,
+  "engine-unsupported": 422,
+  "bridge-refusal": 13,
+  "asset-docker-image": 46,
+  "validate-error": 3,
+  "missing-context": 2,
+  "other": 10
+ }
+}

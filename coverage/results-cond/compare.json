@@ -1,0 +1,663 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb-v2.ondemand",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.kinesis-stream",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-dynamodb__test__integ.table-v2-global",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs-firehose",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-addon",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-auto",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-private-endpoint",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-grant-access-with-type",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-kubectl-security-groups",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-standard-access-entry",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-subnet-updates",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.fargate-cluster",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.helm-chart-logging",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-events-targets__test__kinesis__integ.kinesis-stream-dead-letter-queue",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-events-targets__test__kinesis__integ.kinesis-stream",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.cross-account-stream-consumption",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.resource-policy",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.stream-consumer",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.stream-dashboard",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.stream",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.cloudwatch-logs-processors",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.delivery-stream",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.record-format-conversion",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.kinesis-at-timestamp",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.kinesis-stream-consumer",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.kinesis-with-metrics-config",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.kinesis",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.kinesiswithdlq",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.s3-onfailuire-destination",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-insights-mapping",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-policy-with-token-resolution",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-lambda__test__integ.params-and-secrets",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-logs-destinations__test__integ.firehose",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-logs-destinations__test__integ.kinesis",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-logs__test__integ.subscriptionfilter-distribution",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.elastic-beanstalk-environment-target",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.elastic-beanstalk-hostedzoneid",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.kinesis-stream-put-record",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "cloudformation-include__test__integ.intrinsic-deletion-policy",
+   "was": "Conditions (Fn::If)"
+  },
+  {
+   "id": "core__test__integ.cfn-mappings-find-in-map",
+   "was": "Mappings (Fn::FindInMap)"
+  },
+  {
+   "id": "core__test__integ.default-rego-rules",
+   "was": "Conditions (Fn::If)"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-dynamodb__test__integ.global-replicas-provisioned",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-dynamodb-global-replicas-provisioned/@aws-cdk--aws-dynamodb.ReplicaProvider' uses the synthesis backend '"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-al2023-nodegroup",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.209]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.209]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: [cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported.."
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-default-capacity-al2023",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (aws"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.195]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.195]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Conditions (Fn::If)",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-windows-ng",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-alb-controller/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:a"
+  },
+  {
+   "id": "aws-eks__test__integ.custom-addons",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-addon",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-al2023-nodegroup",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-bottlerocket-ng",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-bottlerocket-ng-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'c"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-deletion-protection",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-handlers-vpc",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-handlers-in-vpc-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:aws"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-imported",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-import-cluster-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awsc"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-ipv6-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc'"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-native-oidc/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awsc"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-private-endpoint",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-private-endpoint-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend '"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'EksClusterRemovalPolicyStack/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc' "
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-tags",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: [cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (awscc 1.109.0): unsupported.."
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity-al2023",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (aws"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-default-capacity-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:aw"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-grant-access-with-type",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-grant-access-with-type/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:a"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-helm-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc' but its"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-hybrid-nodes",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-hybrid-nodes/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:aws"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-inference-nodegroup/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cd"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-inference/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc'"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-oidc-provider",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-eks-oidc-provider-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc' bu"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-pod-identities",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "    <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-provisioned-control-plane",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'EksProvisionedControlPlaneStack/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awsc"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-standard-access-entry",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'EKSStandardAccessEntry/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc' but it"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-subnet-updates",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-stack/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc' but"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-windows-ng",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-cluster-windows-ng-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:"
+  },
+  {
+   "id": "aws-eks__test__integ.fargate-cluster",
+   "was": "Conditions (Fn::If)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::ImportValue is not supported (at aws-cdk-eks-fargat"
+  },
+  {
+   "id": "aws-eks__test__integ.helm-chart-logging",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-cdk-eks-helm-logging-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend 'cdktn:awscc'"
+  },
+  {
+   "id": "aws-eks__test__integ.nodegroup-repair-config",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EKS::Nodegroup",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EKS::Nodegroup is absent from the bridge-data type index (aws"
+  },
+  {
+   "id": "aws-events-targets__test__firehose__integ.firehose-delivery-stream",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidfirehosebucket84C8AE0BtypeAWSS3BucketattrRefkindstring11F15311.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.11]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.10]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.10]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11]}",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.9]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-kinesis__test__integ.stream-shard-level-monitoring",
+   "was": "Conditions (Fn::If)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidExplicitStream4F8E3AC9typeAWSKinesisStreamattrRefkindstringF463C353.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.datadog",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.delivery-stream.source-stream",
+   "was": "Conditions (Fn::If)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidSourceStream95FF52BEtypeAWSKinesisStreamattrArnkindstring4CE1653C.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.dynamic-partitioning-with-inline-parsing",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.dynamic-partitioning-with-lambda",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.http-endpoint",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.kinesis-stream-events-target",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidBucket83908E77typeAWSS3BucketattrRefkindstringB3707FDA.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.record-format-conversion-schema",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidInlineSchema9E3E6246typeAWSKinesisFirehoseDeliveryStreamattrRefkindstringFFAFCDCE.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.s3-bucket.custom-time-zone",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.s3-bucket.lit",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDeliveryStream58CF96DBtypeAWSKinesisFirehoseDeliveryStreamattrRefkindstring6AF25768.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-bun-lock",
+   "was": "timeout (stock CFN synth)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidFunction76856677typeAWSLambdaFunctionattrRefkindstringA22BEA37.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-bun",
+   "was": "timeout (stock CFN synth)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidFunction76856677typeAWSLambdaFunctionattrRefkindstringA22BEA37.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-pnpm",
+   "was": "timeout (stock CFN synth)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidFunction76856677typeAWSLambdaFunctionattrRefkindstringA22BEA37.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.latest",
+   "was": "timeout (stock CFN synth)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidlatestFE0D80B6typeAWSLambdaFunctionattrRefkindstringC439A015.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.cloudfront-alias-target",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "type:AWS::CloudFront::Distribution",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::CloudFront::Distribution is absent from the bridge-data type index (awscc 1.109"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.userpool-domain-alias-target",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "type:AWS::Cognito::UserPool",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::Cognito::UserPool is absent from the bridge-data type index (awscc 1.109.0): un"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-deployed-bucket",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportWebsiteUrl.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.firehose-put-record",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidDestinationBucket4BECDB47typeAWSS3BucketattrRefkindstring5CC72ED5.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-firehose",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidFirehoseEF5AC2A2typeAWSKinesisFirehoseDeliveryStreamattrArnkindstring65DFE19E.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.firehose",
+   "was": "Mappings (Fn::FindInMap)",
+   "now": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidMyTopic86869434typeAWSSNSTopicattrRefkindstringF2E678D7.Export is not supported (C7)"
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.9]}: no such e",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.13]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.13]}: no such e"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eks__integ.call",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-stepfunctions-tasks-eks-call-integ-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synthesis backend"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.job-submission-workflow",
+   "was": "Conditions (Fn::If)",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'aws-stepfunctions-tasks-emr-containers-all-services-test/@aws-cdk--aws-eks.ClusterResourceProvider' uses the synt"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.start-job-run",
+   "was": "Conditions (Fn::If)",
+   "now": "type:AWS::EMRContainers::VirtualCluster",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EMRContainers::VirtualCluster is absent fro"
+  },
+  {
+   "id": "cloudformation-include__test__integ.resource-tags-wtih-intrinsics",
+   "was": "Conditions (Fn::If)",
+   "now": "terraform init failed: ",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"terraform init failed\",\"detail\":\"\\nError: Terraform encountered problems during initialisation, including problems\\nwith the configuration, describ"
+  }
+ ],
+ "missing": []
+}
