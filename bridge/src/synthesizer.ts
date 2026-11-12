@@ -7,7 +7,8 @@
  */
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
-import { TerraformStack, TerraformElement, TerraformProvider, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
+import { writeImports } from './crossstack';
 import { Construct, IConstruct } from 'constructs';
 import { CfncompatProvider } from '../gen/.gen/providers/cfncompat/provider';
 import { StackBridge, bridges } from './materialize';
@@ -36,6 +37,12 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
   readonly retainPolicy?: 'record' | 'prevent_destroy';
   /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
   readonly strictMissingContext?: boolean;
+  /**
+   * The Terraform backend of each top-level stack, created in its hosted TerraformStack; default: a LocalBackend with
+   * `path: terraform.tfstate` (the state next to the stack's cdk.tf.json). The one source of backend configuration:
+   * a consumer's terraform_remote_state for a cross-stack reference is derived from the producer's backend element.
+   */
+  readonly backend?: (tf: TerraformStack, stack: cdk.Stack) => TerraformBackend;
 }
 
 export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.IReusableStackSynthesizer {
@@ -65,12 +72,35 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
     done.add(b);
     this.pending.set(session.outdir, done);
     if (all.every(x => done.has(x)) && !this.deferred.has(session.outdir)) {
+      linkDependencies(all);
       const restore = maskForeignValidations(all.map(x => x.cdkStack));
       try {
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
       } finally { restore(); }
+      writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
+        Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output }))])));
       // out of the aws-cdk tree again: tree.json (written after the stacks) shows only the user's constructs
       for (const x of all) { x.detach(); }
+    }
+  }
+}
+
+/**
+ * The stack dependencies aws-cdk recorded (addStackDependency, including the ones a cross-stack reference adds) become
+ * cdktn stack dependencies, so the Terraform manifest's `dependencies` give the deploy order. An import whose producer
+ * aws-cdk did not record as a dependency (a literal Fn.importValue, a cross-account weak reference) gets one, with a warning.
+ */
+function linkDependencies(all: StackBridge[]) {
+  for (const x of all) {
+    for (const d of x.cdkStack.dependencies) {
+      const db = bridges.get(d);
+      if (db && all.includes(db)) { x.tfStack.addDependency(db.tfStack); continue; }
+      x.report.warnings.push(`stack dependency on ${d.node.path} not in the Terraform manifest: not a bridged stack of the same Stage`);
+    }
+    for (const p of x.producers) {
+      if (x.cdkStack.dependencies.includes(p.cdkStack)) { continue; }
+      x.report.warnings.push(`reads outputs of ${p.cdkStack.node.path}, on which aws-cdk recorded no stack dependency: added to the Terraform manifest only`);
+      if (all.includes(p)) { x.tfStack.addDependency(p.tfStack); }
     }
   }
 }
@@ -123,7 +153,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     if (!region) { throw new Error(`[cdktn-bridge] ${stack.node.path} is env-agnostic: pass a provider region`); }
     const createTf = () => {
       const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
-      new LocalBackend(tf, { path: 'terraform.tfstate' });
+      if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
       new AwsccProvider(tf, 'awscc', region, awsccProviderVersion);
       new CfncompatProvider(tf, 'cfncompat', { region });
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0-dev');
@@ -152,6 +182,16 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   public addDockerImageAsset(asset: cdk.DockerImageAssetSource): cdk.DockerImageAssetLocation {
     if (this.boundStack.nested) { return this.rootSynthesizer().addDockerImageAsset(asset); }
     throw new Error(`[cdktn-bridge] docker image assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`);
+  }
+
+  /**
+   * aws-cdk reads this only for a cross-account reference (refs.ts: a weak Fn::GetStackOutput with a role in the
+   * producer's account). The bridge reads producer outputs from Terraform state and assumes no role: a clear error
+   * here instead of aws-cdk's advice to use a CloudFormation synthesizer.
+   */
+  public override get cloudFormationExecutionRole(): string | undefined {
+    throw new Error(`[cdktn-bridge] ${this.boundStack.node.path} references a stack in another account: cross-account references are not supported `
+      + '(aws-cdk renders them as Fn::GetStackOutput through an IAM role in the producer account; the bridge reads outputs from the producer\'s Terraform state and assumes no role)');
   }
 
   private rootSynthesizer(): BoundCdktnStackSynthesizer {

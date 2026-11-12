@@ -1,0 +1,14 @@
+== Producer: terraform init (local backend, plugin dir)
+Initializing the backend...
+Successfully configured the backend "local"! Terraform will automatically
+Terraform has been successfully initialized!
+== Producer: terraform validate
+Success! The configuration is valid.
+
+== Consumer: terraform init (local backend, plugin dir)
+Initializing the backend...
+Successfully configured the backend "local"! Terraform will automatically
+Terraform has been successfully initialized!
+== Consumer: terraform validate
+Success! The configuration is valid.
+

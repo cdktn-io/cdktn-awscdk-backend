@@ -1,0 +1,20 @@
+#!/bin/bash
+# Usage: validate-crossstack.sh [probe outdir] — offline terraform + tofu validate of every stack directory of every
+# cross-stack probe case (probes-crossstack.ts), each stack on its own (a consumer is its own root module).
+# Prints one line per case, stack and tool. PLUGIN_DIR defaults to ../plugins-lift (the providers of this branch).
+set -u
+cd "$(dirname "$0")"
+P=${1:-out/probes/crossstack}
+PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
+for d in "$P"/*/terraform/stacks/*/; do
+  d=${d%/}
+  c=$(basename "$(dirname "$(dirname "$(dirname "$d")")")"); s=$(basename "$d")
+  for TOOL in terraform tofu; do
+    if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
+    D=validate/xs-$c-$s-$TOOL; rm -rf "$D"; mkdir -p "$D"; cp "$d/cdk.tf.json" "$D/"
+    ( cd "$D" && mise x $V -- $TOOL init -backend=false -plugin-dir="$PLUG" -input=false -no-color > init.log 2>&1; i=$?
+      mise x $V -- $TOOL validate -no-color > validate.log 2>&1; v=$?
+      echo "$c $s $TOOL init $i validate $v$( [ $v = 0 ] || echo " :: $(grep -m1 -E 'Error' validate.log)")" )
+  done
+done

@@ -1,0 +1,81 @@
+==== terraform
+-- Consumer data source (verbatim from the bridge):
+{"terraform_remote_state":{"Producer":{"backend":"local","config":{"path":"../Producer/terraform.tfstate","workspace_dir":"../Producer/terraform.tfstate.d"},"workspace":"${terraform.workspace}"}}}
+-- Consumer plan before the producer was applied:
+Error: Unable to find remote state
+No stored state was found for the given workspace in the given backend.
+-- Producer applied, outputs:
+ExportsOutputFnGetAttBucketArn436138FE = "arn:aws:s3:::bucket-v1"
+ExportsOutputRefBucket239F7DF2 = "bucket-v1"
+-- Consumer applied, outputs:
+read_Queue = {
+  "queue_name" = "bucket-v1-q"
+}
+read_Topic = {
+  "display_name" = "arn:aws:s3:::bucket-v1"
+}
+-- Producer re-applied with bucket-v2
+-- Consumer plan after the producer changed:
+  ~ update in-place
+  ~ resource "terraform_data" "Queue" {
+      ~ input  = {
+          ~ queue_name = "bucket-v1-q" -> "bucket-v2-q"
+      ~ output = {
+          - queue_name = "bucket-v1-q"
+  ~ resource "terraform_data" "Topic" {
+      ~ input  = {
+          ~ display_name = "arn:aws:s3:::bucket-v1" -> "arn:aws:s3:::bucket-v2"
+      ~ output = {
+          - display_name = "arn:aws:s3:::bucket-v1"
+Plan: 0 to add, 2 to change, 0 to destroy.
+-- Consumer applied, outputs:
+read_Queue = {
+  "queue_name" = "bucket-v2-q"
+}
+read_Topic = {
+  "display_name" = "arn:aws:s3:::bucket-v2"
+}
+-- state files:
+Consumer/terraform.tfstate
+Producer/terraform.tfstate
+==== tofu
+-- Consumer data source (verbatim from the bridge):
+{"terraform_remote_state":{"Producer":{"backend":"local","config":{"path":"../Producer/terraform.tfstate","workspace_dir":"../Producer/terraform.tfstate.d"},"workspace":"${terraform.workspace}"}}}
+-- Consumer plan before the producer was applied:
+Error: data.terraform_remote_state.Producer: Unable to read remote state
+Error: Unable to find remote state
+No stored state was found for the given workspace in the given backend.
+-- Producer applied, outputs:
+ExportsOutputFnGetAttBucketArn436138FE = "arn:aws:s3:::bucket-v1"
+ExportsOutputRefBucket239F7DF2 = "bucket-v1"
+-- Consumer applied, outputs:
+read_Queue = {
+  "queue_name" = "bucket-v1-q"
+}
+read_Topic = {
+  "display_name" = "arn:aws:s3:::bucket-v1"
+}
+-- Producer re-applied with bucket-v2
+-- Consumer plan after the producer changed:
+  ~ update in-place (current -> planned)
+  ~ resource "terraform_data" "Queue" {
+      ~ input  = {
+          ~ queue_name = "bucket-v1-q" -> "bucket-v2-q"
+      ~ output = {
+          - queue_name = "bucket-v1-q"
+  ~ resource "terraform_data" "Topic" {
+      ~ input  = {
+          ~ display_name = "arn:aws:s3:::bucket-v1" -> "arn:aws:s3:::bucket-v2"
+      ~ output = {
+          - display_name = "arn:aws:s3:::bucket-v1"
+Plan: 0 to add, 2 to change, 0 to destroy.
+-- Consumer applied, outputs:
+read_Queue = {
+  "queue_name" = "bucket-v2-q"
+}
+read_Topic = {
+  "display_name" = "arn:aws:s3:::bucket-v2"
+}
+-- state files:
+Consumer/terraform.tfstate
+Producer/terraform.tfstate

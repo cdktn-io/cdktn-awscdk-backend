@@ -8,7 +8,7 @@
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as crypto from 'crypto';
-import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
 import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
@@ -23,6 +23,7 @@ import { isCarrier, carrier, CARRIER, Node, Kind } from './carrier';
 import { IfValue, HclExpr, containsIf, mayBeNull, exprData, exprToken, typedIfs } from './conditions';
 import { tfValues } from './interop';
 import type { CdktnStackSynthesizer } from './synthesizer';
+import { IMPORT_VALUES_CONTEXT, remoteStateFor, remoteStateName, stockNames } from './crossstack';
 import type { IConstruct } from 'constructs';
 
 const AWSCC = path.join(__dirname, '..', 'awscc-generated');
@@ -52,6 +53,27 @@ export interface BridgeReport {
   conditions?: Record<string, string>;
   /** NestedStacks flattened into this stack's Terraform module: CfnStack logical id → path, name prefix, AWS::StackName */
   nestedStacks?: Record<string, { path: string; prefix: string; stackName: string }>;
+  /** exports of this stack (and its flattened nested stacks): export name → the Terraform output holding the value */
+  exports?: Record<string, { output: string; name: 'user' | 'stock-equivalent' | 'bridge'; sensitive?: boolean }>;
+  /** outputs of other stacks this stack reads (terraform_remote_state): producer = its Terraform stack id */
+  imports?: Array<{ producer: string; producerStack: string; output: string; export?: string; via: 'Fn::ImportValue' | 'Fn::GetStackOutput' }>;
+  /** Fn::ImportValue names no stack in the app exports, valued by context IMPORT_VALUES_CONTEXT */
+  importValues?: Record<string, string>;
+}
+
+/** an output another stack can read: every output of a top-level stack, the exported ones of its nested stacks */
+export interface OutputEntry {
+  readonly owner: StackBridge;
+  readonly el: cdk.CfnOutput;
+  /** the CloudFormation logical id */
+  readonly lid: string;
+  /** the Terraform output name */
+  readonly tf: string;
+  /** the export name the template carries; stockExportName: what stock aws-cdk names the same export (generated exports) */
+  readonly exportName?: string;
+  readonly stockExportName?: string;
+  /** the value refers to a NoEcho parameter: a sensitive output, read as sensitive() */
+  readonly sensitive: boolean;
 }
 
 /** AWS::StackName is at most 128 characters */
@@ -143,6 +165,13 @@ export class StackBridge {
   private readonly outputMemo = new Set<string>();
   /** nested outputs whose Condition is deploy-time: fine unread, a synth error when read (nestedOutputDef) */
   private readonly deployCondOutputs = new Set<string>();
+
+  // ---- cross-stack references (crossstack.ts)
+  private outIndex?: OutputEntry[];
+  /** producer's bridge → its terraform_remote_state in this (top-level) stack's module */
+  private readonly remoteStates = new Map<StackBridge, TerraformRemoteState>();
+  /** producers this (top-level) stack reads from, for the dependency check before HostedSynthesis */
+  public readonly producers = new Set<StackBridge>();
 
   constructor(
     public readonly synthesizer: CdktnStackSynthesizer,
@@ -237,6 +266,11 @@ export class StackBridge {
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
     for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
     for (const it of this.items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
+    // an Export in a nested stack (CloudFormation allows it): an output of the root module, so other stacks can read it
+    for (const b of group.slice(1)) {
+      if (b.skipped) { continue; }
+      for (const it of b.items.filter(i => i.section === 'Outputs' && i.def.Export !== undefined && !b.absent.has(i.lid))) { b.output(it.el, it.lid, it.def); }
+    }
     for (const b of group) { b.materialized = true; }
     if (group.length > 1) { assertUniqueAddresses(this.tfStack); }
   }
@@ -303,6 +337,7 @@ export class StackBridge {
         const c = this.condition(it.def.Condition);
         if (c.c && !c.v) { this.absent.set(it.lid, it.def.Condition); continue; }
         if (!c.c) {
+          if (it.def.Export !== undefined) { this.present('exported output', it.el.node.path, it.lid, it.def.Condition); } // throws: deploy-time
           this.deployCondOutputs.add(it.lid);
           this.report.losses.push(`Output ${it.lid} dropped: Condition ${it.def.Condition} depends on deploy-time values and nothing reads it (a flattened nested stack emits no outputs)`);
         }
@@ -455,8 +490,7 @@ export class StackBridge {
     if (this.absent.has(name)) { throw new Error(`[cdktn-bridge] ${where}: output ${name} of ${this.cdkStack.node.path} is removed by Condition ${this.absent.get(name)} (CloudFormation rejects the reference too)`); }
     if (this.deployCondOutputs.has(name)) { this.present('output', `${this.cdkStack.node.path} read by ${where}`, name, it.def.Condition); } // throws: deploy-time
     for (const k of Object.keys(it.def)) {
-      if (k === 'Export') { throw new Error(`[cdktn-bridge] Output ${name}.${k} is not supported (C7)`); }
-      if (k !== 'Value' && k !== 'Description' && k !== 'Condition') { throw new Error(`[cdktn-bridge] Output ${name}: unknown key ${k}`); }
+      if (k !== 'Value' && k !== 'Description' && k !== 'Condition' && k !== 'Export') { throw new Error(`[cdktn-bridge] Output ${name}: unknown key ${k}`); }
     }
     return it.def;
   }
@@ -567,6 +601,13 @@ export class StackBridge {
         const whole = Array.isArray(n.values) ? undefined : this.constOf(n.values);
         const d = this.constOf(n.delim); const xs = Array.isArray(n.values) ? all(n.values) : whole?.c && Array.isArray(whole.v) ? whole.v : undefined;
         return d.c && xs ? { c: true, v: xs.filter(x => x !== undefined).join(d.v) } : NO;
+      }
+      case 'import': {
+        // an external export valued by context is a synth-time constant (an in-app producer's output is deploy-time)
+        const nm = this.constOf(n.name);
+        if (!nm.c || typeof nm.v !== 'string' || this.findExport(nm.v)) { return NO; }
+        const pin = this.importPin(nm.v);
+        return pin === undefined ? NO : { c: true, v: pin };
       }
       case 'fn': {
         const a = all(n.args);
@@ -894,16 +935,159 @@ export class StackBridge {
     return v;
   }
 
+  /**
+   * An output of the root module. An Export becomes a plain output too: CloudFormation export names have no Terraform
+   * counterpart; another stack of the app reads the output through terraform_remote_state (importToken).
+   */
   private output(el: cdk.CfnElement, lid: string, o: any) {
     for (const k of Object.keys(o)) {
-      if (k === 'Export') { throw new Error(`[cdktn-bridge] Output ${lid}.${k} is not supported (C7)`); }
-      if (k !== 'Value' && k !== 'Description' && k !== 'Condition') { throw new Error(`[cdktn-bridge] Output ${lid}: unknown key ${k}`); } // Condition: true at synth here
+      if (k !== 'Value' && k !== 'Description' && k !== 'Condition' && k !== 'Export') { throw new Error(`[cdktn-bridge] Output ${lid}: unknown key ${k}`); } // Condition: true at synth here
     }
+    if (o.Export !== undefined && (typeof o.Export !== 'object' || Object.keys(o.Export).some(k => k !== 'Name'))) { throw new Error(`[cdktn-bridge] Output ${lid}: Export ${JSON.stringify(o.Export).slice(0, 200)} is not {Name}`); }
+    const entry = this.root.outputIndex().find(e => e.owner === this && e.lid === lid);
+    if (!entry) { throw new Error(`[cdktn-bridge] Output ${lid} of ${this.cdkStack.node.path} is not in the output index`); }
     const value = this.val(o.Value); // a string (template position) or a list/number token
     const rendered = containsIf(value) ? exprToken(exprData(value)) : typeof value === 'string' ? cfnText(value) : value;
-    const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description }));
-    out.overrideLogicalId(tfName(lid));
+    const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description, ...(entry.sensitive ? { sensitive: true } : {}) }));
+    out.overrideLogicalId(entry.tf);
     this.report.outputs.push(lid);
+    if (entry.exportName !== undefined) {
+      const generated = entry.el.node.id.startsWith('Output{');
+      (this.root.report.exports ??= {})[entry.stockExportName ?? entry.exportName] = {
+        output: entry.tf, name: !generated ? 'user' : entry.stockExportName !== undefined ? 'stock-equivalent' : 'bridge', ...(entry.sensitive ? { sensitive: true } : {}),
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------- cross-stack references
+
+  /** the top-level bridges of the same app */
+  private appStacks(): StackBridge[] {
+    return [...bridges.values()].filter(b => !b.parentBridge && b.cdkStack.node.root === this.cdkStack.node.root);
+  }
+
+  /**
+   * The outputs of this top-level stack another stack can read: every top-level output (Fn::GetStackOutput reads any),
+   * plus the exported outputs of its nested stacks. Read from the template fragments (pure), so a consumer can look
+   * them up whether or not the producer has materialized. aws-cdk-generated outputs get the names stock aws-cdk gives.
+   */
+  public outputIndex(): OutputEntry[] {
+    if (this.parentBridge) { return this.root.outputIndex(); }
+    if (this.outIndex) { return this.outIndex; }
+    const out: OutputEntry[] = [];
+    for (const b of this.group) {
+      for (const el of b.cdkStack.node.findAll()) {
+        if (!(el instanceof cdk.CfnOutput) || cdk.Stack.of(el) !== b.cdkStack) { continue; }
+        const frag = b.cdkStack.resolve(cdk.SynthesisBackendSupportBeta1.templateFragment(el));
+        for (const [lid, def] of Object.entries<any>(frag.Outputs ?? {})) {
+          const name = def?.Export?.Name;
+          if (b.parentBridge && name === undefined) { continue; } // a nested output without Export is not emitted
+          if (name !== undefined && typeof name !== 'string') {
+            throw new Error(`[cdktn-bridge] Output ${lid} (${el.node.path}): export name ${JSON.stringify(name).slice(0, 200)} is not a literal (the bridge finds the producer of an import by name at synth)`);
+          }
+          const stock = b.parentBridge ? {} : stockNames(el, lid, name);
+          out.push({ owner: b, el, lid, tf: b.prefix + tfName(stock.lid ?? lid), exportName: name, stockExportName: stock.exportName, sensitive: b.refersToNoEcho(def?.Value) });
+        }
+      }
+    }
+    return (this.outIndex = out);
+  }
+
+  /** a value that refers to a NoEcho parameter of this stack (Terraform requires such an output to be sensitive) */
+  private refersToNoEcho(v: any): boolean {
+    if (Array.isArray(v)) { return v.some(x => this.refersToNoEcho(x)); }
+    if (!v || typeof v !== 'object') { return false; }
+    if (isCarrier(v)) {
+      const n = v[CARRIER] as any;
+      if (n.t === 'param') {
+        const p = this.cdkStack.node.findAll().find(c => c instanceof cdk.CfnParameter && cdk.Stack.of(c) === this.cdkStack && this.cdkStack.resolve(c.logicalId) === n.lid) as cdk.CfnParameter | undefined;
+        if (p?.noEcho) { return true; }
+      }
+      return Object.values(n).some(x => this.refersToNoEcho(x));
+    }
+    return Object.values(v).some(x => this.refersToNoEcho(x));
+  }
+
+  /** the producer of an export name in this app (undefined: none); two producers, or this stack itself, are errors */
+  private findExport(name: string): OutputEntry | undefined {
+    const hits = this.appStacks().flatMap(b => b.outputIndex().filter(e => e.exportName !== undefined && (e.exportName === name || e.stockExportName === name)));
+    if (hits.length > 1) { throw new Error(`[cdktn-bridge] Fn::ImportValue ${name}: exported by ${hits.map(h => h.el.node.path).join(' and ')} (CloudFormation export names are unique)`); }
+    const hit = hits[0];
+    if (hit && hit.owner.root === this.root) { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: Fn::ImportValue ${name} of an export of the same stack (${hit.el.node.path}); CloudFormation rejects it too`); }
+    return hit;
+  }
+
+  /** a value for an export no stack of the app produces, from context IMPORT_VALUES_CONTEXT (undefined: none) */
+  private importPin(name: string): string | undefined {
+    const pins = this.cdkStack.node.tryGetContext(IMPORT_VALUES_CONTEXT);
+    if (!pins || typeof pins !== 'object' || !Object.prototype.hasOwnProperty.call(pins, name)) { return undefined; }
+    const v = pins[name];
+    if (typeof v !== 'string') { throw new Error(`[cdktn-bridge] context ${IMPORT_VALUES_CONTEXT} value for ${name} must be a string (CloudFormation exports are strings; a list export is its items joined, as aws-cdk exports lists with "||")`); }
+    return v;
+  }
+
+  private importName(node: any): string {
+    const c = this.constOf(this.fold(node));
+    if (!c.c || typeof c.v !== 'string') { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: Fn::ImportValue of a name that is not known at synth (${JSON.stringify(node).slice(0, 200)})`); }
+    return c.v;
+  }
+
+  /** Fn::ImportValue: the producer's output read through terraform_remote_state, or a context value for an external export */
+  private importToken(nameNode: any): any {
+    const name = this.importName(nameNode);
+    const hit = this.findExport(name);
+    const pin = this.importPin(name);
+    if (hit) {
+      if (pin !== undefined) { this.report.warnings.push(`context ${IMPORT_VALUES_CONTEXT} value for ${name} ignored: ${hit.owner.root.cdkStack.node.path} in this app exports it`); }
+      return this.root.readOutput(hit, 'Fn::ImportValue', hit.stockExportName ?? name);
+    }
+    if (pin !== undefined) {
+      (this.root.report.importValues ??= {})[name] = pin;
+      return pin;
+    }
+    throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: Fn::ImportValue ${name}: no stack in this app exports it. An export made outside the app (another `
+      + `CloudFormation stack) has no Terraform equivalent; supply its value with context "${IMPORT_VALUES_CONTEXT}": {"${name}": "<value>"}`);
+  }
+
+  /** Fn::GetStackOutput (a weak reference): the producer's output, read like an import; RoleArn has no counterpart */
+  private stackOutputToken(n: Extract<Node, { t: 'sgo' }>): any {
+    const s = this.constOf(this.fold(n.stack)), o = this.constOf(this.fold(n.output));
+    const label = `Fn::GetStackOutput ${s.c ? s.v : '?'}.${o.c ? o.v : '?'}`;
+    if (!s.c || !o.c || typeof s.v !== 'string' || typeof o.v !== 'string') { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: ${label}: stack name and output name must be known at synth`); }
+    const producers = this.appStacks().filter(b => b.cdkStack.stackName === s.v);
+    if (producers.length !== 1) {
+      throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: ${label}: ${producers.length ? 'several stacks' : 'no stack'} of this app named ${s.v} (an output of a stack outside the app has no Terraform equivalent)`);
+    }
+    const p = producers[0];
+    if (p === this.root) { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: ${label} reads its own stack`); }
+    const e = p.outputIndex().find(x => x.owner === p && x.lid === o.v);
+    if (!e) { throw new Error(`[cdktn-bridge] ${this.cdkStack.node.path}: ${label}: ${p.cdkStack.node.path} has no output ${o.v}`); }
+    const named = `Fn::GetStackOutput ${s.v}.${e.tf}`; // the output as named in Terraform (stock aws-cdk's logical id)
+    if (n.role !== undefined) { this.report.warnings.push(`${named}: RoleArn dropped: the consumer reads the producer's state with its own backend credentials (no role is assumed)`); }
+    const region = n.region === undefined ? undefined : this.constOf(this.fold(n.region));
+    if (region?.c && region.v !== this.region) { this.report.warnings.push(`${named}: producer region ${region.v}: the value is read from the producer's state, which does not depend on the region`); }
+    return this.root.readOutput(e, 'Fn::GetStackOutput');
+  }
+
+  /** (top-level consumer) an output of another stack: one terraform_remote_state per producer, the read recorded in `imports` */
+  private readOutput(e: OutputEntry, via: 'Fn::ImportValue' | 'Fn::GetStackOutput', exportName?: string): string {
+    const producer = e.owner.root;
+    let rs = this.remoteStates.get(producer);
+    if (!rs) {
+      const name = remoteStateName(producer.tfStack);
+      const what = exportName !== undefined ? `export ${exportName}` : `output ${e.lid}`;
+      rs = remoteStateFor(this, producer, name, `${this.cdkStack.node.path} reading ${what} of ${producer.cdkStack.node.path}`);
+      rs.overrideLogicalId(name);
+      this.remoteStates.set(producer, rs);
+    }
+    this.producers.add(producer);
+    const imports = (this.report.imports ??= []);
+    if (!imports.some(i => i.producer === producer.tfStack.node.id && i.output === e.tf)) {
+      imports.push({ producer: producer.tfStack.node.id, producerStack: producer.cdkStack.stackName, output: e.tf, ...(exportName !== undefined ? { export: exportName } : {}), via });
+    }
+    const v = rs.getString(e.tf);
+    // remote state does not carry the producer's `sensitive` to the consumer: re-mark it
+    return e.sensitive ? Token.asString(Fn.sensitive(v)) : v;
   }
 
   // ---------------------------------------------------------------- carrier → cdktn
@@ -987,6 +1171,8 @@ export class StackBridge {
         return tfValues[n.id];
       }
       case 'null': return undefined;
+      case 'import': return this.importToken(n.name);
+      case 'sgo': return this.stackOutputToken(n);
       case 'cond': return this.condToken(n.lid);
       case 'if': {
         // folded in materialize; a value reaching here unfolded (a foreign token) is folded now
@@ -1224,7 +1410,7 @@ function deployInputs(node: any): string[] {
     if (!v || typeof v !== 'object') { return; }
     if (isCarrier(v)) {
       const n = v[CARRIER] as any;
-      if (n.t === 'param') { out.add(`parameter ${n.lid}`); } else if (n.t === 'pseudo') { out.add(n.name); } else if (n.t === 'ref') { out.add(`${n.lid}.${n.attr}`); } else if (n.t === 'cond') { out.add(`condition ${n.lid}`); } else if (n.t === 'tf') { out.add('a cdktn value'); }
+      if (n.t === 'param') { out.add(`parameter ${n.lid}`); } else if (n.t === 'pseudo') { out.add(n.name); } else if (n.t === 'ref') { out.add(`${n.lid}.${n.attr}`); } else if (n.t === 'cond') { out.add(`condition ${n.lid}`); } else if (n.t === 'tf') { out.add('a cdktn value'); } else if (n.t === 'import') { out.add(`Fn::ImportValue ${typeof n.name === 'string' ? n.name : '?'}`); } else if (n.t === 'sgo') { out.add('Fn::GetStackOutput'); }
       Object.values(n).forEach(walk);
       return;
     }

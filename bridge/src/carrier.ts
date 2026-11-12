@@ -18,6 +18,8 @@ export type Node =
   | { t: 'if'; cond: any; a: any; b: any } // Fn::If: cond = condition name (or a cond node)
   | { t: 'cond'; lid: string } // a reference to a CfnCondition (nested conditions, Fn::If)
   | { t: 'fim'; map: string; k1: any; k2: any; def?: any; hasDef?: boolean } // Fn::FindInMap (def: DefaultValue)
+  | { t: 'import'; name: any } // Fn::ImportValue (cross-stack, strong)
+  | { t: 'sgo'; stack: any; output: any; region?: any; role?: any } // Fn::GetStackOutput (cross-stack, weak)
   | { t: 'null' };
 
 export const CARRIER = 'Fn::Tf';

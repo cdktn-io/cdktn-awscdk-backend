@@ -32,11 +32,11 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 
 | Path | What |
 |---|---|
-| `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `carrier`, `interop`, `assets`, `bridge-data`, `index` |
+| `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `crossstack`, `carrier`, `interop`, `assets`, `bridge-data`, `index` |
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings and nested-stack probes (`validate-nested.sh`, `eval-nested.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) and cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -142,6 +142,41 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   `awscc_cloudformation_stack`, and the bridge report warns that CloudFormation is in the deploy path for it. awscc
   requires `stack_name`, which the CloudFormation type lacks: the bridge sets it by the rule above (a loss in the report).
 
+## Cross-stack references
+
+Between top-level stacks of one app, design B1 (`terraform_remote_state`):
+
+- **Producer.** Every `Export` (a `CfnOutput` with `exportName`, `exportValue`, and the `ExportsOutput…` exports
+  aws-cdk generates for a reference) is a Terraform output of the producer's root module; an `Export` inside a
+  flattened nested stack is one too (`<prefix>_<lid>`). Outputs aws-cdk generates for a reference (`Exports/Output…`,
+  a weak reference's `Publish/Output…`) carry the logical id and export name **stock aws-cdk gives them**
+  (`ExportsOutputRefBucket239F7DF2`), recomputed with aws-cdk's own formula from the CloudFormation form of the
+  reference; without that they would embed the bridge's internal reference rendering. Plain outputs are unchanged.
+- **Consumer.** `Fn::ImportValue` of an export of another stack in the app, and `Fn::GetStackOutput` (weak
+  references), read `data.terraform_remote_state.<producer>.outputs.<output>`, one data source per producer. Lists
+  round-trip as in CloudFormation: aws-cdk joins with `||` on export and splits on import, the bridge renders both.
+- **Backend.** The synthesizer option `backend: (tf, stack) => TerraformBackend` creates each stack's backend
+  (default: `LocalBackend` with `path: terraform.tfstate`). The remote state is derived from the producer's backend
+  element: `local` paths (and `workspace_dir`) are rebased from the producer's stack directory to the consumer's
+  (`../<producer>/terraform.tfstate`); `s3` uses cdktn core's derivation (bucket, key, region, ... copied). Any
+  other backend is a synth error naming it.
+- **Sensitive.** An output is `sensitive` only when its value refers to a `NoEcho` parameter (Terraform requires
+  it), and the consumer reads it through `sensitive()` (remote state drops the mark). Other exports are plain, as
+  CloudFormation exports are: plans show the imported values. cdktn core marks every cross-stack output sensitive.
+- **Order and metadata.** aws-cdk's stack dependencies become cdktn stack dependencies, so
+  `cdk.out/terraform/manifest.json` lists them per stack, next to a new `imports` list (`producer`, `output`). The
+  bridge report has `exports`, `imports` and `importValues`. An import whose producer aws-cdk did not record as a
+  dependency (a literal `Fn.importValue`) gets one in the Terraform manifest, with a warning. No in-use guard:
+  a stale output across states is the state layer's concern.
+- **External exports.** `Fn::ImportValue` of a name no stack of the app exports is a synth error naming it, unless
+  context `@cdktn/bridge:importValues` gives the value: `{"<export name>": "<value>"}` (a synth-time constant).
+- **Not supported.** Cross-account references (aws-cdk asks the synthesizer for a CloudFormation execution role:
+  a bridge error). Cross-region strong references keep working through aws-cdk's SSM writer/reader custom
+  resources; cross-region weak ones read the producer's state like any weak reference. A reference across Stages
+  stays aws-cdk's own error. The consumer must be able to read the producer's whole state.
+- **cdktn core workarounds.** Core's `crossStackReference` refuses hosted stacks and `LocalBackend.getRemoteStateDataSource`
+  uses the path verbatim; the bridge builds the outputs and data sources itself (`bridge/src/crossstack.ts`).
+
 ## Current results
 
 - **Showcase:** all 8 variants synthesize. 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
@@ -164,11 +199,21 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   - awscc fork with CloudFront Distribution, Cognito UserPool, CodeBuild Project and EKS Nodegroup lifted (branch
     `feat/awscc-lift`, `coverage/run-lift.sh`, plugin dir `plugins-lift/`): **907 of 1,493** (132 fixed, 0 regressed;
     `coverage/results-lift/`). Schema-only: the lifted types are not exercised against AWS.
+  - Cross-stack references (branch `feat/cross-stack`, `coverage/run-crossstack.sh`, same providers as the lift run):
+    **1,174 of 1,493** (267 fixed, 0 regressed; `coverage/results-crossstack/crossstack.md`). Cross-stack is no longer
+    a first error; the top ones are now UpdatePolicy (70), CloudFormation types absent from awscc (78 over 23 types)
+    and Docker image assets (48). 308 import edges in 284 apps, each with its producer in the manifest's dependencies.
+- **Cross-stack probes:** `bridge/probes-crossstack.ts` (19 cases, `evidence/probes/probes-crossstack.txt`); every stack
+  of every case passes `terraform validate` and `tofu validate` on its own (`evidence/crossstack/validate.txt`).
+  `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
+  local backend, terraform and tofu: the consumer reads the producer's value through the emitted path, and a changed
+  producer value shows in the consumer's next plan (`evidence/crossstack/e2e-remote-state.txt`). No AWS.
 
 ## Known limits
 
-- Not supported: cross-stack `Export`/`Fn::ImportValue`, `UpdatePolicy`/`CreationPolicy`, Docker image
-  assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+- Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
+  context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
+  `UpdatePolicy`/`CreationPolicy`, Docker image assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply

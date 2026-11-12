@@ -1,0 +1,21 @@
+# showcase variants: terraform/ dir of HEAD (9d353d6) source vs feat/cross-stack, diff -r
+a-agnostic: files differing: a-agnostic/terraform/manifest.json 
+a-concrete: files differing: a-concrete/terraform/manifest.json 
+b: files differing: b/terraform/manifest.json 
+c: files differing: c/terraform/manifest.json 
+d: files differing: d/terraform/manifest.json 
+d-flag: files differing: d-flag/terraform/manifest.json 
+e: files differing: e/terraform/manifest.json 
+f: files differing: f/terraform/manifest.json 
+g-ifs-only: files differing: g-ifs-only/terraform/manifest.json 
+g-prod: files differing: g-prod/terraform/manifest.json 
+g-dev: files differing: g-dev/terraform/manifest.json 
+g-unpinned: no output before and after (same synth error)
+
+# the only difference (every variant): the Terraform manifest gains an empty imports list per stack, e.g. d:
+diff -r out-xs/before/d/terraform/manifest.json out-xs/after/d/terraform/manifest.json
+10c10,11
+<       "workingDirectory": "stacks/NotifApp"
+---
+>       "workingDirectory": "stacks/NotifApp",
+>       "imports": []

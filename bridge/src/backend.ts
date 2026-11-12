@@ -84,10 +84,13 @@ export class CdktnSynthesisBackend implements cdk.ISynthesisBackendBeta1 {
       case 'Fn::If': return carrier({ t: 'if', cond: args[0], a: args[1], b: args[2] });
       case 'Fn::FindInMap':
         return carrier({ t: 'fim', map: args[0], k1: args[1], k2: args[2], ...(args[3] !== undefined ? { def: args[3].DefaultValue, hasDef: true } : {}) });
+      // cross-stack: read from the producer's state in materialize (crossstack.ts)
+      case 'Fn::ImportValue': return carrier({ t: 'import', name: args });
+      case 'Fn::GetStackOutput':
+        return carrier({ t: 'sgo', stack: args?.StackName, output: args?.OutputName, region: args?.Region, role: args?.RoleArn });
     }
     const m = FN[name];
     if (m) { return carrier({ t: 'fn', fn: m.fn, args: m.single ? [args] : args, kind: m.kind }); }
-    // ImportValue/GetStackOutput are cross-stack (C7)
     throw new BridgeError(`${this.backendId}: intrinsic ${name} is not supported`, scope);
   }
 
