@@ -21,6 +21,9 @@ const RULES = [
   [/intrinsic Fn::If is not supported|CfnCondition .* is not supported|template section Conditions/, 'engine-unsupported', () => 'Conditions (Fn::If)'],
   [/intrinsic Fn::FindInMap is not supported|template section Mappings/, 'engine-unsupported', () => 'Mappings (Fn::FindInMap)'],
   [/Output .*\.Export is not supported/, 'engine-unsupported', () => 'cross-stack reference (Output Export / Fn::ImportValue)'],
+  [/Fn::ImportValue \S+: no stack in this app exports it/, 'engine-unsupported', () => 'cross-stack: import of an export made outside the app'],
+  [/cross-account references are not supported/, 'engine-unsupported', () => 'cross-account reference'],
+  [/reading its outputs from another stack \(cross-stack reference\) is supported for/, 'engine-unsupported', () => 'cross-stack: producer backend other than local/s3'],
   [/intrinsic Fn::(ImportValue|GetStackOutput) is not supported/, 'engine-unsupported', m => 'cross-stack/region ' + m.match(/Fn::\w+/)?.[0]],
   [/TemplateRequiresCloudFormationBackend|AWS::CloudFormation::Stack|NestedStack/, 'engine-unsupported', () => 'nested stacks'],
   [/intrinsic (Fn::\w+) is not supported/, 'engine-unsupported', m => 'intrinsic ' + m.match(/intrinsic (Fn::\w+)/)[1]],
@@ -61,8 +64,12 @@ function blockersOfInventory(inv, b) {
   // Conditions / Fn::If / Mappings are supported since the conditions round; a resource Condition stays a candidate
   // blocker (an error when its inputs are deploy-time, which a static scan cannot tell)
   for (const k of inv.resourceKeys) { if (k === 'UpdatePolicy' || k === 'CreationPolicy') b.add(k); if (k === 'Condition') b.add(K_DEPLOY_COND); }
-  if (inv.exports || inv.intrinsics.includes('Fn::ImportValue')) b.add(K_XSTACK);
-  if (inv.intrinsics.includes('Fn::GetStackOutput')) b.add(K_XREGION);
+  // Export / Fn::ImportValue / Fn::GetStackOutput are supported since the cross-stack round (terraform_remote_state);
+  // what still fails (an export made outside the app, cross-account, an unsupported backend) shows as a recorded error
+  if (process.env.COV_STATIC_XSTACK === '1') {
+    if (inv.exports || inv.intrinsics.includes('Fn::ImportValue')) b.add(K_XSTACK);
+    if (inv.intrinsics.includes('Fn::GetStackOutput')) b.add(K_XREGION);
+  }
   if ((inv.ruleNames || []).some(n => n !== 'CheckBootstrapVersion')) b.add('template section Rules'); // CheckBootstrapVersion comes from the stock synthesizer only
   if (inv.sections.includes('Transform')) b.add('template section Transform');
   for (const f of inv.intrinsics) if (!SUPPORTED_FN.has(f) && !['Fn::If', 'Fn::FindInMap', 'Fn::ImportValue', 'Fn::GetStackOutput'].includes(f)) b.add('intrinsic ' + f);

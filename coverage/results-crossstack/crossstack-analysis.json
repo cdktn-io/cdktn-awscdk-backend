@@ -1,0 +1,65 @@
+{
+ "appsWithImports": 284,
+ "passingAppsWithImports": 264,
+ "stacksWithImports": 292,
+ "importEdges": 308,
+ "edgesWithDependency": 308,
+ "edgesWithoutDependency": [],
+ "remoteStateBackends": {
+  "local": 308
+ },
+ "outputsInProducers": 477,
+ "missingDependencyWarnings": [
+  "aws-events__test__integ.eventbus-grants: EventBusGrantsIntegWithAndWithoutFeatureFlagDefaultTestDeployAssertBBD6850F: reads EventBusGrantsTestStackWithFlag",
+  "aws-events__test__integ.eventbus-grants: EventBusGrantsIntegWithAndWithoutFeatureFlagDefaultTestDeployAssertBBD6850F: reads EventBusGrantsTestStackWithoutFlag",
+  "aws-s3__test__integ.bucket-notifications-multi-bucket-policy: S3NotificationMultiBucketPolicyIntegTestDefaultTestDeployAssertD685C518: reads S3NotificationMultiBucketPolicyTest"
+ ],
+ "bridgeTextExports": {
+  "total": 265,
+  "pass": 256
+ },
+ "stockExportOutputsMatched": 482,
+ "stockExportOutputsMissing": [],
+ "bridgeTextExportsNested": [
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-nested-export-to-sibling",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs1",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs2",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity-al2023",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.fargate-cluster",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.nodegroup-repair-config",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-nested-stack-source",
+   "nested": true,
+   "now": "pass"
+  },
+  {
+   "id": "core__test__integ.nested-stack-references",
+   "nested": true,
+   "now": "pass"
+  }
+ ]
+}

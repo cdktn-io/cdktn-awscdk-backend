@@ -1,0 +1,1301 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-apigateway__test__authorizers__integ.token-authorizer",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.lambda-api",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.lambda-permission-consolidation",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.restapi-stream",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.restapi.access-log-arn-without-wildcard",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.restapi.multistack",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.restapi.vpc-endpoint",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.spec-restapi-endpointconfiguration",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigateway__test__integ.usage-plan.sharing",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.add-subroute-integration",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.alb",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.eventbridge",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.lambda-permission-consolidation",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.nlb",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__http__integ.sqs",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-apigatewayv2-integrations__test__websocket__integ.lambda-shared-integration",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-api-key-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-cognito-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-dynamodb",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-eventbridge",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-grants",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-http",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-iam-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-lambda-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-lambda-direct-async",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-lambda-direct",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-lambda",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-opensearch",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-rds",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-batch__test__integ.consumable-resource",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-batch__test__integ.ecs-exec-batch-job",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__identity__integ.identity-grants",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__memory__integ.memory-stream-delivery",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-nested-export-to-sibling",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs1",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-ip-address-type",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac-alias",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac-custom",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-bucket-origin-default",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-bucket-origin-oai",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-encrypted-bucket-origin-oac",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac-list-access",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac-read-versioned",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-static-website-origin",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.vpc-origin",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-default-viewer-protocol-policy",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.origin-access-control-always-amz-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.origin-access-control-sigv4a-always-amz-auth",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.origin-access-control-sigv4a",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.anomaly-detection-alarm",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.asset-build-spec",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-docker-server",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-attribute-based-compute",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-custom-instance-type",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-overflow-behavior",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-arm-lambda-image.lit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-lambda-image.lit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base14",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base15",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base26",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-s3-cache",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-2019-fleet",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-2022-fleet",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-commit-custom-event",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-commands",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ec2-deploy-ssm-managed",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ec2-deploy",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecr-build-and-publish-private",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecr-build-and-publish-public",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecs-separate-source.lit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-s3-deploy",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-source-code-scan-action",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-with-pipeline-variables",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__s3__integ.source-bucket-events-cross-stack-same-env",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cognito-identitypool__test__integ.identitypool",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.deletion-protection",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-dynamodb__test__integ.import-source",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.core-cross-stack-string-list-references",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-disable-api-termination",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-iam-profile",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2-arm",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2-custom",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.nat-instances-v2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.regional-nat-gateway-egress",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-ipam",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-restrict-default-sg",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.alb-fargate-service-ipv6",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.alb-fargate-service-smart-defaults",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.nlb-ipv6",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__external__integ.daemon-service",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__fargate__integ.awslogs-driver",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__fargate__integ.service-connect",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-encrypt-storage",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-enhanced-container-insights",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__integ.fargate-service-empty-load-balancers",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ecs__test__integ.fargate-service-force-new-deployment",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-default-capacity-al2023",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity-al2023",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks__test__integ.fargate-cluster",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks__test__integ.nodegroup-repair-config",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2-targets__test__integ.lambda-target",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb-target-group-attributes",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.nlb-target-group-attributes",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.nlb.security-group",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.nlb",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.vpc-endpoint-service",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-events-targets__test__aws-api__integ.aws-api",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-events-targets__test__logs__integ.log-group",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-events__test__integ.connection",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-events__test__integ.eventbus-grants",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-glue__test__integ.connection-secret",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-glue__test__integ.encrypted-catalog",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-iam__test__integ.imported-role",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-iam__test__integ.oidc-provider-native",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesis__test__integ.stream-shard-level-monitoring",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.datadog",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.delivery-stream.source-stream",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.dynamic-partitioning-with-inline-parsing",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.dynamic-partitioning-with-lambda",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.http-endpoint",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.kinesis-stream-events-target",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.record-format-conversion-schema",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.s3-bucket.custom-time-zone",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kinesisfirehose__test__integ.s3-bucket.lit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-kms__test__integ.key-sharing.lit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-destinations__test__integ.destinations",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-destinations__test__integ.lambda-chain",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.s3.imported-bucket",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-event-sources__test__integ.sqs-with-poller-config",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-bun-lock",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-bun",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies-pnpm",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.dependencies",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.latest",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.modules",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.nodejs.build.images",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.repeated-esbuild-args",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.binary-payload",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.bundling.docker-opts",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.bundling",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-s3-object-storage-mode",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.filesystem",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.loggroup-tag-inherit",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.ruby.file",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-lambda__test__integ.runtime.fromasset",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-logs-destinations__test__integ.lambda",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-logs__test__integ.loggroupclass",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.custom-kms-key",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.https",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.s3vector-engine",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.software-update-options",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.without-logs-resource-policy",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-rds__test__integ.cluster-availability-zone",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-rds__test__integ.cluster-cloudwatch-logs-exports",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-rds__test__integ.cluster-manage-master-password",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-rds__test__integ.cluster-replication",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-rds__test__integ.instance-manage-master-password",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-route53__test__integ.health-check",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-route53__test__integ.private-hosted-zone-from-attributes",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-route53__test__integ.vpc-endpoint-service-domain-name",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-architecture",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-big-response",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-nested-stack-source",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-stack-source",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-data",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-deployed-bucket",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-large-file",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-object-versions",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-substitution-with-destination-key",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-substitution",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-notifications__test__lambda__integ.bucket-notifications",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-notifications__test__sns__integ.encrypted-sns-bucket-notifications",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-notifications__test__sqs__integ.bucket-notifications-unmanaged",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-notifications__test__sqs__integ.bucket-notifications",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-cross-account-replication-imported",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-notifications-multi-bucket-policy",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-replication-multiple-sources",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-replication-use-custom-role",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-replication",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-sharing",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.ecs-run-task-fargate",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.firehose-put-record",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.inspector-start-assessment-run",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.schedule-with-dlq",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.sns-publish",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.sqs-send-message",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler__test__integ.schedule",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-auto-validation",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-event-bus",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-firehose",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-vdmoptions",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.firehose",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.sns-sqs-subscription-filter",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.sns-sqs",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-sns__test__integ.sns",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-sqs__test__integ.sqs-metrics",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__athena__integ.start-query-execution-result-reuse-configuration",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-elasticloadbalancingv2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-logs",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-mediapackagevod",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-mwaa",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-sfn",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__bedrock__integ.create-model-customization-job",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__bedrock__integ.invoke-model-guardrail-trace",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-auto-deletion-policy-idle-timeout",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-ebs",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eventbridge-scheduler__integ.create-schedule",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eventbridge__integ.put-events",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__glue__integ.start-job-run-dynamic-worker-type",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__glue__integ.start-job-run-execution-class",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__glue__integ.start-job-run-worker",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__http__integ.invoke-json-path",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__http__integ.invoke-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__http__integ.invoke",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-execution",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-isolation",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.call-aws-service-cross-region-lambda",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.call-aws-service-cross-region-task-token",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.call-aws-service-cross-region",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.invoke-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.invoke",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__sagemaker__integ.create-training-job-image",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__stepfunctions__integ.start-execution-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-csv-delimiter-with-result-writer-v2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-csv-delimiter",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-parallel",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-redrive",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-with-result-writer-v2-having-writer-config",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-with-result-writer-v2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distribution-map-result-writer-bucket-jsonpath",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distribution-map-with-result-writer-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distribution-map-with-result-writer-v2-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.intrinsics",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-itemselector",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-jsonata-itemselector",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-jsonata-maxconcurrency",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-with-catch",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.parallel-parameters",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.s3-json-item-reader",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.s3-objects-item-reader",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.sm-jsonpath-with-distributed-map-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-default-role",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-jsonata",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-variables",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-synthetics__test__integ.canary",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "core__test__integ.cross-region-references-both",
+   "was": "cross-region reference (Fn::GetStackOutput)"
+  },
+  {
+   "id": "core__test__integ.cross-region-references-weak",
+   "was": "cross-region reference (Fn::GetStackOutput)"
+  },
+  {
+   "id": "core__test__integ.nested-stack-references",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "core__test__integ.same-region-references-both",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "core__test__integ.same-region-references-strong",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "core__test__integ.same-region-references-weak-string-list",
+   "was": "cross-region reference (Fn::GetStackOutput)"
+  },
+  {
+   "id": "core__test__integ.same-region-references-weak",
+   "was": "cross-region reference (Fn::GetStackOutput)"
+  },
+  {
+   "id": "core__test__integ.stack",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__aws-custom-resource__integ.aws-custom-resource-cloudwatch",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__aws-custom-resource__integ.aws-custom-resource-service-timeout",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__aws-custom-resource__integ.aws-custom-resource-ssm-ff",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__aws-custom-resource__integ.aws-custom-resource-ssm",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__aws-custom-resource__integ.aws-custom-resource",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "custom-resources__test__provider-framework__integ.provider-no-echo",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "triggers__test__integ.triggers",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it",
+   "outcome": "synth-fail",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "outcome": "synth-fail",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "bridge: [cdktn-bridge] <path> (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLog (CcFlowLog) prop",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] FlowLogsFeatureFlag/VPC/FlowLogsS3WithDestinationOptions/FlowLog (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLog (CcFlowL"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.391]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.335]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.318]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.368]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.597]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.337]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.337]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.548]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.333]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-events-targets__test__api-destination__integ.api-destination",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__api-gateway__integ.api-gateway",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__api-gatewayv2__integ.api-gatewayv2",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__firehose__integ.firehose-delivery-stream",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.7]}:",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.10]}",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-logs__test__integ.log-group-delivery-class",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "Invalid Attribute Value Match: Attribute log_group_class value must be one of: [\"STANDARD\" \"INFREQUENT_ACCESS\"], got: \"DELIVERY\"",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Invalid Attribute Value Match\",\"detail\":\"Attribute log_group_class value must be one of: [\\\"STANDARD\\\" \\\"INFREQUENT_ACCESS\\\"], got: \\\"DELIVERY\\\"\",\""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.16]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such e"
+  },
+  {
+   "id": "aws-ssm__test__integ.list-parameter",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "Invalid `value_type`: \"List<String>\" is not a CloudFormation-supplied parameter type valid here. Valid values are: AWS::EC",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Invalid `value_type`\",\"detail\":\"\\\"List<String>\\\" is not a CloudFormation-supplied parameter type valid here. Valid values are: AWS::EC2::Availabili"
+  },
+  {
+   "id": "core__test__integ.cross-account-references-multi-consumer",
+   "was": "«NoCfnExecutionRoleForCrossAccountRefs» Stack \"CrossAccountMultiConsumerOne\" cannot reference {CrossAccountMul",
+   "now": "cross-account reference",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] CrossAccountMultiConsumerOne references a stack in another account: cross-account references are not supported (aws-cdk renders them as Fn"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-codebuild-logging",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "outcome": "synth-fail",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-cross-account-keys",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "outcome": "synth-fail",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline",
+   "was": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "outcome": "synth-fail",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  }
+ ],
+ "missing": []
+}
