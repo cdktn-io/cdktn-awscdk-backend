@@ -715,7 +715,7 @@
     "aws-ecr__test__integ.repository-lookup"
    ]
   },
-  "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.10]}": {
+  "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:": {
    "n": 1,
    "examples": [
     "aws-iam__test__integ.permissions-boundary"
@@ -1081,7 +1081,7 @@
    ]
   },
   {
-   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1092,7 +1092,7 @@
    ]
   },
   {
-   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1169,7 +1169,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1180,7 +1180,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1191,7 +1191,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1202,7 +1202,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1213,7 +1213,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1224,7 +1224,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1235,7 +1235,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1246,7 +1246,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1257,7 +1257,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1268,7 +1268,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1279,7 +1279,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1290,7 +1290,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1312,7 +1312,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1323,7 +1323,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.355]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1334,7 +1334,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1345,7 +1345,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1356,7 +1356,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key",
+   "key": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key",
    "group": "other",
    "first": 1,
    "any": 1,
@@ -1455,7 +1455,7 @@
    ]
   },
   {
-   "key": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "key": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
    "group": "bridge-refusal",
    "first": 1,
    "any": 1,
@@ -1609,7 +1609,7 @@
    ]
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.393]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so",
    "group": "",
    "first": 0,
    "any": 1,
@@ -1618,7 +1618,7 @@
    "examples": []
   },
   {
-   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.722]}:aud\" is used as the key in a map so",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.727]}:aud\" is used as the key in a map so",
    "group": "",
    "first": 0,
    "any": 1,
@@ -2100,9 +2100,9 @@
    "message": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
    "frames": [
     "at refParts (~/cdktn/awscdk-bridge-poc/bridge/src/bridge-data.ts:61:11)",
-    "at StackBridge.attrToken (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1211:15)",
-    "at StackBridge.tokenOf (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1151:31)",
-    "at StackBridge.val (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1103:37)"
+    "at StackBridge.attrToken (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1284:15)",
+    "at StackBridge.tokenOf (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1224:31)",
+    "at StackBridge.val (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1176:37)"
    ],
    "examples": [
     "aws-events-targets__test__api-destination__integ.api-destination",
@@ -2115,30 +2115,30 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-appconfig-extension/MyLambdaExtension/Resource (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actions.PRE_CREATE_HOSTED_CONFIGURATION_VERSION: CloudFormation models this as array<object>, which awscc types differently; there is no typed equivalent",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-appconfig__test__integ.extension"
    ]
   },
   {
-   "key": "other | [«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it",
+   "key": "other | [«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it",
    "apps": 1,
    "first": 1,
-   "message": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroupDeleteReportsE2EEFA13\",\"type\":\"AWS::CodeBuild::ReportGroup\",\"attr\":\"Arn\",\"kind\":\"string\"}}. Consider using \"CfnJson\" to delay resolut",
+   "message": "[«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroupDeleteReportsE2EEFA13\",\"type\":\"AWS::CodeBuild::ReportGroup\",\"attr\":\"Arn\",\"kind\":\"string\"}}. Consider using \"CfnJson\" to delay resolut",
    "frames": [],
    "examples": [
     "aws-codebuild__test__integ.report-group-delete-reports"
    ]
   },
   {
-   "key": "other | [«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "key": "other | [«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it",
    "apps": 1,
    "first": 1,
-   "message": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroup1F49A500\",\"type\":\"AWS::CodeBuild::ReportGroup\",\"attr\":\"Arn\",\"kind\":\"string\"}}. Consider using \"CfnJson\" to delay resolution to deploy",
+   "message": "[«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroup1F49A500\",\"type\":\"AWS::CodeBuild::ReportGroup\",\"attr\":\"Arn\",\"kind\":\"string\"}}. Consider using \"CfnJson\" to delay resolution to deploy",
    "frames": [],
    "examples": [
     "aws-codebuild__test__integ.report-group"
@@ -2150,10 +2150,10 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-cdk-codepipeline-jenkins/JenkinsProvider/JenkinsBuildProviderResource/Resource (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeline::CustomActionType (CcCustomActionType) property Provider: a CloudFormation property that awscc has no settable attribute for",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-codepipeline-actions__test__integ.pipeline-jenkins"
@@ -2165,10 +2165,10 @@
    "first": 1,
    "message": "[cdktn-bridge] launchtemplate-volume-initialization-rate-stack/LTWithVolumeInitRate/Resource (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property LaunchTemplateData.BlockDeviceMappings[0].Ebs.VolumeInitializationRate: a CloudFormation property that awscc has no settab",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-ec2__test__integ.launch-template-volume-initialization-rate"
@@ -2180,133 +2180,103 @@
    "first": 1,
    "message": "[cdktn-bridge] FlowLogsFeatureFlag/VPC/FlowLogsS3WithDestinationOptions/FlowLog (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLog (CcFlowLog) property DestinationOptions.fileFormat: unknown property: AWS::EC2::FlowLog has no CloudFormation property of that name at this level",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-ec2__test__integ.vpc-flow-logs"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.alb-controller"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-cluster-imported"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-cluster-native-oidc"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-cluster-removal-policy"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-cluster"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-helm-asset"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.393]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 0,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.393]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-helm-asset"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks-v2__test__integ.eks-inference-nodegroup"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.alb-controller-authapi"
-   ]
-  },
-  {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so",
-   "apps": 1,
-   "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
-   "frames": [],
-   "examples": [
-    "aws-eks__test__integ.alb-controller"
-   ]
-  },
-  {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
-   "apps": 1,
-   "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
-   "frames": [],
-   "examples": [
-    "aws-eks__test__integ.eks-cluster-imported"
-   ]
-  },
-  {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so",
-   "apps": 1,
-   "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
-   "frames": [],
-   "examples": [
-    "aws-eks__test__integ.eks-cluster-ipv6"
    ]
   },
   {
@@ -2314,6 +2284,36 @@
    "apps": 1,
    "first": 1,
    "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "frames": [],
+   "examples": [
+    "aws-eks__test__integ.alb-controller"
+   ]
+  },
+  {
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so",
+   "apps": 1,
+   "first": 1,
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "frames": [],
+   "examples": [
+    "aws-eks__test__integ.eks-cluster-imported"
+   ]
+  },
+  {
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so",
+   "apps": 1,
+   "first": 1,
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "frames": [],
+   "examples": [
+    "aws-eks__test__integ.eks-cluster-ipv6"
+   ]
+  },
+  {
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
+   "apps": 1,
+   "first": 1,
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-cluster-native-oidc"
@@ -2330,60 +2330,60 @@
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-cluster"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.355]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.355]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-helm-asset"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.722]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.727]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 0,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.722]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.727]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-helm-asset"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-inference-nodegroup"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
+   "message": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"select\",\"args\":[1,{\"Fn::Tf\":{\"t\":\"fn\",\"fn\":\"split\",\"args\":[\":oidc-provider/\",{\"Fn::T",
    "frames": [],
    "examples": [
     "aws-eks__test__integ.eks-inference"
    ]
   },
   {
-   "key": "other | Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key",
+   "key": "other | Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key",
    "apps": 1,
    "first": 1,
-   "message": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[\"aws:PrincipalTag/\",{\"Fn::Tf\":{\"t\":\"param\",\"lid\":\"PrincipalTag\"}}]}}. Consider using \"CfnJson\" to ",
+   "message": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[\"aws:PrincipalTag/\",{\"Fn::Tf\":{\"t\":\"param\",\"lid\":\"PrincipalTag\"}}]}}. Consider using \"CfnJson\" to ",
    "frames": [],
    "examples": [
     "aws-iam__test__integ.condition-with-ref"
@@ -2395,10 +2395,10 @@
    "first": 1,
    "message": "[cdktn-bridge] test-lambda-s3files-integ/MyLambdaDirectS3Read/Resource (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFunction) property FileSystemConfigs[0].S3FilesConfig: a CloudFormation property that awscc has no settable attribute for",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-lambda__test__integ.lambda.s3files-filesystem"
@@ -2410,10 +2410,10 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-cdk-log-group-integ/LogGroupLambda/Resource (LogGroupLambdaAC756C5B): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: a CloudFormation property that awscc has no settable attribute for",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-logs__test__integ.log-group"
@@ -2425,10 +2425,10 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-cdk-loggroup-grantreads-integ/LogGroup/Resource (LogGroupF5B46931): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled: a CloudFormation property that awscc has no settable attribute for",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-logs__test__integ.loggroup-deletionprotection"
@@ -2440,10 +2440,10 @@
    "first": 1,
    "message": "[cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
    "frames": [
-    "at StackBridge.collect (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:284:59)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:263:32)",
+    "at StackBridge.collect (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:291:59)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:270:32)",
     "at StackBridge.StackBridge.materialize (~/cdktn/awscdk-bridge-poc/coverage/shim/preload.ts:70:26)",
-    "at BoundCdktnStackSynthesizer.synthesize (~/cdktn/awscdk-bridge-poc/bridge/src/synthesizer.ts:217:7)"
+    "at BoundCdktnStackSynthesizer.synthesize (~/cdktn/awscdk-bridge-poc/bridge/src/synthesizer.ts:230:7)"
    ],
    "examples": [
     "aws-rds__test__integ.serverless-cluster-secret-rotation-custom-names"
@@ -2470,20 +2470,20 @@
    "first": 1,
    "message": "[cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16 are not supported",
    "frames": [
-    "at StackBridge.collect (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:284:59)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:263:32)",
+    "at StackBridge.collect (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:291:59)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:270:32)",
     "at StackBridge.StackBridge.materialize (~/cdktn/awscdk-bridge-poc/coverage/shim/preload.ts:70:26)",
-    "at BoundCdktnStackSynthesizer.synthesize (~/cdktn/awscdk-bridge-poc/bridge/src/synthesizer.ts:217:7)"
+    "at BoundCdktnStackSynthesizer.synthesize (~/cdktn/awscdk-bridge-poc/bridge/src/synthesizer.ts:230:7)"
    ],
    "examples": [
     "aws-secretsmanager__test__integ.hosted-rotation"
    ]
   },
   {
-   "key": "bridge-refusal | bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "key": "bridge-refusal | bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
    "apps": 1,
    "first": 1,
-   "message": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such element in Import-SSM-Parameter (at Import-SSM-Parameter/ImportedWithIntrinsicOutput)..",
+   "message": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such element in Import-SSM-Parameter (at Import-SSM-Parameter/ImportedWithIntrinsicOutput)..",
    "frames": [
     "at CdktnSynthesisBackend.stringAddressed (~/cdktn/awscdk-bridge-poc/bridge/src/backend.ts:103:22)",
     "at CdktnSynthesisBackend.resolveIntrinsic (~/cdktn/awscdk-bridge-poc/bridge/src/backend.ts:82:21)",
@@ -2500,10 +2500,10 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig/StateMachineWithCMKEncryptionConfiguration/Resource (StateMachineWithCMKEncryptionConfiguration10773462): AWS::StepFunctions::StateMachine (CcStateMachine) property EncryptionConfiguration: a CloudFormation property",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-stepfunctions__test__integ.state-machine-and-activity-cmk"
@@ -2515,10 +2515,10 @@
    "first": 1,
    "message": "[cdktn-bridge] aws-stepfunctions-statemachine-and-activity-with-cmk-encryptionconfig/StateMachineWithCMKWithCWLEncryption/Resource (StateMachineWithCMKWithCWLEncryptionE07EB791): AWS::StepFunctions::StateMachine (CcStateMachine) property EncryptionConfiguration: a CloudFormation property that awscc ",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-stepfunctions__test__integ.state-machine-cmk-with-cwl-encryption"
@@ -2530,10 +2530,10 @@
    "first": 1,
    "message": "[cdktn-bridge] canary-environment-variables-encryption/Canary/Resource (Canary11957FE2): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormation property that awscc has no settable attribute for",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "aws-synthetics__test__integ.canary-environment-variables-encryption"
@@ -2545,10 +2545,10 @@
    "first": 1,
    "message": "[cdktn-bridge] CloudFormationValidatePluginStack/MyBucket/Resource (MyBucketF68F3FF0): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property: AWS::S3::Bucket has no CloudFormation property of that name at this level",
    "frames": [
-    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:821:49)",
-    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:754:12)",
-    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:366:12)",
-    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:266:50)"
+    "at StackBridge.hydrate (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:828:49)",
+    "at StackBridge.resource (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:761:12)",
+    "at StackBridge.materializeResources (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:373:12)",
+    "at StackBridge.materialize (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:273:50)"
    ],
    "examples": [
     "core__test__integ.cloudformation-validate-plugin"
@@ -2560,10 +2560,10 @@
    "first": 1,
    "message": "[cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)",
    "frames": [
-    "at StackBridge.fnToken (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1266:68)",
-    "at StackBridge.tokenOf (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1155:30)",
-    "at StackBridge.val (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1103:37)",
-    "at StackBridge.arg (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1123:20)"
+    "at StackBridge.fnToken (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1339:68)",
+    "at StackBridge.tokenOf (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1228:30)",
+    "at StackBridge.val (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1176:37)",
+    "at StackBridge.arg (~/cdktn/awscdk-bridge-poc/bridge/src/materialize.ts:1196:20)"
    ],
    "examples": [
     "core__test__integ.nested-stack-suppress-template-indentation"
@@ -2631,32 +2631,32 @@
   }
  ],
  "timings": {
-  "appsMsTotal": 10389149,
-  "meanMs": 6959,
-  "p50": 7325,
-  "p95": 9109,
-  "p99": 10646,
-  "max": 17955,
+  "appsMsTotal": 10070195,
+  "meanMs": 6745,
+  "p50": 7131,
+  "p95": 8731,
+  "p99": 10080,
+  "max": 17365,
   "slowest": [
    [
     "aws-codebuild__test__integ.project-standard-image",
-    17955
+    17365
    ],
    [
     "aws-codebuild__test__integ.project-fleet-attribute-based-compute",
-    13739
+    12774
    ],
    [
     "aws-codebuild__test__integ.project-fleet-custom-instance-type",
-    13518
+    12640
    ],
    [
     "aws-lambda__test__integ.ruby.file",
-    12822
+    12138
    ],
    [
     "aws-iam__test__integ.imported-role",
-    12589
+    11834
    ]
   ]
  },

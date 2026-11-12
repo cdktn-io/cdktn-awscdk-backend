@@ -29,3 +29,12 @@ a first error anywhere; it is recorded in 1 app (cross-account).
 - Every exported output of a stock top-level template (482) is a Terraform output of the same name in the bridge's stack.
 - The 265 lift-run failures whose error showed an export named after the bridge's reference text (`ExportsOutputFnTf…`):
   256 pass now; the 8 nested-stack apps among them all pass.
+
+### Verifier round (rerun after the fixes, same command)
+
+`run-crossstack.sh` rerun on the fixed bridge, compared with the implementer's run (`all-crossstack-impl.json`,
+`compare-verifier.json`): **1,174 of 1,493**, the same pass set. 0 fixed, 0 regressed. The 21 changed first-error keys
+are token-number churn in the same messages (`${Token[TOKEN.11]}` → `${Token[TOKEN.14]}`). The cross-stack edge analysis is
+unchanged (308 edges, all with the producer in `dependencies`; 482 stock export outputs matched). No integ app uses the
+layouts the fixes cover (one Stage per environment with references, token export names, colliding remote-state names,
+mutual literal imports); they are covered by the 13 `v-*` cases in `bridge/probes-crossstack.ts`.

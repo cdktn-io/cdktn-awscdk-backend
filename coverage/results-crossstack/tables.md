@@ -80,26 +80,26 @@ Outcomes: pass 1174, synth-fail 264, baseline-failure 50, validate-fail 5; indet
 | resource/output Condition with deploy-time inputs | engine-unsupported | 3 | 3 | 0 | 0 |
 | CfnInclude |  | 0 | 2 | 0 | 0 |
 | bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) p | bridge-refusal | 1 | 1 | 1 | 1 |
-| [«KeyMustResolveToString» "${Token[TOKEN.11]}" is used as the key in a map so must resolve to a stri | other | 1 | 1 | 1 | 1 |
-| [«KeyMustResolveToString» "${Token[TOKEN.17]}" is used as the key in a map so must resolve to a stri | other | 1 | 1 | 1 | 1 |
+| [«KeyMustResolveToString» "${Token[TOKEN.14]}" is used as the key in a map so must resolve to a stri | other | 1 | 1 | 1 | 1 |
+| [«KeyMustResolveToString» "${Token[TOKEN.15]}" is used as the key in a map so must resolve to a stri | other | 1 | 1 | 1 | 1 |
 | bridge: [cdktn-bridge] <path> (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeli | bridge-refusal | 1 | 1 | 1 | 1 |
 | bridge: [cdktn-bridge] <path> (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemp | bridge-refusal | 1 | 1 | 1 | 1 |
 | bridge: [cdktn-bridge] <path> (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLo | bridge-refusal | 1 | 1 | 1 | 1 |
 | context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:returnA | missing-context | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.187]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.207]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.175]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.184]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.395]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.191]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.172]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.341]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.320]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.370]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.594]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.182]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.210]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.178]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.188]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.388]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.194]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.176]}:aud" is used as the key i | other | 1 | 1 | 1 | 1 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.339]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
 | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.326]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.375]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.596]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.324]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
 | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.337]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
-| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.552]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
+| Resolution error: Resolution error: Resolution error: "${Token[TOKEN.550]}:aud" is used as the key i | other | 1 | 1 | 0 | 0 |
 | (any missing CFN type, 23 distinct) | cfn-type-missing | 78 | 79 | 65 | |
 
 ### CFN types absent from the bridge-data index (23 types; classes: absent-from-awscc 23 types/79 apps)
@@ -137,30 +137,30 @@ Outcomes: pass 1174, synth-fail 264, baseline-failure 50, validate-fail 5; indet
 | other | «GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack | 6 | 6 | pipelines/integ.newpipeline-with-codebuild-logging; pipelines/integ.newpipeline-with-codestar-connecti |
 | bridge-refusal | bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref) | 4 | 4 | events-targets/api-destination__integ.api-destinat; events-targets/api-gateway__integ.api-gateway |
 | bridge-refusal | bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actio | 1 | 1 | appconfig/integ.extension |
-| other | [«KeyMustResolveToString» "${Token[TOKEN.11]}" is used as the key in a map so must resolve to a string, but it | 1 | 1 | codebuild/integ.report-group-delete-reports |
-| other | [«KeyMustResolveToString» "${Token[TOKEN.17]}" is used as the key in a map so must resolve to a string, but it | 1 | 1 | codebuild/integ.report-group |
+| other | [«KeyMustResolveToString» "${Token[TOKEN.14]}" is used as the key in a map so must resolve to a string, but it | 1 | 1 | codebuild/integ.report-group-delete-reports |
+| other | [«KeyMustResolveToString» "${Token[TOKEN.15]}" is used as the key in a map so must resolve to a string, but it | 1 | 1 | codebuild/integ.report-group |
 | bridge-refusal | bridge: [cdktn-bridge] <path> (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::CodePipeline::CustomAct | 1 | 1 | codepipeline-actions/integ.pipeline-jenkins |
 | bridge-refusal | bridge: [cdktn-bridge] <path> (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (CcLaunchTemplate) propert | 1 | 1 | ec2/integ.launch-template-volume-initialization-ra |
 | bridge-refusal | bridge: [cdktn-bridge] <path> (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLog (CcFlowLog) | 1 | 1 | ec2/integ.vpc-flow-logs |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.187]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.alb-controller |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.207]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-imported |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.175]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-native-oidc |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.184]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-removal-policy |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.395]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.191]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-helm-asset |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.393]}:aud" is used as the key in a map so | 1 | 0 | eks-v2/integ.eks-helm-asset |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.172]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-inference-nodegroup |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.341]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.alb-controller-authapi |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.320]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.alb-controller |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.370]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-imported |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.594]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-ipv6 |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.326]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-native-oidc |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.182]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.alb-controller |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.210]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-imported |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.178]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-native-oidc |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.188]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster-removal-policy |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.388]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-cluster |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.194]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-helm-asset |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.396]}:aud" is used as the key in a map so | 1 | 0 | eks-v2/integ.eks-helm-asset |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.176]}:aud" is used as the key in a map so | 1 | 1 | eks-v2/integ.eks-inference-nodegroup |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.339]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.alb-controller-authapi |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.326]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.alb-controller |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.375]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-imported |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.596]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-ipv6 |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.324]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-native-oidc |
 | other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.337]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster-removal-policy |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.552]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.355]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-helm-asset |
-| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.722]}:aud" is used as the key in a map so | 1 | 0 | eks/integ.eks-helm-asset |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.550]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-cluster |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.360]}:aud" is used as the key in a map so | 1 | 1 | eks/integ.eks-helm-asset |
+| other | Resolution error: Resolution error: Resolution error: "${Token[TOKEN.727]}:aud" is used as the key in a map so | 1 | 0 | eks/integ.eks-helm-asset |
 
 First-error groups: engine-unsupported 86, cfn-type-missing 78, asset-docker-image 48, other 31, bridge-refusal 19, validate-error 5, missing-context 2
 
-Timings (ms per app, 2 synth passes + validate): {"appsMsTotal":10389149,"meanMs":6959,"p50":7325,"p95":9109,"p99":10646,"max":17955,"slowest":[["aws-codebuild__test__integ.project-standard-image",17955],["aws-codebuild__test__integ.project-fleet-attribute-based-compute",13739],["aws-codebuild__test__integ.project-fleet-custom-instance-type",13518],["aws-lambda__test__integ.ruby.file",12822],["aws-iam__test__integ.imported-role",12589]]}
+Timings (ms per app, 2 synth passes + validate): {"appsMsTotal":10070195,"meanMs":6745,"p50":7131,"p95":8731,"p99":10080,"max":17365,"slowest":[["aws-codebuild__test__integ.project-standard-image",17365],["aws-codebuild__test__integ.project-fleet-attribute-based-compute",12774],["aws-codebuild__test__integ.project-fleet-custom-instance-type",12640],["aws-lambda__test__integ.ruby.file",12138],["aws-iam__test__integ.imported-role",11834]]}
 Other: {"firstErrorInAssertionStack":1,"failedAppsWithErrorInBothStackKinds":0,"failedAppsOnlyAssertionErrors":1,"failedAppsUncaughtErrors":96,"lossesInPassingApps":[["<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",198],["<x> Metadata.aws:cdk:do-not-refactor dropped",43],["my<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",14],["myapi<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",8],["myapi<x> Metadata.aws:cdk:do-not-refactor dropped",8],["Key961B73FD <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",5],["keyFEDD6EC0 <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",4],["myrestapi<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",3],["myrestapi<x> Metadata.aws:cdk:do-not-refactor dropped",3],["lambdarestapi<x> <x>=Retain has no Terraform equivalent: dropped (destroy deletes)",3]],"passingResourceTypes":263,"passingResources":19867,"passingDataSources":1826,"validateFailures":5}

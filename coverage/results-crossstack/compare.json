@@ -1075,16 +1075,16 @@
   {
    "id": "aws-codebuild__test__integ.report-group-delete-reports",
    "was": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it",
-   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it",
    "outcome": "synth-fail",
-   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.11]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
   },
   {
    "id": "aws-codebuild__test__integ.report-group",
    "was": "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it",
-   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it",
    "outcome": "synth-fail",
-   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
   },
   {
    "id": "aws-ec2__test__integ.vpc-flow-logs",
@@ -1096,86 +1096,79 @@
   {
    "id": "aws-eks-v2__test__integ.alb-controller",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks-v2__test__integ.eks-cluster-imported",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.175]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.184]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks-v2__test__integ.eks-cluster",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.391]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
-  },
-  {
-   "id": "aws-eks-v2__test__integ.eks-helm-asset",
-   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
-   "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.alb-controller-authapi",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.335]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.341]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.alb-controller",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.318]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.320]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-cluster-imported",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.368]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-cluster-ipv6",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.597]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.594]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-cluster-native-oidc",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-cluster-removal-policy",
@@ -1187,23 +1180,30 @@
   {
    "id": "aws-eks__test__integ.eks-cluster",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.548]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.552]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.355]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-inference-nodegroup",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.333]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-eks__test__integ.eks-inference",
    "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
-   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
   },
   {
    "id": "aws-events-targets__test__api-destination__integ.api-destination",
@@ -1236,14 +1236,14 @@
   {
    "id": "aws-iam__test__integ.condition-with-ref",
    "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key",
-   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key",
    "outcome": "synth-fail",
-   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.16]}\" is used as the key in a map so must resolve to a string, but it reso"
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it reso"
   },
   {
    "id": "aws-iam__test__integ.permissions-boundary",
    "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.7]}:",
-   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.10]}",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:",
    "outcome": "baseline-failure",
    "msg": ""
   },
@@ -1257,9 +1257,9 @@
   {
    "id": "aws-ssm__test__integ.import-parameter",
    "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.16]}: no such ",
-   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
    "outcome": "synth-fail",
-   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such e"
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such e"
   },
   {
    "id": "aws-ssm__test__integ.list-parameter",

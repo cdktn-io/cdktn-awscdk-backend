@@ -13,3 +13,6 @@ $N harness.js --list lists/all.txt --out out-crossstack -j 8 --timeout 120 "$@" 
 $N classify.js out-crossstack lists/all.txt --json all-crossstack.json
 COV_RESULTS=results-crossstack $N summarize-all.js all-crossstack.json results-crossstack/missing-types.json > results-crossstack/tables.md
 $N compare-runs.js all-lift.json all-crossstack.json > results-crossstack/compare.json
+# verifier round: against the implementer's run, kept as all-crossstack-impl.json (cp all-crossstack.json first)
+if [ -f all-crossstack-impl.json ]; then $N compare-runs.js all-crossstack-impl.json all-crossstack.json > results-crossstack/compare-verifier.json; fi
+$N analyze-crossstack.js out-crossstack all-crossstack.json all-lift.json > results-crossstack/crossstack-analysis.json
