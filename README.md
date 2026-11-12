@@ -131,13 +131,16 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   `TimeoutInMinutes` is a loss; literal `NotificationARNs` feed the child's
   `AWS::NotificationARNs`; a `Condition` on it removes the whole nested stack (decided at synth).
 - **Pseudo parameters.** Account, region, partition and URL suffix are the root's. `AWS::StackName` is
-  `<parent stack name>-<CfnStack logical id>` (CloudFormation adds a random suffix: a stated divergence);
+  `<parent stack name>-<CfnStack logical id>` (CloudFormation adds a random suffix: a stated divergence). A name longer
+  than 128 characters is cut and ends in `-<8 hex>`, a hash of the whole name, so it never exceeds 128 and stays
+  deterministic; a nested stack inside it starts from the cut name.
   `AWS::StackId` is cfncompat's deterministic ARN for that name, so `Ref <CfnStack>` and `nested.stackName` read from
   the parent agree with the child. A custom resource in a nested stack gets the nested stack id.
 - **Tags, assets.** A nested resource gets the stack tags of its ancestors, then the CfnStack's `Tags`, then its own
   stack's tags. Nested file assets go to the root's asset manifest. `tree.json` has the same paths and construct types as stock.
 - A `CfnStack` the app builds itself (with its own `templateUrl`) is not a nested stack: it stays an
-  `awscc_cloudformation_stack` as before.
+  `awscc_cloudformation_stack`, and the bridge report warns that CloudFormation is in the deploy path for it. awscc
+  requires `stack_name`, which the CloudFormation type lacks: the bridge sets it by the rule above (a loss in the report).
 
 ## Current results
 

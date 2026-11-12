@@ -7,6 +7,7 @@
  */
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
+import * as crypto from 'crypto';
 import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
@@ -51,6 +52,21 @@ export interface BridgeReport {
   conditions?: Record<string, string>;
   /** NestedStacks flattened into this stack's Terraform module: CfnStack logical id → path, name prefix, AWS::StackName */
   nestedStacks?: Record<string, { path: string; prefix: string; stackName: string }>;
+}
+
+/** AWS::StackName is at most 128 characters */
+const MAX_STACK_NAME = 128;
+
+/**
+ * The name of a stack created inside another (a flattened nested stack, an app-built CfnStack): `<parent name>-<logical
+ * id>`, CloudFormation's own name without its random suffix. Longer than 128 characters: cut, ending in a short hash of
+ * the whole name, so two long names stay distinct and the name stays deterministic.
+ */
+function childStackName(parent: string, lid: string): string {
+  const name = `${parent}-${lid}`;
+  if (name.length <= MAX_STACK_NAME) { return name; }
+  const hash = crypto.createHash('sha256').update(name).digest('hex').slice(0, 8);
+  return `${name.slice(0, MAX_STACK_NAME - hash.length - 1)}-${hash}`;
 }
 
 /** context key fixing CfnParameter values at synth: `{ "<ParameterLogicalId>": value }` (no Terraform variable) */
@@ -168,7 +184,7 @@ export class StackBridge {
   public get stackNameLiteral(): string {
     if (!this.parentBridge) { return this.cdkStack.stackName; }
     const lid = this.parentBridge.cdkStack.resolve((this.cdkStack.nestedStackResource as cdk.CfnResource).logicalId);
-    return `${this.parentBridge.stackNameLiteral}-${lid}`;
+    return childStackName(this.parentBridge.stackNameLiteral, lid);
   }
 
   private own<T extends IConstruct>(c: T): T { this.attached.push(c); return c; }
@@ -684,6 +700,10 @@ export class StackBridge {
       if (def[k] !== undefined) { throw new Error(`[cdktn-bridge] ${where}: ${k} is not supported`); }
     }
     const e = isCustomType(def.Type) ? undefined : entryOf(def.Type);
+    if (def.Type === CFN_STACK) {
+      // not a NestedStack (those are flattened): the app's own template, deployed by CloudFormation through Cloud Control
+      this.report.warnings.push(`${where}: AWS::CloudFormation::Stack with its own TemplateURL stays awscc_cloudformation_stack: CloudFormation is in the deploy path for this resource (it creates and updates the stack from the template)`);
+    }
     const made: TerraformResource[] = [];
     if (!e) {
       made.push(this.customResource(l1, lid, def.Type, def.Properties ?? {}, where));
@@ -691,6 +711,13 @@ export class StackBridge {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, def.Properties ?? {}, where, true);
+      if (def.Type === CFN_STACK) {
+        // awscc requires stack_name, which the CloudFormation type does not have: CloudFormation names the stack
+        // <parent>-<logical id>-<random suffix>; the bridge uses the same rule as for a flattened nested stack
+        const stackName = childStackName(this.stackNameLiteral, lid);
+        (res as any).stackName = stackName;
+        this.report.losses.push(`${lid} stack_name set to ${stackName} (CloudFormation adds a random suffix to the name of a stack it creates)`);
+      }
       made.push(res);
     } else {
       const children = this.decompose(l1, lid, e, def.Properties ?? {}, where);

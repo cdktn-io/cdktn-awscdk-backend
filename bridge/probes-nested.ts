@@ -357,3 +357,27 @@ run('decompose-clash', app => {
   new iam.CfnRolePolicy(n, 'RP', { roleName: role.ref, policyName: 'y', policyDocument: doc }).overrideLogicalId('Roles');
   return p;
 }, () => 'unexpected');
+
+// ---- rulings 2026-11-13
+
+// 15. AWS::StackName of a nested stack: `<parent name>-<CfnStack logical id>`, cut to 128 characters ending in a short
+// hash of the whole name when longer (a nested stack inside it starts from the cut name); AWS::StackId follows the name
+run('long-stack-name', app => {
+  const p = new cdk.Stack(app, 'Parent', { stackName: `p${'x'.repeat(99)}` });
+  const n = new Child(p, 'ChildWithAFairlyLongConstructId');
+  new sqs.CfnQueue(n, 'Q', { queueName: Aws.STACK_NAME });
+  const deep = new Child(n, 'Deeper');
+  new sqs.CfnQueue(deep, 'Q', { queueName: Aws.STACK_NAME });
+  return p;
+}, (tf, s) => ({
+  nestedStacks: Object.fromEntries(s.node.findAll().filter((c: any) => NestedStack.isNestedStack(c)).map((c: any) => [c.node.path, bridge.reportFor(c.nestedStackParent).nestedStacks])),
+  pseudoStackNames: Object.fromEntries(Object.entries<any>(tf.data.cfncompat_pseudo_parameters).map(([k, d]) => [k, `${d.stack_name} (${d.stack_name.length})`])),
+}));
+
+// 16. an AWS::CloudFormation::Stack the app builds itself (its own TemplateURL, not a NestedStack): stays
+// awscc_cloudformation_stack, with a report warning that CloudFormation is in the deploy path
+run('app-built-cfn-stack', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  new cdk.CfnStack(p, 'Legacy', { templateUrl: 'https://s3.amazonaws.com/templates/legacy.json', parameters: { Env: 'dev' } });
+  return p;
+}, (tf, s) => ({ addresses: addresses(tf), stack: res(tf, 'awscc_cloudformation_stack').Legacy, warnings: bridge.reportFor(s).warnings, losses: bridge.reportFor(s).losses }));
