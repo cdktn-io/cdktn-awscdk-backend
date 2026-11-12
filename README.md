@@ -155,6 +155,12 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 - **Consumer.** `Fn::ImportValue` of an export of another stack in the app, and `Fn::GetStackOutput` (weak
   references), read `data.terraform_remote_state.<producer>.outputs.<output>`, one data source per producer. Lists
   round-trip as in CloudFormation: aws-cdk joins with `||` on export and splits on import, the bridge renders both.
+- **Scope.** As in CloudFormation, export names and stack names are matched among the app's stacks in the **same
+  account and region** (an env-agnostic account matches any; `Fn::GetStackOutput` uses its `Region`). So one Stage
+  per environment can export the same names. The same name twice in one account and region is a synth error naming
+  both outputs. Export and import names built from tokens the bridge knows at synth (`Fn.join`/`Fn.sub` over
+  `AWS::StackName`, region, account, pinned parameters) are folded; an export name only known at deploy (it refers
+  to a resource) is still an output, with a warning that no stack can import it by name.
 - **Backend.** The synthesizer option `backend: (tf, stack) => TerraformBackend` creates each stack's backend
   (default: `LocalBackend` with `path: terraform.tfstate`). The remote state is derived from the producer's backend
   element: `local` paths (and `workspace_dir`) are rebased from the producer's stack directory to the consumer's
@@ -166,14 +172,18 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 - **Order and metadata.** aws-cdk's stack dependencies become cdktn stack dependencies, so
   `cdk.out/terraform/manifest.json` lists them per stack, next to a new `imports` list (`producer`, `output`). The
   bridge report has `exports`, `imports` and `importValues`. An import whose producer aws-cdk did not record as a
-  dependency (a literal `Fn.importValue`) gets one in the Terraform manifest, with a warning. No in-use guard:
-  a stale output across states is the state layer's concern.
+  dependency (a literal `Fn.importValue`) gets one in the Terraform manifest, with a warning. A literal import of an
+  export made in another Stage's assembly cannot be a dependency of this manifest: its `imports` entry carries
+  `manifest`, the relative path to the producer's Terraform manifest, and the report warns to deploy that Stage first.
+  Mutual imports (A imports B's export, B imports A's) are a bridge error naming both exports. Remote-state names
+  that would collide (`Prod.Data`, `Prod_Data`) get a short hash suffix. No in-use guard: a stale output across
+  states is the state layer's concern.
 - **External exports.** `Fn::ImportValue` of a name no stack of the app exports is a synth error naming it, unless
   context `@cdktn/bridge:importValues` gives the value: `{"<export name>": "<value>"}` (a synth-time constant).
 - **Not supported.** Cross-account references (aws-cdk asks the synthesizer for a CloudFormation execution role:
   a bridge error). Cross-region strong references keep working through aws-cdk's SSM writer/reader custom
-  resources; cross-region weak ones read the producer's state like any weak reference. A reference across Stages
-  stays aws-cdk's own error. The consumer must be able to read the producer's whole state.
+  resources; cross-region weak ones read the state of the producer in that region like any weak reference. A
+  reference across Stages stays aws-cdk's own error. The consumer must be able to read the producer's whole state.
 - **cdktn core workarounds.** Core's `crossStackReference` refuses hosted stacks and `LocalBackend.getRemoteStateDataSource`
   uses the path verbatim; the bridge builds the outputs and data sources itself (`bridge/src/crossstack.ts`).
 

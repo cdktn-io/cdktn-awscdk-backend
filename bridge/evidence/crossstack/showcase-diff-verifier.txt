@@ -1,0 +1,15 @@
+# showcase variants, verifier round: terraform/ dir of 22984de source (src.pre-verifier, apps bound to it) vs the fixed src, diff -r
+a-agnostic: identical
+a-concrete: identical
+b: identical
+c: identical
+d: identical
+d-flag: identical
+e: identical
+f: identical
+g-ifs-only: identical
+g-prod: identical
+g-dev: identical
+g-unpinned: no output before and after (the same synth error: resource Condition RoleOutsideProd depends on deploy-time values)
+
+# cdk.tf.json and manifest.json are byte-identical in every variant (no stack of the showcase imports or exports)

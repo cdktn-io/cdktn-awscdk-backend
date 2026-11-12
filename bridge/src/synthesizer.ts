@@ -78,7 +78,7 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
       } finally { restore(); }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
-        Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output }))])));
+        Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
       // out of the aws-cdk tree again: tree.json (written after the stacks) shows only the user's constructs
       for (const x of all) { x.detach(); }
     }
@@ -99,8 +99,21 @@ function linkDependencies(all: StackBridge[]) {
     }
     for (const p of x.producers) {
       if (x.cdkStack.dependencies.includes(p.cdkStack)) { continue; }
+      if (!all.includes(p)) {
+        // a literal Fn.importValue of another Stage's export: aws-cdk cannot record a dependency across Stages
+        x.report.warnings.push(`reads outputs of ${p.cdkStack.node.path}, which is in another Stage's assembly: not in this Terraform manifest's dependencies (the imports entry names the producer's manifest); deploy that Stage first`);
+        continue;
+      }
       x.report.warnings.push(`reads outputs of ${p.cdkStack.node.path}, on which aws-cdk recorded no stack dependency: added to the Terraform manifest only`);
-      if (all.includes(p)) { x.tfStack.addDependency(p.tfStack); }
+      try {
+        x.tfStack.addDependency(p.tfStack);
+      } catch (e: any) {
+        if (!/circular dependency/.test(String(e?.message))) { throw e; }
+        const names = (st: StackBridge, from: StackBridge) => (st.report.imports ?? []).filter(i => i.producer === from.tfStack.node.id).map(i => i.export ?? i.output).join(', ');
+        throw new Error(`[cdktn-bridge] ${x.cdkStack.node.path} imports ${names(x, p)} from ${p.cdkStack.node.path}, which depends on ${x.cdkStack.node.path} `
+          + `(directly or through other stacks${p.producers.has(x) ? `; it imports ${names(p, x)}` : ''}): a circular dependency. `
+          + 'Neither stack can be deployed first (CloudFormation could not deploy them either: an export must exist before its import)');
+      }
     }
   }
 }

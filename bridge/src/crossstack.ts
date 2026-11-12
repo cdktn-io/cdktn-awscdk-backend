@@ -4,6 +4,7 @@
  * one `terraform_remote_state` per producer, configured from the producer's own Terraform backend element (the one
  * the synthesizer's `backend` option created). README "Cross-stack references".
  */
+import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
@@ -118,17 +119,38 @@ export function remoteStateFor(consumer: { cdkStack: cdk.Stack; tfStack: Terrafo
     + 'reading its outputs from another stack (cross-stack reference) is supported for the "local" and "s3" backends only');
 }
 
-/** a Terraform name for a producer's remote state: its hosted stack id, characters Terraform rejects replaced */
-export function remoteStateName(tf: TerraformStack): string {
-  const n = tf.node.id.replace(/[^A-Za-z0-9_-]/g, '_');
-  return /^[A-Za-z_]/.test(n) ? n : `_${n}`;
+/**
+ * A Terraform name for a producer's remote state: its hosted stack id, characters Terraform rejects replaced. Two ids
+ * that sanitize alike (`Prod.Data`, `Prod_Data`): the later one gets a short hash of its construct path appended.
+ */
+export function remoteStateName(tf: TerraformStack, used: Set<string>): string {
+  let n = tf.node.id.replace(/[^A-Za-z0-9_-]/g, '_');
+  if (!/^[A-Za-z_]/.test(n)) { n = `_${n}`; }
+  if (used.has(n)) { n = `${n}_${crypto.createHash('sha256').update(tf.node.path).digest('hex').slice(0, 8)}`; }
+  used.add(n);
+  return n;
+}
+
+/** where CloudFormation export names and stack names are unique: an account (undefined: env-agnostic) and a region */
+export interface EnvScope { readonly account?: string; readonly region: string }
+
+/** two scopes that can be the same account and region (an env-agnostic account matches any) */
+export function sameEnv(a: EnvScope, b: EnvScope): boolean {
+  return a.region === b.region && (a.account === undefined || b.account === undefined || a.account === b.account);
+}
+
+/** the path from a consumer's Terraform manifest to the producer's, when the producer is in another Stage's assembly */
+export function producerManifest(consumer: cdk.Stack, producer: cdk.Stack): string | undefined {
+  const c = cdk.Stage.of(consumer)!, p = cdk.Stage.of(producer)!;
+  if (c === p) { return undefined; }
+  return path.relative(path.join(c.outdir, 'terraform'), path.join(p.outdir, 'terraform', 'manifest.json')).split(path.sep).join('/');
 }
 
 /**
  * After HostedSynthesis: the `imports` of every stack (producer stack and output) next to the `dependencies` cdktn
  * recorded, in <outdir>/terraform/manifest.json, so a deploy tool can order stacks and see the edges.
  */
-export function writeImports(manifestFile: string, imports: Record<string, Array<{ producer: string; output: string }>>) {
+export function writeImports(manifestFile: string, imports: Record<string, Array<{ producer: string; output: string; manifest?: string }>>) {
   if (!fs.existsSync(manifestFile)) { return; }
   const m = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
   for (const [id, list] of Object.entries(imports)) {

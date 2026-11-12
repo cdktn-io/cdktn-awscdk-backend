@@ -31,6 +31,8 @@ function stockOf(outdir: string): Record<string, { outputs: Record<string, strin
   const m = JSON.parse(fs.readFileSync(path.join(outdir, 'manifest.json'), 'utf8'));
   const out: any = {};
   for (const [id, a] of Object.entries<any>(m.artifacts)) {
+    // a Stage's nested assembly: its stacks too (artifact ids are unique across assemblies)
+    if (a.type === 'cdk:cloud-assembly') { Object.assign(out, stockOf(path.join(outdir, a.properties.directoryName))); continue; }
     if (a.type !== 'aws:cloudformation:stack') { continue; }
     const t = JSON.parse(fs.readFileSync(path.join(outdir, a.properties.templateFile), 'utf8'));
     const text = JSON.stringify(t);
@@ -59,10 +61,11 @@ function run(name: string, build: Build, check: (r: any) => any = () => ({}), op
     const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend(backendOpts), context: { ...CTX, ...opts.context } });
     build(app);
     app.synth();
-    const tfDir = path.join(outdir, 'terraform');
-    const manifest = JSON.parse(fs.readFileSync(path.join(tfDir, 'manifest.json'), 'utf8'));
+    // the app's Terraform manifest, and each Stage's (assembly-<stage>/terraform)
+    const tfDirs = [path.join(outdir, 'terraform'), ...fs.readdirSync(outdir).filter(d => d.startsWith('assembly-')).sort().map(d => path.join(outdir, d, 'terraform'))]
+      .filter(d => fs.existsSync(path.join(d, 'manifest.json')));
     const stacks: any = {};
-    for (const [id, s] of Object.entries<any>(manifest.stacks)) {
+    for (const tfDir of tfDirs) for (const [id, s] of Object.entries<any>(JSON.parse(fs.readFileSync(path.join(tfDir, 'manifest.json'), 'utf8')).stacks)) {
       const tf = JSON.parse(fs.readFileSync(path.join(tfDir, s.synthesizedStackPath), 'utf8'));
       const cdkStack = app.node.findAll().find(c => cdk.Stack.isStack(c) && !(c as cdk.Stack).nested && (c as cdk.Stack).artifactId === id) as cdk.Stack;
       const rep = bridge.reportFor(cdkStack);
@@ -81,7 +84,8 @@ function run(name: string, build: Build, check: (r: any) => any = () => ({}), op
       const st = stock[id];
       if (!st) { return false; }
       const exported = Object.entries<any>(st.outputs).filter(([, n]) => n !== null);
-      return exported.every(([lid, n]) => s.exports?.[n]?.output === lid || Object.keys(s.outputs).some(k => k.endsWith(`_${lid}`)));
+      // a token export name (Fn::Join / Fn::Sub in the stock template) is checked by its output id
+      return exported.every(([lid, n]) => (typeof n !== 'string' ? lid in s.outputs : s.exports?.[n]?.output === lid) || Object.keys(s.outputs).some(k => k.endsWith(`_${lid}`)));
     }) ? 'export names and output ids = stock' : 'DIFFERS from stock';
     const summary = Object.fromEntries(Object.entries<any>(stacks).map(([id, s]) => [id, Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== 'tf' && v !== undefined && !(Array.isArray(v) && !v.length)))]));
     console.log(name, 'OK', JSON.stringify({ stock: stockCheck, stacks: summary, ...check({ stacks, stock }) }));
@@ -243,3 +247,96 @@ run('cross-account', app => {
   const c = new cdk.Stack(app, 'Consumer', { env: ENV });
   new sqs.CfnQueue(c, 'Queue', { queueName: bucket.ref });
 }, () => ({}), { context: { '@aws-cdk/core:defaultCrossStackReferences': 'weak' } });
+
+// ---- verifier round (one case per finding; each failed before the fix, see evidence/crossstack/probes-crossstack-before-verifier.txt)
+const ENVS: Record<string, { account: string; region: string }> = { Beta: { account: '111111111111', region: 'us-east-1' }, Prod: { account: '222222222222', region: 'us-east-1' } };
+const reads = (r: any) => ({
+  reads: Object.fromEntries(Object.entries<any>(r.stacks).filter(([, s]) => s.remoteState).map(([id, s]) => [id, Object.fromEntries(Object.entries<any>(s.remoteState).map(([k, v]) => [k, v.config.path]))])),
+});
+/** one Stage per environment (the pipeline layout): Producer and Consumer in each, wired by `wire` */
+const perEnvStages = (envOf: (n: string) => any, wire: (p: cdk.Stack, c: cdk.Stack, n: string) => void, names?: { producer: string; consumer: string }) => (app: cdk.App) => {
+  for (const n of ['Beta', 'Prod']) {
+    const s = new cdk.Stage(app, n, { env: envOf(n) });
+    const p = new cdk.Stack(s, 'Producer', names ? { stackName: names.producer } : {});
+    const c = new cdk.Stack(s, 'Consumer', names ? { stackName: names.consumer } : {});
+    wire(p, c, n);
+  }
+};
+const strongWire = (p: cdk.Stack, c: cdk.Stack) => { const b = new s3.CfnBucket(p, 'Bucket'); new sqs.CfnQueue(c, 'Q', { queueName: b.ref }); };
+// V1. a strong reference in each of two Stages: the later Stage's producer index was cached before its Exports existed
+run('v-stages-strong', perEnvStages(n => ENVS[n], strongWire), reads);
+run('v-stages-strong-same-env', perEnvStages(() => ENVS.Beta, strongWire), reads);
+// V2. export names and stack names are unique per account and region, not per app: the same names in two environments
+run('v-stages-literal-per-env', perEnvStages(n => ENVS[n], (p, c) => {
+  const b = new s3.CfnBucket(p, 'Bucket');
+  new CfnOutput(p, 'O', { value: b.ref, exportName: 'svc-bucket' });
+  new sqs.CfnQueue(c, 'Q', { queueName: Fn.importValue('svc-bucket') });
+  c.addStackDependency(p);
+}), reads);
+run('v-stages-strong-stackname', perEnvStages(n => ENVS[n], strongWire, { producer: 'svc-producer', consumer: 'svc-consumer' }), reads);
+run('v-stages-weak-stackname', perEnvStages(n => ENVS[n], strongWire, { producer: 'svc-producer', consumer: 'svc-consumer' }), reads,
+  { context: { '@aws-cdk/core:defaultCrossStackReferences': 'weak' } });
+run('v-same-stackname-two-envs', app => {
+  for (const n of ['Beta', 'Prod']) {
+    const p = new cdk.Stack(app, `Producer${n}`, { stackName: 'svc-producer', env: ENVS[n] });
+    const b = new s3.CfnBucket(p, 'Bucket');
+    const c = new cdk.Stack(app, `Consumer${n}`, { stackName: 'svc-consumer', env: ENVS[n] });
+    new sqs.CfnQueue(c, 'Q', { queueName: b.ref });
+  }
+}, reads);
+// the same export name twice in one account and region is still an error (CloudFormation rejects the second export)
+run('v-stages-literal-same-env', perEnvStages(() => ENVS.Beta, (p, c) => {
+  const b = new s3.CfnBucket(p, 'Bucket');
+  new CfnOutput(p, 'O', { value: b.ref, exportName: 'svc-bucket' });
+  new sqs.CfnQueue(c, 'Q', { queueName: Fn.importValue('svc-bucket') });
+}));
+// V3. an export name the bridge folds at synth (AWS::StackName), imported by its folded value; one with no consumer;
+// one only known at deploy (a resource attribute): the output is emitted with a warning
+run('v-token-export-name', app => {
+  const p = new cdk.Stack(app, 'Producer', { env: ENV });
+  const b = new s3.CfnBucket(p, 'Bucket');
+  new CfnOutput(p, 'Joined', { value: b.ref, exportName: Fn.join('-', [cdk.Aws.STACK_NAME, 'bucket']) });
+  new CfnOutput(p, 'Subbed', { value: b.attrArn, exportName: Fn.sub('${AWS::StackName}-arn-${AWS::Region}') });
+  const c = new cdk.Stack(app, 'Consumer', { env: ENV });
+  new sqs.CfnQueue(c, 'Q', { queueName: Fn.importValue('Producer-bucket') });
+  new sns.CfnTopic(c, 'T', { displayName: Fn.importValue('Producer-arn-us-east-1') });
+  c.addStackDependency(p);
+}, r => ({ queueName: first(r, 'Consumer', 'awscc_sqs_queue').queue_name, topic: first(r, 'Consumer', 'awscc_sns_topic').display_name }));
+run('v-token-export-name-no-consumer', app => {
+  const p = new cdk.Stack(app, 'Producer', { env: ENV });
+  const b = new s3.CfnBucket(p, 'Bucket');
+  new CfnOutput(p, 'O', { value: b.ref, exportName: Fn.sub('${AWS::StackName}-bucket') });
+  new CfnOutput(p, 'Deploy', { value: b.ref, exportName: Fn.join('-', [b.attrArn, 'x']) });
+});
+// V4. two producer ids that sanitize to the same remote-state name
+run('v-remote-state-name-collide', app => {
+  const p1 = new cdk.Stack(app, 'Prod.Data', { env: ENV, stackName: 'ProdDotData' });
+  const b1 = new s3.CfnBucket(p1, 'Bucket');
+  const p2 = new cdk.Stack(app, 'Prod_Data', { env: ENV, stackName: 'ProdUnderData' });
+  const b2 = new s3.CfnBucket(p2, 'Bucket');
+  const c = new cdk.Stack(app, 'Consumer', { env: ENV });
+  new sqs.CfnQueue(c, 'Q1', { queueName: b1.ref });
+  new sqs.CfnQueue(c, 'Q2', { queueName: b2.ref });
+}, r => ({ ...reads(r), q1: r.stacks.Consumer.tf.resource.awscc_sqs_queue.Q1.queue_name, q2: r.stacks.Consumer.tf.resource.awscc_sqs_queue.Q2.queue_name }));
+// W1. mutual literal imports: a bridge error naming both exports (was cdktn's bare circular-dependency message)
+run('v-mutual-literal-imports', app => {
+  const a = new cdk.Stack(app, 'A', { env: ENV });
+  const b = new cdk.Stack(app, 'B', { env: ENV });
+  new CfnOutput(a, 'AOut', { value: new sqs.CfnQueue(a, 'Q', { queueName: Fn.importValue('b-out') }).attrArn, exportName: 'a-out' });
+  new CfnOutput(b, 'BOut', { value: new sqs.CfnQueue(b, 'Q', { queueName: Fn.importValue('a-out') }).attrArn, exportName: 'b-out' });
+});
+// W3. a literal import across Stages: the imports entry names the producer's manifest (another assembly)
+run('v-stages-literal-cross-assembly', app => {
+  const p = new cdk.Stack(new cdk.Stage(app, 'One', { env: ENV }), 'Producer');
+  new CfnOutput(p, 'O', { value: new s3.CfnBucket(p, 'Bucket').ref, exportName: 'cross-stage' });
+  const c = new cdk.Stack(new cdk.Stage(app, 'Two', { env: ENV }), 'Consumer');
+  new sqs.CfnQueue(c, 'Q', { queueName: Fn.importValue('cross-stage') });
+}, reads);
+// V3 (import side). an import name built with Fn::Sub and variables, folded at synth like an export name
+run('v-token-import-name', app => {
+  const p = new cdk.Stack(app, 'Producer', { env: ENV });
+  new CfnOutput(p, 'O', { value: new s3.CfnBucket(p, 'Bucket').ref, exportName: `${p.stackName}-bucket` });
+  const c = new cdk.Stack(app, 'Consumer', { env: ENV });
+  new sqs.CfnQueue(c, 'Q', { queueName: Fn.importValue(Fn.sub('${P}-bucket', { P: 'Producer' })) });
+  c.addStackDependency(p);
+}, r => ({ queueName: first(r, 'Consumer', 'awscc_sqs_queue').queue_name }));
