@@ -213,8 +213,9 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
     **1,174 of 1,493** (267 fixed, 0 regressed; `coverage/results-crossstack/crossstack.md`). Cross-stack is no longer
     a first error; the top ones are now UpdatePolicy (70), CloudFormation types absent from awscc (78 over 23 types)
     and Docker image assets (48). 308 import edges in 284 apps, each with its producer in the manifest's dependencies.
-- **Cross-stack probes:** `bridge/probes-crossstack.ts` (19 cases, `evidence/probes/probes-crossstack.txt`); every stack
-  of every case passes `terraform validate` and `tofu validate` on its own (`evidence/crossstack/validate.txt`).
+- **Cross-stack probes:** `bridge/probes-crossstack.ts` (32 cases, 13 of them from the verifier round; `evidence/probes/probes-crossstack.txt`);
+  every stack of every case, Stage assemblies included, passes `terraform validate` and `tofu validate` on its own
+  (136 runs, `evidence/crossstack/validate.txt`). The verifier-round sweep is unchanged at 1,174 (0 regressed).
   `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
   local backend, terraform and tofu: the consumer reads the producer's value through the emitted path, and a changed
   producer value shows in the consumer's next plan (`evidence/crossstack/e2e-remote-state.txt`). No AWS.
