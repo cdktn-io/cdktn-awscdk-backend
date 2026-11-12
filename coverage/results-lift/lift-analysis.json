@@ -1,0 +1,2472 @@
+{
+ "old": {
+  "synth-fail": 665,
+  "pass": 775,
+  "baseline-failure": 50,
+  "validate-fail": 3
+ },
+ "new": {
+  "pass": 907,
+  "synth-fail": 533,
+  "baseline-failure": 50,
+  "validate-fail": 3
+ },
+ "firstErrorKinds": [
+  [
+   "Export/ImportValue",
+   273
+  ],
+  [
+   "missing type",
+   78
+  ],
+  [
+   "UpdatePolicy/CreationPolicy",
+   77
+  ],
+  [
+   "other",
+   60
+  ],
+  [
+   "Docker assets",
+   48
+  ]
+ ],
+ "firstErrorKeysTop": [
+  [
+   "cross-stack reference (Output Export / Fn::ImportValue)",
+   273
+  ],
+  [
+   "UpdatePolicy",
+   70
+  ],
+  [
+   "Docker image asset",
+   48
+  ],
+  [
+   "type:AWS::AppSync::GraphQLSchema",
+   29
+  ],
+  [
+   "type:AWS::DocDB::DBCluster",
+   9
+  ],
+  [
+   "type:AWS::BedrockAgentCore::GatewayTarget",
+   8
+  ],
+  [
+   "CreationPolicy",
+   7
+  ],
+  [
+   "type:AWS::Elasticsearch::Domain",
+   6
+  ],
+  [
+   "type:AWS::FSx::FileSystem",
+   6
+  ],
+  [
+   "type:AWS::IAM::AccessKey",
+   4
+  ],
+  [
+   "cross-region reference (Fn::GetStackOutput)",
+   4
+  ],
+  [
+   "resource/output Condition with deploy-time inputs",
+   3
+  ],
+  [
+   "type:AWS::EC2::VPNGatewayRoutePropagation",
+   3
+  ],
+  [
+   "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   3
+  ],
+  [
+   "nested stacks",
+   3
+  ],
+  [
+   "type:AWS::AppMesh::Mesh",
+   2
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   2
+  ],
+  [
+   "type:AWS::Logs::Transformer",
+   2
+  ],
+  [
+   "type:AWS::Serverless::Application",
+   2
+  ],
+  [
+   "type:AWS::SES::ReceiptRule",
+   2
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcExtension) property Actions.PR",
+   1
+  ],
+  [
+   "type:AWS::WAFv2::WebACL",
+   1
+  ],
+  [
+   "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it",
+   1
+  ],
+  [
+   "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it",
+   1
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   1
+  ]
+ ],
+ "soleLiftedBlocker": [
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-method",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-proxy",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-overriding-default-authorizer",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.cognito-authorizer",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigatewayv2-authorizers__test__http__integ.user-pool",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.http-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.load-balancer-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-group-selection-criteria",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-group",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-response-completion-timeout",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.rest-api-origin-custom-origin-path",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.rest-api-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oai",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.spec-rest-api-origin-custom-origin",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-bucket-logging",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-custom-s3",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-custom",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-empty-root",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-failover",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-geo-restrictions",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-ipv6-disabled",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-lambda-association",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-s3",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-security-policy",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-additional-metrics",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-basic",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-default-metrics",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-extensive",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function-default-runtime",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function-runtime",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-grpc",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-http-version",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-key-group",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-lambda-cross-region",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-lambda",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-logbucket",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-origin-id",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-origin-shield",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-policies",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.aws-deep-learning-container-build-image",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.breakpoint",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.caching",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.defaults.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.docker-registry-arm.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.docker-registry.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.ecr.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github-org-webhook",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github-webhook-batch",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-amazonlinux-image.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-auto-retry-limit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-bucket",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-buildspec-artifacts",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-file-system-location",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-host-kernel",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-arm",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-logging",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-notification",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-secondary-sources-artifacts",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-standard-image",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-visibility",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-vpc",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-image",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroupDeleteReportsE2EEFA13\",\"type\":\"AW"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestReportGroup1F49A500\",\"type\":\"AWS::CodeBuild:"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.lambda-deployed-through-codepipeline.lit",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-build-batch",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-build-multiple-inputs-outputs",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-commit-build",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecs-deploy",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-events",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-invoke-action",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-use-pipeline-role-for-actions",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-with-replication",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-default-redirect-uri",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-enable-propagate-additional-data",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-explicit-props",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-secret",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-custom-sender",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-cfdist",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-managed-login",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-signinurl",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-explicit-props",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-feature-plans",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-group",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.amazon",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.apple",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.google",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.oidc",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.saml",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-link-custom-placeholder",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-password-history-size",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-passwordless",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-pre-token-generation-v2",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-pre-token-generation",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-resource-server",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-ses-email",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-signup-code",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-signup-link",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-threat-protection",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-al2023-nodegroup",
+   "was": [
+    "type:AWS::EKS::Nodegroup"
+   ],
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": [
+    "type:AWS::EKS::Nodegroup"
+   ],
+   "wasKey": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.209]}:aud\" is used as the key in a map so",
+   "now": "synth-fail",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": [
+    "type:AWS::EKS::Nodegroup"
+   ],
+   "wasKey": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.185]}:aud\" is used as the key in a map so",
+   "now": "synth-fail",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": [
+    "type:AWS::EKS::Nodegroup"
+   ],
+   "wasKey": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "now": "synth-fail",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.171]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"concat\",\"parts\":[{\"Fn::Tf\":"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-windows-ng",
+   "was": [
+    "type:AWS::EKS::Nodegroup"
+   ],
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-events-targets__test__codebuild__integ.project-events",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-circular-test",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.cognitodashboardsauth",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.cloudfront-alias-target",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.userpool-domain-alias-target",
+   "was": [
+    "type:AWS::Cognito::UserPool"
+   ],
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cloudfront",
+   "was": [
+    "type:AWS::CloudFront::Distribution"
+   ],
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.codebuild-start-build",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__codebuild__integ.start-build-batch",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__codebuild__integ.start-build",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-reduce-stagerole-scope",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   "msg": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-single-publisher",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-codebuild-logging",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidQueue4A7E3555typeAWSSQSQueueattrArnkindstringFE25EB89.Export is not supported (C7)"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-codestar-connection",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-cross-account-keys",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidQueue4A7E3555typeAWSSQSQueueattrArnkindstringFE25EB89.Export is not supported (C7)"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-file-system-locations",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "nested stacks",
+   "now": "synth-fail",
+   "key": "nested stacks",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'PipelinesFileSystemLocations/Beta/Stack1' uses the synthesis backend 'cdktn:awscc' but its stack synthesizer writes a CloudFormation template. Use a stac"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-vpc",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)",
+   "msg": "[cdktn-bridge] Output ExportsOutputFnTftreflidQueue4A7E3555typeAWSSQSQueueattrArnkindstringFE25EB89.Export is not supported (C7)"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-use-default-action-role",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-v2",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-artifact-bucket",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-customsynthesizer",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "nested stacks",
+   "now": "synth-fail",
+   "key": "nested stacks",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'pipeline-asset-stack/Staging/dev-lambda-stack' uses the synthesis backend 'cdktn:awscc' but its stack synthesizer writes a CloudFormation template. Use a"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-execution-mode",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "msg": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-stack-outputs-in-custom-step",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   "now": "synth-fail",
+   "key": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   "msg": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least one Stack"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-variables",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-without-prepare",
+   "was": [
+    "type:AWS::CodeBuild::Project"
+   ],
+   "wasKey": "nested stacks",
+   "now": "synth-fail",
+   "key": "nested stacks",
+   "msg": "«TemplateRequiresCloudFormationBackend» Stack 'PreparelessPipelineStack/MyStage/Stack' uses the synthesis backend 'cdktn:awscc' but its stack synthesizer writes a CloudFormation template. Use a stack "
+  }
+ ],
+ "firstErrorWasLifted": [
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-method",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-authorizer-and-proxy",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.api-with-overriding-default-authorizer",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigateway__test__authorizers__integ.cognito-authorizer",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-apigatewayv2-authorizers__test__http__integ.user-pool",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-appsync__test__integ.appsync-eventapi-cognito-auth",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-appsync__test__integ.graphql-grant-imported-api",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::AppSync::GraphQLSchema"
+  },
+  {
+   "id": "aws-appsync__test__integ.graphql-iam",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::AppSync::GraphQLSchema"
+  },
+  {
+   "id": "aws-appsync__test__integ.graphql",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::AppSync::GraphQLSchema"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.api-gateway-target",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-auto-generated-name",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-iam-credential-provider",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-with-runtime-m2m",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.multiple-schemas",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.target",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-cognito",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "Docker image asset"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-ip-address-type",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac-alias",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac-custom",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin-oac",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.function-url-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.http-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.load-balancer-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-group-selection-criteria",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-group",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.origin-response-completion-timeout",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.rest-api-origin-custom-origin-path",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.rest-api-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-bucket-origin-default",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-bucket-origin-oai",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-encrypted-bucket-origin-oac",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac-list-access",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac-read-versioned",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oac",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin-oai",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.s3-static-website-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.spec-rest-api-origin-custom-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront-origins__test__integ.vpc-origin",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-bucket-logging",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-custom-s3",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-custom",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-empty-root",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-failover",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-geo-restrictions",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-ipv6-disabled",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-lambda-association",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-s3",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-security-policy",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-additional-metrics",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-basic",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-default-metrics",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-default-viewer-protocol-policy",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-extensive",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function-default-runtime",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function-runtime",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-function",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-grpc",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-http-version",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-key-group",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-lambda-cross-region",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-lambda",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-logbucket",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-origin-id",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-origin-shield",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.distribution-policies",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.asset-build-spec",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.aws-deep-learning-container-build-image",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.breakpoint",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.caching",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.defaults.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.docker-registry-arm.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.docker-registry.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.ecr.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github-org-webhook",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github-webhook-batch",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.github",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-amazonlinux-image.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-auto-retry-limit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-bucket",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-buildspec-artifacts",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-docker-server",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-file-system-location",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-attribute-based-compute",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-custom-instance-type",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet-overflow-behavior",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-fleet",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-host-kernel",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-arm-lambda-image.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-arm",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-linux-lambda-image.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-logging",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base14",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base15",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-macos-fleet-base26",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-notification",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-s3-cache",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-secondary-sources-artifacts",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-standard-image",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-visibility",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-vpc",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-2019-fleet",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-2022-fleet",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codebuild__test__integ.project-windows-image",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "[«KeyMustResolveToString» \"${Token[TOKEN.13]}\" is used as the key in a map so must resolve to a string, but it"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.lambda-deployed-through-codepipeline.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-build-batch",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-build-multiple-inputs-outputs",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-code-commit-build",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecs-deploy",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecs-separate-source.lit",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-events",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-invoke-action",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-use-pipeline-role-for-actions",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-with-replication",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__s3__integ.source-bucket-events-cross-stack-same-env",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cognito-identitypool__test__integ.identitypool",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-default-redirect-uri",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-enable-propagate-additional-data",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-explicit-props",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-client-secret",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-custom-sender",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-cfdist",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-managed-login",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-domain-signinurl",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-explicit-props",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-feature-plans",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-group",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.amazon",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.apple",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.google",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.oidc",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-idp.saml",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-link-custom-placeholder",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-password-history-size",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-passwordless",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-pre-token-generation-v2",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-pre-token-generation",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-resource-server",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-ses-email",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-signup-code",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-signup-link",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-threat-protection",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-al2023-nodegroup",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "synth-fail",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.391]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-default-capacity-al2023",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-windows-ng",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-addon",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-al2023-nodegroup",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-bottlerocket-ng",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-deletion-protection",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-handlers-vpc",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-private-endpoint",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "synth-fail",
+   "key": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.548]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity-al2023",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-default-capacity",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-oidc-provider",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-pod-identities",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-provisioned-control-plane",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-windows-ng",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.helm-chart-logging",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-eks__test__integ.nodegroup-repair-config",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-events-targets__test__codebuild__integ.project-events",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-circular-test",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-opensearchservice__test__integ.opensearch.cognitodashboardsauth",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.cloudfront-alias-target",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.userpool-domain-alias-target",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cloudfront",
+   "wasKey": "type:AWS::CloudFront::Distribution",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-nested-stack-source",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-s3-deployment__test__integ.bucket-deployment-cross-stack-source",
+   "wasKey": "type:AWS::Cognito::UserPool",
+   "now": "synth-fail",
+   "key": "cross-stack reference (Output Export / Fn::ImportValue)"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.codebuild-start-build",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__codebuild__integ.start-build-batch",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__codebuild__integ.start-build",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__eks__integ.call",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emrcontainers__integ.job-submission-workflow",
+   "wasKey": "type:AWS::EKS::Nodegroup",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-use-default-action-role",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-v2",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-artifact-bucket",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-variables",
+   "wasKey": "type:AWS::CodeBuild::Project",
+   "now": "pass",
+   "key": "pass"
+  }
+ ]
+}

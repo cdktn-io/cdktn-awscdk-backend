@@ -158,6 +158,9 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   - Details: `coverage/results-cond/`. Earlier runs: `results/` (665 passes) and `results-r1/` (715).
   - Nested stacks flattened (branch `feat/nested-flatten`): **775 of 1,493**, against 757 for `main` on the same fork
     build and environment (18 fixed, 0 regressed; `coverage/results-nested/`).
+  - awscc fork with CloudFront Distribution, Cognito UserPool, CodeBuild Project and EKS Nodegroup lifted (branch
+    `feat/awscc-lift`, `coverage/run-lift.sh`, plugin dir `plugins-lift/`): **907 of 1,493** (132 fixed, 0 regressed;
+    `coverage/results-lift/`). Schema-only: the lifted types are not exercised against AWS.
 
 ## Known limits
 
