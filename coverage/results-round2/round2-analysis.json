@@ -1,0 +1,171 @@
+{
+ "targets": {
+  "token map key": {
+   "total": 20,
+   "pass": 20,
+   "now": {}
+  },
+  "Events::Rule Ref": {
+   "total": 5,
+   "pass": 5,
+   "now": {}
+  },
+  "GivenStageConstruct": {
+   "total": 10,
+   "pass": 0,
+   "now": {
+    "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys ea": [
+     "pipelines__test__integ.newpipeline-reduce-stagerole-scope",
+     "pipelines__test__integ.newpipeline-single-publisher",
+     "pipelines__test__integ.newpipeline-with-codebuild-logging",
+     "pipelines__test__integ.newpipeline-with-codestar-connection",
+     "pipelines__test__integ.newpipeline-with-cross-account-keys",
+     "pipelines__test__integ.newpipeline-with-cross-region-replication-buckets",
+     "pipelines__test__integ.newpipeline-with-vpc",
+     "pipelines__test__integ.newpipeline",
+     "pipelines__test__integ.pipeline-with-execution-mode",
+     "pipelines__test__integ.pipeline-with-stack-outputs-in-custom-step"
+    ]
+   }
+  },
+  "FlowLog DestinationOptions": {
+   "total": 1,
+   "pass": 1,
+   "now": {}
+  }
+ },
+ "firstErrorRanking": [
+  [
+   "CloudFormation type absent from awscc",
+   79
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys ea",
+   11
+  ],
+  [
+   "CreationPolicy.ResourceSignal",
+   7
+  ],
+  [
+   "UpdatePolicy.AutoScalingRollingUpdate",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<un",
+   3
+  ],
+  [
+   "resource/output Condition with deploy-time inputs",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   2
+  ],
+  [
+   "nested stacks",
+   2
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::AppConfig::Extension (CcExtension) property Ac",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protecti",
+   1
+  ],
+  [
+   "UpdatePolicy.AutoScalingInstanceRefresh",
+   1
+  ],
+  [
+   "UpdatePolicy.CodeDeployLambdaAliasUpdate",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::CodePipeline::CustomActionTy",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::EC2::LaunchTemplate (CcLaunchTemplate) propert",
+   1
+  ],
+  [
+   "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:r",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Lambda::Function (CcFunction) property FileSys",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute log_group_class value must be one of: [\"STANDARD\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property FieldInde",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property DeletionP",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supporte",
+   1
+  ],
+  [
+   "context lookup: availability-zones:account=123456789012:region=us-east-1",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permi",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsMana",
+   1
+  ],
+  [
+   "intrinsic Fn::EachMemberIn",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token}: no such e",
+   1
+  ],
+  [
+   "Invalid `value_type`: \"List<String>\" is not a CloudFormation-supplied parameter type valid",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (CcStat",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Synthetics::Canary (CcCanary) property KmsKeyA",
+   1
+  ],
+  [
+   "template section AWSTemplateFormatVersion",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::S3::Bucket (CcBucket) property BogusProperty: ",
+   1
+  ],
+  [
+   "cross-account reference",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no Templ",
+   1
+  ]
+ ]
+}

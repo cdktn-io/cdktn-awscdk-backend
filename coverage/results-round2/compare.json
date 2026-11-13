@@ -1,0 +1,208 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-flow-logs",
+   "was": "bridge: [cdktn-bridge] <path> (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::EC2::FlowLog (CcFlowLog) prop"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.214]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.173]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.199]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.177]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.338]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.322]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.369]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.589]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.364]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-service-account-sdk-call",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.344]}:aud\" is used as the key in a map so"
+  },
+  {
+   "id": "aws-events-targets__test__api-destination__integ.api-destination",
+   "was": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__api-gateway__integ.api-gateway",
+   "was": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__api-gatewayv2__integ.api-gatewayv2",
+   "was": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__ecs__integ.event-fargate-task",
+   "was": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-events-targets__test__firehose__integ.firehose-delivery-stream",
+   "was": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.8]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.8]}: no such e",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.8]}: no such el"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-reduce-stagerole-scope",
+   "was": "«GivenStageConstruct» The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] CdkPipelineInvestigationStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks throug"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-single-publisher",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStackSinglePublisher/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-codebuild-logging",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-codestar-connection",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-cross-account-keys",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-cross-region-replication-buckets",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/us-east-1') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline-with-vpc",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.newpipeline",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-execution-mode",
+   "was": "«GivenStageConstruct» The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through CloudFormation"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-with-stack-outputs-in-custom-step",
+   "was": "«GivenStageConstruct» The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] StackOutputPipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through Clo"
+  },
+  {
+   "id": "pipelines__test__integ.pipeline-without-prepare",
+   "was": "nested stacks",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] PreparelessPipelineStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks through Clo"
+  }
+ ],
+ "missing": []
+}

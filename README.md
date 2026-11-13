@@ -36,7 +36,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) and Docker image asset probes (`validate-dockerassets.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -235,6 +235,25 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 - Options: `assetsBucketName`, `imageAssetsRepositoryName`, `dockerTagPrefix`, `qualifier`. A nested stack's assets go
   to its root's manifest. The deprecated `DockerImageAsset.repositoryName` changes only the hash, as in stock.
 
+## Token object keys, CfnJson, Events::Rule Ref, pipelines
+
+- **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
+  CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
+  `jsonencode`; Terraform sorts and escapes the keys when it evaluates them, so the provider-canonical form holds even
+  for keys unknown until apply (`bridge/evidence/round2/console-key-order.txt`). A token key outside a JSON document
+  stays aws-cdk's own error, as in stock.
+- **`CfnJson` is folded.** Its handler only returns `JSON.parse(Value)`; CloudFormation needs it because a template
+  cannot compute a key. The bridge emits no `Custom::AWSCDKCfnJson`: `GetAtt Value` is the value itself, in place.
+  The CfnUtils provider's Role and Handler, used by nothing else on this backend, are not emitted, nor the handler's
+  file asset. `Ref` on a CfnJson is a synth error. The report warns per folded resource.
+- **`Ref` on `AWS::Events::Rule`:** the rule name when `EventBusName` is absent (default bus), else
+  `<event_bus_name>|<name>`. The pipe form follows the CloudFormation resource spec (`cfnRefIdentifier`); it is not
+  checked against a live stack.
+- **`aws-cdk-lib/pipelines` is refused** with a bridge error naming the pipeline: it deploys a Stage's stacks with
+  CloudFormation change-set actions on the stack artifacts of the Stage's assembly, which this backend does not write.
+- **`ec2.FlowLog` DestinationOptions:** the L2 writes the keys in camelCase into a JSON-typed L1 property; the bridge
+  reads them as the schema's `FileFormat`, `HiveCompatiblePartitions`, `PerHourPartition` (a warning per key).
+
 ## Current results
 
 - **Showcase:** all 8 variants synthesize. 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
@@ -269,6 +288,12 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
     1,493** (45 fixed, 0 regressed; `coverage/results-dockerassets/dockerassets.md`). Of the 48 apps that failed on
     them, 45 pass and 3 show a later error. In all 48 apps with an image asset, the `dockerImages` entries equal stock's
     apart from `assumeRoleArn`.
+  - Round-2 defects (branch `feat/defects-round2`, `coverage/run-round2.sh`, same providers): **1,308 of 1,493**
+    (27 fixed, 0 regressed; `coverage/results-round2/round2.md`): token map keys 21, Events::Rule Ref 5, FlowLog 1. The
+    pipelines apps now fail on the bridge's refusal instead of GivenStageConstruct.
+- **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
+  `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
+  pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
 - **Docker image asset probes:** `bridge/probes-dockerassets.ts` (10 cases, each compared with a stock synth:
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
@@ -291,7 +316,10 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
   `AutoScalingRollingUpdate`/`AutoScalingInstanceRefresh`/`CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
   WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
-  `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
+  `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
+  `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
+- awscc 1.109.0's `AWS::Logs::LogGroup` schema lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
+  log group fails `validate` (an awscc schema refresh, not a bridge fix).
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`),
   never against AWS: not shown are the awscc group's real replacement, a stale `latest_version_number` in the new
   group's plan, and the ordering against every transitive dependent. Not in the trigger: `MixedInstancesPolicy` (its
