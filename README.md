@@ -22,11 +22,11 @@ seam that is **not published** (see Prerequisites).
     `find_in_map`, ...), pseudo parameters and AZs to cfncompat data sources, an SSM-typed `CfnParameter` to
     `cfncompat_ssm_parameter_value` and other parameters to variables. Conditions and Mappings fold at synth when their
     inputs are known and become locals otherwise.
-  - leaves file assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
+  - leaves file and Docker image assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
 - **Interop and loudness.** `toCdk`, foreign-token resolution, `terraformStackFor`, `resourceFor` and `reportFor`
   (mappings, losses, warnings). Anything without a faithful mapping fails the synth with the construct path.
 
-Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.json` when the stack has file assets.
+Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.json` when the stack has file or Docker image assets.
 
 ## Repository layout
 
@@ -36,7 +36,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`) and UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) and Docker image asset probes (`validate-dockerassets.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -137,7 +137,7 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   `AWS::StackId` is cfncompat's deterministic ARN for that name, so `Ref <CfnStack>` and `nested.stackName` read from
   the parent agree with the child. A custom resource in a nested stack gets the nested stack id.
 - **Tags, assets.** A nested resource gets the stack tags of its ancestors, then the CfnStack's `Tags`, then its own
-  stack's tags. Nested file assets go to the root's asset manifest. `tree.json` has the same paths and construct types as stock.
+  stack's tags. Nested file and image assets go to the root's asset manifest. `tree.json` has the same paths and construct types as stock.
 - A `CfnStack` the app builds itself (with its own `templateUrl`) is not a nested stack: it stays an
   `awscc_cloudformation_stack`, and the bridge report warns that CloudFormation is in the deploy path for it. awscc
   requires `stack_name`, which the CloudFormation type lacks: the bridge sets it by the rule above (a loss in the report).
@@ -214,6 +214,27 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
   `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each (a dropped WaitCondition resource that
   something still references stays an error). A key CloudFormation does not define for the type is always an error.
 
+## Assets
+
+Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/assets.ts`, the synthesizer's
+`addFileAsset` / `addDockerImageAsset`). The bound synthesizer records each asset in a standard asset manifest
+(`<artifactId>.assets.json`, aws-cdk's `AssetManifestBuilder`) and returns the location stock gives the construct:
+
+- **Same as `DefaultStackSynthesizer`:** the entry's source (directory or executable; build args, contexts, secrets,
+  ssh, target, file, network mode, platform, outputs, cache options), the asset id (`<assetName>-<hash>` when named),
+  the destinations (bootstrap bucket `cdk-<qualifier>-assets-<account>-<region>`, object key = hash; bootstrap ECR
+  repository `cdk-<qualifier>-container-assets-<account>-<region>`, image tag = `<dockerTagPrefix><hash>`), the
+  `region` when the stack's is concrete, and the location expressions (image URI
+  `<account>.dkr.ecr.<region>.<urlSuffix>/<repository>:<tag>`).
+- **Different, as `CliCredentialsStackSynthesizer`:** no `assumeRoleArn` (publishing uses the caller's credentials), so
+  the destination key's hash suffix differs; no bootstrap-version check; no template file entry (there is no
+  template). Executable file assets are refused; executable image sources (`TarballImageAsset`) are supported.
+- **Rendering:** account and region are specialized when the stack env is concrete; otherwise the placeholders stay in
+  the manifest (cdk-assets fills them from its credentials) and the location becomes `provider::cfncompat::sub` over
+  the `cfncompat_pseudo_parameters` data source (account, region, URL suffix). Publish in the provider's region.
+- Options: `assetsBucketName`, `imageAssetsRepositoryName`, `dockerTagPrefix`, `qualifier`. A nested stack's assets go
+  to its root's manifest. The deprecated `DockerImageAsset.repositoryName` changes only the hash, as in stock.
+
 ## Current results
 
 - **Showcase:** all 8 variants synthesize. 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
@@ -244,6 +265,14 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
     1,493** (62 fixed, 0 regressed; `coverage/results-updatepolicy/updatepolicy.md`). With context
     `@cdktn/bridge:dropUnsupportedPolicies` (`--drop`): 1,248. Policies left as first errors: `ResourceSignal` 7,
     `AutoScalingRollingUpdate` 3, `AutoScalingInstanceRefresh` 1, `CodeDeployLambdaAliasUpdate` 1.
+  - Docker image assets (branch `feat/docker-assets`, `coverage/run-dockerassets.sh`, same providers): **1,281 of
+    1,493** (45 fixed, 0 regressed; `coverage/results-dockerassets/dockerassets.md`). Of the 48 apps that failed on
+    them, 45 pass and 3 show a later error. In all 48 apps with an image asset, the `dockerImages` entries equal stock's
+    apart from `assumeRoleArn`.
+- **Docker image asset probes:** `bridge/probes-dockerassets.ts` (10 cases, each compared with a stock synth:
+  manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
+  pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
+  lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
 - **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (32 cases, each with its expected outcome;
   `evidence/probes/probes-updatepolicy.txt`); the 20 that synthesize pass `terraform validate` and `tofu validate`
   (`evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
@@ -261,7 +290,7 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
   `AutoScalingRollingUpdate`/`AutoScalingInstanceRefresh`/`CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
-  WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), Docker image assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+  WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`),
   never against AWS: not shown are the awscc group's real replacement, a stale `latest_version_number` in the new
@@ -270,7 +299,8 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
   further (a resource replaced because a dependent was).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
-  (Terraform has no dependency edge on the object); the default destination is the CDK bootstrap bucket.
+  (Terraform has no dependency edge on the object or image); the default destinations are the CDK bootstrap bucket and
+  ECR repository. Image builds and pushes, and a service pulling the image, are not shown against AWS.
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
 - Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
   after apply is not shown here.

@@ -1,0 +1,201 @@
+{
+ "manifests": {
+  "apps": 48,
+  "manifests": 48,
+  "images": 53,
+  "equal": 48,
+  "differ": [],
+  "stockOnlyFields": {
+   "assumeRoleArn": 53
+  },
+  "sources": {
+   "directory": 52,
+   "executable": 1
+  }
+ },
+ "dockerFirstErrorApps": {
+  "total": 48,
+  "pass": 45,
+  "other": {
+   "CloudFormation type absent from awscc": [
+    "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-with-runtime-m2m"
+   ],
+   "Resolution error: Resolution error: Resolution error: \"${Token}:aud\" is used as the key in": [
+    "aws-eks__test__integ.eks-service-account-sdk-call"
+   ],
+   "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-pa": [
+    "aws-events-targets__test__ecs__integ.event-fargate-task"
+   ]
+  }
+ },
+ "firstErrorRanking": [
+  [
+   "CloudFormation type absent from awscc",
+   79
+  ],
+  [
+   "Resolution error: Resolution error: Resolution error: \"${Token}:aud\" is used as the key in",
+   18
+  ],
+  [
+   "CreationPolicy.ResourceSignal",
+   7
+  ],
+  [
+   "The given Stage construct ('PipelineStack/Beta') should contain at least one Stack",
+   6
+  ],
+  [
+   "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-pa",
+   5
+  ],
+  [
+   "UpdatePolicy.AutoScalingRollingUpdate",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<un",
+   3
+  ],
+  [
+   "resource/output Condition with deploy-time inputs",
+   3
+  ],
+  [
+   "nested stacks",
+   3
+  ],
+  [
+   "[\"${Token}\" is used as the key in a map so must resolve to a string, but it",
+   2
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   2
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (MyLambdaExtensionAFA1476A): AWS::AppConfig::Extension (CcEx",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protecti",
+   1
+  ],
+  [
+   "UpdatePolicy.AutoScalingInstanceRefresh",
+   1
+  ],
+  [
+   "UpdatePolicy.CodeDeployLambdaAliasUpdate",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (JenkinsProviderJenkinsBuildProviderResourceD9231CAC): AWS::",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (LTWithVolumeInitRate7F8BB1FD): AWS::EC2::LaunchTemplate (Cc",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (VPCFlowLogsS3WithDestinationOptionsFlowLog030C15B2): AWS::E",
+   1
+  ],
+  [
+   "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:r",
+   1
+  ],
+  [
+   "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token}\" is used ",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFun",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute log_group_class value must be one of: [\"STANDARD\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (LogGroupLambdaAC756C5B): AWS::Logs::LogGroup (CcLogGroup) p",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (LogGroupF5B46931): AWS::Logs::LogGroup (CcLogGroup) propert",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supporte",
+   1
+  ],
+  [
+   "context lookup: availability-zones:account=123456789012:region=us-east-1",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permi",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsMana",
+   1
+  ],
+  [
+   "intrinsic Fn::EachMemberIn",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resou",
+   1
+  ],
+  [
+   "Invalid `value_type`: \"List<String>\" is not a CloudFormation-supplied parameter type valid",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (StateMachineWithCMKEncryptionConfiguration10773462): AWS::S",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (StateMachineWithCMKWithCWLEncryptionE07EB791): AWS::StepFun",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (Canary11957FE2): AWS::Synthetics::Canary (CcCanary) propert",
+   1
+  ],
+  [
+   "template section AWSTemplateFormatVersion",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (MyBucketF68F3FF0): AWS::S3::Bucket (CcBucket) property Bogu",
+   1
+  ],
+  [
+   "cross-account reference",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no Templ",
+   1
+  ],
+  [
+   "The given Stage construct ('CdkPipelineInvestigationStack/Prod') should contain at least",
+   1
+  ],
+  [
+   "The given Stage construct ('PipelineStackSinglePublisher/Beta') should contain at least ",
+   1
+  ],
+  [
+   "The given Stage construct ('PipelineStack/us-east-1') should contain at least one Stack",
+   1
+  ],
+  [
+   "The given Stage construct ('StackOutputPipelineStack/AppStage') should contain at least ",
+   1
+  ]
+ ]
+}

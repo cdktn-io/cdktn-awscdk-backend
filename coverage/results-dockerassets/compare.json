@@ -1,0 +1,343 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-batch__test__integ.ecs-job-definition",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-application-log-group",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-auto-generated-name",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-cognito",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-endpoint",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-header-allowlist",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-observability-no-resource-policy",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-observability",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-platformversion-v1",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-platformversion-v2",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-with-custom-role",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-with-imported-role",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-codebuild__test__integ.docker-asset.lit",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-ecr-image-scan-action",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecr-assets__test__integ.assets-docker-build-context",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecr-assets__test__integ.assets-docker",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecr-assets__test__integ.assets-tarball",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecr-assets__test__integ.nested-stacks-docker",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.asset-image",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.circuit-breaker-queue-processing-fargate-service",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-custom-cpu-scaling",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-grace-period",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-health-check",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-isolated",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-no-cpu-scaling",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-task-definition-with-cooldown",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service-task-definition",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.queue-processing-fargate-service",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.runtime-platform-application-load-balanced-fargate-service",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.scheduled-fargate-task",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-events-targets__test__ecs__integ.event-ec2-task",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-snapstart",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.docker-arm64",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.docker",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__batch__integ.run-batch-job",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__batch__integ.submit-job-queue-jsonpath",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__batch__integ.submit-job",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-run-task-capacity-provider",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-run-task-ref-definition",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-run-task",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.ec2-task",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.fargate-run-task-capacity-provider",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.fargate-run-task",
+   "was": "Docker image asset"
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__ecs__integ.fargate-task",
+   "was": "Docker image asset"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-with-runtime-m2m",
+   "was": "Docker image asset",
+   "now": "type:AWS::BedrockAgentCore::GatewayTarget",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::BedrockAgentCore::GatewayTarget is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.12]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "outcome": "synth-fail",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.179]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.207]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.214]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.214]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.172]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.173]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.173]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.395]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.396]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.195]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.199]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.199]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.177]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.177]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.335]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.338]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.338]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.322]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.322]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.597]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.589]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.589]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.329]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.337]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.546]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.356]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.364]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.364]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.331]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.327]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-service-account-sdk-call",
+   "was": "Docker image asset",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.344]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.344]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-events-targets__test__ecs__integ.event-fargate-task",
+   "was": "Docker image asset",
+   "now": "bridge: [cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Ref on AWS::Events::Rule: ref table status conditional (optional-part-in-cfn-ref)"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.15]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11]}",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.10]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such e"
+  }
+ ],
+ "missing": []
+}
