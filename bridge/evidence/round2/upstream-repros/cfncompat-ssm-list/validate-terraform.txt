@@ -1,0 +1,13 @@
+
+Error: Invalid `value_type`
+
+  with data.cfncompat_ssm_parameter_value.list,
+  on main.tf line 12, in data "cfncompat_ssm_parameter_value" "list":
+  12:   value_type = "List<String>"
+
+"List<String>" is not a CloudFormation-supplied parameter type valid here.
+Valid values are: AWS::EC2::AvailabilityZone::Name, AWS::EC2::Image::Id,
+AWS::EC2::Instance::Id, AWS::EC2::KeyPair::KeyName,
+AWS::EC2::SecurityGroup::GroupName, AWS::EC2::SecurityGroup::Id,
+AWS::EC2::Subnet::Id, AWS::EC2::VPC::Id, AWS::EC2::Volume::Id,
+AWS::Route53::HostedZone::Id, String.

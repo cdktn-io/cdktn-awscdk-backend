@@ -157,11 +157,12 @@ const isPipeline = (c: IConstruct) => {
 
 /**
  * aws-cdk-lib/pipelines synthesizes each Stage it is given (addStage) and deploys the CloudFormation stack artifacts
- * it finds there with CloudFormation actions. This backend writes Terraform and no stack artifact, so pipelines
- * would fail with "should contain at least one Stack": refused here by name instead, when a stack synthesizes while a
- * pipeline exists in the app.
+ * it finds there with CloudFormation actions. This backend writes no stack artifact, so pipelines would fail with
+ * "should contain at least one Stack": refused by name when a stack of a Stage synthesizes while a pipeline exists.
+ * A pipeline without stage deployments (waves of steps only) stays supported.
  */
 function refusePipelines(stack: cdk.Stack) {
+  if (cdk.Stage.of(stack) === stack.node.root) { return; }
   const p = stack.node.root.node.findAll().find(isPipeline);
   if (!p) { return; }
   throw new Error(`[cdktn-bridge] ${p.node.path} is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's `

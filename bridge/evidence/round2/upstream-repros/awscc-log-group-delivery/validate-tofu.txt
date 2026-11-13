@@ -1,0 +1,9 @@
+
+Error: Invalid Attribute Value Match
+
+  with awscc_logs_log_group.delivery,
+  on main.tf line 10, in resource "awscc_logs_log_group" "delivery":
+  10:   log_group_class = "DELIVERY"
+
+Attribute log_group_class value must be one of: ["STANDARD"
+"INFREQUENT_ACCESS"], got: "DELIVERY"

@@ -14,3 +14,5 @@ events-rule-imported-bus/P terraform init 0 validate 0
 events-rule-imported-bus/P tofu init 0 validate 0
 flowlog-destination-options/P terraform init 0 validate 0
 flowlog-destination-options/P tofu init 0 validate 0
+pipelines-waves-only/P terraform init 0 validate 0
+pipelines-waves-only/P tofu init 0 validate 0

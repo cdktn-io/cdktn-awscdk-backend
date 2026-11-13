@@ -96,6 +96,12 @@ run('pipelines-stage', (s, app) => {
   p.addStage(stage);
 }, o => tf(o));
 
+// 3b. a pipeline whose waves hold steps only (pipelines/integ.pipeline-v2): no stage deployment, so not refused
+run('pipelines-waves-only', s => {
+  const p = new pipelines.CodePipeline(s, 'Pipeline', { selfMutation: false, synth: new pipelines.ShellStep('Synth', { input: pipelines.CodePipelineSource.gitHub('o/r', 'main'), commands: ['true'] }) });
+  p.addWave('W', { post: [new pipelines.ShellStep('Step', { commands: ['true'] })] });
+}, o => types(tf(o)));
+
 // 4. ec2.FlowLog to S3 with destination options: the L2 writes DestinationOptions keys in camelCase
 run('flowlog-destination-options', s => {
   const vpc = new ec2.Vpc(s, 'Vpc', { maxAzs: 1, natGateways: 0, subnetConfiguration: [{ name: 'p', subnetType: ec2.SubnetType.PUBLIC }] });
