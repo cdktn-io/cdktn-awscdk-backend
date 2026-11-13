@@ -1,0 +1,19 @@
+{
+  "//": "Stand-in for the bridge's ReplacingUpdate shape (probes-updatepolicy.ts replacing-launch-template / replacing-ecs-capacity), every resource a terraform_data: no provider, no AWS.",
+  "variable": { "user_data": { "type": "string", "default": "v1" } },
+  "resource": {
+    "terraform_data": {
+      "lt": { "input": { "image_id": "ami-1", "user_data": "${var.user_data}" } },
+      "asg_replace_trigger": {
+        "input": { "LaunchTemplate": { "LaunchTemplateId": "${terraform_data.lt.id}", "Version": "${sha256(jsonencode(terraform_data.lt.input))}" }, "VPCZoneIdentifier": ["subnet-a", "subnet-b"] }
+      },
+      "asg": {
+        "input": { "launch_template_id": "${terraform_data.lt.id}", "min_size": "1" },
+        "lifecycle": { "create_before_destroy": true, "replace_triggered_by": ["terraform_data.asg_replace_trigger"] }
+      },
+      "capacity_provider": { "triggers_replace": ["${terraform_data.asg.id}"], "lifecycle": { "create_before_destroy": true } },
+      "hook": { "triggers_replace": ["${terraform_data.asg.id}"], "lifecycle": { "create_before_destroy": true } },
+      "cluster_association": { "input": ["${terraform_data.capacity_provider.id}"] }
+    }
+  }
+}

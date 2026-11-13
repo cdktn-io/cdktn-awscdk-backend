@@ -8,6 +8,7 @@ import { carrier, concatOf, Kind } from './carrier';
 import { entryOf } from './bridge-data';
 import { CdktnStackSynthesizer, CdktnStackSynthesizerOptions } from './synthesizer';
 import { isCustomType } from './materialize';
+import { WAIT_CONDITION_TYPES } from './policies';
 
 const PSEUDO = ['AWS::AccountId', 'AWS::Region', 'AWS::Partition', 'AWS::URLSuffix', 'AWS::StackName', 'AWS::StackId', 'AWS::NotificationARNs'];
 
@@ -54,7 +55,8 @@ export class CdktnSynthesisBackend implements cdk.ISynthesisBackendBeta1 {
     }
     const type = ref.cfnResourceType;
     if (!type) { throw new BridgeError(`${this.backendId}: reference to ${el.constructor?.name} ${ref.attribute} is not supported`, el); }
-    const e = isCustomType(type) ? undefined : entryOf(type); // custom resources: Ref/GetAtt resolved in materialize
+    // custom resources: Ref/GetAtt resolved in materialize; so are WaitCondition types (materialize names what they need)
+    const e = isCustomType(type) || WAIT_CONDITION_TYPES[type] ? undefined : entryOf(type);
     if (e?.state === 'override') {
       if (ref.attribute === 'Ref' && e.ref) {
         // Ref = a property every child copies verbatim: the parent's own (unresolved) property value

@@ -16,6 +16,11 @@ const RULES = [
   [/is absent from the bridge-data type index/, 'cfn-type-missing', m => 'type:' + m.match(/(AWS::[A-Za-z0-9]+::[A-Za-z0-9]+)(?: is absent)/)?.[1]],
   [/UpdatePolicy is not supported/, 'engine-unsupported', () => 'UpdatePolicy'],
   [/CreationPolicy is not supported/, 'engine-unsupported', () => 'CreationPolicy'],
+  // feat/update-policy messages: the first unsupported key names the planned cfncompat resource
+  [/ (UpdatePolicy|CreationPolicy)\.\w+ (needs|has) /, 'engine-unsupported', m => m.match(/ ((?:UpdatePolicy|CreationPolicy)\.\w+) (?:needs|has) /)[1]],
+  [/AWS::CloudFormation::WaitCondition(Handle)? (needs cfncompat|which context)/, 'engine-unsupported', () => 'WaitCondition types'],
+  [/explicit AutoScalingGroupName.*AutoScalingReplacingUpdate/, 'engine-unsupported', () => 'ReplacingUpdate on a named Auto Scaling group'],
+  [/has an explicit \w+ and is replaced with Auto Scaling group/, 'engine-unsupported', () => 'ReplacingUpdate dependent with an explicit name'],
   [/(resource|output) Condition \w+ depends on deploy-time values/, 'engine-unsupported', () => K_DEPLOY_COND],
   [/a deploy-time Fn::If (inside|in|on) /, 'engine-unsupported', m => 'deploy-time Fn::If ' + (/JSON document/.test(m) ? 'inside a JSON document' : 'in an unsupported position')],
   [/intrinsic Fn::If is not supported|CfnCondition .* is not supported|template section Conditions/, 'engine-unsupported', () => 'Conditions (Fn::If)'],

@@ -8,7 +8,7 @@
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as crypto from 'crypto';
-import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, DataResource, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
 import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
@@ -25,6 +25,7 @@ import { tfValues } from './interop';
 import type { CdktnStackSynthesizer } from './synthesizer';
 import { IMPORT_VALUES_CONTEXT, EnvScope, producerManifest, remoteStateFor, remoteStateName, sameEnv, stockNames } from './crossstack';
 import type { IConstruct } from 'constructs';
+import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, PolicyPlan, cfnTrue, dropLoss, planPolicies, unsupportedMessage } from './policies';
 
 const AWSCC = path.join(__dirname, '..', 'awscc-generated');
 const ccModules = new Map<string, any>();
@@ -148,6 +149,8 @@ export class StackBridge {
   private readonly pinned = new Map<string, any>();
   /** logical id of a resource or output → the condition that is false at synth */
   private readonly absent = new Map<string, string>();
+  /** WaitCondition resources dropped by DROP_UNSUPPORTED_POLICIES_CONTEXT: logical id → type (a reference is an error) */
+  private readonly dropped = new Map<string, string>();
   private items: Array<{ el: cdk.CfnElement; section: string; lid: string; def: any }> = [];
 
   // ---- nested stacks (flattened into the root's TerraformStack, README "Nested stacks")
@@ -378,7 +381,8 @@ export class StackBridge {
     for (const { made, deps, where } of this.pendingDeps) {
       // a resource that a false Condition removed has nothing to wait for
       for (const d of deps.filter(x => this.absent.has(x))) { this.report.warnings.push(`${where}: DependsOn ${d} dropped (Condition ${this.absent.get(d)} is false at synth)`); }
-      const targets = deps.filter(d => !this.absent.has(d)).flatMap(d => this.addressesOf(d, where));
+      for (const d of deps.filter(x => this.dropped.has(x))) { this.report.losses.push(`${where}: DependsOn ${d} dropped (${this.dropped.get(d)} dropped by context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}): nothing waits for its signals`); }
+      const targets = deps.filter(d => !this.absent.has(d) && !this.dropped.has(d)).flatMap(d => this.addressesOf(d, where));
       if (!targets.length) { continue; } // e.g. only removed or empty nested stacks: no `depends_on: []`
       for (const r of typeof made === 'function' ? made() : made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
     }
@@ -744,21 +748,23 @@ export class StackBridge {
   private resource(l1: cdk.CfnResource, lid: string, def: any) {
     const where = `${l1.node.path} (${lid})`;
     for (const k of Object.keys(def)) { if (!KNOWN_RESOURCE_KEYS.has(k)) { throw new Error(`[cdktn-bridge] ${where}: unknown resource key ${k}`); } }
-    for (const k of ['CreationPolicy', 'UpdatePolicy']) { // Condition: decided in materialize (true here)
-      if (def[k] !== undefined) { throw new Error(`[cdktn-bridge] ${where}: ${k} is not supported`); }
-    }
+    if (WAIT_CONDITION_TYPES[def.Type]) { this.waitConditionType(l1, lid, def.Type, where); return; }
+    const plan = this.policyPlan(lid, def, where); // Condition: decided in materialize (true here)
     const e = isCustomType(def.Type) ? undefined : entryOf(def.Type);
     if (def.Type === CFN_STACK) {
       // not a NestedStack (those are flattened): the app's own template, deployed by CloudFormation through Cloud Control
       this.report.warnings.push(`${where}: AWS::CloudFormation::Stack with its own TemplateURL stays awscc_cloudformation_stack: CloudFormation is in the deploy path for this resource (it creates and updates the stack from the template)`);
     }
     const made: TerraformResource[] = [];
+    /** bridge-owned companions (a replacement trigger): in the mapping, without the resource's policies */
+    const extra: TerraformResource[] = [];
     if (!e) {
       made.push(this.customResource(l1, lid, def.Type, def.Properties ?? {}, where));
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, def.Properties ?? {}, where, true);
+      extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       if (def.Type === CFN_STACK) {
         // awscc requires stack_name, which the CloudFormation type does not have: CloudFormation names the stack
         // <parent>-<logical id>-<random suffix>; the bridge uses the same rule as for a flattened nested stack
@@ -798,7 +804,118 @@ export class StackBridge {
       if (cdkPath) { r.node.addMetadata('aws:cdk:path', cdkPath); }
       for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
     }
-    this.report.mapping[lid] = { type: def.Type, tf: made.map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+    this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+  }
+
+  // ---------------------------------------------------------------- UpdatePolicy / CreationPolicy (policies.ts)
+
+  private get dropPolicies(): boolean { return cfnTrue(this.cdkStack.node.tryGetContext(DROP_UNSUPPORTED_POLICIES_CONTEXT)); }
+
+  /** validate the policies; unsupported ones are an error unless the opt-in drops them (a loss each) */
+  private policyPlan(lid: string, def: any, where: string): PolicyPlan {
+    const plan = planPolicies(def.Type, def, where);
+    if (plan.unsupported.length) {
+      if (!this.dropPolicies) { throw new Error(unsupportedMessage(where, def.Type, plan)); }
+      for (const u of plan.unsupported) { this.report.losses.push(dropLoss(lid, u.key, u.need)); }
+    }
+    if (plan.willReplace && def.Properties?.AutoScalingGroupName !== undefined) {
+      const name = typeof def.Properties.AutoScalingGroupName === 'string' ? ` "${def.Properties.AutoScalingGroupName}"` : '';
+      throw new Error(`[cdktn-bridge] ${where}: Auto Scaling group ${lid} has an explicit AutoScalingGroupName${name}, and UpdatePolicy.AutoScalingReplacingUpdate `
+        + 'creates the new group before the old one is destroyed: two groups cannot share a name. Remove the name or the replacing update (CloudFormation cannot replace a custom-named group either)');
+    }
+    // Cloud Control always updates these in place (EngineVersion, NumNodeGroups/NodeGroupConfiguration are not createOnly)
+    if (def.Type === 'AWS::OpenSearchService::Domain' && !cfnTrue(def.UpdatePolicy?.EnableVersionUpgrade)) {
+      this.report.losses.push(`${lid} UpdatePolicy.EnableVersionUpgrade absent or false: an EngineVersion change upgrades the domain in place (CloudFormation would replace it)`);
+    }
+    if (def.Type === 'AWS::ElastiCache::ReplicationGroup' && !cfnTrue(def.UpdatePolicy?.UseOnlineResharding)) {
+      this.report.losses.push(`${lid} UpdatePolicy.UseOnlineResharding absent or false: a NumNodeGroups/NodeGroupConfiguration change is applied in place (CloudFormation would replace the replication group)`);
+    }
+    return plan;
+  }
+
+  /** AWS::CloudFormation::WaitCondition(Handle): needs a cfncompat resource; the opt-in drops it (a reference stays an error) */
+  private waitConditionType(l1: cdk.CfnResource, lid: string, type: string, where: string) {
+    if (!this.dropPolicies) {
+      throw new Error(`[cdktn-bridge] ${where}: ${type} needs ${WAIT_CONDITION_TYPES[type]}, which is not built yet: not supported. `
+        + `Context "${DROP_UNSUPPORTED_POLICIES_CONTEXT}": true drops it as a recorded loss (a reference to it stays an error)`);
+    }
+    if (this.cc.has(l1)) { throw new Error(`[cdktn-bridge] ${where}: ${type} is dropped, but a Terraform handle was taken for it`); }
+    this.dropped.set(lid, type);
+    this.report.losses.push(`${lid} ${type} dropped (context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}; needs ${WAIT_CONDITION_TYPES[type]}): nothing waits for its signals`);
+    this.report.mapping[lid] = { type, tf: [], path: l1.node.path };
+  }
+
+  /**
+   * The supported Auto Scaling group policies (rolling-update design §3, §5): ScheduledAction → ignore_changes on the
+   * sizes only when a scheduled action targets the group; ReplacingUpdate → create_before_destroy + replace_triggered_by
+   * a terraform_data over the replacement triggers, and create_before_destroy on the resources replaced with the group.
+   * Returns the bridge-owned resources it created.
+   */
+  private applyPolicies(l1: cdk.CfnResource, res: TerraformResource, lid: string, def: any, plan: PolicyPlan): TerraformResource[] {
+    if (def.Type !== 'AWS::AutoScaling::AutoScalingGroup') { return []; }
+    const lc: any = { ...(res.lifecycle ?? {}) };
+    const made: TerraformResource[] = [];
+    const targeting = (type: string, at: (p: any) => any) => this.items.filter(i => i.section === 'Resources' && i.def.Type === type && !this.absent.has(i.lid) && refersTo(at(i.def.Properties ?? {}), lid));
+    if (plan.ignoreUnmodifiedSizes) {
+      const actions = targeting('AWS::AutoScaling::ScheduledAction', p => p.AutoScalingGroupName).map(i => i.lid);
+      if (actions.length) {
+        lc.ignoreChanges = [...new Set([...(lc.ignoreChanges ?? []), ...SIZE_ATTRIBUTES])];
+        this.report.losses.push(`${lid} UpdatePolicy.AutoScalingScheduledAction: ignore_changes on ${SIZE_ATTRIBUTES.join(', ')} because ScheduledAction ${actions.join(', ')} targets the group: `
+          + 'a size edit in the template is not applied either (CloudFormation applies sizes the template changes and keeps only those the scheduled action changed)');
+      }
+    }
+    if (plan.willReplace) {
+      const input: Record<string, any> = {};
+      for (const k of REPLACE_TRIGGERS) { if (def.Properties?.[k] !== undefined) { input[k] = this.triggerValue(def.Properties[k]); } }
+      const trigger = this.own(new DataResource(l1, 'CcReplaceTrigger', { input }));
+      trigger.overrideLogicalId(this.tfName(`${lid}_ReplaceTrigger`));
+      made.push(trigger);
+      lc.createBeforeDestroy = true;
+      // the plain address: core renders a dependable here as "${terraform_data.x}", which terraform and tofu reject in JSON
+      lc.replaceTriggeredBy = [...(lc.replaceTriggeredBy ?? []), `${trigger.terraformResourceType}.${trigger.friendlyUniqueId}`];
+      const dependents: string[] = [];
+      for (const [type, d] of Object.entries(ASG_DEPENDENTS)) {
+        for (const it of targeting(type, p => d.path.reduce((o: any, k) => o?.[k], p))) {
+          if (d.named && it.def.Properties?.[d.named] !== undefined) {
+            throw new Error(`[cdktn-bridge] ${it.el.node.path} (${it.lid}): ${type} has an explicit ${d.named} and is replaced with Auto Scaling group ${lid} `
+              + '(UpdatePolicy.AutoScalingReplacingUpdate): create_before_destroy cannot create a second one with the same name. Remove the name or the replacing update');
+          }
+          const h = this.resourceFor(it.el as cdk.CfnResource) as TerraformResource;
+          h.lifecycle = { ...(h.lifecycle ?? {}), createBeforeDestroy: true };
+          dependents.push(it.lid);
+        }
+      }
+      const keys = Object.keys(input);
+      this.report.losses.push(`${lid} UpdatePolicy.AutoScalingReplacingUpdate approximated: create_before_destroy + replace_triggered_by terraform_data.${trigger.friendlyUniqueId} `
+        + `over ${keys.length ? keys.join(', ') : 'no trigger property (the group is never replaced)'}`
+        + (dependents.length ? `; replaced with it (create_before_destroy): ${dependents.join(', ')}` : '')
+        + '. Differs from CloudFormation: the old group is destroyed without waiting for signals or capacity on the new one, and a failed apply leaves the old group deposed until the next apply instead of rolling back to it');
+    }
+    if (Object.keys(lc).length) { res.lifecycle = lc; }
+    return made;
+  }
+
+  /**
+   * A replacement-trigger value: the CloudFormation property rendered for terraform_data. A launch template version
+   * (GetAtt LatestVersionNumber/DefaultVersionNumber) becomes a hash of the template's launch_template_data: awscc keeps
+   * latest_version_number from state at plan, so the version would not show the change (rolling-update design §5).
+   */
+  private triggerValue(v: any): any {
+    const swap = (x: any): any => {
+      if (isCarrier(x)) {
+        const n = x[CARRIER] as any;
+        if (n.t === 'ref' && n.type === 'AWS::EC2::LaunchTemplate' && (n.attr === 'LatestVersionNumber' || n.attr === 'DefaultVersionNumber') && this.l1ByLid.has(n.lid) && !this.absent.has(n.lid)) {
+          const lt = this.resourceFor(this.l1ByLid.get(n.lid) as cdk.CfnResource) as TerraformResource;
+          return Fn.sha256(Fn.jsonencode(lt.interpolationForAttribute('launch_template_data')));
+        }
+        return x;
+      }
+      if (Array.isArray(x)) { return x.map(swap); }
+      if (x && typeof x === 'object') { return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, swap(y)])); }
+      return x;
+    };
+    const x = this.val(swap(v));
+    return containsIf(x) ? exprToken(exprData(x)) : strings(x, cfnText);
   }
 
   /** DependsOn target → the TerraformResource objects it became */
@@ -1263,6 +1380,10 @@ export class StackBridge {
   }
 
   private attrToken(lid: string, cfnType: string, attr: string, kind?: Kind): any {
+    if (WAIT_CONDITION_TYPES[cfnType]) {
+      const how = this.dropped.has(lid) ? `which context ${DROP_UNSUPPORTED_POLICIES_CONTEXT} dropped` : `which needs ${WAIT_CONDITION_TYPES[cfnType]}, not built yet`;
+      throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: ${cfnType} ${how}: not supported`);
+    }
     if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
     const nested = cfnType === CFN_STACK ? this.nestedByLid.get(lid) : undefined;
     if (nested) {
@@ -1444,6 +1565,13 @@ function lowerRawSub(v: any, at: string, warnings: string[]): any {
     return { [CARRIER]: { t: 'sub', body: v['Fn::Sub'] } };
   }
   return Object.fromEntries(ks.map(k => [k, lowerRawSub(v[k], `${at}.${k}`, warnings)]));
+}
+
+/** a CloudFormation value holds a Ref or GetAtt to logical id `lid` (anywhere, carriers included) */
+function refersTo(v: any, lid: string): boolean {
+  if (isCarrier(v)) { const n = v[CARRIER] as any; return (n.t === 'ref' && n.lid === lid) || Object.values(n).some(x => refersTo(x, lid)); }
+  if (Array.isArray(v)) { return v.some(x => refersTo(x, lid)); }
+  return v != null && typeof v === 'object' && Object.values(v).some(x => refersTo(x, lid));
 }
 
 function assertNoRawIntrinsic(v: any, at: string) {

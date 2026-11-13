@@ -1,0 +1,36 @@
+terraform apply v1: exit 0
+terraform re-plan v1: exit 0 (0 = no changes)
+  terraform_data.asg create,delete (replace_by_triggers)
+  terraform_data.asg_replace_trigger update
+  terraform_data.capacity_provider create,delete (replace_because_cannot_update)
+  terraform_data.cluster_association update
+  terraform_data.hook create,delete (replace_because_cannot_update)
+  terraform_data.lt update
+terraform apply v2: exit 0
+  order: terraform_data.lt Modifications
+  order: terraform_data.asg_replace_trigger Modifications
+  order: terraform_data.asg Creation
+  order: terraform_data.capacity_provider Creation
+  order: terraform_data.hook Creation
+  order: terraform_data.hook Destruction
+  order: terraform_data.cluster_association Modifications
+  order: terraform_data.capacity_provider Destruction
+  order: terraform_data.asg Destruction
+tofu apply v1: exit 0
+tofu re-plan v1: exit 0 (0 = no changes)
+  terraform_data.asg create,delete (replace_by_triggers)
+  terraform_data.asg_replace_trigger update
+  terraform_data.capacity_provider create,delete (replace_because_cannot_update)
+  terraform_data.cluster_association update
+  terraform_data.hook create,delete (replace_because_cannot_update)
+  terraform_data.lt update
+tofu apply v2: exit 0
+  order: terraform_data.lt Modifications
+  order: terraform_data.asg_replace_trigger Modifications
+  order: terraform_data.asg Creation
+  order: terraform_data.capacity_provider Creation
+  order: terraform_data.hook Creation
+  order: terraform_data.hook Destruction
+  order: terraform_data.cluster_association Modifications
+  order: terraform_data.capacity_provider Destruction
+  order: terraform_data.asg Destruction
