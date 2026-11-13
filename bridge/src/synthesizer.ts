@@ -14,7 +14,7 @@ import { CfncompatProvider } from '../gen/.gen/providers/cfncompat/provider';
 import { StackBridge, bridges } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
-import { assetsBucketFor, BridgeAssetOptions } from './assets';
+import { assetsBucketFor, imageRepositoryFor, BridgeAssetOptions } from './assets';
 
 /** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
 class AwsccProvider extends TerraformProvider {
@@ -192,9 +192,20 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     bridges.get(this.boundStack)!.report.assets.push({ sourceHash: asset.sourceHash, packaging: asset.packaging ?? 'zip', displayName: asset.displayName, bucketName: dest.bucketName, objectKey: dest.objectKey });
     return this.cloudFormationLocationFromFileAsset(dest);
   }
+  /**
+   * Docker image assets, with the same decisions as addFileAsset: a stock `dockerImages` entry without the image
+   * publishing role, pushed by the asset pipeline to the bootstrap ECR repository before apply. The returned
+   * repository name / image URI are DefaultStackSynthesizer's (`<account>.dkr.ecr.<region>.<urlSuffix>/<repo>:<tag>`).
+   */
   public addDockerImageAsset(asset: cdk.DockerImageAssetSource): cdk.DockerImageAssetLocation {
     if (this.boundStack.nested) { return this.rootSynthesizer().addDockerImageAsset(asset); }
-    throw new Error(`[cdktn-bridge] docker image assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`);
+    const dest = this.assetManifest.defaultAddDockerImageAsset(this.boundStack, asset, {
+      repositoryName: imageRepositoryFor(this.boundStack, this.parent.options),
+      dockerTagPrefix: this.parent.options.dockerTagPrefix,
+    }, { displayName: asset.displayName });
+    const r = bridges.get(this.boundStack)!.report;
+    (r.images ??= []).push({ sourceHash: asset.sourceHash, source: asset.executable ? 'executable' : 'directory', displayName: asset.displayName, repositoryName: dest.repositoryName, imageTag: dest.imageTag });
+    return this.cloudFormationLocationFromDockerImageAsset(dest);
   }
 
   /**

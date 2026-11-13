@@ -5,7 +5,9 @@
  * the asset (aws-cdk staged and hashed it already: cdk.out/asset.<sourceHash>) in a standard cloud-assembly
  * asset manifest (<artifactId>.assets.json, built with aws-cdk's AssetManifestBuilder) and returns the
  * bucket/key it will be published to. Publishing must happen strictly before `terraform apply`; Terraform
- * has no dependency edge on it.
+ * has no dependency edge on it. addDockerImageAsset does the same for Docker images: a `dockerImages` entry
+ * (cdk-assets builds and pushes it to the bootstrap ECR repository, tag = asset hash) and the repository
+ * name / image URI DefaultStackSynthesizer returns.
  */
 import * as cdk from 'aws-cdk-lib';
 import { generated } from './bridge-data';
@@ -19,7 +21,15 @@ export interface BridgeAssetOptions {
    * cdk-<qualifier>-assets-${AWS::AccountId}-${AWS::Region} (bootstrap is then a prerequisite).
    */
   readonly assetsBucketName?: string;
-  /** bootstrap qualifier for the default bucket name; default hnb659fds */
+  /**
+   * ECR repository for Docker image assets (must exist before publish). May contain ${AWS::AccountId} /
+   * ${AWS::Region} placeholders. Default: the CDK bootstrap repository
+   * cdk-<qualifier>-container-assets-${AWS::AccountId}-${AWS::Region}.
+   */
+  readonly imageAssetsRepositoryName?: string;
+  /** prefix of the image tag (the tag is <prefix><asset hash>); default '' as in DefaultStackSynthesizer */
+  readonly dockerTagPrefix?: string;
+  /** bootstrap qualifier for the default bucket and repository names; default hnb659fds */
   readonly qualifier?: string;
   /** existing bucket for custom-resource responses; default: a bucket created in each stack that has a custom resource */
   readonly customResourceResponseBucket?: string;
@@ -33,8 +43,16 @@ export const DEFAULT_QUALIFIER = 'hnb659fds';
  * its credentials at publish time, and the location returned to the L2 becomes Fn::Sub → cfncompat sub).
  */
 export function assetsBucketFor(stack: cdk.Stack, opts: BridgeAssetOptions): string {
-  let name = opts.assetsBucketName ?? 'cdk-${Qualifier}-assets-${AWS::AccountId}-${AWS::Region}';
-  name = name.replace(/\$\{Qualifier\}/g, opts.qualifier ?? DEFAULT_QUALIFIER);
+  return specialize(stack, opts, opts.assetsBucketName ?? cdk.DefaultStackSynthesizer.DEFAULT_FILE_ASSETS_BUCKET_NAME);
+}
+
+/** the image asset repository for a stack, specialized the same way */
+export function imageRepositoryFor(stack: cdk.Stack, opts: BridgeAssetOptions): string {
+  return specialize(stack, opts, opts.imageAssetsRepositoryName ?? cdk.DefaultStackSynthesizer.DEFAULT_IMAGE_ASSETS_REPOSITORY_NAME);
+}
+
+function specialize(stack: cdk.Stack, opts: BridgeAssetOptions, template: string): string {
+  let name = template.replace(/\$\{Qualifier\}/g, opts.qualifier ?? DEFAULT_QUALIFIER);
   if (!cdk.Token.isUnresolved(stack.account)) { name = name.replace(/\$\{AWS::AccountId\}/g, stack.account); }
   if (!cdk.Token.isUnresolved(stack.region)) { name = name.replace(/\$\{AWS::Region\}/g, stack.region); }
   return name;

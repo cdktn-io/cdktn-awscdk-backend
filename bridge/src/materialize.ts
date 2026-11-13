@@ -48,6 +48,8 @@ export interface BridgeReport {
   ms: Record<string, number>;
   /** file assets recorded in the asset manifest (published outside Terraform, before apply) */
   assets: Array<{ sourceHash: string; packaging: string; displayName?: string; bucketName: string; objectKey: string }>;
+  /** Docker image assets recorded in the same manifest (built and pushed to ECR outside Terraform, before apply) */
+  images?: Array<{ sourceHash: string; source: 'directory' | 'executable'; displayName?: string; repositoryName: string; imageTag: string }>;
   /** artifact id of the emitted asset manifest (<id>.json in the assembly) */
   assetManifest?: string;
   /** CFN condition → how it was decided: `true`/`false` at synth, or the Terraform local holding the expression */

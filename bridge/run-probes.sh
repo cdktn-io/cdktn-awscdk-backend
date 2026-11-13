@@ -16,8 +16,9 @@ $T probes-conditions.ts src "$O/conditions" 2>&1 | grep -v "$F" > "$O/probes-con
 $T probes-nested.ts src "$O/nested" 2>&1 | grep -v "$F" > "$O/probes-nested.txt"
 $T probes-crossstack.ts src "$O/crossstack" 2>&1 | grep -v "$F" > "$O/probes-crossstack.txt"
 $T probes-updatepolicy.ts src "$O/updatepolicy" 2>&1 | grep -v "$F" > "$O/probes-updatepolicy.txt"
+$T probes-dockerassets.ts src "$O/dockerassets" 2>&1 | grep -v "$F" > "$O/probes-dockerassets.txt"
 rc=0
-for n in probes probes3 probes-defects probes-fromcfn probes-canon probes-conditions probes-nested probes-crossstack probes-updatepolicy; do
+for n in probes probes3 probes-defects probes-fromcfn probes-canon probes-conditions probes-nested probes-crossstack probes-updatepolicy probes-dockerassets; do
   if diff -q "evidence/probes/$n.txt" "$O/$n.txt" > /dev/null; then echo "SAME $n ($(wc -l < "$O/$n.txt" | tr -d ' ') lines)"
   else echo "DIFF $n"; diff "evidence/probes/$n.txt" "$O/$n.txt"; rc=1; fi
 done

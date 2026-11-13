@@ -1,0 +1,40 @@
+== concrete-env/P.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:111111111111-eu-west-1-1fc23245 {"repositoryName":"cdk-hnb659fds-container-assets-111111111111-eu-west-1","imageTag":"d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4","region":"eu-west-1"}
+exit 0
+== cross-stack/Producer.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:current_account-current_region-43c28be6 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+exit 0
+== custom-repo-and-prefix/P.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:current_account-current_region-3d07eae7 {"repositoryName":"images-${AWS::AccountId}-${AWS::Region}","imageTag":"app-d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+exit 0
+== custom-repository-name/P.assets.json
+a5e223fb6b4a7881fff9f15354e0c885bbf883e42bf6c84894548980c0523776 docker-image {"directory":"asset.a5e223fb6b4a7881fff9f15354e0c885bbf883e42bf6c84894548980c0523776"}
+  └ a5e223fb6b4a7881fff9f15354e0c885bbf883e42bf6c84894548980c0523776:current_account-current_region-3e492872 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"a5e223fb6b4a7881fff9f15354e0c885bbf883e42bf6c84894548980c0523776"}
+exit 0
+== ecr-asset-direct/P.assets.json
+probe-image-76378301a08ee3717418881e3096075dbfebe2b843bc10167453124476f01800 docker-image {"directory":"asset.76378301a08ee3717418881e3096075dbfebe2b843bc10167453124476f01800","dockerBuildContexts":{"extra":"<bridge>/apps/docker-image"},"dockerBuildSecrets":{"token":"env=TOKEN"},"dockerBuildSsh":"default","dockerFile":"Dockerfile.alt","networkMode":"host","dockerOutputs":["type=docker"],"cacheDisabled":true}
+  └ probe-image-76378301a08ee3717418881e3096075dbfebe2b843bc10167453124476f01800:current_account-current_region-237bc325 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"76378301a08ee3717418881e3096075dbfebe2b843bc10167453124476f01800"}
+exit 0
+== ecs-fromasset/P.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:current_account-current_region-43c28be6 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+exit 0
+== ecs-shared-asset/P.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:current_account-current_region-43c28be6 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+exit 0
+== lambda-docker-function/P.assets.json
+010d4ec7562148bfbdc94a8fe793b18702d63a4b02f513f2a28d7b0abf6b3b47 docker-image {"directory":"asset.010d4ec7562148bfbdc94a8fe793b18702d63a4b02f513f2a28d7b0abf6b3b47","dockerBuildArgs":{"GREETING":"hi"},"dockerBuildTarget":"runtime","platform":"linux/arm64","cacheFrom":[{"type":"registry","params":{"ref":"example.invalid/cache:latest"}}],"cacheTo":{"type":"inline"}}
+  └ 010d4ec7562148bfbdc94a8fe793b18702d63a4b02f513f2a28d7b0abf6b3b47:current_account-current_region-6b97d977 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"010d4ec7562148bfbdc94a8fe793b18702d63a4b02f513f2a28d7b0abf6b3b47"}
+exit 0
+== nested/P.assets.json
+d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4 docker-image {"directory":"asset.d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+  └ d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4:current_account-current_region-43c28be6 {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"d3250d619a9ab053c812591e0085efa36932c5ba290a4dd50a51c82bbea412c4"}
+exit 0
+== tarball/P.assets.json
+ee135088462f22d9c8de7a3352c851533168a4b07ae31c1b21e865ecda70f41c docker-image {"executable":["sh","-c","docker load -i \"$1\" | tail -n 1 | sed \"s/Loaded image[^:]*: //g\"","cdk-tarball-image-asset","asset.ee135088462f22d9c8de7a3352c851533168a4b07ae31c1b21e865ecda70f41c.tar"]}
+  └ ee135088462f22d9c8de7a3352c851533168a4b07ae31c1b21e865ecda70f41c:current_account-current_region-2d728a8b {"repositoryName":"cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}","imageTag":"ee135088462f22d9c8de7a3352c851533168a4b07ae31c1b21e865ecda70f41c"}
+exit 0

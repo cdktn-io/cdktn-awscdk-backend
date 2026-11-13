@@ -1,0 +1,3 @@
+# Fixture for probes-dockerassets.ts (custom file name case): synthesized only.
+FROM public.ecr.aws/docker/library/alpine:3.20
+CMD ["true"]
