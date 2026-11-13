@@ -1,0 +1,103 @@
+/**
+ * Round-2 defect probes (coverage first-error ranking after the Docker asset sweep). Usage: tsx probes-round2.ts <src|copy-of-src> <outdir>
+ * Each case builds a tiny app, synthesizes it with the bridge and prints OK/ERROR plus what it checks:
+ *  - token object keys (CfnJson, as EKS service accounts and IAM conditions build them; a BuildSpec keyed by an ARN);
+ *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus);
+ *  - aws-cdk-lib/pipelines refused by name;
+ *  - ec2.FlowLog DestinationOptions written in camelCase by the L2.
+ * `validate-round2.sh` runs terraform/tofu validate on every case that synthesizes.
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import * as cdk from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as sqs from 'aws-cdk-lib/aws-sqs';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as codebuild from 'aws-cdk-lib/aws-codebuild';
+import * as pipelines from 'aws-cdk-lib/pipelines';
+const [srcDir, outRoot] = process.argv.slice(2);
+const bridge = require(`./${srcDir}`);
+
+function run(name: string, f: (s: cdk.Stack, app: cdk.App) => any, show: (outdir: string, s: cdk.Stack) => any) {
+  const outdir = path.join(outRoot, name);
+  fs.rmSync(outdir, { recursive: true, force: true });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
+  try {
+    const s = new cdk.Stack(app, 'P');
+    f(s, app);
+    app.synth();
+    console.log(name, 'OK', JSON.stringify(show(outdir, s)));
+  } catch (e: any) { console.log(name, "ERROR", String(e.message).split("\n")[0].slice(0, 300)); }
+}
+const tf = (outdir: string, stack = 'P') => JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', stack, 'cdk.tf.json'), 'utf8'));
+const types = (t: any) => Object.keys(t.resource ?? {}).sort();
+const firstOf = (t: any, type: string) => Object.values<any>(t.resource[type])[0];
+/** file assets in the stack's asset manifest (the CfnJson provider's handler must not be there) */
+const fileAssets = (outdir: string) => {
+  const f = path.join(outdir, 'P.assets.json');
+  return fs.existsSync(f) ? Object.keys(JSON.parse(fs.readFileSync(f, 'utf8')).files ?? {}).length : 0;
+};
+const oidcIssuer = (s: cdk.Stack) => {
+  const p = new iam.OidcProviderNative(s, 'Oidc', { url: 'https://oidc.example.com/id/ABC', clientIds: ['sts.amazonaws.com'], thumbprints: ['9e99a48a9960b14926bb7f3b02e22da2b0ab7280'] });
+  return { p, issuer: cdk.Fn.select(1, cdk.Fn.split(':oidc-provider/', p.oidcProviderArn)) };
+};
+
+// 1. CfnJson with token keys in a trust policy, as aws-eks ServiceAccount builds it (18 harness apps)
+run('cfnjson-oidc', s => {
+  const { p, issuer } = oidcIssuer(s);
+  const cond = new cdk.CfnJson(s, 'Cond', { value: { [`${issuer}:aud`]: 'sts.amazonaws.com', [`${issuer}:sub`]: 'system:serviceaccount:default:x' } });
+  new iam.Role(s, 'R', { assumedBy: new iam.OpenIdConnectPrincipal(p as any).withConditions({ StringEquals: cond }) });
+}, (o, s) => { const t = tf(o); return { types: types(t), trust: firstOf(t, 'awscc_iam_role').assume_role_policy_document, fileAssets: fileAssets(o), warnings: bridge.reportFor(s).warnings.filter((w: string) => w.includes('CfnJson')) }; });
+
+// 1b. a key built from a CfnParameter (aws-iam/integ.condition-with-ref)
+run('cfnjson-param', s => {
+  const tag = new cdk.CfnParameter(s, 'PrincipalTag', { default: 'developer' });
+  const cond = new cdk.CfnJson(s, 'Cond', { value: { [`aws:PrincipalTag/${tag.valueAsString}`]: 'true' } });
+  new iam.Role(s, 'R', { assumedBy: new iam.AccountRootPrincipal().withConditions({ StringEquals: cond }) });
+}, o => ({ trust: firstOf(tf(o), 'awscc_iam_role').assume_role_policy_document }));
+
+// 1c. CfnJson without tokens, in a queue policy; a file asset of the app's own stays in the manifest
+run('cfnjson-static', s => {
+  new lambda.Function(s, 'Fn', { runtime: lambda.Runtime.NODEJS_22_X, handler: 'index.handler', code: lambda.Code.fromAsset(path.join(__dirname, 'apps', 'f-handler')) });
+  const cond = new cdk.CfnJson(s, 'Cond', { value: { 'aws:SourceAccount': '111111111111' } });
+  const q = new sqs.Queue(s, 'Q');
+  q.addToResourcePolicy(new iam.PolicyStatement({ actions: ['sqs:SendMessage'], principals: [new iam.ServicePrincipal('sns.amazonaws.com')], resources: [q.queueArn], conditions: { StringEquals: cond } }));
+}, o => { const t = tf(o); return { types: types(t), policy: firstOf(t, 'awscc_sqs_queue_inline_policy').policy_document, fileAssets: fileAssets(o) }; });
+
+// 1d. Ref on a CfnJson: the custom resource is not emitted, so it has no physical id
+run('cfnjson-ref', s => {
+  const cond = new cdk.CfnJson(s, 'Cond', { value: { a: 'b' } });
+  new sqs.Queue(s, 'Q', { queueName: (cond.node.findChild('Resource').node.defaultChild as cdk.CfnResource).ref });
+}, o => tf(o));
+
+// 1e. a BuildSpec object keyed by report group ARNs (aws-codebuild/integ.report-group): Stack.toJsonString, no CfnJson
+run('buildspec-arn-key', s => {
+  const rg = new codebuild.ReportGroup(s, 'Rg');
+  new codebuild.Project(s, 'Pr', { buildSpec: codebuild.BuildSpec.fromObject({ version: '0.2', reports: { [rg.reportGroupArn]: { files: ['**/*'] } } }), grantReportGroupPermissions: false });
+}, o => ({ buildSpec: firstOf(tf(o), 'awscc_codebuild_project').source.build_spec }));
+
+// 2. Ref on AWS::Events::Rule (rule.ruleName): the rule name on the default bus, <bus>|<name> on any other bus
+const ruleNameOut = (s: cdk.Stack, bus?: events.IEventBus) => {
+  const r = new events.Rule(s, 'Rule', { eventBus: bus, eventPattern: { source: ['x'] } });
+  new cdk.CfnOutput(s, 'RuleRef', { value: r.ruleName });
+};
+run('events-rule-default-bus', s => ruleNameOut(s), o => tf(o).output.RuleRef.value);
+run('events-rule-custom-bus', s => ruleNameOut(s, new events.EventBus(s, 'Bus')), o => tf(o).output.RuleRef.value);
+run('events-rule-imported-bus', s => ruleNameOut(s, events.EventBus.fromEventBusName(s, 'Bus', 'my-bus')), o => tf(o).output.RuleRef.value);
+
+// 3. aws-cdk-lib/pipelines: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)
+run('pipelines-stage', (s, app) => {
+  const p = new pipelines.CodePipeline(s, 'Pipeline', { synth: new pipelines.ShellStep('Synth', { input: pipelines.CodePipelineSource.gitHub('o/r', 'main'), commands: ['true'] }) });
+  const stage = new cdk.Stage(app, 'Beta');
+  new sqs.Queue(new cdk.Stack(stage, 'App'), 'Q');
+  p.addStage(stage);
+}, o => tf(o));
+
+// 4. ec2.FlowLog to S3 with destination options: the L2 writes DestinationOptions keys in camelCase
+run('flowlog-destination-options', s => {
+  const vpc = new ec2.Vpc(s, 'Vpc', { maxAzs: 1, natGateways: 0, subnetConfiguration: [{ name: 'p', subnetType: ec2.SubnetType.PUBLIC }] });
+  vpc.addFlowLog('Fl', { destination: ec2.FlowLogDestination.toS3(new s3.Bucket(s, 'B'), undefined, { fileFormat: ec2.FlowLogFileFormat.PARQUET, hiveCompatiblePartitions: true, perHourPartition: true }) });
+}, (o, s) => ({ destinationOptions: firstOf(tf(o), 'awscc_ec2_flow_log').destination_options, warnings: bridge.reportFor(s).warnings.filter((w: string) => w.includes('DestinationOptions')) }));

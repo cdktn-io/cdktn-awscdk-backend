@@ -1,0 +1,16 @@
+buildspec-arn-key/P terraform init 0 validate 0
+buildspec-arn-key/P tofu init 0 validate 0
+cfnjson-oidc/P terraform init 0 validate 0
+cfnjson-oidc/P tofu init 0 validate 0
+cfnjson-param/P terraform init 0 validate 0
+cfnjson-param/P tofu init 0 validate 0
+cfnjson-static/P terraform init 0 validate 0
+cfnjson-static/P tofu init 0 validate 0
+events-rule-custom-bus/P terraform init 0 validate 0
+events-rule-custom-bus/P tofu init 0 validate 0
+events-rule-default-bus/P terraform init 0 validate 0
+events-rule-default-bus/P tofu init 0 validate 0
+events-rule-imported-bus/P terraform init 0 validate 0
+events-rule-imported-bus/P tofu init 0 validate 0
+flowlog-destination-options/P terraform init 0 validate 0
+flowlog-destination-options/P tofu init 0 validate 0

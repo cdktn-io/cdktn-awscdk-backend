@@ -1,0 +1,13 @@
+# Token object keys: what jsonencode(zipmap(...)) produces once the keys are known (terraform 1.17.0, tofu 1.13.2 console).
+# The bridge renders a token key as zipmap([keys], [values]) inside jsonencode. The keys below are given unsorted and
+# one holds `<` and `&`: both tools sort the keys by byte and escape `<` `>` `&` as \u003c \u003e \u0026, which is the
+# form the awscc provider stores (Go json.Marshal), so the canonical order holds even though the keys are unknown at synth.
+# Inputs: variable issuer = "oidc.eks.us-east-1.amazonaws.com/id/ABC".
+
+> jsonencode({"Statement" = [{"Condition" = {"StringEquals" = zipmap([join("", [var.issuer, ":sub"]), join("", [var.issuer, ":aud"]), "a<b"], ["system:serviceaccount:default:x", "sts.amazonaws.com", "&"])}, "Effect" = "Allow"}], "Version" = "2012-10-17"})
+terraform: "{\"Statement\":[{\"Condition\":{\"StringEquals\":{\"a\\u003cb\":\"\\u0026\",\"oidc.eks.us-east-1.amazonaws.com/id/ABC:aud\":\"sts.amazonaws.com\",\"oidc.eks.us-east-1.amazonaws.com/id/ABC:sub\":\"system:serviceaccount:default:x\"}},\"Effect\":\"Allow\"}],\"Version\":\"2012-10-17\"}"
+tofu:      "{\"Statement\":[{\"Condition\":{\"StringEquals\":{\"a\\u003cb\":\"\\u0026\",\"oidc.eks.us-east-1.amazonaws.com/id/ABC:aud\":\"sts.amazonaws.com\",\"oidc.eks.us-east-1.amazonaws.com/id/ABC:sub\":\"system:serviceaccount:default:x\"}},\"Effect\":\"Allow\"}],\"Version\":\"2012-10-17\"}"
+
+> jsonencode({"reports" = zipmap(["z-arn", "a-arn"], [{"files" = ["**/*"]}, {"base-directory" = "c"}])})
+terraform: "{\"reports\":{\"a-arn\":{\"base-directory\":\"c\"},\"z-arn\":{\"files\":[\"**/*\"]}}}"
+tofu:      "{\"reports\":{\"a-arn\":{\"base-directory\":\"c\"},\"z-arn\":{\"files\":[\"**/*\"]}}}"

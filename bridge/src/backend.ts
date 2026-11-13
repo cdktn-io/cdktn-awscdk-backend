@@ -123,7 +123,11 @@ export class CdktnSynthesisBackend implements cdk.ISynthesisBackendBeta1 {
     // FindInMap-with-default, ToJsonString and Length are rendered by cfncompat: nothing to enable
   }
 
-  public stringify(obj: any, _context: cdk.IResolveContext, _options?: cdk.StringifyOptionsBeta1): any {
-    return carrier({ t: 'json', value: obj }); // `space` is dropped: jsonencode has no indentation
+  /**
+   * Resolved here, unlike other hooks: only this resolve may allow a token as an object key (CfnJson, a
+   * BuildSpec keyed by an ARN), which core marks `$IntrinsicKey$N: [key, value]` (INTRINSIC_KEY, materialize).
+   */
+  public stringify(obj: any, context: cdk.IResolveContext, _options?: cdk.StringifyOptionsBeta1): any {
+    return carrier({ t: 'json', value: context.resolve(obj, { allowIntrinsicKeys: true }) }); // `space` is dropped: jsonencode has no indentation
   }
 }

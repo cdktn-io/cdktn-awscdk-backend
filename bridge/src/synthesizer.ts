@@ -149,6 +149,26 @@ function hostedStackId(stack: cdk.Stack): string {
   return id;
 }
 
+const PIPELINE_BASE = 'aws-cdk-lib.pipelines.PipelineBase';
+const isPipeline = (c: IConstruct) => {
+  for (let p = Object.getPrototypeOf(c); p; p = Object.getPrototypeOf(p)) { if (p.constructor?.[Symbol.for('jsii.rtti')]?.fqn === PIPELINE_BASE) { return true; } }
+  return false;
+};
+
+/**
+ * aws-cdk-lib/pipelines synthesizes each Stage it is given (addStage) and deploys the CloudFormation stack artifacts
+ * it finds there with CloudFormation actions. This backend writes Terraform and no stack artifact, so pipelines
+ * would fail with "should contain at least one Stack": refused here by name instead, when a stack synthesizes while a
+ * pipeline exists in the app.
+ */
+function refusePipelines(stack: cdk.Stack) {
+  const p = stack.node.root.node.findAll().find(isPipeline);
+  if (!p) { return; }
+  throw new Error(`[cdktn-bridge] ${p.node.path} is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's `
+    + 'stacks through CloudFormation (change-set actions on the CloudFormation stack artifacts of the Stage\'s assembly), and the cdktn backend '
+    + 'writes Terraform configurations, not CloudFormation templates. Deploy cdk.out/terraform/stacks/<stack> with terraform/tofu apply from your own pipeline');
+}
+
 class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   private readonly assetManifest = new cdk.AssetManifestBuilder();
   constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
@@ -218,6 +238,21 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       + '(aws-cdk renders them as Fn::GetStackOutput through an IAM role in the producer account; the bridge reads outputs from the producer\'s Terraform state and assumes no role)');
   }
 
+  /**
+   * Removes the file assets published to `objectKey` (a resource the bridge does not emit: the CfnJson provider's
+   * handler). AssetManifestBuilder has no removal API: its `files` map is edited, and left alone if it has another shape.
+   */
+  public dropFileAsset(objectKey: string): void {
+    const files = (this.assetManifest as any).files;
+    if (!files || typeof files !== 'object') { return; }
+    for (const [id, e] of Object.entries<any>(files)) {
+      const dests = Object.values<any>(e.destinations ?? {});
+      if (dests.length && dests.every(d => d.objectKey === objectKey)) { delete files[id]; }
+    }
+    const r = bridges.get(this.boundStack)!.report;
+    r.assets = r.assets.filter(a => a.objectKey !== objectKey);
+  }
+
   private rootSynthesizer(): BoundCdktnStackSynthesizer {
     const root = bridges.get(this.boundStack)!.root.cdkStack;
     if (!(root.synthesizer instanceof BoundCdktnStackSynthesizer)) { throw new Error(`[cdktn-bridge] ${root.node.path} is not bound to the cdktn synthesizer`); }
@@ -225,6 +260,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   }
 
   public synthesize(session: cdk.ISynthesisSession): void {
+    refusePipelines(this.boundStack);
     const b = bridges.get(this.boundStack)!;
     // a nested stack is materialized and written by its root, which synthesizes after it (post-order)
     if (b.parentBridge) { return; }

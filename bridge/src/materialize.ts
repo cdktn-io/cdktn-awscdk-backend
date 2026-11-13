@@ -125,6 +125,20 @@ const SNAPSHOT_TYPES = new Set(['AWS::DocDB::DBCluster', 'AWS::EC2::Volume', 'AW
 /** pseudo parameters whose value differs in a nested stack */
 const STACK_OWN_PSEUDO = new Set(['AWS::StackName', 'AWS::StackId', 'AWS::NotificationARNs']);
 const TF_MARKER = /\$\{TfToken\[[^\]]+\]\}/;
+/**
+ * Keys an aws-cdk L2 writes into a property the L1 types as JSON, in another case than the CloudFormation schema.
+ * `ec2.FlowLog` writes DestinationOptions as `fileFormat`/`perHourPartition`/`hiveCompatiblePartitions`; the schema
+ * says FileFormat/HiveCompatiblePartitions/PerHourPartition, and aws-cdk's own integ snapshot of that template deploys.
+ */
+const CFN_KEY_ALIASES: Record<string, Record<string, Record<string, string>>> = {
+  'AWS::EC2::FlowLog': { DestinationOptions: { fileFormat: 'FileFormat', perHourPartition: 'PerHourPartition', hiveCompatiblePartitions: 'HiveCompatiblePartitions' } },
+};
+/** aws-cdk core's marker for a token object key (resolve with allowIntrinsicKeys): `$IntrinsicKey$N: [key, value]` */
+const INTRINSIC_KEY = '$IntrinsicKey$';
+/** CfnJson's custom resource (CfnUtilsResourceType.CFN_JSON); its handler only parses Value (folded, cfnJsonValue) */
+const CFN_JSON = 'Custom::AWSCDKCfnJson';
+/** the construct id of the provider behind CfnJson (CfnUtilsProvider), used by nothing else on this backend */
+const CFN_UTILS_PROVIDER = 'AWSCDKCfnUtilsProviderCustomResourceProvider';
 
 /** a composite handle for a decomposed resource (IAM::Policy etc.): one for_each Cc per target type */
 export interface Decomposed { readonly cfnType: string; readonly children: Record<string, TerraformResource> }
@@ -153,6 +167,8 @@ export class StackBridge {
   private readonly absent = new Map<string, string>();
   /** WaitCondition resources dropped by DROP_UNSUPPORTED_POLICIES_CONTEXT: logical id → type (a reference is an error) */
   private readonly dropped = new Map<string, string>();
+  /** lid → item of a CfnJson or of its provider's resources, not emitted (foldCfnJson); known from collect() on */
+  private readonly folded = new Map<string, { def: any }>();
   private items: Array<{ el: cdk.CfnElement; section: string; lid: string; def: any }> = [];
 
   // ---- nested stacks (flattened into the root's TerraformStack, README "Nested stacks")
@@ -315,6 +331,7 @@ export class StackBridge {
     }
 
     for (const it of items) {
+      if (it.section === 'Resources' && (it.def.Type === CFN_JSON || it.el.node.scopes.some(s => s.node.id === CFN_UTILS_PROVIDER && s.node.scope === stack))) { this.folded.set(it.lid, it); }
       if (it.section === 'Conditions') { this.condDefs.set(it.lid, it.def); }
       if (it.section === 'Mappings') { this.mapDefs.set(it.lid, it.def); }
       // a NestedStack's AWS::CloudFormation::Stack: flattened (a CfnStack the app builds itself stays a resource)
@@ -751,6 +768,7 @@ export class StackBridge {
     const where = `${l1.node.path} (${lid})`;
     for (const k of Object.keys(def)) { if (!KNOWN_RESOURCE_KEYS.has(k)) { throw new Error(`[cdktn-bridge] ${where}: unknown resource key ${k}`); } }
     if (WAIT_CONDITION_TYPES[def.Type]) { this.waitConditionType(l1, lid, def.Type, where); return; }
+    if (this.folded.has(lid)) { this.foldCfnJson(l1, lid, def); return; }
     const plan = this.policyPlan(lid, def, where); // Condition: decided in materialize (true here)
     const e = isCustomType(def.Type) ? undefined : entryOf(def.Type);
     if (def.Type === CFN_STACK) {
@@ -765,7 +783,7 @@ export class StackBridge {
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
-      this.hydrate(res, def.Properties ?? {}, where, true);
+      this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where, true);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       if (def.Type === CFN_STACK) {
         // awscc requires stack_name, which the CloudFormation type does not have: CloudFormation names the stack
@@ -807,6 +825,45 @@ export class StackBridge {
       for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
     }
     this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+  }
+
+  /** CFN_KEY_ALIASES applied (a warning per renamed key): the schema's key names for keys an aws-cdk L2 writes in another case */
+  private cfnKeyAliases(type: string, lid: string, props: any): any {
+    const table = CFN_KEY_ALIASES[type];
+    if (!table) { return props; }
+    const out = { ...props };
+    for (const [prop, keys] of Object.entries(table)) {
+      const v = out[prop];
+      if (!v || typeof v !== 'object' || Array.isArray(v) || isCarrier(v)) { continue; }
+      out[prop] = Object.fromEntries(Object.entries(v).map(([k, x]) => {
+        if (!keys[k]) { return [k, x]; }
+        this.report.warnings.push(`${lid} ${prop}.${k} read as ${keys[k]} (the CloudFormation schema's name)`);
+        return [keys[k], x];
+      }));
+    }
+    return out;
+  }
+
+  /**
+   * CfnJson is not emitted: its handler returns JSON.parse(Value), which CloudFormation needs only because a template
+   * cannot compute an object key. `GetAtt Value` is the value itself (cfnJsonValue), rendered in place (a token key
+   * becomes zipmap()). Its provider's Role and Handler serve only CfnJson here (this backend's stringify never
+   * builds CfnUtils' other resource), so they are not emitted either, nor the handler's asset.
+   */
+  private foldCfnJson(l1: cdk.CfnResource, lid: string, def: any) {
+    const what = def.Type === CFN_JSON ? `${def.Type} folded: GetAtt Value is rendered in place (no custom resource)` : `${def.Type} of the CfnJson provider not emitted (CfnJson is folded)`;
+    this.report.warnings.push(`${lid} ${what}`);
+    const key = def.Type === 'AWS::Lambda::Function' ? def.Properties?.Code?.S3Key : undefined;
+    if (typeof key === 'string') { (this.root.cdkStack.synthesizer as any).dropFileAsset?.(key); }
+    this.report.mapping[lid] = { type: def.Type, tf: [], path: l1.node.path };
+  }
+
+  /** `GetAtt <CfnJson>.Value`: the parsed Value, as the handler returns it */
+  private cfnJsonValue(lid: string, attr: string): any {
+    const v = this.folded.get(lid)?.def.Properties?.Value;
+    if (attr !== 'Value' || v === undefined) { throw new Error(`[cdktn-bridge] ${lid}.${attr}: a folded CfnJson has only GetAtt Value`); }
+    if (isCarrier(v) && v[CARRIER].t === 'json') { return this.val((v[CARRIER] as any).value); }
+    return Fn.jsondecode(this.str(v)); // a hand-written Custom::AWSCDKCfnJson whose Value is a string
   }
 
   // ---------------------------------------------------------------- UpdatePolicy / CreationPolicy (policies.ts)
@@ -924,6 +981,7 @@ export class StackBridge {
   private addressesOf(lid: string, where: string): TerraformResource[] {
     const nested = this.nestedByLid.get(lid);
     if (nested) { return nested.allResources(); } // DependsOn a nested stack: on every resource it holds
+    if (this.folded.has(lid)) { return []; } // a folded CfnJson: its value is in place, nothing to wait for
     const l1 = this.l1ByLid.get(lid);
     const h = l1 && this.cc.get(l1);
     if (h instanceof TerraformResource) { return [h]; }
@@ -1296,7 +1354,9 @@ export class StackBridge {
     if (v instanceof IfValue) { return v; }
     if (Array.isArray(v)) { return v.map(x => this.val(x)).filter(x => x !== undefined); }
     if (v && typeof v === 'object') {
-      return Object.fromEntries(Object.entries(v).map(([a, b]) => [a, this.val(b)]).filter(([, b]) => b !== undefined));
+      // a token key (stringify only): a token string key, which fromCfn's document rendering turns into zipmap()
+      const entry = ([a, b]: [string, any]) => (a.startsWith(INTRINSIC_KEY) ? [this.str(b[0]), this.val(b[1])] : [a, this.val(b)]);
+      return Object.fromEntries(Object.entries(v).map(entry).filter(([, b]) => b !== undefined));
     }
     return v;
   }
@@ -1387,6 +1447,8 @@ export class StackBridge {
       throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: ${cfnType} ${how}: not supported`);
     }
     if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
+    if (cfnType === CFN_JSON) { return this.cfnJsonValue(lid, attr); }
+    if (this.folded.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: the CfnJson provider is not emitted (CfnJson is folded)`); }
     const nested = cfnType === CFN_STACK ? this.nestedByLid.get(lid) : undefined;
     if (nested) {
       // Ref = the nested stack's (synthetic) stack id; GetAtt Outputs.X = the child's expression for output X
@@ -1404,8 +1466,21 @@ export class StackBridge {
     }
     const one = (a: string) => (kind === 'list' ? res.getListAttribute(a) : kind === 'number' ? res.getNumberAttribute(a) : res.getStringAttribute(a));
     if (attr !== 'Ref') { return one(tfAttr(cfnType, attr)); }
+    if (cfnType === 'AWS::Events::Rule') { return this.eventsRuleRef(lid, res); }
     const r = refParts(cfnType);
     return r.composite ? r.attributes.map(a => res.getStringAttribute(a)).join('|') : one(r.attributes[0]);
+  }
+
+  /**
+   * Ref on AWS::Events::Rule: the bridge data marks it conditional (composite `[EventBusName, Name]` with an optional
+   * part). CloudFormation returns the rule name for a rule on the default bus (EventBusName absent) and
+   * `<EventBusName>|<Name>` otherwise; decided here from the resource's own EventBusName.
+   */
+  private eventsRuleRef(lid: string, res: TerraformResource): string {
+    const def = this.items.find(i => i.section === 'Resources' && i.lid === lid)?.def;
+    const bus = def?.Properties?.EventBusName;
+    const name = res.getStringAttribute('name');
+    return bus === undefined || (isCarrier(bus) && bus[CARRIER].t === 'null') ? name : `${res.getStringAttribute('event_bus_name')}|${name}`;
   }
 
   private findL1(lid: string): cdk.CfnElement {
