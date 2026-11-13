@@ -1,0 +1,262 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-apigateway__test__integ.domain-name",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-apigatewayv2__test__http__integ.api-domain-name",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-certificatemanager__test__integ.certificate-key-algorithm",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-certificatemanager__test__integ.certificate-name",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-certificatemanager__test__integ.dns-validated-certificate",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-cloudfront__test__integ.cloudfront-cross-region-cert",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.cross-account-pipeline-cfn-action",
+   "was": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.cross-account-pipeline-sfn-action",
+   "was": "app fails with the stock CFN backend too: └─ CdkPipelineStepFunctionsActionStack (aws-cdk-lib.Stack)"
+  },
+  {
+   "id": "aws-codepipeline-actions__test__integ.pipeline-with-pipeline-triggers",
+   "was": "app fails with the stock CFN backend too: [aws-cdk-codepipeline-with-pipeline-triggers/codepipeline-integ-trigger-test] Triggers can only be u"
+  },
+  {
+   "id": "aws-cognito__test__integ.user-pool-mfa-email",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-ec2__test__integ.import-default-vpc.lit",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider vpc-provider since acco"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.tls-network-load-balanced-ecs-service",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-ecs-patterns__test__fargate__integ.tls-network-load-balanced-fargate-service",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2-actions__test__integ.cognito",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb-mtls",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.jwt",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.oidc",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.8]}:"
+  },
+  {
+   "id": "aws-route53-patterns__test__integ.hosted-redirect-same-region",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-route53-patterns__test__integ.hosted-redirect",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-import-server-access-logs",
+   "was": "app fails with the stock CFN backend too: «CannotEnableLogDeliveryBucket» Cannot enable log delivery to this bucket because the bucket's ACL h"
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.product.encrypted.asset",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function"
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.product",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function"
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.two-products",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function"
+  },
+  {
+   "id": "aws-ses__test__integ.configuration-set-tracking-options",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.sns-sqs-cross-opt-in-region",
+   "was": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.sns-sqs-cross-region.lit",
+   "was": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)"
+  }
+ ],
+ "regressed": [
+  {
+   "id": "aws-ec2__test__integ.nat-instances.lit",
+   "now": "context lookup: availability-zones:account=12345678:region=test-region",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-vpc-nat-instances has unresolved context lookups (the CDK CLI would fill them): availability-zones:account=12345678:region=test-region"
+  },
+  {
+   "id": "aws-events__test__integ.cross-account-rule",
+   "now": "Invalid Attribute Value Match: Attribute principal value must match regular expression '(\\d{12}|\\*)', got: 987654321",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Invalid Attribute Value Match\",\"detail\":\"Attribute principal value must match regular expression '(\\\\d{12}|\\\\*)', got: 987654321\",\"address\":\"awscc_"
+  },
+  {
+   "id": "aws-signer__integ.signing-profile",
+   "now": "bridge: [cdktn-bridge] <path> (SigningProfileWithName6D0F168B): AWS::Signer::SigningProfile (CcSigningProfile) propert",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-signer-signing-profile/SigningProfileWithName/Resource (SigningProfileWithName6D0F168B): AWS::Signer::SigningProfile (CcSigningProfile) p"
+  }
+ ],
+ "changedKey": [
+  {
+   "id": "aws-appsync__test__integ.appsync-event-api",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)",
+   "now": "type:AWS::WAFv2::WebACL",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::WAFv2::WebACL is absent from the bridge-data type index (awscc 1.109.0): unsupp"
+  },
+  {
+   "id": "aws-ec2__test__integ.client-vpn-endpoint-client-route-enforcement",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)",
+   "now": "type:AWS::EC2::ClientVpnEndpoint",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EC2::ClientVpnEndpoint is absent from the bridge-data type index (awscc 1.109.0"
+  },
+  {
+   "id": "aws-ec2__test__integ.client-vpn-endpoint-disconnect-on-session-timeout",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)",
+   "now": "type:AWS::EC2::ClientVpnEndpoint",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EC2::ClientVpnEndpoint is absent from the bridge-data type index (awscc 1.109.0"
+  },
+  {
+   "id": "aws-ec2__test__integ.machine-image-cached",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider ssm since account/regio",
+   "now": "context lookup: ssm:account=12345678:parameterName=/aws/service/ami-amazon-linux-latest/al2023-a",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] cdk-ec2-machine-image-cached has unresolved context lookups (the CDK CLI would fill them): ssm:account=12345678:parameterName=/aws/service/ami-am"
+  },
+  {
+   "id": "aws-ec2__test__integ.prefix-list-lookup",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a",
+   "now": "context lookup: cc-api-provider:account=12345678:expectedMatchCount=exactly-one:propertiesToRetu",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] prefixlist-from-lookup has unresolved context lookups (the CDK CLI would fill them): cc-api-provider:account=12345678:expectedMatchCount=exactly-"
+  },
+  {
+   "id": "aws-ecr__test__integ.repository-lookup",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a",
+   "now": "context lookup: cc-api-provider:account=12345678:exactIdentifier=my-repo:propertiesToReturn.0=Ar",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] EcrRepoLookupStack has unresolved context lookups (the CDK CLI would fill them): cc-api-provider:account=12345678:exactIdentifier=my-repo:propert"
+  },
+  {
+   "id": "aws-iam__test__integ.emr-service-principal-cn-partition",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)",
+   "now": "type:AWS::EMR::Cluster",
+   "outcome": "synth-fail",
+   "msg": "Error: Resolution error: Resolution error: Resolution error: [cdktn-bridge] AWS::EMR::Cluster is absent from the bridge-data type index (awscc 1.109.0): unsuppo"
+  },
+  {
+   "id": "aws-iam__test__integ.role-from-lookup",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a",
+   "now": "context lookup: cc-api-provider:account=12345678:exactIdentifier=MyLookupTestRole:propertiesToRe",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] LookupRoleStack has unresolved context lookups (the CDK CLI would fill them): cc-api-provider:account=12345678:exactIdentifier=MyLookupTestRole:p"
+  },
+  {
+   "id": "aws-kms__test__integ.key-from-lookup-dummy",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider key-provider since acco",
+   "now": "context lookup: key-provider:account=12345678:aliasName=alias/foo:region=test-region",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] key-from-lookup-dummy has unresolved context lookups (the CDK CLI would fill them): key-provider:account=12345678:aliasName=alias/foo:region=test"
+  },
+  {
+   "id": "aws-rds__test__integ.cluster-lookup",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a",
+   "now": "context lookup: cc-api-provider:account=12345678:exactIdentifier=test-cluster-lookup:propertiesT",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-rds-cluster-lookup has unresolved context lookups (the CDK CLI would fill them): cc-api-provider:account=12345678:exactIdentifier=test-cl"
+  },
+  {
+   "id": "aws-rds__test__integ.instance-lookup",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since a",
+   "now": "context lookup: cc-api-provider:account=12345678:exactIdentifier=test-instance-lookup:properties",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] aws-cdk-rds-instance-lookup has unresolved context lookups (the CDK CLI would fill them): cc-api-provider:account=12345678:exactIdentifier=test-i"
+  },
+  {
+   "id": "aws-route53-targets__test__integ.appsync-target",
+   "was": "app needs user-provided env var/resource (stock CFN synth fails too)",
+   "now": "type:AWS::AppSync::GraphQLSchema",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] AWS::AppSync::GraphQLSchema is absent from the bridge-data type index (awscc 1.109.0): unsupported"
+  },
+  {
+   "id": "aws-route53__test__integ.cross-account-zone-delegation",
+   "was": "context lookup: availability-zones:account=123456789012:region=us-east-1",
+   "now": "context lookup: availability-zones:account=12345678:region=us-east-1",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] parent-stack has unresolved context lookups (the CDK CLI would fill them): availability-zones:account=12345678:region=us-east-1"
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.nested-stack-in-product-stack",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+   "now": "nested stacks",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] nested stack aws-cdk-nested-stack-in-product-stack/SampleProductStack/SampleNestedStack: its parent aws-cdk-nested-stack-in-product-stack/"
+  },
+  {
+   "id": "aws-sns-subscriptions__test__integ.sns-lambda-cross-region",
+   "was": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)",
+   "now": "Invalid Attribute Value Match: Attribute source_arn value must match regular expression '^arn:(aws[a-zA-Z0-9-]*):([a-zA-Z0-9\\-])+:(",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Invalid Attribute Value Match\",\"detail\":\"Attribute source_arn value must match regular expression '^arn:(aws[a-zA-Z0-9-]*):([a-zA-Z0-9\\\\-])+:((eusc"
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.8]}: no such e",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such e"
+  },
+  {
+   "id": "aws-ssm__test__integ.value-from-lookup-with-default",
+   "was": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider ssm since account/regio",
+   "now": "context lookup: ssm:account=12345678:parameterName=/Missing/Parameter:region=test-region",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] value-from-lookup-with-defaults has unresolved context lookups (the CDK CLI would fill them): ssm:account=12345678:parameterName=/Missing/Paramet"
+  },
+  {
+   "id": "pipelines__test__integ.cross-account-pipeline-action",
+   "was": "app fails with the stock CFN backend too: └─ Pipeline (aws-cdk-lib.pipelines.CodePipeline)",
+   "now": "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks through Cl",
+   "outcome": "synth-fail",
+   "msg": "Error: [cdktn-bridge] CdkPipelineInvestigationStack/Pipeline is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's stacks throug"
+  }
+ ],
+ "missing": []
+}

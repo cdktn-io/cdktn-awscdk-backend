@@ -91,7 +91,10 @@ aws-cdk-lib, constructs and cdktn.
   `./eval-conditions.sh src` and `./eval-canon-probes.sh src` evaluate the renderings in `terraform console` and
   `tofu console`.
 - **Coverage harness:** set `COV_FORK=<aws-cdk fork>` and run `bash ../coverage/run-all.sh` (8 workers, 120 s per app,
-  about 20 minutes). No AWS: credentials are stripped and providers are only validated. Then `classify.js` and
+  about 20 minutes). Both the stock and the bridge synth get the context and environment aws-cdk's integ runner uses
+  for its snapshots (`coverage/integ-context.js`: the repository's `integ.context.json` feature flags, `set-context`
+  pragmas, the lookup dummies when the snapshot enables lookups, `CDK_INTEG_*`); `--context legacy` keeps the old
+  default-flag synth. `coverage/run-round3.sh legacy|integ` runs one full sweep per mode. No AWS: credentials are stripped and providers are only validated. Then `classify.js` and
   `summarize-all.js` write `results/summary.json` and `results/tables.md`. `run-r1.sh` and `run-cond.sh` repeat the
   sweep into separate dirs and compare against the previous run's `all*.json`, which is not committed.
 
@@ -304,7 +307,11 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 - **Probes:** every probe set gives its recorded outcome (`evidence/probes/`). Console evaluation on both tools:
   - 33/33 Conditions/Mappings cases match CloudFormation semantics;
   - 22/22 bridge-owned escaping cases are exact (`evidence/console-eval/`).
-- **Coverage, upstream aws-cdk integ apps (v2.275.0):** **756 of 1,493** (50.6%) synthesize through the bridge and pass
+- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,332 of
+  1,493** (89.2%) pass synth + `terraform validate`; the stock CloudFormation synth succeeds for 1,486
+  (`coverage/results-round3/round3.md`). With the harness's old default-flag context (`--context legacy`): 1,308 of
+  1,443 baseline-OK. 80.2% of the stock templates now equal the committed snapshots (54.4% before). History below.
+- **Earlier coverage history (default flags):** **756 of 1,493** (50.6%) synthesize through the bridge and pass
   `terraform validate`. 1,443 synthesize with the stock CloudFormation backend; the other 50 need env vars, lookups or
   fixtures and stay in the denominator. One more app passes after a fix made after that sweep.
   - Caveats: `validate` is schema-only. No integ app was planned or applied, and no CFN-vs-TF comparison was made for them.
@@ -332,6 +339,10 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   - Round-2 defects (branch `feat/defects-round2`, `coverage/run-round2.sh`, same providers): **1,308 of 1,493**
     (27 fixed, 0 regressed; `coverage/results-round2/round2.md`): token map keys 21, Events::Rule Ref 5, FlowLog 1. The
     pipelines apps now fail on the bridge's refusal instead of GivenStageConstruct.
+  - Round 3 (branch `feat/verifier-round3`, `coverage/run-round3.sh`): default flags **1,308** (0 fixed, 0 regressed
+    against round 2); integ-runner flags and context **1,332** (27 pass only with them, 3 only without: an
+    env-derived 9-digit account, a lookup under the harness's strict context, an awscc schema gap). With the flags, 29
+    of the 30 ReplacingUpdate groups use launch templates (all 29 used launch configurations before).
 - **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
   `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.

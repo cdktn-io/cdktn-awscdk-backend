@@ -1,0 +1,564 @@
+{
+ "legacy": {
+  "apps": 1493,
+  "baselineOk": 1443,
+  "pass": 1308,
+  "baseline-failure": 50,
+  "synth-fail": 128,
+  "validate-fail": 7
+ },
+ "integ": {
+  "apps": 1493,
+  "baselineOk": 1486,
+  "pass": 1332,
+  "synth-fail": 145,
+  "validate-fail": 9,
+  "baseline-failure": 7
+ },
+ "passOnlyLegacy": {
+  "n": 3,
+  "byFirstError": [
+   {
+    "firstError": "[cdktn-bridge] aws-cdk-vpc-nat-instances has unresolved context lookups (the CDK CLI would fill them): availability-zones:account=<h>:region",
+    "n": 1,
+    "apps": [
+     "aws-ec2__test__integ.nat-instances.lit"
+    ]
+   },
+   {
+    "firstError": "[{\"summary\":\"Invalid Attribute Value Match\",\"detail\":\"Attribute principal value must match regular expression '…', got: <h>\",\"address\":\"awsc",
+    "n": 1,
+    "apps": [
+     "aws-events__test__integ.cross-account-rule"
+    ]
+   },
+   {
+    "firstError": "[cdktn-bridge] aws-cdk-signer-signing-profile/SigningProfileWithName/Resource (SigningProfileWithName6D0F168B): AWS::Signer::SigningProfile ",
+    "n": 1,
+    "apps": [
+     "aws-signer__integ.signing-profile"
+    ]
+   }
+  ]
+ },
+ "passOnlyInteg": {
+  "n": 27,
+  "byFirstError": [
+   {
+    "firstError": "app needs user-provided env var/resource (stock CFN synth fails too)",
+    "n": 16,
+    "apps": [
+     "aws-apigateway__test__integ.domain-name",
+     "aws-apigatewayv2__test__http__integ.api-domain-name",
+     "aws-certificatemanager__test__integ.certificate-key-algorithm",
+     "aws-certificatemanager__test__integ.certificate-name",
+     "aws-certificatemanager__test__integ.dns-validated-certificate",
+     "aws-cloudfront__test__integ.cloudfront-cross-region-cert",
+     "aws-cognito__test__integ.user-pool-mfa-email",
+     "aws-ecs-patterns__test__ec2__integ.tls-network-load-balanced-ecs-service",
+     "aws-ecs-patterns__test__fargate__integ.tls-network-load-balanced-fargate-service",
+     "aws-elasticloadbalancingv2-actions__test__integ.cognito",
+     "aws-elasticloadbalancingv2__test__integ.alb-mtls",
+     "aws-elasticloadbalancingv2__test__integ.alb.jwt",
+     "aws-elasticloadbalancingv2__test__integ.alb.oidc",
+     "aws-route53-patterns__test__integ.hosted-redirect",
+     "aws-route53-patterns__test__integ.hosted-redirect-same-region",
+     "aws-ses__test__integ.configuration-set-tracking-options"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)",
+    "n": 3,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.cross-account-pipeline-cfn-action",
+     "aws-sns-subscriptions__test__integ.sns-sqs-cross-opt-in-region",
+     "aws-sns-subscriptions__test__integ.sns-sqs-cross-region.lit"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+    "n": 3,
+    "apps": [
+     "aws-servicecatalog__test__integ.product",
+     "aws-servicecatalog__test__integ.product.encrypted.asset",
+     "aws-servicecatalog__test__integ.two-products"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: └─ CdkPipelineStepFunctionsActionStack (aws-cdk-lib.Stack)",
+    "n": 1,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.cross-account-pipeline-sfn-action"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: [aws-cdk-codepipeline-with-pipeline-triggers/codepipeline-integ-trigger-test] Triggers can only be",
+    "n": 1,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.pipeline-with-pipeline-triggers"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider vpc-provider since ac",
+    "n": 1,
+    "apps": [
+     "aws-ec2__test__integ.import-default-vpc.lit"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11",
+    "n": 1,
+    "apps": [
+     "aws-iam__test__integ.permissions-boundary"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «CannotEnableLogDeliveryBucket» Cannot enable log delivery to this bucket because the bucket's ACL",
+    "n": 1,
+    "apps": [
+     "aws-s3__test__integ.bucket-import-server-access-logs"
+    ]
+   }
+  ]
+ },
+ "stockSynthOnlyLegacy": {
+  "n": 0,
+  "byFirstError": []
+ },
+ "stockSynthOnlyInteg": {
+  "n": 43,
+  "byFirstError": [
+   {
+    "firstError": "app needs user-provided env var/resource (stock CFN synth fails too)",
+    "n": 21,
+    "apps": [
+     "aws-apigateway__test__integ.domain-name",
+     "aws-apigatewayv2__test__http__integ.api-domain-name",
+     "aws-appsync__test__integ.appsync-event-api",
+     "aws-certificatemanager__test__integ.certificate-key-algorithm",
+     "aws-certificatemanager__test__integ.certificate-name",
+     "aws-certificatemanager__test__integ.dns-validated-certificate",
+     "aws-cloudfront__test__integ.cloudfront-cross-region-cert",
+     "aws-cognito__test__integ.user-pool-mfa-email",
+     "aws-ec2__test__integ.client-vpn-endpoint-client-route-enforcement",
+     "aws-ec2__test__integ.client-vpn-endpoint-disconnect-on-session-timeout",
+     "aws-ecs-patterns__test__ec2__integ.tls-network-load-balanced-ecs-service",
+     "aws-ecs-patterns__test__fargate__integ.tls-network-load-balanced-fargate-service",
+     "aws-elasticloadbalancingv2-actions__test__integ.cognito",
+     "aws-elasticloadbalancingv2__test__integ.alb-mtls",
+     "aws-elasticloadbalancingv2__test__integ.alb.jwt",
+     "aws-elasticloadbalancingv2__test__integ.alb.oidc",
+     "aws-iam__test__integ.emr-service-principal-cn-partition",
+     "aws-route53-patterns__test__integ.hosted-redirect",
+     "aws-route53-patterns__test__integ.hosted-redirect-same-region",
+     "aws-route53-targets__test__integ.appsync-target",
+     "aws-ses__test__integ.configuration-set-tracking-options"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider cc-api-provider since",
+    "n": 5,
+    "apps": [
+     "aws-ec2__test__integ.prefix-list-lookup",
+     "aws-ecr__test__integ.repository-lookup",
+     "aws-iam__test__integ.role-from-lookup",
+     "aws-rds__test__integ.cluster-lookup",
+     "aws-rds__test__integ.instance-lookup"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: <.> (aws-cdk-lib.App)",
+    "n": 4,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.cross-account-pipeline-cfn-action",
+     "aws-sns-subscriptions__test__integ.sns-lambda-cross-region",
+     "aws-sns-subscriptions__test__integ.sns-sqs-cross-opt-in-region",
+     "aws-sns-subscriptions__test__integ.sns-sqs-cross-region.lit"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+    "n": 4,
+    "apps": [
+     "aws-servicecatalog__test__integ.nested-stack-in-product-stack",
+     "aws-servicecatalog__test__integ.product",
+     "aws-servicecatalog__test__integ.product.encrypted.asset",
+     "aws-servicecatalog__test__integ.two-products"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider ssm since account/reg",
+    "n": 2,
+    "apps": [
+     "aws-ec2__test__integ.machine-image-cached",
+     "aws-ssm__test__integ.value-from-lookup-with-default"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: └─ CdkPipelineStepFunctionsActionStack (aws-cdk-lib.Stack)",
+    "n": 1,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.cross-account-pipeline-sfn-action"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: [aws-cdk-codepipeline-with-pipeline-triggers/codepipeline-integ-trigger-test] Triggers can only be",
+    "n": 1,
+    "apps": [
+     "aws-codepipeline-actions__test__integ.pipeline-with-pipeline-triggers"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider vpc-provider since ac",
+    "n": 1,
+    "apps": [
+     "aws-ec2__test__integ.import-default-vpc.lit"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11",
+    "n": 1,
+    "apps": [
+     "aws-iam__test__integ.permissions-boundary"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «StackAccountRegionNotSpecified» Cannot retrieve value from context provider key-provider since ac",
+    "n": 1,
+    "apps": [
+     "aws-kms__test__integ.key-from-lookup-dummy"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: «CannotEnableLogDeliveryBucket» Cannot enable log delivery to this bucket because the bucket's ACL",
+    "n": 1,
+    "apps": [
+     "aws-s3__test__integ.bucket-import-server-access-logs"
+    ]
+   },
+   {
+    "firstError": "app fails with the stock CFN backend too: └─ Pipeline (aws-cdk-lib.pipelines.CodePipeline)",
+    "n": 1,
+    "apps": [
+     "pipelines__test__integ.cross-account-pipeline-action"
+    ]
+   }
+  ]
+ },
+ "firstErrorRankingInteg": [
+  [
+   "CloudFormation type absent from awscc",
+   84
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks th",
+   12
+  ],
+  [
+   "CreationPolicy.ResourceSignal",
+   7
+  ],
+  [
+   "UpdatePolicy.AutoScalingRollingUpdate",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   3
+  ],
+  [
+   "resource/output Condition with deploy-time inputs",
+   3
+  ],
+  [
+   "nested stacks",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   2
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::AppConfig::Extension (CcExtension) property Actions.PR",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protection\"",
+   1
+  ],
+  [
+   "UpdatePolicy.AutoScalingInstanceRefresh",
+   1
+  ],
+  [
+   "UpdatePolicy.CodeDeployLambdaAliasUpdate",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::CodePipeline::CustomActionTy",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property Lau",
+   1
+  ],
+  [
+   "context lookup: ssm:account=12345678:parameterName=/aws/service/ami-amazon-linux-latest/al2023-a",
+   1
+  ],
+  [
+   "context lookup: availability-zones:account=12345678:region=test-region",
+   1
+  ],
+  [
+   "context lookup: cc-api-provider:account=12345678:expectedMatchCount=exactly-one:propertiesToRetu",
+   1
+  ],
+  [
+   "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:returnA",
+   1
+  ],
+  [
+   "context lookup: cc-api-provider:account=12345678:exactIdentifier=my-repo:propertiesToReturn.0=Ar",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute principal value must match regular expression '(\\d{12}|\\*)', got: 987",
+   1
+  ],
+  [
+   "context lookup: cc-api-provider:account=12345678:exactIdentifier=MyLookupTestRole:propertiesToRe",
+   1
+  ],
+  [
+   "context lookup: key-provider:account=12345678:aliasName=alias/foo:region=test-region",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Lambda::Function (CcFunction) property FileSystemCo",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute log_group_class value must be one of: [\"STANDARD\" \"INFREQUENT_ACCESS\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: ",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled:",
+   1
+  ],
+  [
+   "context lookup: cc-api-provider:account=12345678:exactIdentifier=test-cluster-lookup:propertiesT",
+   1
+  ],
+  [
+   "context lookup: cc-api-provider:account=12345678:exactIdentifier=test-instance-lookup:properties",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
+   1
+  ],
+  [
+   "context lookup: availability-zones:account=12345678:region=us-east-1",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permissions\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::",
+   1
+  ],
+  [
+   "intrinsic Fn::EachMemberIn",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Signer::SigningProfile (CcSigningProfile) propert",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute source_arn value must match regular expression '^arn:(aws[a-zA-Z0-9-]",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token}: no such ",
+   1
+  ],
+  [
+   "Invalid `value_type`: \"List<String>\" is not a CloudFormation-supplied parameter type valid here. Valid values ",
+   1
+  ],
+  [
+   "context lookup: ssm:account=12345678:parameterName=/Missing/Parameter:region=test-region",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (CcStat",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormatio",
+   1
+  ],
+  [
+   "template section AWSTemplateFormatVersion",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property:",
+   1
+  ],
+  [
+   "cross-account reference",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)",
+   1
+  ]
+ ],
+ "firstErrorRankingLegacy": [
+  [
+   "CloudFormation type absent from awscc",
+   79
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> is an <path> pipeline, which is not supported: it deploys each Stage's stacks th",
+   11
+  ],
+  [
+   "CreationPolicy.ResourceSignal",
+   7
+  ],
+  [
+   "UpdatePolicy.AutoScalingRollingUpdate",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   3
+  ],
+  [
+   "resource/output Condition with deploy-time inputs",
+   3
+  ],
+  [
+   "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   2
+  ],
+  [
+   "nested stacks",
+   2
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::AppConfig::Extension (CcExtension) property Actions.PR",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protection\"",
+   1
+  ],
+  [
+   "UpdatePolicy.AutoScalingInstanceRefresh",
+   1
+  ],
+  [
+   "UpdatePolicy.CodeDeployLambdaAliasUpdate",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::CodePipeline::CustomActionTy",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::EC2::LaunchTemplate (CcLaunchTemplate) property Lau",
+   1
+  ],
+  [
+   "context lookup: vpc-provider:account=123456789012:filter.isDefault=true:region=us-east-1:returnA",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Lambda::Function (CcFunction) property FileSystemCo",
+   1
+  ],
+  [
+   "Invalid Attribute Value Match: Attribute log_group_class value must be one of: [\"STANDARD\" \"INFREQUENT_ACCESS\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property FieldIndexPolicies: ",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Logs::LogGroup (CcLogGroup) property DeletionProtectionEnabled:",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16 are not supported",
+   1
+  ],
+  [
+   "context lookup: availability-zones:account=123456789012:region=us-east-1",
+   1
+  ],
+  [
+   "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-s3-notifications-scoped-permissions\"",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] template transforms AWS::SecretsManager-2024-09-16,AWS::SecretsManager-2024-09-16,AWS::",
+   1
+  ],
+  [
+   "intrinsic Fn::EachMemberIn",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token}: no such ",
+   1
+  ],
+  [
+   "Invalid `value_type`: \"List<String>\" is not a CloudFormation-supplied parameter type valid here. Valid values ",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::StepFunctions::StateMachine (CcStat",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::Synthetics::Canary (CcCanary) property KmsKeyArn: a CloudFormatio",
+   1
+  ],
+  [
+   "template section AWSTemplateFormatVersion",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] <path> (<lid>): AWS::S3::Bucket (CcBucket) property BogusProperty: unknown property:",
+   1
+  ],
+  [
+   "cross-account reference",
+   1
+  ],
+  [
+   "bridge: [cdktn-bridge] Fn::Split of an absent value (a flattened nested stack has no TemplateURL)",
+   1
+  ]
+ ]
+}

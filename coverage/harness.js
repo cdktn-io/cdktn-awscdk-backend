@@ -2,13 +2,16 @@
 /**
  * Coverage harness: runs UNMODIFIED aws-cdk integ apps through the cdktn bridge and records raw outcomes.
  *
- *   node harness.js --list <file> --out <dir> [-j 8] [--timeout 120] [--force] [--keep-assets]
+ *   node harness.js --list <file> --out <dir> [-j 8] [--timeout 120] [--force] [--keep-assets] [--context integ|legacy]
  *
  * <file> holds integ paths relative to <fork>/packages/@aws-cdk-testing/framework-integ/test (one per line, # comments).
  * Per app (own child processes, own output dir <out>/<id>/):
  *   cfn pass   synth with the stock CloudFormation backend (baseline: does the app synth at all here? which CFN types/features?)
  *   tf pass    synth with the bridge injected by shim/preload.ts
  *   validate   offline `terraform validate -json` on each emitted stack
+ * --context integ (default): both passes get the context and env aws-cdk's integ runner synthesizes the app with for
+ * its snapshots (feature flags, pragmas, lookup dummies, CDK_INTEG_* env; integ-context.js). --context legacy: none
+ * of that (the harness before round 3: default flags, which `cdk init` projects do not have).
  * Writes <id>/result.json. Classification is a separate step (classify.js), so rules can be iterated without re-running.
  * No AWS calls: credentials are stripped from the child environment and providers are never configured (validate only).
  */
@@ -30,6 +33,9 @@ const PRELOAD = path.join(HERE, 'shim', 'preload.ts');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const flag = n => args.includes(n);
+const CONTEXT_MODE = opt('--context', 'integ');
+if (!['integ', 'legacy'].includes(CONTEXT_MODE)) { console.error('--context must be integ or legacy'); process.exit(2); }
+const { integSynthOptions } = require('./integ-context');
 const LIST = opt('--list'); const OUT = path.resolve(opt('--out', path.join(HERE, 'out')));
 const JOBS = Number(opt('-j', '8')); const TIMEOUT = Number(opt('--timeout', '120')) * 1000;
 if (!LIST) { console.error('usage: harness.js --list <file> --out <dir> [-j N] [--timeout S] [--force] [--keep-assets]'); process.exit(2); }
@@ -78,12 +84,14 @@ function firstError(text) {
   return { message: msg.join('\n').replace(HOME_RE, '~/').slice(0, 1500), frames };
 }
 
-function synthEnv(outdir, mode, reportFile) {
+function synthEnv(outdir, mode, reportFile, integ) {
   return {
     ...baseEnv(),
+    ...(integ ? integ.env : {}),
     COV_BRIDGE2: BRIDGE2, COV_FORK: FORK, COV_MODE: mode, COV_REPORT: reportFile,
     CDK_OUTDIR: outdir, TSX_TSCONFIG_PATH: path.join(BRIDGE2, 'tsconfig.json'), // @cdktn/awscc/bridge path mapping
-    CDK_CONTEXT_JSON: JSON.stringify({ 'aws:cdk:bundling-stacks': [] }), // no Docker bundling
+    // the CLI's context channel (integ runner: its context store); no Docker bundling either way
+    CDK_CONTEXT_JSON: JSON.stringify({ ...(integ ? integ.context : {}), 'aws:cdk:bundling-stacks': [] }),
     CDKTN_BRIDGE_STRICT_CONTEXT: '1', // missing context lookups throw (with the keys) instead of deferring silently
   };
 }
@@ -123,13 +131,13 @@ async function validateStack(dir, file) {
   };
 }
 
-async function synthPass(file, dir, mode) {
+async function synthPass(file, dir, mode, integ) {
   const outdir = path.join(dir, mode === 'cfn' ? 'cfn.out' : 'cdk.out');
   const log = path.join(dir, `${mode}.log`); const report = path.join(dir, `${mode}.report.json`);
   rm(outdir); fs.mkdirSync(outdir, { recursive: true });
   const r = await run(NODE, ['--stack-trace-limit=40', '--preserve-symlinks', '-r', TSX_CJS, '-r', PRELOAD, file], {
     cwd: INTEG_PKG, // like integ-runner: NodejsFunction derives its project root from cwd
-    env: synthEnv(outdir, mode, report), timeout: TIMEOUT, logFile: log,
+    env: synthEnv(outdir, mode, report, integ), timeout: TIMEOUT, logFile: log,
   });
   const text = fs.readFileSync(log, 'utf8');
   const res = { exit: r.code, signal: r.signal, timedOut: r.timedOut, ms: r.ms };
@@ -151,10 +159,12 @@ async function runApp(rel) {
   if (fs.existsSync(resFile) && !flag('--force')) return JSON.parse(fs.readFileSync(resFile, 'utf8'));
   rm(dir); fs.mkdirSync(dir, { recursive: true });
   const file = path.join(TESTROOT, rel);
-  const result = { id, file: rel, module: rel.split('/')[0] };
+  const result = { id, file: rel, module: rel.split('/')[0], context: CONTEXT_MODE };
   const t0 = Date.now();
-  result.cfn = await synthPass(file, dir, 'cfn');
-  result.tf = await synthPass(file, dir, 'tf');
+  const integ = CONTEXT_MODE === 'integ' ? integSynthOptions(file, FORK) : undefined;
+  if (integ) { result.integ = integ.meta; }
+  result.cfn = await synthPass(file, dir, 'cfn', integ);
+  result.tf = await synthPass(file, dir, 'tf', integ);
   const stacksDir = path.join(dir, 'cdk.out', 'terraform', 'stacks');
   result.stacks = {};
   if (fs.existsSync(stacksDir)) { // also after a failed run: the shim still emits the stacks that materialized
