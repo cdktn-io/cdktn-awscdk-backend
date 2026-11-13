@@ -10,6 +10,8 @@ for d in "$P"/*/terraform/stacks/*/; do
   [ -d "$d" ] || continue
   d=${d%/}
   r=${d#"$P"/}; c=${r%%/*}
+  # only cases the recorded probe outcome lists as synthesized (an outdir can keep a case the probe file later renamed)
+  grep -q "^$c expect [A-Z]* OK " evidence/probes/probes-updatepolicy.txt || continue
   for TOOL in terraform tofu; do
     if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
     D=validate/up-$c-$TOOL; rm -rf "$D"; mkdir -p "$D"; cp "$d/cdk.tf.json" "$D/"

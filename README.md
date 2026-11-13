@@ -192,17 +192,29 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what needs
 no new provider code (`bridge/src/policies.ts`) and records every gap in the report's `losses`:
 
+- **Policy values** are read as CloudFormation applies them: an `Fn::If` decided at synth (around the whole attribute,
+  a key or a field) is its branch, `AWS::NoValue` removes it, and `WillReplace` / `IgnoreUnmodifiedGroupSizeProperties`
+  are synth-time booleans (`true`, `false`, or that text in any case), through pinned parameters
+  (`@cdktn/bridge:parameterValues`), nested parameter defaults and a concrete env's pseudo parameters. A deploy-time
+  value there, or a deploy-time `Fn::If` around a policy or key, is a synth error naming its inputs. A deploy-time
+  `EnableVersionUpgrade` / `UseOnlineResharding` is a loss (it may be false). aws-cdk capitalizes the keys of a token in
+  `cfnOptions.updatePolicy`; an `addOverride` of a whole policy merges beside the L2's keys: both are read as stock
+  renders them.
 - **`AutoScalingScheduledAction`** (aws-cdk sets it on every Auto Scaling group): nothing is emitted or recorded. When
-  an `AWS::AutoScaling::ScheduledAction` of the same stack targets the group, the group gets
-  `ignore_changes = [min_size, max_size, desired_capacity]` and a loss (a size edit in the template is not applied either).
+  an `AWS::AutoScaling::ScheduledAction` targets the group, the group gets `ignore_changes = [min_size, max_size,
+  desired_capacity]` and a loss (a size edit in the template is not applied either). Found: a reference to the group
+  (also through `Fn.join`), a literal name equal to the group's literal `AutoScalingGroupName`, an action in a flattened
+  nested stack (traced through nested parameters and outputs), and an action in another stack of the app (traced
+  through the import to the producer's output; the group's stack records the loss, the action's stack a warning).
 - **`AutoScalingReplacingUpdate` `WillReplace: true`**: the group gets `create_before_destroy` and `replace_triggered_by`
   a `terraform_data` (`<group>_ReplaceTrigger`) whose input is the replacement triggers present: `LaunchConfigurationName`,
-  `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup`. A launch template version (`GetAtt LatestVersionNumber`) is
-  rendered as `sha256(jsonencode(<template>.launch_template_data))`, because awscc keeps `latest_version_number` from
-  state at plan. Lifecycle hooks, warm pools, scaling policies, scheduled actions and ECS capacity providers whose
+  `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup` (see "ReplacingUpdate trigger" below). Lifecycle hooks, warm
+  pools, scaling policies, scheduled actions and ECS capacity providers of the same module (nested stacks included) whose
   createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`,
   or a capacity provider with an explicit `Name`, is a synth error. Loss: the old group is destroyed without waiting
-  for signals or capacity on the new one, and a failed apply leaves it deposed instead of rolling back to it.
+  for signals or capacity on the new one, and a failed apply leaves it deposed instead of rolling back to it. A group
+  with a `MixedInstancesPolicy` gets a second loss: the policy's launch template is not a trigger (CloudFormation
+  documents only the four properties above; its behaviour on a mixed-policy change is unverified).
 - **`EnableVersionUpgrade`** (OpenSearch domain), **`UseOnlineResharding`** (ElastiCache replication group): nothing is
   emitted; Cloud Control always updates in place, so when the policy is absent or false a loss says that CloudFormation
   would replace the resource.
@@ -213,6 +225,31 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
   a supported and an unsupported policy fails on the unsupported one. Context
   `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each (a dropped WaitCondition resource that
   something still references stays an error). A key CloudFormation does not define for the type is always an error.
+
+### ReplacingUpdate trigger
+
+CloudFormation replaces the group when a trigger property's resolved value changes; Terraform compares the trigger at
+plan, when values that come from a resource being created or updated may be unknown, and an unknown counts as a change.
+So the trigger holds only what is known at plan and changes when the property would: literal text, parameters, pseudo
+parameters, data sources (SSM parameters are read at plan) and other stacks' outputs by value; a resource of the same
+module by its `id`; a custom resource by the text of the reference; a launch template version
+(`GetAtt LatestVersionNumber`/`DefaultVersionNumber`) by `sha256(jsonencode({id, data}))` over the template's
+CloudFormation `LaunchTemplateData` rendered the same way. awscc plans every computed attribute (`id` included) from
+state, so `id` is unknown exactly when that resource is created or replaced. `latest_version_number` is planned as the
+old value, so it cannot stand for a change.
+
+- **Replaces when CloudFormation would:** a literal or parameter change in the template data or subnets, a new AMI from
+  the SSM parameter, a referenced resource replaced (security group, instance profile, cluster, subnet), the launch
+  template itself replaced.
+- **Misses (false negatives):** an in-place update that changes a referenced attribute's value (a configurable
+  attribute such as an `AWS::SSM::Parameter` `Value` read by `GetAtt`), and any change of a custom resource's output
+  (or its replacement); both reach the launch template, which gets a new version the group uses for new instances only.
+- **Over-triggers (false positives):** a referenced resource replaced while the value the template reads comes out the
+  same (a named queue replaced under the same name), and a data source that is itself unknown at plan.
+- `bridge/e2e-replace-identity.sh` shows it on `terraform_data` stand-ins with terraform and tofu: re-plan empty; a custom
+  resource whose output is unknown at plan and resolves unchanged updates the launch template only (the previous
+  trigger replaced the group and five dependents); a replaced security group and a user-data change replace the group
+  and its dependents (`bridge/evidence/round3/e2e-replace-identity.txt`).
 
 ## Assets
 
@@ -232,8 +269,12 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 - **Rendering:** account and region are specialized when the stack env is concrete; otherwise the placeholders stay in
   the manifest (cdk-assets fills them from its credentials) and the location becomes `provider::cfncompat::sub` over
   the `cfncompat_pseudo_parameters` data source (account, region, URL suffix). Publish in the provider's region.
-- Options: `assetsBucketName`, `imageAssetsRepositoryName`, `dockerTagPrefix`, `qualifier`. A nested stack's assets go
-  to its root's manifest. The deprecated `DockerImageAsset.repositoryName` changes only the hash, as in stock.
+- Options: `assetsBucketName`, `imageAssetsRepositoryName`, `bucketPrefix`, `dockerTagPrefix`, `qualifier`, with
+  `DefaultStackSynthesizer`'s precedence and specialization: the qualifier is the option, else the stack's context
+  `@aws-cdk/core:bootstrapQualifier` (`cdk.json`; read when the stack is constructed), else `hnb659fds`; `${Qualifier}`
+  and a concrete env's account and region are filled into names and prefixes. No role ARN or bootstrap-version SSM
+  parameter is written (no publishing role, no version check). A nested stack's assets go to its root's manifest. The
+  deprecated `DockerImageAsset.repositoryName` changes only the hash, as in stock.
 
 ## Token object keys, CfnJson, Events::Rule Ref, pipelines
 
@@ -299,10 +340,15 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
   lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
 - **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (32 cases, each with its expected outcome;
-  `evidence/probes/probes-updatepolicy.txt`); the 20 that synthesize pass `terraform validate` and `tofu validate`
-  (`evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
+  `evidence/probes/probes-updatepolicy.txt`); the 19 that synthesize pass `terraform validate` and `tofu validate`
+  (38 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
   stand-ins with both tools: re-plan empty, a launch-template data change replaces the group and its dependents
   create-before-destroy, the old group destroyed last (`evidence/updatepolicy/e2e-replace-trigger.txt`). No AWS.
+- **Round-3 probes** (the independent verifier's findings): `bridge/probes-round3.ts`, 24 cases that state what must
+  hold and print PASS/FAIL. All pass (`evidence/probes/probes-round3.txt`); the bridge before the repair fails 22 of
+  them (`evidence/round3/probes-round3.before.txt`; the 2 others are controls). Every stack of every case passes
+  `terraform validate` and `tofu validate` (42 runs, `evidence/round3/validate.txt`). The qualifier cases compare the
+  asset manifests (`files` and `dockerImages`) and the bucket, repository and key text with a stock synth.
 - **Cross-stack probes:** `bridge/probes-crossstack.ts` (32 cases, 13 of them from the verifier round; `evidence/probes/probes-crossstack.txt`);
   every stack of every case, Stage assemblies included, passes `terraform validate` and `tofu validate` on its own
   (136 runs, `evidence/crossstack/validate.txt`). The verifier-round sweep is unchanged at 1,174 (0 regressed).
@@ -320,11 +366,13 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
 - awscc 1.109.0's `AWS::Logs::LogGroup` schema lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
-- ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`),
-  never against AWS: not shown are the awscc group's real replacement, a stale `latest_version_number` in the new
-  group's plan, and the ordering against every transitive dependent. Not in the trigger: `MixedInstancesPolicy` (its
-  launch template version), scheduled actions or dependents in another stack, and createOnly references one level
-  further (a resource replaced because a dependent was).
+- ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`
+  and `bridge/evidence/round3/e2e-replace-identity.txt`), never against AWS: not shown are the awscc group's real
+  replacement, a stale `latest_version_number` in the new group's plan, and the ordering against every transitive
+  dependent. Not handled: `MixedInstancesPolicy` (a recorded loss), dependents in another stack (no
+  `create_before_destroy`; CloudFormation refuses that update while the export is in use), and createOnly references
+  one level further (a resource replaced because a dependent was). The trigger's misses are listed under
+  "ReplacingUpdate trigger".
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
   (Terraform has no dependency edge on the object or image); the default destinations are the CDK bootstrap bucket and

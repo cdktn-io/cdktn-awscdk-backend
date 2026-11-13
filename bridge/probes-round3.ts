@@ -1,0 +1,291 @@
+/**
+ * Round-3 probes (independent verifier's findings 1-5, 7). Usage: tsx probes-round3.ts <src|copy-of-src> <outdir>
+ * Each case states what must hold and prints PASS or FAIL with the evidence. Run against src.pre-r3 (the bridge before
+ * the repair) every case FAILs or errors; against src every case PASSes (evidence/round3/).
+ *
+ * - qualifier-*: the bootstrap qualifier and asset prefixes as DefaultStackSynthesizer derives them. Each app is
+ *   synthesized with stock aws-cdk too; the asset manifests (`files` and `dockerImages`, without assumeRole* and the
+ *   destination-key suffix, without the template entry) and the bucket/repository/key text in the resources must equal.
+ * - policy-*: UpdatePolicy values given as tokens or Fn::If (decided at synth, or a clear error).
+ * - sched-*: scheduled actions that name the group by literal, from a nested stack, from another stack.
+ * - trigger-*, mixed-*: the replacement trigger holds identities, not values; MixedInstancesPolicy is a recorded loss.
+ * `validate-round3.sh` runs terraform/tofu validate on every case that synthesizes.
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import * as cdk from 'aws-cdk-lib';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as autoscaling from 'aws-cdk-lib/aws-autoscaling';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as s3assets from 'aws-cdk-lib/aws-s3-assets';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
+import * as elasticache from 'aws-cdk-lib/aws-elasticache';
+import type { Construct } from 'constructs';
+const [srcDir, outRoot] = process.argv.slice(2);
+const bridge = require(`./${srcDir}`);
+fs.mkdirSync(outRoot, { recursive: true });
+
+const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, 'availability-zones:account=111111111111:region=us-east-1': ['us-east-1a', 'us-east-1b'] };
+const QUALIFIER = '@aws-cdk/core:bootstrapQualifier';
+const PINS = '@cdktn/bridge:parameterValues';
+const LT_FLAG = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
+const IMAGE_DIR = path.join(__dirname, 'apps', 'docker-image');
+const HASH = /[0-9a-f]{64}/g;
+const h = (s: string) => s.replace(HASH, '<hash>');
+const DIFFERING = ['assumeRoleArn', 'assumeRoleExternalId', 'assumeRoleAdditionalOptions'];
+
+type Build = (app: cdk.App, stock: boolean) => cdk.Stack[];
+interface Out { error?: string; tf: Record<string, any>; reports: Record<string, any>; dir: string }
+
+function synth(name: string, build: Build, opts: { context?: Record<string, any>; bridgeOpts?: Record<string, any>; stock?: boolean } = {}): Out {
+  const dir = path.join(outRoot, opts.stock ? `${name}.cfn` : name);
+  fs.rmSync(dir, { recursive: true, force: true });
+  const context = { ...CTX, ...opts.context };
+  const app = opts.stock ? new cdk.App({ outdir: dir, context })
+    : new cdk.App({ outdir: dir, context, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...opts.bridgeOpts }) });
+  const out: Out = { tf: {}, reports: {}, dir };
+  try {
+    const stacks = build(app, !!opts.stock);
+    app.synth();
+    if (!opts.stock) {
+      // a Stage's stacks are in its nested assembly (assembly-<stage>/terraform/stacks)
+      for (const d of [dir, ...fs.readdirSync(dir).filter(f => f.startsWith('assembly-')).map(f => path.join(dir, f))]) {
+        const st = path.join(d, 'terraform', 'stacks');
+        if (!fs.existsSync(st)) { continue; }
+        for (const s of fs.readdirSync(st)) { out.tf[s] = JSON.parse(fs.readFileSync(path.join(st, s, 'cdk.tf.json'), 'utf8')); }
+      }
+      // nested stacks report separately (their losses are theirs)
+      for (const s of stacks) { for (const n of [s, ...s.node.findAll().filter(c => c instanceof cdk.NestedStack)] as cdk.Stack[]) { out.reports[n.node.path] = bridge.reportFor(n); } }
+    }
+  } catch (e: any) { out.error = String(e.message).split('\n')[0].replace(/\$\{Token\[[^\]]+\]\}/g, '<token>').slice(0, 400); }
+  return out;
+}
+
+function check(name: string, ok: boolean, evidence: any) {
+  console.log(`${name} ${ok ? 'PASS' : 'FAIL'} ${typeof evidence === 'string' ? evidence : JSON.stringify(evidence)}`);
+}
+
+// ---------------------------------------------------------------- 1. bootstrap qualifier and asset prefixes
+
+/** `files` and `dockerImages` of every asset manifest, compared fields only */
+function manifests(dir: string, rel = '') {
+  const out: Record<string, any> = {};
+  if (!fs.existsSync(dir)) { return out; }
+  for (const f of fs.readdirSync(dir).filter(x => x.startsWith('assembly-'))) { Object.assign(out, manifests(path.join(dir, f), `${rel}${f}/`)); }
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.assets.json')).sort()) {
+    const m = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const strip = (sec: any) => Object.fromEntries(Object.entries<any>(sec ?? {}).filter(([, e]) => !/\.template\.json$/.test(e.source?.path ?? '')).map(([id, e]) => [id, {
+      ...e, destinations: Object.fromEntries(Object.entries<any>(e.destinations).map(([k, d]) => [k.replace(/-[0-9a-f]{8}$/, ''), Object.fromEntries(Object.entries(d).filter(([x]) => !DIFFERING.includes(x)))])),
+    }]));
+    out[rel + f] = { files: strip(m.files), dockerImages: strip(m.dockerImages) };
+  }
+  return out;
+}
+/** every bucket / repository / object-key text the resources receive (CFN: Fn::Sub bodies and literals; Terraform: strings) */
+function assetRefs(node: any, out = new Set<string>()): Set<string> {
+  const RE = /cdk-[a-z0-9]+-(assets|container-assets)|[0-9a-f]{64}\.(zip|json)|dkr\.ecr/;
+  if (typeof node === 'string') { if (RE.test(node)) { for (const m of node.match(/[A-Za-z0-9${}:.\-/]*(cdk-[a-z0-9]+-(container-)?assets[A-Za-z0-9${}:.\-]*|[A-Za-z0-9${}:.\-/]*[0-9a-f]{64}\.(zip|json))/g) ?? []) { out.add(h(m.replace(/\$\$\{/g, '${'))); } } return out; }
+  if (Array.isArray(node)) { node.forEach(n => assetRefs(n, out)); return out; }
+  if (node && typeof node === 'object') { for (const v of Object.values(node)) { assetRefs(v, out); } }
+  return out;
+}
+/** `build` gives stock its DefaultStackSynthesizer props itself when the bridge gets options (case 1c) */
+function qualifierCase(name: string, build: Build, opts: { context?: Record<string, any>; bridgeOpts?: Record<string, any>; expectText: RegExp }) {
+  const s = synth(name, build, { context: opts.context, stock: true });
+  const b = synth(name, build, { context: opts.context, bridgeOpts: opts.bridgeOpts });
+  if (s.error || b.error) { check(name, false, { stock: s.error ?? 'OK', bridge: b.error ?? 'OK' }); return; }
+  const sm = manifests(s.dir), bm = manifests(b.dir);
+  // stock's templates (a Stage's in its assembly); a nested stack's TemplateURL is stock-only (the bridge flattens nested stacks)
+  const sref = new Set<string>();
+  for (const d of [s.dir, ...fs.readdirSync(s.dir).filter(f => f.startsWith('assembly-')).map(f => path.join(s.dir, f))]) {
+    for (const f of fs.readdirSync(d).filter(x => x.endsWith('.template.json'))) { assetRefs(JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), sref); }
+  }
+  for (const r of [...sref]) { if (/\.json$/.test(r)) { sref.delete(r); } }
+  const bref = new Set<string>(); for (const t of Object.values(b.tf)) { assetRefs(t, bref); }
+  const manifestEqual = JSON.stringify(h(JSON.stringify(sm))) === JSON.stringify(h(JSON.stringify(bm)));
+  const refsEqual = JSON.stringify([...sref].sort()) === JSON.stringify([...bref].sort());
+  const dests = Object.values(bm).flatMap((m: any) => [...Object.values<any>(m.files), ...Object.values<any>(m.dockerImages)].flatMap(e => Object.values<any>(e.destinations).map(d => h(`${d.bucketName ?? d.repositoryName}/${d.objectKey ?? d.imageTag}`))));
+  const textOk = dests.length > 0 && dests.every(d => opts.expectText.test(d));
+  check(name, manifestEqual && refsEqual && textOk, { manifest: manifestEqual ? 'stock' : { bridge: h(JSON.stringify(bm)).slice(0, 600), stock: h(JSON.stringify(sm)).slice(0, 600) }, refs: refsEqual ? [...bref].sort() : { bridge: [...bref].sort(), stock: [...sref].sort() }, destinations: dests });
+}
+const imageFn = (s: Construct, id = 'Fn') => new lambda.DockerImageFunction(s, id, { code: lambda.DockerImageCode.fromImageAsset(IMAGE_DIR) });
+const fileAsset = (s: Construct, id = 'File') => { const a = new s3assets.Asset(s, id, { path: path.join(IMAGE_DIR, 'Dockerfile') }); new ssm.StringParameter(s, `${id}Key`, { stringValue: `${a.s3BucketName}/${a.s3ObjectKey}` }); return a; };
+
+// 1a. the qualifier from context (cdk.json), an image and a file asset: stock writes cdk-myq12345-* in the manifest and the resources
+qualifierCase('qualifier-context', app => { const s = new cdk.Stack(app, 'P'); imageFn(s); fileAsset(s); return [s]; },
+  { context: { [QUALIFIER]: 'myq12345' }, expectText: /cdk-myq12345-/ });
+// 1b. the same with a concrete env (account/region specialized into the names) and a nested stack's assets (the root's manifest)
+qualifierCase('qualifier-context-env-nested', app => {
+  const s = new cdk.Stack(app, 'P', { env: { account: '111111111111', region: 'us-east-1' } });
+  const n = new cdk.NestedStack(s, 'Child'); imageFn(n); fileAsset(n);
+  return [s];
+}, { context: { [QUALIFIER]: 'myq12345' }, expectText: /cdk-myq12345-[a-z-]*111111111111-us-east-1/ });
+// 1c. the bridge option qualifier wins over the context, as DefaultStackSynthesizer({ qualifier }) does; prefixes with placeholders are specialized
+{
+  const opts = { qualifier: 'opt12345', bucketPrefix: '${Qualifier}/files/', dockerTagPrefix: '${AWS::AccountId}-' };
+  const build: Build = (app, stock) => {
+    const s = new cdk.Stack(app, 'P', { env: { account: '222222222222', region: 'us-east-1' }, ...(stock ? { synthesizer: new cdk.DefaultStackSynthesizer(opts) } : {}) });
+    imageFn(s); fileAsset(s); return [s];
+  };
+  qualifierCase('qualifier-option-over-context-prefixes', build, { context: { [QUALIFIER]: 'ctx12345' }, bridgeOpts: opts, expectText: /^cdk-opt12345-(assets-222222222222-us-east-1\/opt12345\/files\/|container-assets-222222222222-us-east-1\/222222222222-)/ });
+}
+// 1d. a Stage: the qualifier from the Stage's context reaches its stacks (tryGetContext walks up the tree, as stock)
+qualifierCase('qualifier-stage-context', app => {
+  const st = new cdk.Stage(app, 'Prod'); st.node.setContext(QUALIFIER, 'stg12345');
+  const s = new cdk.Stack(st, 'S'); imageFn(s); fileAsset(s); return [s];
+}, { expectText: /cdk-stg12345-/ });
+
+// ---------------------------------------------------------------- 2. policy values as tokens / Fn::If
+
+const vpcOf = (s: Construct) => new ec2.Vpc(s, 'Vpc', { maxAzs: 2, natGateways: 0, subnetConfiguration: [{ name: 'pub', subnetType: ec2.SubnetType.PUBLIC }] });
+const asgOf = (s: Construct, props: Partial<autoscaling.AutoScalingGroupProps> = {}) => new autoscaling.AutoScalingGroup(s, 'Asg', {
+  vpc: vpcOf(s), instanceType: new ec2.InstanceType('t3.micro'), machineImage: ec2.MachineImage.genericLinux({ 'us-east-1': 'ami-12345678' }), ...props,
+});
+const cfnOf = (asg: autoscaling.AutoScalingGroup) => asg.node.defaultChild as cdk.CfnResource;
+/** the lifecycle of every resource in a Terraform JSON */
+function lifecycles(t: any) {
+  const out: Record<string, any> = {};
+  for (const [type, byName] of Object.entries<any>(t?.resource ?? {})) { for (const [n, r] of Object.entries<any>(byName)) { if (r.lifecycle) { out[`${type}.${n}`] = r.lifecycle; } } }
+  return out;
+}
+const asgLc = (o: Out, stack = 'P') => Object.entries(lifecycles(o.tf[stack])).filter(([k]) => k.startsWith('awscc_autoscaling_auto_scaling_group.')).map(([, v]) => v)[0] as any;
+const replaces = (o: Out, stack = 'P') => !!asgLc(o, stack)?.replace_triggered_by;
+const ignoresSizes = (o: Out, stack = 'P') => JSON.stringify(asgLc(o, stack)?.ignore_changes ?? []) === '["min_size","max_size","desired_capacity"]';
+const losses = (o: Out, re: RegExp) => Object.values<any>(o.reports).flatMap(r => [...r.losses, ...r.warnings]).filter((l: string) => re.test(l)).map((l: string) => l.slice(0, 260));
+const policyCase = (name: string, build: (s: cdk.Stack) => void, pass: (o: Out) => boolean, context: Record<string, any> = {}) => {
+  const o = synth(name, app => { const s = new cdk.Stack(app, 'P'); build(s); return [s]; }, { context });
+  check(name, pass(o), o.error ? `ERROR ${o.error}` : { asg: asgLc(o) ?? null, losses: losses(o, /UpdatePolicy|ScheduledAction/) });
+};
+const replaceParam = (s: cdk.Stack, value: any = undefined) => {
+  const asg = asgOf(s);
+  const v = value ?? new cdk.CfnParameter(s, 'Replace', { type: 'String', default: 'true' }).valueAsString;
+  cfnOf(asg).addOverride('UpdatePolicy.AutoScalingReplacingUpdate.WillReplace', v);
+};
+
+// 2a. WillReplace from a parameter that is not pinned: an error naming the parameter (it was silently ignored)
+policyCase('policy-willreplace-param', s => replaceParam(s), o => /WillReplace depends on deploy-time values \(parameter Replace\)/.test(o.error ?? ''));
+// 2b. the same parameter pinned at synth: the group is replaced on the trigger
+policyCase('policy-willreplace-param-pinned', s => replaceParam(s), o => !o.error && replaces(o), { [PINS]: { Replace: 'true' } });
+// 2c. pinned to "false": no replacing update (and no error)
+policyCase('policy-willreplace-param-pinned-false', s => replaceParam(s), o => !o.error && !replaces(o), { [PINS]: { Replace: 'false' } });
+// 2d. the text "True" (CloudFormation booleans are case-insensitive text): replaced; "yes": a clear error
+policyCase('policy-willreplace-text-True', s => replaceParam(s, 'True'), o => !o.error && replaces(o));
+policyCase('policy-willreplace-text-yes', s => replaceParam(s, 'yes'), o => /WillReplace is "yes": not a CloudFormation boolean/.test(o.error ?? ''));
+// 2e. inside a nested stack, from the nested parameter's Default (known at synth): replaced
+policyCase('policy-willreplace-nested-default', s => {
+  const n = new cdk.NestedStack(s, 'N');
+  const asg = asgOf(n);
+  cfnOf(asg).addOverride('UpdatePolicy.AutoScalingReplacingUpdate.WillReplace', new cdk.CfnParameter(n, 'Replace', { type: 'String', default: 'true' }).valueAsString);
+}, o => !o.error && Object.entries(lifecycles(o.tf.P)).some(([k, v]: [string, any]) => k.startsWith('awscc_autoscaling_auto_scaling_group.') && v.replace_triggered_by));
+// 2f. IgnoreUnmodifiedGroupSizeProperties from a pinned parameter "false", with a scheduled action: no ignore_changes
+policyCase('policy-ignore-sizes-pinned-false', s => {
+  const asg = asgOf(s);
+  cfnOf(asg).addOverride('UpdatePolicy.AutoScalingScheduledAction.IgnoreUnmodifiedGroupSizeProperties', new cdk.CfnParameter(s, 'Keep', { type: 'String', default: 'true' }).valueAsString);
+  asg.scaleOnSchedule('Night', { schedule: autoscaling.Schedule.cron({ hour: '20', minute: '0' }), desiredCapacity: 0 });
+}, o => !o.error && !ignoresSizes(o), { [PINS]: { Keep: 'false' } });
+// 2g. Fn::If around the whole UpdatePolicy (cfnOptions; aws-cdk capitalizes the carrier's keys), condition true at synth
+policyCase('policy-fnif-whole-cfnoptions-true', s => {
+  const asg = asgOf(s);
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals('prod', 'prod') });
+  cfnOf(asg).cfnOptions.updatePolicy = cdk.Fn.conditionIf(c.logicalId, { AutoScalingReplacingUpdate: { WillReplace: true } }, cdk.Aws.NO_VALUE) as any;
+}, o => !o.error && replaces(o));
+// 2h. the same, condition false at synth: AWS::NoValue, no policy at all
+policyCase('policy-fnif-whole-cfnoptions-false', s => {
+  const asg = asgOf(s);
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals('prod', 'dev') });
+  cfnOf(asg).cfnOptions.updatePolicy = cdk.Fn.conditionIf(c.logicalId, { AutoScalingRollingUpdate: { MaxBatchSize: 1 } }, cdk.Aws.NO_VALUE) as any;
+}, o => !o.error && !asgLc(o));
+// 2i. Fn::If around the whole UpdatePolicy through addOverride (deep-merged beside the L2's own policy keys, RFC C6)
+policyCase('policy-fnif-whole-override', s => {
+  const asg = asgOf(s);
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals('prod', 'prod') });
+  cfnOf(asg).addOverride('UpdatePolicy', cdk.Fn.conditionIf(c.logicalId, { AutoScalingReplacingUpdate: { WillReplace: true } }, cdk.Aws.NO_VALUE));
+}, o => !o.error && replaces(o));
+// 2j. Fn::If on an unsupported member, false at synth: the member is absent (no "RollingUpdate not supported")
+policyCase('policy-fnif-member-false', s => {
+  const asg = asgOf(s);
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals('prod', 'dev') });
+  cfnOf(asg).addOverride('UpdatePolicy.AutoScalingRollingUpdate', cdk.Fn.conditionIf(c.logicalId, { MaxBatchSize: 1 }, cdk.Aws.NO_VALUE));
+}, o => !o.error);
+// 2k. Fn::If on WillReplace over a deploy-time condition: an error naming the condition's input
+policyCase('policy-fnif-flag-deploy-time', s => {
+  const asg = asgOf(s);
+  const p = new cdk.CfnParameter(s, 'Env', { type: 'String', default: 'prod' });
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals(p.valueAsString, 'prod') });
+  cfnOf(asg).addOverride('UpdatePolicy.AutoScalingReplacingUpdate.WillReplace', cdk.Fn.conditionIf(c.logicalId, true, false));
+}, o => /WillReplace depends on deploy-time values \(parameter Env via condition IsProd\)/.test(o.error ?? ''));
+// 2l. a whole UpdatePolicy Fn::If over a deploy-time condition: an error (not the internal carrier key)
+policyCase('policy-fnif-whole-deploy-time', s => {
+  const asg = asgOf(s);
+  const p = new cdk.CfnParameter(s, 'Env', { type: 'String', default: 'prod' });
+  const c = new cdk.CfnCondition(s, 'IsProd', { expression: cdk.Fn.conditionEquals(p.valueAsString, 'prod') });
+  cfnOf(asg).cfnOptions.updatePolicy = cdk.Fn.conditionIf(c.logicalId, { AutoScalingReplacingUpdate: { WillReplace: true } }, cdk.Aws.NO_VALUE) as any;
+}, o => /UpdatePolicy depends on deploy-time values \(parameter Env via condition IsProd\)/.test(o.error ?? '') && !/Fn::Tf/.test(o.error ?? ''));
+// 2m. UseOnlineResharding from a parameter (default true, not pinned): the loss says deploy-time, not "absent or false"
+policyCase('policy-resharding-param', s => {
+  const p = new cdk.CfnParameter(s, 'Online', { type: 'String', default: 'true' });
+  const rg = new elasticache.CfnReplicationGroup(s, 'Rg', { replicationGroupDescription: 'x', cacheNodeType: 'cache.t3.micro', engine: 'redis', numNodeGroups: 2 });
+  rg.cfnOptions.updatePolicy = { useOnlineResharding: p.valueAsString as any };
+}, o => !o.error && losses(o, /UseOnlineResharding depends on deploy-time values \(parameter Online\)/).length === 1);
+
+// ---------------------------------------------------------------- 3. scheduled actions the group did not find
+
+const night = { recurrence: '0 20 * * *', desiredCapacity: 0 };
+const schedCase = (name: string, build: (app: cdk.App) => cdk.Stack[], groupStack: string, pass: (o: Out) => boolean) => {
+  const o = synth(name, build);
+  check(name, !o.error && ignoresSizes(o, groupStack) && pass(o), o.error ? `ERROR ${o.error}` : { asg: asgLc(o, groupStack) ?? null, losses: losses(o, /ScheduledAction/) });
+};
+// 3a. the action names the group by its literal name
+schedCase('sched-by-literal-name', app => {
+  const s = new cdk.Stack(app, 'P'); asgOf(s, { autoScalingGroupName: 'web-asg' });
+  new autoscaling.CfnScheduledAction(s, 'Night', { autoScalingGroupName: 'web-asg', ...night });
+  return [s];
+}, 'P', o => losses(o, /ScheduledAction Night targets the group/).length === 1);
+// 3b. the action is in a flattened nested stack (the parent's group reaches it as a nested parameter)
+schedCase('sched-in-nested-stack', app => {
+  const s = new cdk.Stack(app, 'P'); const asg = asgOf(s);
+  new autoscaling.CfnScheduledAction(new cdk.NestedStack(s, 'N'), 'Night', { autoScalingGroupName: asg.autoScalingGroupName, ...night });
+  return [s];
+}, 'P', o => losses(o, /ScheduledAction Night \(nested stack P\/N\) targets the group/).length === 1);
+// 3c. the group is in a nested stack, the action in the parent (through the nested stack's output)
+schedCase('sched-group-in-nested-stack', app => {
+  const s = new cdk.Stack(app, 'P'); const asg = asgOf(new cdk.NestedStack(s, 'N'));
+  new autoscaling.CfnScheduledAction(s, 'Night', { autoScalingGroupName: asg.autoScalingGroupName, ...night });
+  return [s];
+}, 'P', o => losses(o, /ScheduledAction Night \(stack P\) targets the group/).length === 1);
+// 3d. the action is in another stack (a cross-stack reference): ignore_changes and the loss on the group's stack, a warning on the action's
+schedCase('sched-in-other-stack', app => {
+  const env = { account: '111111111111', region: 'us-east-1' };
+  const a = new cdk.Stack(app, 'A', { env }); const asg = asgOf(a);
+  const b = new cdk.Stack(app, 'B', { env });
+  new autoscaling.CfnScheduledAction(b, 'Night', { autoScalingGroupName: asg.autoScalingGroupName, ...night });
+  return [a, b];
+}, 'A', o => losses(o, /ScheduledAction Night \(stack B\) targets the group/).length === 1 && o.reports.B.warnings.some((w: string) => /ScheduledAction Night targets Auto Scaling group/.test(w)));
+
+// ---------------------------------------------------------------- 4/5. the replacement trigger
+
+const triggerOf = (o: Out) => Object.values<any>(o.tf.P?.resource?.terraform_data ?? {})[0]?.input;
+// 4a. a launch template group (feature flag): the trigger names the template and other resources by `id`, never by
+//     launch_template_data (whose unknowns at plan replaced the group even when they resolved unchanged)
+{
+  const o = synth('trigger-identities', app => {
+    const s = new cdk.Stack(app, 'P');
+    const asg = asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() });
+    const cr = new cdk.CustomResource(s, 'Seed', { serviceToken: 'arn:aws:lambda:us-east-1:111111111111:function:seed', properties: { Gen: '1' } });
+    asg.addUserData(`echo ${cr.getAttString('Value')}`);
+    return [s];
+  }, { context: LT_FLAG });
+  const t = JSON.stringify(triggerOf(o) ?? null);
+  check('trigger-identities', !o.error && /awscc_ec2_launch_template\.\w+\.id/.test(t) && !/launch_template_data/.test(t) && /Custom::AWSCDK-[^"]*Seed|AWS::CloudFormation::CustomResource Seed/.test(t) && !/cfncompat_custom_resource\./.test(t),
+    o.error ? `ERROR ${o.error}` : h(t).slice(0, 900));
+}
+// 5. MixedInstancesPolicy: the trigger cannot see the policy's launch template; the report says so
+{
+  const o = synth('mixed-instances-loss', app => {
+    const s = new cdk.Stack(app, 'P'); const vpc = vpcOf(s);
+    const lt = new ec2.LaunchTemplate(s, 'Lt', { machineImage: ec2.MachineImage.genericLinux({ 'us-east-1': 'ami-12345678' }), instanceType: new ec2.InstanceType('t3.micro') });
+    new autoscaling.AutoScalingGroup(s, 'Asg', { vpc, mixedInstancesPolicy: { launchTemplate: lt, launchTemplateOverrides: [{ instanceType: new ec2.InstanceType('t3.small') }] }, updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() });
+    return [s];
+  });
+  check('mixed-instances-loss', !o.error && losses(o, /MixedInstancesPolicy is not a replacement trigger/).length === 1, o.error ? `ERROR ${o.error}` : losses(o, /MixedInstancesPolicy/));
+}

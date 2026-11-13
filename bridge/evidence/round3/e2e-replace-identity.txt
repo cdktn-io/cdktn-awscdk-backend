@@ -1,0 +1,208 @@
+== src.pre-r3 terraform
+  validate: 0
+  apply v1: exit 0
+  re-plan v1: exit 0 (0 = no changes)
+  [svc_count=2] plan exit 0
+    terraform_data.SvcServiceE0738BDC update
+  [svc_count=2] apply exit 0
+  [svc_count=2] re-plan exit 0 (0 = no changes)
+  [cr_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.Seed update
+    terraform_data.SvcServiceE0738BDC update
+  [cr_gen=2] apply exit 0
+  [cr_gen=2] re-plan exit 0 (0 = no changes)
+  [sg_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgInstanceSecurityGroupC53F1492 create,delete (replace_because_cannot_update)
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [sg_gen=2] apply exit 0
+  [sg_gen=2] re-plan exit 0 (0 = no changes)
+  [v2-config] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [v2-config] apply exit 0
+  [v2-config] re-plan exit 0 (0 = no changes)
+== src.pre-r3 tofu
+  validate: 0
+  apply v1: exit 0
+  re-plan v1: exit 0 (0 = no changes)
+  [svc_count=2] plan exit 0
+    terraform_data.SvcServiceE0738BDC update
+  [svc_count=2] apply exit 0
+  [svc_count=2] re-plan exit 0 (0 = no changes)
+  [cr_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.Seed update
+    terraform_data.SvcServiceE0738BDC update
+  [cr_gen=2] apply exit 0
+  [cr_gen=2] re-plan exit 0 (0 = no changes)
+  [sg_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgInstanceSecurityGroupC53F1492 create,delete (replace_because_cannot_update)
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [sg_gen=2] apply exit 0
+  [sg_gen=2] re-plan exit 0 (0 = no changes)
+  [v2-config] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [v2-config] apply exit 0
+  [v2-config] re-plan exit 0 (0 = no changes)
+== src terraform
+  validate: 0
+  apply v1: exit 0
+  re-plan v1: exit 0 (0 = no changes)
+  [svc_count=2] plan exit 0
+    terraform_data.SvcServiceE0738BDC update
+  [svc_count=2] apply exit 0
+  [svc_count=2] re-plan exit 0 (0 = no changes)
+  [cr_gen=2] plan exit 0
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.Seed update
+  [cr_gen=2] apply exit 0
+  [cr_gen=2] re-plan exit 0 (0 = no changes)
+  [sg_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgInstanceSecurityGroupC53F1492 create,delete (replace_because_cannot_update)
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [sg_gen=2] apply exit 0
+  [sg_gen=2] re-plan exit 0 (0 = no changes)
+  [v2-config] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [v2-config] apply exit 0
+  [v2-config] re-plan exit 0 (0 = no changes)
+== src tofu
+  validate: 0
+  apply v1: exit 0
+  re-plan v1: exit 0 (0 = no changes)
+  [svc_count=2] plan exit 0
+    terraform_data.SvcServiceE0738BDC update
+  [svc_count=2] apply exit 0
+  [svc_count=2] re-plan exit 0 (0 = no changes)
+  [cr_gen=2] plan exit 0
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.Seed update
+  [cr_gen=2] apply exit 0
+  [cr_gen=2] re-plan exit 0 (0 = no changes)
+  [sg_gen=2] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgInstanceSecurityGroupC53F1492 create,delete (replace_because_cannot_update)
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [sg_gen=2] apply exit 0
+  [sg_gen=2] re-plan exit 0 (0 = no changes)
+  [v2-config] plan exit 0
+    terraform_data.AsgASGD1D7B4E2 create,delete (replace_by_triggers)
+    terraform_data.AsgASGD1D7B4E2_ReplaceTrigger update
+    terraform_data.AsgDrainECSHookFunctionServiceRoleDefaultPolicy5A6287A8_Roles["AsgDrainECSHookFunctionServiceRoleE29C0A10"] update
+    terraform_data.AsgLaunchTemplate6027899F update
+    terraform_data.AsgLifecycleHookDrainHookB048D76B create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepLowerAlarmD5EE724C update
+    terraform_data.AsgStepLowerPolicy6754FEF6 create,delete (replace_because_cannot_update)
+    terraform_data.AsgStepUpperAlarm7C0CF957 update
+    terraform_data.AsgStepUpperPolicy1D5B5A5C create,delete (replace_because_cannot_update)
+    terraform_data.AsgWarmPool18E7ECCA create,delete (replace_because_cannot_update)
+    terraform_data.C52EE1FA2 update
+    terraform_data.CpADC102F4 create,delete (replace_because_cannot_update)
+    terraform_data.SvcServiceE0738BDC update
+  [v2-config] apply exit 0
+  [v2-config] re-plan exit 0 (0 = no changes)

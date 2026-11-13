@@ -14,7 +14,7 @@ import { CfncompatProvider } from '../gen/.gen/providers/cfncompat/provider';
 import { StackBridge, bridges } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
-import { assetsBucketFor, imageRepositoryFor, BridgeAssetOptions } from './assets';
+import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
 
 /** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
 class AwsccProvider extends TerraformProvider {
@@ -172,9 +172,12 @@ function refusePipelines(stack: cdk.Stack) {
 
 class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   private readonly assetManifest = new cdk.AssetManifestBuilder();
+  /** asset destinations, fixed when the stack binds as DefaultStackSynthesizer.bind fixes them (qualifier context included) */
+  private readonly dest: StackAssetDestinations;
   constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
     super();
     this.bind(stack);
+    this.dest = assetDestinationsFor(stack, parent.options);
     if (stack.nested) {
       // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
       const pb = bridges.get(stack.nestedStackParent!);
@@ -208,8 +211,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     // a nested stack's assets go to its root's asset manifest (one publish step per Terraform module)
     if (this.boundStack.nested) { return this.rootSynthesizer().addFileAsset(asset); }
     if (asset.executable) { throw new Error(`[cdktn-bridge] executable file assets are not supported (${asset.displayName ?? asset.sourceHash} in ${this.boundStack.node.path})`); }
-    const bucketName = assetsBucketFor(this.boundStack, this.parent.options);
-    const dest = this.assetManifest.defaultAddFileAsset(this.boundStack, asset, { bucketName }, { displayName: asset.displayName });
+    const dest = this.assetManifest.defaultAddFileAsset(this.boundStack, asset, { bucketName: this.dest.bucketName, bucketPrefix: this.dest.bucketPrefix }, { displayName: asset.displayName });
     bridges.get(this.boundStack)!.report.assets.push({ sourceHash: asset.sourceHash, packaging: asset.packaging ?? 'zip', displayName: asset.displayName, bucketName: dest.bucketName, objectKey: dest.objectKey });
     return this.cloudFormationLocationFromFileAsset(dest);
   }
@@ -221,8 +223,8 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   public addDockerImageAsset(asset: cdk.DockerImageAssetSource): cdk.DockerImageAssetLocation {
     if (this.boundStack.nested) { return this.rootSynthesizer().addDockerImageAsset(asset); }
     const dest = this.assetManifest.defaultAddDockerImageAsset(this.boundStack, asset, {
-      repositoryName: imageRepositoryFor(this.boundStack, this.parent.options),
-      dockerTagPrefix: this.parent.options.dockerTagPrefix,
+      repositoryName: this.dest.repositoryName,
+      dockerTagPrefix: this.dest.dockerTagPrefix,
     }, { displayName: asset.displayName });
     const r = bridges.get(this.boundStack)!.report;
     (r.images ??= []).push({ sourceHash: asset.sourceHash, source: asset.executable ? 'executable' : 'directory', displayName: asset.displayName, repositoryName: dest.repositoryName, imageTag: dest.imageTag });

@@ -27,32 +27,47 @@ export interface BridgeAssetOptions {
    * cdk-<qualifier>-container-assets-${AWS::AccountId}-${AWS::Region}.
    */
   readonly imageAssetsRepositoryName?: string;
-  /** prefix of the image tag (the tag is <prefix><asset hash>); default '' as in DefaultStackSynthesizer */
+  /** prefix of the image tag (the tag is <prefix><asset hash>); default '' as in DefaultStackSynthesizer; placeholders specialized */
   readonly dockerTagPrefix?: string;
-  /** bootstrap qualifier for the default bucket and repository names; default hnb659fds */
+  /** prefix of the file asset object keys; default '' as in DefaultStackSynthesizer; placeholders specialized */
+  readonly bucketPrefix?: string;
+  /**
+   * bootstrap qualifier for the default bucket and repository names. Default, as DefaultStackSynthesizer: context
+   * `@aws-cdk/core:bootstrapQualifier` of the stack (read when the stack binds), else hnb659fds
+   */
   readonly qualifier?: string;
   /** existing bucket for custom-resource responses; default: a bucket created in each stack that has a custom resource */
   readonly customResourceResponseBucket?: string;
 }
 
-export const DEFAULT_QUALIFIER = 'hnb659fds';
+export const DEFAULT_QUALIFIER = cdk.DefaultStackSynthesizer.DEFAULT_QUALIFIER;
+/** the context key DefaultStackSynthesizer reads the qualifier from (aws-cdk-lib's BOOTSTRAP_QUALIFIER_CONTEXT) */
+export const BOOTSTRAP_QUALIFIER_CONTEXT = '@aws-cdk/core:bootstrapQualifier';
 
 /**
- * The asset destination bucket for a stack, specialized like aws-cdk's StringSpecializer: ${Qualifier} always,
- * account/region only when the stack env is concrete (the rest stays a placeholder: cdk-assets fills it from
- * its credentials at publish time, and the location returned to the L2 becomes Fn::Sub → cfncompat sub).
+ * The asset options of one stack, with DefaultStackSynthesizer.bind's precedence: the synthesizer option, then the
+ * stack's context, then the default. Bucket and repository names and both prefixes are specialized here.
  */
-export function assetsBucketFor(stack: cdk.Stack, opts: BridgeAssetOptions): string {
-  return specialize(stack, opts, opts.assetsBucketName ?? cdk.DefaultStackSynthesizer.DEFAULT_FILE_ASSETS_BUCKET_NAME);
+export interface StackAssetDestinations { qualifier: string; bucketName: string; repositoryName: string; bucketPrefix: string; dockerTagPrefix: string }
+export function assetDestinationsFor(stack: cdk.Stack, opts: BridgeAssetOptions): StackAssetDestinations {
+  const qualifier: string = opts.qualifier ?? stack.node.tryGetContext(BOOTSTRAP_QUALIFIER_CONTEXT) ?? DEFAULT_QUALIFIER;
+  const spec = (t: string) => specialize(stack, qualifier, t);
+  return {
+    qualifier,
+    bucketName: spec(opts.assetsBucketName ?? cdk.DefaultStackSynthesizer.DEFAULT_FILE_ASSETS_BUCKET_NAME),
+    repositoryName: spec(opts.imageAssetsRepositoryName ?? cdk.DefaultStackSynthesizer.DEFAULT_IMAGE_ASSETS_REPOSITORY_NAME),
+    bucketPrefix: spec(opts.bucketPrefix ?? cdk.DefaultStackSynthesizer.DEFAULT_FILE_ASSET_PREFIX),
+    dockerTagPrefix: spec(opts.dockerTagPrefix ?? cdk.DefaultStackSynthesizer.DEFAULT_DOCKER_ASSET_PREFIX),
+  };
 }
 
-/** the image asset repository for a stack, specialized the same way */
-export function imageRepositoryFor(stack: cdk.Stack, opts: BridgeAssetOptions): string {
-  return specialize(stack, opts, opts.imageAssetsRepositoryName ?? cdk.DefaultStackSynthesizer.DEFAULT_IMAGE_ASSETS_REPOSITORY_NAME);
-}
-
-function specialize(stack: cdk.Stack, opts: BridgeAssetOptions, template: string): string {
-  let name = template.replace(/\$\{Qualifier\}/g, opts.qualifier ?? DEFAULT_QUALIFIER);
+/**
+ * aws-cdk's StringSpecializer.specialize: ${Qualifier} always, account/region only when the stack env is concrete (the
+ * rest stays a placeholder: cdk-assets fills it from its credentials at publish time, and the location returned to the
+ * L2 becomes Fn::Sub → cfncompat sub).
+ */
+function specialize(stack: cdk.Stack, qualifier: string, template: string): string {
+  let name = template.replace(/\$\{Qualifier\}/g, qualifier);
   if (!cdk.Token.isUnresolved(stack.account)) { name = name.replace(/\$\{AWS::AccountId\}/g, stack.account); }
   if (!cdk.Token.isUnresolved(stack.region)) { name = name.replace(/\$\{AWS::Region\}/g, stack.region); }
   return name;

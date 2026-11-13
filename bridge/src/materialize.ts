@@ -25,7 +25,7 @@ import { tfValues } from './interop';
 import type { CdktnStackSynthesizer } from './synthesizer';
 import { IMPORT_VALUES_CONTEXT, EnvScope, producerManifest, remoteStateFor, remoteStateName, sameEnv, stockNames } from './crossstack';
 import type { IConstruct } from 'constructs';
-import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, PolicyPlan, cfnTrue, dropLoss, planPolicies, unsupportedMessage } from './policies';
+import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, POLICY_FLAGS, DEPLOY_TIME, PolicyPlan, cfnBool, cfnTrue, dropLoss, planPolicies, unsupportedMessage } from './policies';
 
 const AWSCC = path.join(__dirname, '..', 'awscc-generated');
 const ccModules = new Map<string, any>();
@@ -119,6 +119,10 @@ const isListParam = (type: any) => type === 'CommaDelimitedList' || (typeof type
 /** a list parameter's value as CloudFormation delivers it: the text "a,b" split; a list (pin) kept */
 const asParamList = (type: any, v: any) => (isListParam(type) && typeof v === 'string' ? v.split(',') : v);
 const CFN_STACK = 'AWS::CloudFormation::Stack';
+const ASG_TYPE = 'AWS::AutoScaling::AutoScalingGroup';
+const SCHEDULED_ACTION = 'AWS::AutoScaling::ScheduledAction';
+/** set while a replacement trigger renders (StackBridge.triggerValue): references render as identities (identityToken) */
+let identityRefs = false;
 /** the types DeletionPolicy Snapshot applies to (CloudFormation "DeletionPolicy attribute") */
 const SNAPSHOT_TYPES = new Set(['AWS::DocDB::DBCluster', 'AWS::EC2::Volume', 'AWS::ElastiCache::CacheCluster', 'AWS::ElastiCache::ReplicationGroup',
   'AWS::Neptune::DBCluster', 'AWS::RDS::DBCluster', 'AWS::RDS::DBInstance', 'AWS::Redshift::Cluster']);
@@ -188,6 +192,12 @@ export class StackBridge {
   private readonly outputMemo = new Set<string>();
   /** nested outputs whose Condition is deploy-time: fine unread, a synth error when read (nestedOutputDef) */
   private readonly deployCondOutputs = new Set<string>();
+
+  // ---- UpdatePolicy (applyPolicies)
+  /** Auto Scaling groups of this stack with their resource, policy plan and the scheduled actions already reported */
+  private readonly asgs = new Map<string, { res: TerraformResource; plan: PolicyPlan; reported: Set<string> }>();
+  /** scheduled actions in other top-level stacks that target a group of this stack: group lid → labels */
+  private readonly foreignActions = new Map<string, string[]>();
 
   // ---- cross-stack references (crossstack.ts)
   private outIndex?: OutputEntry[];
@@ -326,7 +336,7 @@ export class StackBridge {
     }
     // the final fragments must hold only carriers: any raw intrinsic is a hard error (C8)
     for (const it of items) {
-      it.def = lowerRawSub(it.def, `${it.section}.${it.lid}`, this.report.warnings);
+      it.def = overriddenCarriers(lowerRawSub(it.section === 'Resources' ? uncapitalizedPolicies(it.def) : it.def, `${it.section}.${it.lid}`, this.report.warnings));
       assertNoRawIntrinsic(it.def, `${it.section}.${it.lid}`);
     }
 
@@ -392,6 +402,7 @@ export class StackBridge {
         continue;
       }
       if (this.nestedByLid.has(it.lid)) { this.nestedStackResource(it.el, it.lid, it.def); continue; }
+      if (it.def.Type === SCHEDULED_ACTION) { this.scheduledActionTargets(it); }
       this.resource(it.el as cdk.CfnResource, it.lid, it.def);
     }
   }
@@ -871,7 +882,8 @@ export class StackBridge {
   private get dropPolicies(): boolean { return cfnTrue(this.cdkStack.node.tryGetContext(DROP_UNSUPPORTED_POLICIES_CONTEXT)); }
 
   /** validate the policies; unsupported ones are an error unless the opt-in drops them (a loss each) */
-  private policyPlan(lid: string, def: any, where: string): PolicyPlan {
+  private policyPlan(lid: string, raw: any, where: string): PolicyPlan {
+    const def = this.policyDef(raw, where);
     const plan = planPolicies(def.Type, def, where);
     if (plan.unsupported.length) {
       if (!this.dropPolicies) { throw new Error(unsupportedMessage(where, def.Type, plan)); }
@@ -883,13 +895,74 @@ export class StackBridge {
         + 'creates the new group before the old one is destroyed: two groups cannot share a name. Remove the name or the replacing update (CloudFormation cannot replace a custom-named group either)');
     }
     // Cloud Control always updates these in place (EngineVersion, NumNodeGroups/NodeGroupConfiguration are not createOnly)
-    if (def.Type === 'AWS::OpenSearchService::Domain' && !cfnTrue(def.UpdatePolicy?.EnableVersionUpgrade)) {
-      this.report.losses.push(`${lid} UpdatePolicy.EnableVersionUpgrade absent or false: an EngineVersion change upgrades the domain in place (CloudFormation would replace it)`);
+    const inPlace = (key: string, what: string) => {
+      const v = def.UpdatePolicy?.[key];
+      if (v === true) { return; }
+      const how = v === DEPLOY_TIME ? `depends on deploy-time values (${this.inputsOf(raw.UpdatePolicy?.[key]).join(', ')}), so it may be false` : 'absent or false';
+      this.report.losses.push(`${lid} UpdatePolicy.${key} ${how}: ${what}`);
+    };
+    if (def.Type === 'AWS::OpenSearchService::Domain') {
+      inPlace('EnableVersionUpgrade', 'an EngineVersion change upgrades the domain in place (CloudFormation would replace it)');
     }
-    if (def.Type === 'AWS::ElastiCache::ReplicationGroup' && !cfnTrue(def.UpdatePolicy?.UseOnlineResharding)) {
-      this.report.losses.push(`${lid} UpdatePolicy.UseOnlineResharding absent or false: a NumNodeGroups/NodeGroupConfiguration change is applied in place (CloudFormation would replace the replication group)`);
+    if (def.Type === 'AWS::ElastiCache::ReplicationGroup') {
+      inPlace('UseOnlineResharding', 'a NumNodeGroups/NodeGroupConfiguration change is applied in place (CloudFormation would replace the replication group)');
     }
     return plan;
+  }
+
+  /**
+   * UpdatePolicy / CreationPolicy as CloudFormation applies them. The def is folded, so an Fn::If decided at synth is
+   * already its branch; here a NoValue attribute, key or field is absent, and a flag the bridge acts on (POLICY_FLAGS)
+   * becomes a synth-time boolean (pinned parameters, defaults of nested parameters, pseudo parameters of a concrete env).
+   * A deploy-time Fn::If, or a deploy-time strict flag, is an error naming its inputs; a deploy-time non-strict flag is
+   * DEPLOY_TIME (policyPlan records the loss).
+   */
+  private policyDef(def: any, where: string): any {
+    const out = { ...def };
+    const isNull = (x: any) => isCarrier(x) && x[CARRIER].t === 'null';
+    const isMap = (x: any) => x != null && typeof x === 'object' && !Array.isArray(x) && !isCarrier(x);
+    const flag = (at: string, x: any) => {
+      const rule = POLICY_FLAGS[at];
+      if (!rule) { return x; }
+      const c = this.constOf(x);
+      if (c.c) { return cfnBool(c.v, `${where}: ${at}`); }
+      if (!rule.strict) { return DEPLOY_TIME; }
+      throw this.deployTimePolicy(where, at, x, 'the bridge decides it at synth (it chooses Terraform lifecycle settings, which are fixed in the configuration)');
+    };
+    for (const attr of ['UpdatePolicy', 'CreationPolicy']) {
+      const body = def[attr];
+      if (body === undefined) { continue; }
+      if (isNull(body)) { delete out[attr]; continue; }
+      if (isCarrier(body)) { throw this.deployTimePolicy(where, attr, body, 'the bridge maps the policy at synth'); }
+      if (!isMap(body)) { continue; } // planPolicies: not an object
+      const keys: Record<string, any> = {};
+      for (const [key, v] of Object.entries<any>(body)) {
+        if (isNull(v)) { continue; }
+        if (isCarrier(v) && POLICY_FLAGS[`${attr}.${key}`]) { keys[key] = flag(`${attr}.${key}`, v); continue; }
+        if (isCarrier(v)) { throw this.deployTimePolicy(where, `${attr}.${key}`, v, 'the bridge maps the policy at synth'); }
+        if (!isMap(v)) { keys[key] = flag(`${attr}.${key}`, v); continue; }
+        keys[key] = Object.fromEntries(Object.entries<any>(v).filter(([, x]) => !isNull(x)).map(([f, x]) => [f, flag(`${attr}.${key}.${f}`, x)]));
+      }
+      out[attr] = keys;
+    }
+    return out;
+  }
+
+  /** the error for a policy value only known at deploy (a Fn::If on a deploy-time condition, a parameter that is not pinned) */
+  private deployTimePolicy(where: string, at: string, v: any, why: string): Error {
+    return new Error(`[cdktn-bridge] ${where}: ${at} depends on deploy-time values (${this.inputsOf(v).join(', ')}); ${why}. `
+      + `Fix the input at synth with context "${PARAMETER_VALUES_CONTEXT}": {"<ParameterLogicalId>": <value>} (parameters`
+      + `${this.parentBridge ? ' of the top-level stack: a nested parameter takes the value its parent passes' : ''}), or give the stack a concrete env (pseudo parameters)`);
+  }
+
+  /** the deploy-time inputs of a value, for messages: an Fn::If names its condition's inputs */
+  private inputsOf(v: any): string[] {
+    if (isCarrier(v) && v[CARRIER].t === 'if') {
+      const n = v[CARRIER] as any;
+      const c = this.condition(condName(n.cond));
+      return c.c ? this.inputsOf(c.v ? n.a : n.b) : this.deployInputsOf(c.node).map(i => `${i} via condition ${condName(n.cond)}`);
+    }
+    return this.deployInputsOf(v);
   }
 
   /** AWS::CloudFormation::WaitCondition(Handle): needs a cfncompat resource; the opt-in drops it (a reference stays an error) */
@@ -908,21 +981,17 @@ export class StackBridge {
    * The supported Auto Scaling group policies (rolling-update design §3, §5): ScheduledAction → ignore_changes on the
    * sizes only when a scheduled action targets the group; ReplacingUpdate → create_before_destroy + replace_triggered_by
    * a terraform_data over the replacement triggers, and create_before_destroy on the resources replaced with the group.
-   * Returns the bridge-owned resources it created.
+   * Targets are found in this stack and its nested stacks (groupsNamedBy); a scheduled action in another top-level stack
+   * reports itself (noteForeignAction). Returns the bridge-owned resources it created.
    */
   private applyPolicies(l1: cdk.CfnResource, res: TerraformResource, lid: string, def: any, plan: PolicyPlan): TerraformResource[] {
-    if (def.Type !== 'AWS::AutoScaling::AutoScalingGroup') { return []; }
+    if (def.Type !== ASG_TYPE) { return []; }
     const lc: any = { ...(res.lifecycle ?? {}) };
     const made: TerraformResource[] = [];
-    const targeting = (type: string, at: (p: any) => any) => this.items.filter(i => i.section === 'Resources' && i.def.Type === type && !this.absent.has(i.lid) && refersTo(at(i.def.Properties ?? {}), lid));
-    if (plan.ignoreUnmodifiedSizes) {
-      const actions = targeting('AWS::AutoScaling::ScheduledAction', p => p.AutoScalingGroupName).map(i => i.lid);
-      if (actions.length) {
-        lc.ignoreChanges = [...new Set([...(lc.ignoreChanges ?? []), ...SIZE_ATTRIBUTES])];
-        this.report.losses.push(`${lid} UpdatePolicy.AutoScalingScheduledAction: ignore_changes on ${SIZE_ATTRIBUTES.join(', ')} because ScheduledAction ${actions.join(', ')} targets the group: `
-          + 'a size edit in the template is not applied either (CloudFormation applies sizes the template changes and keeps only those the scheduled action changed)');
-      }
-    }
+    /** resources of this module of `type` whose property at `at` names this group, with their bridge */
+    const targeting = (type: string, at: (p: any) => any) => this.root.group.flatMap(x => (x.skipped ? [] : x.items
+      .filter(i => i.section === 'Resources' && i.def.Type === type && !x.absent.has(i.lid) && x.groupsNamedBy(at(i.def.Properties ?? {})).some(t => t.b === this && t.lid === lid))
+      .map(i => ({ x, it: i, label: x === this ? i.lid : `${i.lid} (${x.parentBridge ? 'nested stack' : 'stack'} ${x.cdkStack.node.path})` }))));
     if (plan.willReplace) {
       const input: Record<string, any> = {};
       for (const k of REPLACE_TRIGGERS) { if (def.Properties?.[k] !== undefined) { input[k] = this.triggerValue(def.Properties[k]); } }
@@ -934,47 +1003,147 @@ export class StackBridge {
       lc.replaceTriggeredBy = [...(lc.replaceTriggeredBy ?? []), `${trigger.terraformResourceType}.${trigger.friendlyUniqueId}`];
       const dependents: string[] = [];
       for (const [type, d] of Object.entries(ASG_DEPENDENTS)) {
-        for (const it of targeting(type, p => d.path.reduce((o: any, k) => o?.[k], p))) {
+        for (const { x, it, label } of targeting(type, p => d.path.reduce((o: any, k) => o?.[k], p))) {
           if (d.named && it.def.Properties?.[d.named] !== undefined) {
             throw new Error(`[cdktn-bridge] ${it.el.node.path} (${it.lid}): ${type} has an explicit ${d.named} and is replaced with Auto Scaling group ${lid} `
               + '(UpdatePolicy.AutoScalingReplacingUpdate): create_before_destroy cannot create a second one with the same name. Remove the name or the replacing update');
           }
-          const h = this.resourceFor(it.el as cdk.CfnResource) as TerraformResource;
+          const h = x.resourceFor(it.el as cdk.CfnResource) as TerraformResource;
           h.lifecycle = { ...(h.lifecycle ?? {}), createBeforeDestroy: true };
-          dependents.push(it.lid);
+          dependents.push(label);
         }
       }
       const keys = Object.keys(input);
       this.report.losses.push(`${lid} UpdatePolicy.AutoScalingReplacingUpdate approximated: create_before_destroy + replace_triggered_by terraform_data.${trigger.friendlyUniqueId} `
         + `over ${keys.length ? keys.join(', ') : 'no trigger property (the group is never replaced)'}`
         + (dependents.length ? `; replaced with it (create_before_destroy): ${dependents.join(', ')}` : '')
-        + '. Differs from CloudFormation: the old group is destroyed without waiting for signals or capacity on the new one, and a failed apply leaves the old group deposed until the next apply instead of rolling back to it');
+        + '. Differs from CloudFormation: the old group is destroyed without waiting for signals or capacity on the new one, and a failed apply leaves the old group deposed until the next apply instead of rolling back to it. '
+        + 'The trigger compares what is known at plan: literal text, parameters and data sources by value, other resources by identity (README "ReplacingUpdate trigger")');
+      if (def.Properties?.MixedInstancesPolicy !== undefined) {
+        this.report.losses.push(`${lid} MixedInstancesPolicy is not a replacement trigger: a change of its launch template (or of the template's data) updates the group in place and running instances keep the old template. `
+          + 'CloudFormation documents only LaunchConfigurationName, LaunchTemplate, VPCZoneIdentifier and PlacementGroup as replacing-update triggers; what it does on a MixedInstancesPolicy change is unverified');
+      }
     }
     if (Object.keys(lc).length) { res.lifecycle = lc; }
+    this.asgs.set(lid, { res, plan, reported: new Set() });
+    this.scheduledSizes(lid, targeting(SCHEDULED_ACTION, p => p.AutoScalingGroupName).map(t => t.label));
+    this.scheduledSizes(lid, this.foreignActions.get(lid) ?? []);
     return made;
   }
 
+  /** UpdatePolicy.AutoScalingScheduledAction: ignore_changes on the sizes once a scheduled action targets the group (a loss per call with new actions) */
+  private scheduledSizes(lid: string, actions: string[]) {
+    const st = this.asgs.get(lid);
+    if (!st || !st.plan.ignoreUnmodifiedSizes) { return; }
+    const fresh = actions.filter(a => !st.reported.has(a));
+    if (!fresh.length) { return; }
+    fresh.forEach(a => st.reported.add(a));
+    const lc: any = { ...(st.res.lifecycle ?? {}) };
+    lc.ignoreChanges = [...new Set([...(lc.ignoreChanges ?? []), ...SIZE_ATTRIBUTES])];
+    st.res.lifecycle = lc;
+    this.report.losses.push(`${lid} UpdatePolicy.AutoScalingScheduledAction: ignore_changes on ${SIZE_ATTRIBUTES.join(', ')} because ScheduledAction ${fresh.join(', ')} targets the group: `
+      + 'a size edit in the template is not applied either (CloudFormation applies sizes the template changes and keeps only those the scheduled action changed)');
+  }
+
+  /** a scheduled action in another top-level stack targets group `lid` of this stack (applied now, or when the group materializes) */
+  public noteForeignAction(lid: string, label: string) {
+    this.foreignActions.set(lid, [...(this.foreignActions.get(lid) ?? []), label]);
+    this.scheduledSizes(lid, [label]);
+  }
+
+  /** AWS::AutoScaling::ScheduledAction: a group of another top-level stack that it targets is told (noteForeignAction) */
+  private scheduledActionTargets(it: { el: cdk.CfnElement; lid: string; def: any }) {
+    for (const t of this.groupsNamedBy(it.def.Properties?.AutoScalingGroupName)) {
+      if (t.b.root === this.root) { continue; } // same module: found by the group (applyPolicies)
+      t.b.noteForeignAction(t.lid, `${it.lid} (stack ${this.root.cdkStack.node.path})`);
+      this.report.warnings.push(`ScheduledAction ${it.lid} targets Auto Scaling group ${t.lid} of stack ${t.b.root.cdkStack.node.path}: `
+        + 'that stack records it (ignore_changes on the group sizes when its UpdatePolicy keeps them)');
+    }
+  }
+
   /**
-   * A replacement-trigger value: the CloudFormation property rendered for terraform_data. A launch template version
-   * (GetAtt LatestVersionNumber/DefaultVersionNumber) becomes a hash of the template's launch_template_data: awscc keeps
-   * latest_version_number from state at plan, so the version would not show the change (rolling-update design §5).
+   * The Auto Scaling groups a value names (an AutoScalingGroupName or an ARN built from it): a Ref to a group of this
+   * stack, a nested stack's parameter traced to the value its parent passes, a nested stack's output traced to the
+   * child's value, an imported export traced to its producer's output, or a literal name equal to a group's own
+   * literal AutoScalingGroupName in this account and region. Both branches of a deploy-time Fn::If count.
+   */
+  private groupsNamedBy(v: any, depth = 0): Array<{ b: StackBridge; lid: string }> {
+    const out: Array<{ b: StackBridge; lid: string }> = [];
+    if (v === undefined || depth > 20) { return out; }
+    const walk = (x: any) => {
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      if (!x || typeof x !== 'object') { return; }
+      if (!isCarrier(x)) { Object.values(x).forEach(walk); return; }
+      const n = x[CARRIER] as any;
+      if (n.t === 'ref' && n.type === ASG_TYPE && !this.absent.has(n.lid)) { out.push({ b: this, lid: n.lid }); }
+      if (n.t === 'ref' && n.type === CFN_STACK && n.attr.startsWith('Outputs.') && this.nestedByLid.has(n.lid)) {
+        const child = this.nestedByLid.get(n.lid)!;
+        const o = child.items.find(i => i.section === 'Outputs' && i.lid === n.attr.slice('Outputs.'.length));
+        if (o) { out.push(...child.groupsNamedBy(o.def.Value, depth + 1)); }
+      }
+      if (n.t === 'param' && this.parentBridge) { out.push(...this.parentBridge.groupsNamedBy(this.passedValue(n.lid), depth + 1)); }
+      if (n.t === 'import') {
+        const nm = this.nameConst(n.name);
+        let e: OutputEntry | undefined;
+        try { e = nm.c && typeof nm.v === 'string' ? this.findExport(nm.v) : undefined; } catch { e = undefined; } // its error is raised where the value renders
+        const def = e && e.owner.cdkStack.resolve(cdk.SynthesisBackendSupportBeta1.templateFragment(e.el)).Outputs?.[e.lid];
+        if (e && def) { out.push(...e.owner.groupsNamedBy(def.Value, depth + 1)); }
+      }
+      Object.values(n).forEach(walk);
+    };
+    walk(v);
+    if (!out.length) {
+      let c: Const = NO;
+      try { c = this.constOf(v); } catch { c = NO; }
+      if (c.c && typeof c.v === 'string') { out.push(...this.groupsByLiteralName(c.v)); }
+    }
+    return out;
+  }
+
+  /** groups whose AutoScalingGroupName is the literal `name`, in the stacks (and nested stacks) of this account and region */
+  private groupsByLiteralName(name: string): Array<{ b: StackBridge; lid: string }> {
+    const out: Array<{ b: StackBridge; lid: string }> = [];
+    for (const b of this.stacksIn(this.envScope).flatMap(r => r.group)) {
+      for (const el of b.cdkStack.node.findAll()) {
+        if (!(el instanceof cdk.CfnResource) || el.cfnResourceType !== ASG_TYPE || cdk.Stack.of(el) !== b.cdkStack) { continue; }
+        const frag = b.cdkStack.resolve(cdk.SynthesisBackendSupportBeta1.templateFragment(el)).Resources ?? {};
+        for (const [lid, d] of Object.entries<any>(frag)) { if (d?.Properties?.AutoScalingGroupName === name && !b.absent.has(lid)) { out.push({ b, lid }); } }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * A replacement-trigger value: the CloudFormation property rendered for terraform_data in identity mode (attrToken
+   * → identityToken). A trigger must change at plan exactly when CloudFormation would see the property change, so it
+   * holds only what is known at plan: literal text, parameters, pseudo parameters, data sources and other stacks'
+   * outputs by value; a resource of this module by its `id` (awscc plans every computed attribute from state, so `id` is
+   * unknown only when the resource is created or replaced); a custom resource by the text of the reference; a launch
+   * template version by the template's own data rendered the same way, with its `id`. README "ReplacingUpdate trigger"
+   * lists what this misses and what it over-triggers.
    */
   private triggerValue(v: any): any {
-    const swap = (x: any): any => {
-      if (isCarrier(x)) {
-        const n = x[CARRIER] as any;
-        if (n.t === 'ref' && n.type === 'AWS::EC2::LaunchTemplate' && (n.attr === 'LatestVersionNumber' || n.attr === 'DefaultVersionNumber') && this.l1ByLid.has(n.lid) && !this.absent.has(n.lid)) {
-          const lt = this.resourceFor(this.l1ByLid.get(n.lid) as cdk.CfnResource) as TerraformResource;
-          return Fn.sha256(Fn.jsonencode(lt.interpolationForAttribute('launch_template_data')));
-        }
-        return x;
-      }
-      if (Array.isArray(x)) { return x.map(swap); }
-      if (x && typeof x === 'object') { return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, swap(y)])); }
-      return x;
-    };
-    const x = this.val(swap(v));
-    return containsIf(x) ? exprToken(exprData(x)) : strings(x, cfnText);
+    const was = identityRefs;
+    identityRefs = true;
+    try {
+      const x = this.val(v);
+      return containsIf(x) ? exprToken(exprData(x)) : strings(x, cfnText);
+    } finally { identityRefs = was; }
+  }
+
+  /** a reference inside a replacement trigger (triggerValue): what identifies the referenced resource; undefined: its value */
+  private identityToken(lid: string, cfnType: string, attr: string, kind?: Kind): any {
+    if (isCustomType(cfnType)) { return `${cfnType} ${this.prefix}${lid}.${attr}`; } // the handler's outputs are unknown on every update: text, never a trigger
+    const e = entryOf(cfnType);
+    if (e.state !== 'generated') { return undefined; }
+    const res = this.resourceFor((this.l1ByLid.get(lid) ?? this.findL1(lid)) as cdk.CfnResource) as TerraformResource;
+    if (cfnType === 'AWS::EC2::LaunchTemplate' && (attr === 'LatestVersionNumber' || attr === 'DefaultVersionNumber')) {
+      // the version number is planned from state (stale at plan): the template's data stands for it
+      const data = this.items.find(i => i.section === 'Resources' && i.lid === lid)?.def.Properties?.LaunchTemplateData;
+      return Fn.sha256(Fn.jsonencode(new HclExpr(exprData(this.val({ id: res.getStringAttribute('id'), data: data ?? null }))) as any));
+    }
+    if (kind === 'list' || kind === 'number') { return undefined; } // a computed list/number keeps its value (known at plan unless replaced)
+    return res.getStringAttribute('id');
   }
 
   /** DependsOn target → the TerraformResource objects it became */
@@ -1456,6 +1625,7 @@ export class StackBridge {
       if (attr.startsWith('Outputs.')) { return nested.nestedOutputValue(attr.slice('Outputs.'.length), `${this.cdkStack.node.path} ${lid}.${attr}`); }
       throw new Error(`[cdktn-bridge] ${lid}.${attr}: a flattened nested stack has no attribute ${attr}`);
     }
+    if (identityRefs) { const t = this.identityToken(lid, cfnType, attr, kind); if (t !== undefined) { return t; } }
     const l1 = this.l1ByLid.get(lid) ?? this.findL1(lid);
     const res = this.resourceFor(l1 as cdk.CfnResource) as TerraformResource;
     if (isCustomType(cfnType)) {
@@ -1644,11 +1814,41 @@ function lowerRawSub(v: any, at: string, warnings: string[]): any {
   return Object.fromEntries(ks.map(k => [k, lowerRawSub(v[k], `${at}.${k}`, warnings)]));
 }
 
-/** a CloudFormation value holds a Ref or GetAtt to logical id `lid` (anywhere, carriers included) */
-function refersTo(v: any, lid: string): boolean {
-  if (isCarrier(v)) { const n = v[CARRIER] as any; return (n.t === 'ref' && n.lid === lid) || Object.values(n).some(x => refersTo(x, lid)); }
-  if (Array.isArray(v)) { return v.some(x => refersTo(x, lid)); }
-  return v != null && typeof v === 'object' && Object.values(v).some(x => refersTo(x, lid));
+/**
+ * CfnResource renders the policy attributes through capitalizePropertyNames, after resolving: a carrier there (a whole
+ * policy or member given as Fn.conditionIf, say) has its node keys capitalized too (`T`, `Cond`, `A`). They are
+ * restored; data keys keep their case (CloudFormation's). Fn::Sub variable names cannot be restored: an error.
+ */
+function uncapitalizedPolicies(def: any): any {
+  const keys = ['UpdatePolicy', 'CreationPolicy', 'DeletionPolicy', 'UpdateReplacePolicy'].filter(k => def?.[k] !== undefined);
+  if (!keys.length) { return def; }
+  const fix = (v: any): any => {
+    if (Array.isArray(v)) { return v.map(fix); }
+    if (!v || typeof v !== 'object') { return v; }
+    if (isCarrier(v) && 'T' in (v[CARRIER] as any)) {
+      const node: any = Object.fromEntries(Object.entries<any>(v[CARRIER]).map(([k, x]) => [k.charAt(0).toLowerCase() + k.slice(1), fix(x)]));
+      if (node.t === 'sub' && node.vars && Object.keys(node.vars).length) { throw new Error('[cdktn-bridge] Fn::Sub with variables in a resource policy attribute: aws-cdk capitalizes the variable names (not supported)'); }
+      return { [CARRIER]: node };
+    }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]));
+  };
+  return { ...def, ...Object.fromEntries(keys.map(k => [k, fix(def[k])])) };
+}
+
+/**
+ * RFC C6: an override deep-merged into or beside a carrier (aws-cdk's deepMerge replaces only the CloudFormation
+ * intrinsics it lists, not `Fn::Tf`). Resolved as stock deepMerge resolves an intrinsic: a carrier merged into an object
+ * (its key last) replaces the object; an object merged into a carrier (its key first) replaces the carrier. Any other
+ * mix stays for assertNoRawIntrinsic (an error).
+ */
+function overriddenCarriers(v: any): any {
+  if (Array.isArray(v)) { return v.map(overriddenCarriers); }
+  if (!v || typeof v !== 'object') { return v; }
+  const ks = Object.keys(v);
+  if (ks.length > 1 && ks[ks.length - 1] === CARRIER) { return overriddenCarriers({ [CARRIER]: v[CARRIER] }); }
+  if (ks.length > 1 && ks[0] === CARRIER) { return overriddenCarriers(Object.fromEntries(ks.slice(1).map(k => [k, v[k]]))); }
+  if (isCarrier(v)) { return { [CARRIER]: Object.fromEntries(Object.entries<any>(v[CARRIER]).map(([k, x]) => [k, overriddenCarriers(x)])) }; }
+  return Object.fromEntries(ks.map(k => [k, overriddenCarriers(v[k])]));
 }
 
 function assertNoRawIntrinsic(v: any, at: string) {

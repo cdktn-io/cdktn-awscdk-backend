@@ -40,6 +40,27 @@ export const WAIT_CONDITION_TYPES: Record<string, string> = {
 /** a CloudFormation boolean as the template carries it */
 export const cfnTrue = (v: any) => v === true || v === 'true';
 
+/**
+ * The policy booleans the bridge acts on, by path. `strict`: it chooses lifecycle settings, so it must be known at
+ * synth (a deploy-time value is an error); otherwise a deploy-time value is recorded as a loss (either value maps the
+ * same way: Cloud Control updates in place).
+ */
+export const POLICY_FLAGS: Record<string, { strict: boolean }> = {
+  'UpdatePolicy.AutoScalingReplacingUpdate.WillReplace': { strict: true },
+  'UpdatePolicy.AutoScalingScheduledAction.IgnoreUnmodifiedGroupSizeProperties': { strict: true },
+  'UpdatePolicy.EnableVersionUpgrade': { strict: false },
+  'UpdatePolicy.UseOnlineResharding': { strict: false },
+};
+/** a deploy-time value of a non-strict flag (policyDef) */
+export const DEPLOY_TIME = 'deploy-time';
+
+/** a synth-time CloudFormation boolean: true/false or the text "true"/"false" in any case; anything else is an error */
+export function cfnBool(v: any, at: string): boolean {
+  if (typeof v === 'boolean') { return v; }
+  if (typeof v === 'string' && /^(true|false)$/i.test(v)) { return v.toLowerCase() === 'true'; }
+  throw new Error(`[cdktn-bridge] ${at} is ${JSON.stringify(v)}: not a CloudFormation boolean (true or false)`);
+}
+
 export interface PolicyPlan {
   /** AutoScalingScheduledAction.IgnoreUnmodifiedGroupSizeProperties true */
   ignoreUnmodifiedSizes: boolean;
