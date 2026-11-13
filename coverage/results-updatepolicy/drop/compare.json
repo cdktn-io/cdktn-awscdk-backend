@@ -1,0 +1,473 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-autoscaling-hooktargets__test__integ.queue-hook",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.amazonlinux2",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-capacity-distribution-strategy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-capacity-rebalance",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-instance-lifecycle-policy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-instance-maintenance-policy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-instance-refresh-update-policy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-instance-termination-policy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-keypair",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-lc",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-lt",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-step-scaling",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-update-policy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-w-classic-loadbalancer",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.capacity",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.custom-scaling",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.external-role",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.health-checks",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.role-target-hook",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.spot-instances",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.step-scaling-with-cooldown",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.warm-pool",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-cloudwatch-actions__test__integ.lambda-alarm-multiple-stepscalingpolicy",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-codedeploy__test__lambda__integ.deployment-group",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-codedeploy__test__server__integ.deployment-group-zonal-config",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-codedeploy__test__server__integ.deployment-group",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ec2__test__integ.enable-sum-timeout-instance-init",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-init-multiple",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-init",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-ec2__test__integ.machine-image",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-dual-stack-ec2",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.alb-ecs-service-command-entry-point",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.application-load-balanced-ecs-service",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.healthchecks-multiple-application-load-balanced-ecs-service",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.healthchecks-multiple-network-load-balanced-ecs-service",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.multiple-application-load-balanced-ecs-service-idle-timeout",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.multiple-application-load-balanced-ecs-service",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.network-load-balanced-ecs-service",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs-patterns__test__ec2__integ.scheduled-ecs-task",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.app-mesh-proxy-config",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.availability-zone-rebalancing",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.bottlerocket",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.capacity-provider-managed-draining",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.capacity-provider",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.clb-host-nw",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.cloudmap-container-port",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.default-capacity-provider",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.deployment-alarms",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.enable-execute-command",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.environment-file",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.exec-command",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.firelens-s3-config",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.graviton-bottlerocket",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.graviton",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.lb-awsvpc-nw",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.lb-bridge-nw",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.placement-constraint-default-empty",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.placement-strategies",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.pseudo-terminal",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.sd-awsvpc-nw",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.sd-bridge-nw",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.spot-drain",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.swap-parameters",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__ec2__integ.task-definition-placement-constraints",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-amazonlinux2-neuron-ami",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-bottlerocket-nvidia-ami",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-imported",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster-windows-server-ami",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster.amazonlinux2023-ami",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-ecs__test__log-drivers__integ.fluentd-driver",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "aws-efs__test__integ.efs.permission",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-elasticloadbalancing__test__integ.instanceTarget.elb",
+   "was": "CreationPolicy"
+  },
+  {
+   "id": "aws-scheduler-targets__test__integ.ecs-run-task-ec2",
+   "was": "UpdatePolicy"
+  },
+  {
+   "id": "cloudformation-include__test__integ.autoscaling-update-policy",
+   "was": "UpdatePolicy"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-autoscaling__test__integ.asg-deletion-protection",
+   "was": "UpdatePolicy",
+   "now": "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protection\"",
+   "outcome": "synth-fail",
+   "msg": "CloudAssemblyError: Unable to find artifact with id \"aws-cdk-autoscaling-deletion-protection\""
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-w-elbv2",
+   "was": "UpdatePolicy",
+   "now": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Duplicate List Value\",\"detail\":\"This attribute contains duplicate values of: {\\\"target_group_arn\\\":<unknown>,\\\"weight\\\":1}\",\"address\":\"awscc_elasti"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group-delete-reports",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.14]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.18]}\" is used as the key in a map so must resolve to a string, but it",
+   "outcome": "synth-fail",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.18]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+  },
+  {
+   "id": "aws-codebuild__test__integ.report-group",
+   "was": "[«KeyMustResolveToString» \"${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it",
+   "now": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it",
+   "outcome": "synth-fail",
+   "msg": "[«KeyMustResolveToString» \"${Token[TOKEN.17]}\" is used as the key in a map so must resolve to a string, but it resolves to: {\"Fn::Tf\":{\"t\":\"ref\",\"lid\":\"TestRepo"
+  },
+  {
+   "id": "aws-codedeploy__test__server__integ.deployment-group-multiple-load-balancers",
+   "was": "UpdatePolicy",
+   "now": "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}",
+   "outcome": "validate-fail",
+   "msg": "[{\"summary\":\"Duplicate List Value\",\"detail\":\"This attribute contains duplicate values of: {\\\"name\\\":<unknown>}\",\"address\":\"awscc_codedeploy_deployment_group.Cod"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.182]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.187]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.210]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.213]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.178]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.181]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.181]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.188]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.183]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.183]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.388]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.394]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.394]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.194]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.191]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks-v2__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.176]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.174]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.174]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller-authapi",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.339]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.340]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.340]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.alb-controller",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.326]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-imported",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.375]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.370]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-ipv6",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.596]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.591]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.591]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-native-oidc",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.324]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster-removal-policy",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.337]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.332]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-cluster",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.550]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.554]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.554]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-helm-asset",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.360]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.361]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.361]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-eks__test__integ.eks-inference-nodegroup",
+   "was": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.325]}:aud\" is used as the key in a map so",
+   "now": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"${Token[TOKEN.328]}:aud\" is used as the key in a map so must resolve to a string, but it resolves to: {\"F"
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "was": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.12]}\" is used as the key",
+   "now": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.15]}\" is used as the key",
+   "outcome": "synth-fail",
+   "msg": "Resolution error: Resolution error: Resolution error: \"aws:PrincipalTag/${Token[TOKEN.15]}\" is used as the key in a map so must resolve to a string, but it reso"
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.6]}:",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.4]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.10]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.10]}: no such e"
+  }
+ ],
+ "missing": []
+}

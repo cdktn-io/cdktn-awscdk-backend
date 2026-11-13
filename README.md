@@ -36,7 +36,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) and cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`) and UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -187,6 +187,33 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 - **cdktn core workarounds.** Core's `crossStackReference` refuses hosted stacks and `LocalBackend.getRemoteStateDataSource`
   uses the path verbatim; the bridge builds the outputs and data sources itself (`bridge/src/crossstack.ts`).
 
+## UpdatePolicy and CreationPolicy
+
+Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what needs
+no new provider code (`bridge/src/policies.ts`) and records every gap in the report's `losses`:
+
+- **`AutoScalingScheduledAction`** (aws-cdk sets it on every Auto Scaling group): nothing is emitted or recorded. When
+  an `AWS::AutoScaling::ScheduledAction` of the same stack targets the group, the group gets
+  `ignore_changes = [min_size, max_size, desired_capacity]` and a loss (a size edit in the template is not applied either).
+- **`AutoScalingReplacingUpdate` `WillReplace: true`**: the group gets `create_before_destroy` and `replace_triggered_by`
+  a `terraform_data` (`<group>_ReplaceTrigger`) whose input is the replacement triggers present: `LaunchConfigurationName`,
+  `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup`. A launch template version (`GetAtt LatestVersionNumber`) is
+  rendered as `sha256(jsonencode(<template>.launch_template_data))`, because awscc keeps `latest_version_number` from
+  state at plan. Lifecycle hooks, warm pools, scaling policies, scheduled actions and ECS capacity providers whose
+  createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`,
+  or a capacity provider with an explicit `Name`, is a synth error. Loss: the old group is destroyed without waiting
+  for signals or capacity on the new one, and a failed apply leaves it deposed instead of rolling back to it.
+- **`EnableVersionUpgrade`** (OpenSearch domain), **`UseOnlineResharding`** (ElastiCache replication group): nothing is
+  emitted; Cloud Control always updates in place, so when the policy is absent or false a loss says that CloudFormation
+  would replace the resource.
+- **Errors naming the planned cfncompat resource**: `AutoScalingRollingUpdate` and `AutoScalingInstanceRefresh`
+  (`cfncompat_autoscaling_update_policy`), `CodeDeployLambdaAliasUpdate` (`cfncompat_codedeploy_lambda_alias_update`),
+  `CreationPolicy` `ResourceSignal` / `AutoScalingCreationPolicy` and the `AWS::CloudFormation::WaitCondition(Handle)`
+  types (`cfncompat_wait_condition`, `cfncompat_wait_condition_handle`); `StartFleet` has none planned. A resource with
+  a supported and an unsupported policy fails on the unsupported one. Context
+  `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each (a dropped WaitCondition resource that
+  something still references stays an error). A key CloudFormation does not define for the type is always an error.
+
 ## Current results
 
 - **Showcase:** all 8 variants synthesize. 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
@@ -211,8 +238,17 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
     `coverage/results-lift/`). Schema-only: the lifted types are not exercised against AWS.
   - Cross-stack references (branch `feat/cross-stack`, `coverage/run-crossstack.sh`, same providers as the lift run):
     **1,174 of 1,493** (267 fixed, 0 regressed; `coverage/results-crossstack/crossstack.md`). Cross-stack is no longer
-    a first error; the top ones are now UpdatePolicy (70), CloudFormation types absent from awscc (78 over 23 types)
+    a first error; the top ones were then UpdatePolicy (70), CloudFormation types absent from awscc (78 over 23 types)
     and Docker image assets (48). 308 import edges in 284 apps, each with its producer in the manifest's dependencies.
+  - UpdatePolicy mapping (branch `feat/update-policy`, `coverage/run-updatepolicy.sh`, same providers): **1,236 of
+    1,493** (62 fixed, 0 regressed; `coverage/results-updatepolicy/updatepolicy.md`). With context
+    `@cdktn/bridge:dropUnsupportedPolicies` (`--drop`): 1,248. Policies left as first errors: `ResourceSignal` 7,
+    `AutoScalingRollingUpdate` 3, `AutoScalingInstanceRefresh` 1, `CodeDeployLambdaAliasUpdate` 1.
+- **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (32 cases, each with its expected outcome;
+  `evidence/probes/probes-updatepolicy.txt`); the 20 that synthesize pass `terraform validate` and `tofu validate`
+  (`evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
+  stand-ins with both tools: re-plan empty, a launch-template data change replaces the group and its dependents
+  create-before-destroy, the old group destroyed last (`evidence/updatepolicy/e2e-replace-trigger.txt`). No AWS.
 - **Cross-stack probes:** `bridge/probes-crossstack.ts` (32 cases, 13 of them from the verifier round; `evidence/probes/probes-crossstack.txt`);
   every stack of every case, Stage assemblies included, passes `terraform validate` and `tofu validate` on its own
   (136 runs, `evidence/crossstack/validate.txt`). The verifier-round sweep is unchanged at 1,174 (0 regressed).
@@ -224,8 +260,14 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
-  `UpdatePolicy`/`CreationPolicy`, Docker image assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+  `AutoScalingRollingUpdate`/`AutoScalingInstanceRefresh`/`CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
+  WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), Docker image assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a token in an object key, and a deploy-time `Fn::If` inside a JSON document.
+- ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`),
+  never against AWS: not shown are the awscc group's real replacement, a stale `latest_version_number` in the new
+  group's plan, and the ordering against every transitive dependent. Not in the trigger: `MixedInstancesPolicy` (its
+  launch template version), scheduled actions or dependents in another stack, and createOnly references one level
+  further (a resource replaced because a dependent was).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
   (Terraform has no dependency edge on the object); the default destination is the CDK bootstrap bucket.
