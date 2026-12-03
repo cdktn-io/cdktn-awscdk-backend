@@ -1,0 +1,111 @@
+# T1: emulator apply tier
+
+Apply bridge output against a local [AWS Emulator](https://github.com/aws/aws-emulator) with the real providers
+(awscc 1.109.0, cfncompat 0.4.0-dev), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
+credentials: every call goes to `https://127.0.0.1:<port>` with the emulator's dummy credentials.
+
+Spec and measurements: `~/cdktn/awscdk-rfc/research/aws-emulator-bridge-adoption.md` (2026-12-03).
+
+## Run
+
+```sh
+emulator/setup.sh                     # once: providers into emulator/.scratch/plugins, cdk-assets
+export NODE_PATH=<aws-cdk fork>/node_modules COV_FORK=<aws-cdk fork>   # corpus apps only
+node emulator/run.js --tool both --jobs 4 all        # or: named | corpus | <test name> | <corpus id>
+node --test emulator/test/*.test.js                  # guard unit tests (no emulator)
+node emulator/report.js [regex]                      # table of the latest results, first error per test
+node emulator/corpus/select.js <all-round3-integ.json>   # re-select corpus apps (writes corpus/selection.json)
+```
+
+Per test and tool, `run.js` uses a **fresh emulator** (`emu.sh start <port>`, about 1 s; state is in memory, and a
+failed apply poisons a later destroy, so state is never reused), then:
+
+1. fixtures through the service APIs: `tfstate` (versioned), the CDK bootstrap asset bucket, `t1-cfncompat-responses`;
+2. synth through the bridge (showcase app, an app in `apps/`, or a corpus app through `coverage/harness.js`);
+3. `emulator_override.tf.json` next to each `cdk.tf.json`: an `endpoints` block per provider configuration (aliases
+   kept, region untouched). No bridge change; S3 state comes from the bridge's own `backend` option;
+4. `cdk-assets publish` for each asset manifest with file assets (Docker image assets fail the run: not in T1);
+5. `init` (`-plugin-dir`), `apply` per stack in dependency order;
+6. **guard** (below), then a **visibility check**: each real resource in state must appear in its owning service's
+   own listing (SQS `ListQueues`, Lambda `ListFunctions`, ...), never Cloud Control;
+7. re-plan with `-detailed-exitcode` must be empty; the test's checks run against the service APIs;
+8. optional in-place update (edit or re-synth), then apply, guard, visibility, empty re-plan and checks again;
+9. `destroy` in reverse order, then **nothing left**: the service inventory must equal the pre-apply baseline
+   (except what a test allows, e.g. `/aws/lambda/*` log groups the Lambda runtime creates, as on AWS).
+
+Results: `emulator/.scratch/runs/<test>/<tool>/` (`result.json`, per-step logs, state JSON, guard JSON,
+emulator log) and `emulator/.scratch/summary-*.json`. Telemetry is off in every container
+(`EMULATOR_TELEMETRY=off` and `--telemetry off`); `emu.sh` refuses to continue unless the startup log says so.
+
+## The honesty guard
+
+The emulator implements 15 Cloud Control types for real at 1.0.1029 (`real-types.json`, from the source tag and the
+evaluation's probe). Every other type is stored as an empty record and reports SUCCESS: an IAM role "applies" while
+nothing exists in IAM and its `Arn` is null. After every apply, `lib/guard.js` fails the run when state holds a
+resource whose type is not real, unless the test declares that resource as a fake with a reason. Non-Cloud-Control
+entries are accepted only when `real-types.json` lists them (`cfncompat_custom_resource`, `terraform_data`, cfncompat
+data sources, `terraform_remote_state`). `guard-rejects-blob` is the negative test: an unread IAM role applies and the
+run must fail at the guard.
+
+**A green run means:** every non-fake resource was created, read, updated and deleted in the emulator's own service
+stores, showed up through its service API, re-planned empty and left nothing behind; the checks saw the effects.
+
+**It does not mean** the app works on AWS. Declared fakes are hollow by construction (app C's roles are pre-created
+with AdministratorAccess, so its policy documents are untested). The emulator's semantics are not AWS's (below).
+
+## Tests
+
+| Test | What |
+|---|---|
+| `showcase-c-sfn` | app C (Step Functions, Lambda, SQS, DynamoDB). Roles: the evaluation's mask M1 as declared fakes (`lib/fake-iam-roles.js`). Starts an execution (SUCCEEDED, the DynamoDB item and SQS message checked); update: Lambda timeout, queue visibility, table tag, read back |
+| `crossstack-s3-remote-state` | `apps/crossstack.ts`: S3 state in the emulator, `terraform_remote_state`; update renames the producer's queue and the consumer's topic is replaced |
+| `cfncompat-python-custom-resource` | `apps/python-cr.ts`: python3.13 handler from a file asset (cdk-assets), imported pre-created role, `customResourceResponseBucket` option; Create, Update (property change), Delete |
+| `cfncompat-pseudo-and-data-sources` | `apps/pseudo.ts`: account, region, partition, URL suffix, stack name/id, `Fn::GetAZs` (vs EC2), SSM-typed parameter, `sub`/`base64`/`cidr`; no resource |
+| `guard-rejects-blob` | negative test (above) |
+| `corpus:<id>` | coverage-corpus apps chosen by `corpus/select.js`: round-3 pass, every managed type real, no bucket, no custom resource (`corpus/selection.json`) |
+
+## Results (2026-12-03, emulator 1.0.1029)
+
+The five named tests pass on terraform and tofu. Corpus: 37 apps selected (1,332 pass → 54 real-types-only → 37
+without bucket or custom resource); **19 pass on both tools**, 18 fail on both with the same first error:
+
+- 14 at a native handler that refuses a property: DynamoDB `GlobalSecondaryIndexes` (5), `ResourcePolicy` (3),
+  `PointInTimeRecoverySpecification`, `OnDemandThroughput`, `ContributorInsightsSpecification`; CloudWatch Alarm
+  `Metrics` (2); SecretsManager `ReplicaRegions`;
+- 2 at an unnamed CloudWatch alarm ("AlarmId is not a property": the unnamed-bucket identifier bug, another type);
+- 1 PromQL alarm refused by the emulator's schema ("required key [ComparisonOperator]");
+- `core/integ.cross-region-references-weak`: both parameters land in us-east-1 because the harness's synthesizer
+  `region` option overrides the consumer's concrete us-east-2 (a bridge/harness artifact, not an emulator gap).
+
+## Pin and rebuild
+
+`emulator-image.env` is the one pin: `aws-emulator:1.0.1029`, the upstream signed LTS RPM packaged like
+TerraConstructs/aws-emulator-docker (not a source build, not patched). Upstream publishes no image, and TerraConstructs'
+`1.0.598.1` is too old (Lambda::Function is a blob there). To rebuild: `emulator/docker/build-image.sh` downloads the
+RPM, checks its sha256 against the pin, and the Docker build checks the RPM signature against the AWS key
+(`docker/aws-emulator-signing-key.asc`, fingerprint in the pin) before `rpm -i`. `BASE_IMAGE=<local amazonlinux 2023
+image>` avoids a registry pull. On a bump: update the pin, re-derive `real-types.json` from the source
+(`native.rs` `NativeResources::built()`, `owning_api/*.rs`), re-run the evaluation's `cc-probe.sh`, then
+`corpus/select.js` and the whole tier.
+
+## Three tiers
+
+| Tier | What | Where |
+|---|---|---|
+| T0 synth + validate | the 1,332-app corpus, probe sets, `terraform`/`tofu validate` | no AWS (`coverage/`, `bridge/run-probes.sh`) |
+| T1 emulator apply | this directory: apply, empty re-plan, in-place update, destroy, leftovers; S3 state and remote state; cfncompat functions and data sources; Python custom-resource transport; `cdk-assets` file publishing | local emulator |
+| T2 real AWS | everything below | a small account, rare runs |
+
+**Stays real-AWS-only (T2):**
+
+- IAM: Role, RolePolicy, InstanceProfile are blobs, so policy documents are never exercised; IAM propagation waits
+  cannot be tested (the emulator is immediately consistent); full IAM policy evaluation.
+- Blob types: EC2/VPC, KMS, Events, Route 53, ECS, ECR, ELBv2, API Gateway v1, Lambda Permission and
+  EventSourceMapping, SQS/S3 bucket policies, Auto Scaling (so the ReplacingUpdate trigger on a real group).
+- Unnamed S3 buckets and the bucket properties the emulator refuses (lifecycle, notifications, CORS, ...); the
+  bridge's default custom-resource response bucket is both.
+- Node.js custom resources (the emulator's Node guest cannot reach the presigned response URL), so the CDK provider
+  framework and core `CustomResourceProvider`.
+- Docker image assets; `cdk-assets` with publishing roles.
+- Real awscc handler behaviour: replacement vs update, read-only/write-only drift, AWS identifier formats, update
+  stabilization; Cloud Control schema validation; real quotas; eventual consistency of Lambda, aliases, Route 53.

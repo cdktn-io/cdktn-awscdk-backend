@@ -1,0 +1,8 @@
+{
+  "name": "bridge-emulator-tier",
+  "private": true,
+  "description": "T1 emulator apply tier: cdk-assets for file asset publishing (the runner itself needs only node and the aws CLI)",
+  "devDependencies": {
+    "cdk-assets": "4.8.0"
+  }
+}

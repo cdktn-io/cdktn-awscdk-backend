@@ -1,0 +1,43 @@
+{
+  "//": [
+    "Cloud Control types the pinned emulator really implements: a create/update/delete reaches the owning service and read-only attributes come back. Every other TypeName is stored as an opaque record and reports SUCCESS with nothing created ('blob').",
+    "Source: aws-emulator tag v1.0.1029 (commit 438ffdaa), services/service-com-amazonaws-cloudcontrol-cloudapiservice/src/state/native.rs NativeResources::built() (12 native store providers) and owning_api/{stacks,apis,functions}.rs TYPE_NAME (3 owning-API providers).",
+    "Measured: ~/cdktn/awscdk-rfc/research/aws-emulator-bridge-adoption.md section 1 (per-type probe, 2026-12-03). Re-derive on every emulator bump and re-run the probe (cc-probe.sh in that evaluation's harness).",
+    "inventory: the service API call (aws CLI, text output) that lists what exists in the owning service; run.js diffs it before/after apply and after destroy. null = covered by another type's inventory."
+  ],
+  "emulatorVersion": "1.0.1029",
+  "types": {
+    "AWS::Logs::LogGroup":            { "tf": "awscc_logs_log_group",              "kind": "native",     "inventory": ["logs", "describe-log-groups", "--query", "logGroups[].logGroupName"] },
+    "AWS::Logs::LogStream":           { "tf": "awscc_logs_log_stream",             "kind": "native",     "inventory": null },
+    "AWS::Logs::Destination":         { "tf": "awscc_logs_destination",            "kind": "native",     "inventory": ["logs", "describe-destinations", "--query", "destinations[].destinationName"] },
+    "AWS::CloudWatch::Alarm":         { "tf": "awscc_cloudwatch_alarm",            "kind": "native",     "inventory": ["cloudwatch", "describe-alarms", "--query", "[MetricAlarms[].AlarmName, CompositeAlarms[].AlarmName][]"] },
+    "AWS::SQS::Queue":                { "tf": "awscc_sqs_queue",                   "kind": "native",     "inventory": ["sqs", "list-queues", "--query", "QueueUrls"] },
+    "AWS::SNS::Topic":                { "tf": "awscc_sns_topic",                   "kind": "native",     "inventory": ["sns", "list-topics", "--query", "Topics[].TopicArn"] },
+    "AWS::S3::Bucket":                { "tf": "awscc_s3_bucket",                   "kind": "native",     "inventory": ["s3api", "list-buckets", "--query", "Buckets[].Name"],
+                                        "gaps": "fails without BucketName ('BucketId is not a property'); refuses Lifecycle, Notification, Cors, Website, OwnershipControls, ObjectLock, Logging, Replication, ... (buckets.rs UNAPPLIED_PROPERTIES)" },
+    "AWS::IAM::ManagedPolicy":        { "tf": "awscc_iam_managed_policy",          "kind": "native",     "inventory": ["iam", "list-policies", "--scope", "Local", "--query", "Policies[].Arn"],
+                                        "gaps": "Description patch on update refused" },
+    "AWS::StepFunctions::StateMachine": { "tf": "awscc_stepfunctions_state_machine", "kind": "native",   "inventory": ["stepfunctions", "list-state-machines", "--query", "stateMachines[].stateMachineArn"] },
+    "AWS::SSM::Parameter":            { "tf": "awscc_ssm_parameter",               "kind": "native",     "inventory": ["ssm", "describe-parameters", "--query", "Parameters[].Name"] },
+    "AWS::DynamoDB::Table":           { "tf": "awscc_dynamodb_table",              "kind": "native",     "inventory": ["dynamodb", "list-tables", "--query", "TableNames"],
+                                        "gaps": "StreamSpecification patch on update refused" },
+    "AWS::SecretsManager::Secret":    { "tf": "awscc_secretsmanager_secret",       "kind": "native",     "inventory": ["secretsmanager", "list-secrets", "--query", "SecretList[?DeletedDate==null].ARN"] },
+    "AWS::CloudFormation::Stack":     { "tf": "awscc_cloudformation_stack",        "kind": "owning-api", "inventory": ["cloudformation", "list-stacks", "--query", "StackSummaries[?StackStatus!='DELETE_COMPLETE'].StackName"] },
+    "AWS::ApiGatewayV2::Api":         { "tf": "awscc_apigatewayv2_api",            "kind": "owning-api", "inventory": ["apigatewayv2", "get-apis", "--query", "Items[].ApiId"] },
+    "AWS::Lambda::Function":          { "tf": "awscc_lambda_function",             "kind": "owning-api", "inventory": ["lambda", "list-functions", "--query", "Functions[].FunctionName"],
+                                        "gaps": "a blob before 1.0.1029 (TerraConstructs 1.0.598.1)" }
+  },
+  "nonCloudControl": {
+    "//": "State entries that never go through Cloud Control. Any other non-awscc type fails the guard until it is listed here with a reason.",
+    "managed": {
+      "cfncompat_custom_resource": "cfncompat invokes the handler through the Lambda API and reads the response from S3: real calls (the handler itself must be a real type or a declared fake)",
+      "terraform_data": "Terraform-local, no provider calls"
+    },
+    "data": {
+      "cfncompat_pseudo_parameters": "STS GetCallerIdentity and local derivation",
+      "cfncompat_availability_zones": "EC2 DescribeAvailabilityZones (real in the emulator)",
+      "cfncompat_ssm_parameter_value": "SSM GetParameter (native store)",
+      "terraform_remote_state": "reads another state (S3 backend: the emulator's S3 store)"
+    }
+  }
+}

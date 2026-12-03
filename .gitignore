@@ -1,9 +1,9 @@
-# dependencies and locally built inputs (see README "Prerequisites")
-node_modules/
-local-packages/
+# dependencies and locally built inputs (see README "Prerequisites"); no trailing slash: they may be symlinks
+node_modules
+local-packages
 /plugins
 bridge/awscc-generated
-bridge/bridge-data/
+bridge/bridge-data
 *.tgz
 
 # synth outputs, validate/plan/apply work dirs, evaluation scratch
@@ -23,6 +23,7 @@ coverage/out-classified.json
 coverage/missing-types.json
 coverage/results*/run*.log
 coverage/results*/start.epoch
+emulator/.scratch/
 
 # terraform / opentofu
 .terraform/

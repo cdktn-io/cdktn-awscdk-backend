@@ -1,0 +1,372 @@
+{
+ "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1029 (real-types.json); no awscc_s3_bucket; no custom resource",
+ "source": {
+  "file": "~/cdktn/wt-bridge-round2/coverage/all-round3-integ.json",
+  "sha256": "8846b244afe825455b5185f927d8ad239dbaf51bee383dea286d7c56c4fb3c40",
+  "summary": "coverage/results-round3/integ/summary.json"
+ },
+ "counts": {
+  "apps": 1493,
+  "pass": 1332,
+  "realTypesOnly": 54,
+  "excludedForBucket": 17,
+  "selected": 37
+ },
+ "excludedForBucket": [
+  "aws-lambda__test__integ.lambda-customize-roles",
+  "aws-s3__test__integ.bucket-acls",
+  "aws-s3__test__integ.bucket-block-access",
+  "aws-s3__test__integ.bucket-intelligent-tiering",
+  "aws-s3__test__integ.bucket-name-prefix",
+  "aws-s3__test__integ.bucket-object-lock",
+  "aws-s3__test__integ.bucket.domain-name",
+  "aws-s3__test__integ.bucket.url",
+  "aws-s3__test__integ.bucket.website-routing-rules",
+  "aws-s3__test__integ.lifecycle-expiration",
+  "aws-s3__test__integ.lifecycle-transitions",
+  "aws-s3__test__integ.lifecycle",
+  "cloudformation-include__test__integ.intrinsic-deletion-policy",
+  "cloudformation-include__test__integ.nested-stacks",
+  "cloudformation-include__test__integ.resource-tags-wtih-intrinsics",
+  "core__test__integ.cfn-mappings-find-in-map",
+  "core__test__integ.stack-with-mixin"
+ ],
+ "selected": [
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api-apikey",
+   "file": "aws-apigatewayv2/test/websocket/integ.api-apikey.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api-dualstack",
+   "file": "aws-apigatewayv2/test/websocket/integ.api-dualstack.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api",
+   "file": "aws-apigatewayv2/test/websocket/integ.api.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi-refs",
+   "file": "aws-cloudformation/test/integ.nested-stacks-multi-refs.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi",
+   "file": "aws-cloudformation/test/integ.nested-stacks-multi.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-nested-export-to-sibling",
+   "file": "aws-cloudformation/test/integ.nested-stacks-nested-export-to-sibling.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs1",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs1.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs2",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs2.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs3",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs3.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.alarm-with-label",
+   "file": "aws-cloudwatch/test/integ.alarm-with-label.ts",
+   "types": [
+    "awscc_cloudwatch_alarm"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.metric-with-dimensions",
+   "file": "aws-cloudwatch/test/integ.metric-with-dimensions.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_sqs_queue"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.promql-alarm",
+   "file": "aws-cloudwatch/test/integ.promql-alarm.ts",
+   "types": [
+    "awscc_cloudwatch_alarm"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.add-to-resource-policy",
+   "file": "aws-dynamodb/test/integ.dynamodb.add-to-resource-policy.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.alarm-metrics",
+   "file": "aws-dynamodb/test/integ.dynamodb.alarm-metrics.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_dynamodb_table"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.cci",
+   "file": "aws-dynamodb/test/integ.dynamodb.cci.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.compound",
+   "file": "aws-dynamodb/test/integ.dynamodb.compound.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.contirubtor-insights-for-gsi",
+   "file": "aws-dynamodb/test/integ.dynamodb.contirubtor-insights-for-gsi.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.grant-service-principal",
+   "file": "aws-dynamodb/test/integ.dynamodb.grant-service-principal.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.mixed-key-gsi",
+   "file": "aws-dynamodb/test/integ.dynamodb.mixed-key-gsi.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.ondemand",
+   "file": "aws-dynamodb/test/integ.dynamodb.ondemand.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.pitr",
+   "file": "aws-dynamodb/test/integ.dynamodb.pitr.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.policy",
+   "file": "aws-dynamodb/test/integ.dynamodb.policy.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.warm-throughput",
+   "file": "aws-dynamodb/test/integ.dynamodb.warm-throughput.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.table-with-customized-role",
+   "file": "aws-dynamodb/test/integ.table-with-customized-role.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "aws-logs__test__integ.log-group-metrics",
+   "file": "aws-logs/test/integ.log-group-metrics.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_logs_log_group"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-secretsmanager__test__integ.replica",
+   "file": "aws-secretsmanager/test/integ.replica.ts",
+   "types": [
+    "awscc_secretsmanager_secret"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-secretsmanager__test__integ.secret.dynamic-reference-key",
+   "file": "aws-secretsmanager/test/integ.secret.dynamic-reference-key.ts",
+   "types": [
+    "awscc_secretsmanager_secret"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo-throughput-scope",
+   "file": "aws-sns/test/integ.sns-fifo-throughput-scope.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo.no-name",
+   "file": "aws-sns/test/integ.sns-fifo.no-name.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo",
+   "file": "aws-sns/test/integ.sns-fifo.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-sqs__test__integ.sqs-source-queue-permission",
+   "file": "aws-sqs/test/integ.sqs-source-queue-permission.ts",
+   "types": [
+    "awscc_sqs_queue"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ssm__test__integ.parameter-arns",
+   "file": "aws-ssm/test/integ.parameter-arns.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 8,
+   "stacks": 2
+  },
+  {
+   "id": "core__test__integ.cross-region-references-weak",
+   "file": "core/test/integ.cross-region-references-weak.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.logical-id",
+   "file": "core/test/integ.logical-id.ts",
+   "types": [
+    "awscc_sqs_queue"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "core__test__integ.same-region-references-both",
+   "file": "core/test/integ.same-region-references-both.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.same-region-references-strong",
+   "file": "core/test/integ.same-region-references-strong.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.same-region-references-weak",
+   "file": "core/test/integ.same-region-references-weak.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  }
+ ]
+}

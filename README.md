@@ -41,6 +41,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
 | `coverage/` | harness that runs the upstream aws-cdk integ apps through the bridge, plus result summaries (`results*/`) |
+| `emulator/` | T1 tier: apply, re-plan, update and destroy against a local AWS emulator, with a guard that fails runs on emulated-but-empty resource types (`emulator/README.md`) |
 
 ## Prerequisites
 
@@ -90,6 +91,7 @@ aws-cdk-lib, constructs and cdktn.
 - **Probes:** `./run-probes.sh` runs every probe set and diffs it against `evidence/probes/`.
   `./eval-conditions.sh src` and `./eval-canon-probes.sh src` evaluate the renderings in `terraform console` and
   `tofu console`.
+- **Emulator apply tier (T1):** `node emulator/run.js --tool both all` after `emulator/setup.sh`; see `emulator/README.md`.
 - **Coverage harness:** set `COV_FORK=<aws-cdk fork>` and run `bash ../coverage/run-all.sh` (8 workers, 120 s per app,
   about 20 minutes). Both the stock and the bridge synth get the context and environment aws-cdk's integ runner uses
   for its snapshots (`coverage/integ-context.js`: the repository's `integ.context.json` feature flags, `set-context`
@@ -389,6 +391,8 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   (Terraform has no dependency edge on the object or image); the default destinations are the CDK bootstrap bucket and
   ECR repository. Image builds and pushes, and a service pulling the image, are not shown against AWS.
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
+  Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
+  option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).
 - Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
   after apply is not shown here.
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
