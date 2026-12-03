@@ -16,11 +16,37 @@ function list(env, args) {
   return { items: (Array.isArray(v) ? v : []).filter(x => typeof x === 'string').sort() };
 }
 
-function snapshot(env) {
+/** services whose listing is account-wide; listing them once per region would count every item again */
+const GLOBAL = new Set(['iam', 's3api']);
+
+/** regional lists run once per region; items outside the default region are prefixed with theirs */
+function listAll(env, args, regions) {
+  const first = list(env, args);
+  if (first.error || GLOBAL.has(args[0])) return first;
+  const items = [...first.items];
+  for (const r of regions) {
+    if (r === env.AWS_REGION || r === env.AWS_DEFAULT_REGION) continue;
+    const x = list(env, [...args, '--region', r]);
+    if (x.error) return x;
+    items.push(...x.items.map(i => `${r}:${i}`));
+  }
+  return { items: items.sort() };
+}
+
+/** `regions`: every provider region the stacks under test use (run.js reads them from the synthesized JSON) */
+function snapshot(env, regions = []) {
   const snap = {};
-  for (const [cfn, t] of Object.entries(REAL.types)) if (t.inventory) snap[cfn] = list(env, t.inventory);
-  for (const [k, args] of Object.entries(EXTRA)) snap[k] = list(env, args);
+  for (const [cfn, t] of Object.entries(REAL.types)) if (t.inventory) snap[cfn] = listAll(env, t.inventory, regions);
+  for (const [k, args] of Object.entries(EXTRA)) snap[k] = listAll(env, args, regions);
   return snap;
+}
+
+/** provider regions named in a synthesized stack file (awscc and aws provider blocks, aliases included) */
+function providerRegions(tfJson) {
+  const out = new Set();
+  for (const blocks of Object.values((tfJson && tfJson.provider) || {}))
+    for (const b of [].concat(blocks)) if (b && typeof b.region === 'string' && /^[a-z]{2}(-[a-z]+)+-\d$/.test(b.region)) out.add(b.region);
+  return [...out];
 }
 
 /** items in `after` not in `before`, per key; an inventory call that failed is reported, never treated as empty */
@@ -35,4 +61,4 @@ function added(before, after) {
   return out;
 }
 
-module.exports = { snapshot, added };
+module.exports = { snapshot, added, providerRegions };

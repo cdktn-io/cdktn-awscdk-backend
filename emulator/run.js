@@ -121,7 +121,7 @@ function applyAndCheck(ctx, label) {
 /** every real (non-fake) resource in state must appear in its owning service's own listing */
 function visibility(ctx, label) {
   const { REAL } = require('./lib/guard');
-  const now = inventory.snapshot(ctx.env);
+  const now = inventory.snapshot(ctx.env, ctx.regions);
   const add = inventory.added(ctx.baseline, now);
   const want = {};
   for (const g of Object.values(ctx.guard)) for (const r of g.real) want[r.cfnType] = (want[r.cfnType] || 0) + 1;
@@ -179,7 +179,8 @@ async function runOne(test, tool, port) {
     ctx.note('synth', true, `${ctx.stacks.length} stack(s): ${ctx.stacks.join(', ')}`);
     publishAssets(ctx);
     if (test.prepare) await test.prepare(ctx);
-    ctx.baseline = inventory.snapshot(ctx.env);
+    ctx.regions = [...new Set(ctx.stacks.flatMap(s => inventory.providerRegions(JSON.parse(fs.readFileSync(path.join(ctx.stackDir(s), 'cdk.tf.json'), 'utf8')))))];
+    ctx.baseline = inventory.snapshot(ctx.env, ctx.regions);
     for (const s of ctx.stacks) {
       const i = ctx.tf(s, ['init', `-plugin-dir=${PLUGIN_DIR}`, '-input=false'], 'init');
       ctx.note(`init ${s}`, i.code === 0, i.code === 0 ? '' : firstError(i.out) || `exit ${i.code}`);
@@ -202,7 +203,7 @@ async function runOne(test, tool, port) {
     ctx.steps.push({ step: 'destroy', ok: d.ok, detail: d.detail });
     if (!d.ok && result === 'pass') { result = 'fail'; failed = `destroy: ${d.detail}`; }
     if (ctx.baseline) {
-      const left = inventory.added(ctx.baseline, inventory.snapshot(ctx.env));
+      const left = inventory.added(ctx.baseline, inventory.snapshot(ctx.env, ctx.regions));
       const allow = test.allowLeftovers || [];
       const all = Object.entries(left).flatMap(([k, v]) => v.map(x => ({ k, x })));
       const real = all.filter(({ x }) => !allow.some(re => re.test(x))).map(({ k, x }) => `${k}: ${x}`);
