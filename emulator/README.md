@@ -74,8 +74,10 @@ without bucket or custom resource); **19 pass on both tools**, 18 fail on both w
   `Metrics` (2); SecretsManager `ReplicaRegions`;
 - 2 at an unnamed CloudWatch alarm ("AlarmId is not a property": the unnamed-bucket identifier bug, another type);
 - 1 PromQL alarm refused by the emulator's schema ("required key [ComparisonOperator]");
-- `core/integ.cross-region-references-weak`: both parameters land in us-east-1 because the harness's synthesizer
-  `region` option overrides the consumer's concrete us-east-2 (a bridge/harness artifact, not an emulator gap).
+- `core/integ.cross-region-references-weak`: was a bridge defect (the synthesizer `region` option overrode the consumer's
+  concrete us-east-2; fixed, the stack's region now wins). It now applies, with one parameter per region, and fails only
+  at the visibility check: `lib/inventory.js` lists SSM in the default region, so the us-east-2 parameter is not seen
+  ("2 in state, 1 new in the service"). The emulator itself is region-aware (audit log: us-east-1 and us-east-2).
 
 ## Pin and rebuild
 

@@ -289,3 +289,22 @@ const triggerOf = (o: Out) => Object.values<any>(o.tf.P?.resource?.terraform_dat
   });
   check('mixed-instances-loss', !o.error && losses(o, /MixedInstancesPolicy is not a replacement trigger/).length === 1, o.error ? `ERROR ${o.error}` : losses(o, /MixedInstancesPolicy/));
 }
+
+// ---------------------------------------------------------------- 6. a synthesizer region option is a fallback
+
+const providerRegions = (o: Out, stack: string) => Object.values<any>(o.tf[stack]?.provider ?? {}).flat().map((p: any) => p.region);
+// 6a. the option ('us-east-1' in synth) must not override a stack whose env.region is concrete (as CloudFormation: the
+//     stack's own region wins); an env-agnostic stack still takes the option; the ignored option is a warning
+{
+  const o = synth('region-option-fallback', app => {
+    const a = new cdk.Stack(app, 'P', { env: { account: '111111111111', region: 'us-east-1' } });
+    const b = new cdk.Stack(app, 'C', { env: { account: '111111111111', region: 'us-east-2' } });
+    const c = new cdk.Stack(app, 'Agnostic');
+    for (const s of [a, b, c]) { new ssm.StringParameter(s, 'Param', { stringValue: 'v' }); }
+    return [a, b, c];
+  });
+  const r = { P: providerRegions(o, 'P'), C: providerRegions(o, 'C'), Agnostic: providerRegions(o, 'Agnostic') };
+  const warned = (o.reports.C?.warnings ?? []).some((w: string) => /region option us-east-1 ignored.*us-east-2/.test(w));
+  check('region-option-fallback', !o.error && r.C.length > 0 && r.C.every(x => x === 'us-east-2') && r.P.every(x => x === 'us-east-1') && r.Agnostic.every(x => x === 'us-east-1') && warned,
+    o.error ? `ERROR ${o.error}` : { ...r, warnings: o.reports.C?.warnings });
+}

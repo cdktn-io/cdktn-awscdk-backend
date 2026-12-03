@@ -29,7 +29,11 @@ class AwsccProvider extends TerraformProvider {
 }
 
 export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
-  /** provider region; required for env-agnostic stacks */
+  /**
+   * provider region for env-agnostic stacks only: a stack with a concrete env.region keeps its own (as in
+   * CloudFormation); the option is then ignored with a warning. There is no account option: a stack's account is
+   * always its own env.account.
+   */
   readonly region?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
@@ -186,7 +190,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       return;
     }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
-    const region = parent.options.region ?? concreteRegion;
+    const region = concreteRegion ?? parent.options.region;
     if (!region) { throw new Error(`[cdktn-bridge] ${stack.node.path} is env-agnostic: pass a provider region`); }
     const createTf = () => {
       const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
@@ -197,8 +201,8 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       return tf;
     };
     const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
-    if (concreteRegion && concreteRegion !== region) {
-      b.report.warnings.push(`stack env region ${concreteRegion} != provider region ${region}: literal ARNs built by aws-cdk keep ${concreteRegion}`);
+    if (concreteRegion && parent.options.region && parent.options.region !== concreteRegion) {
+      b.report.warnings.push(`synthesizer region option ${parent.options.region} ignored: ${stack.node.path} has a concrete env region ${concreteRegion}, which wins as in CloudFormation`);
     }
     Tokenization.registerForeignTokenResolver(foreignResolver);
   }
