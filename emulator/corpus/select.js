@@ -9,6 +9,9 @@
  * Data sources do not matter (cfncompat's and terraform_remote_state are real reads).
  *
  *   node emulator/corpus/select.js [<all-round3-integ.json>]   → emulator/corpus/selection.json
+ *   T1_EMULATOR=cdktn node emulator/corpus/select.js            → emulator/corpus/selection-cdktn.json: real types
+ *      include real-types-cdktn.json and buckets are allowed (the patch names unnamed buckets and applies the
+ *      bucket sub-resources); custom resources stay excluded.
  * Input: the per-app classification run-round3.sh writes (coverage/all-round3-integ.json, not committed; its
  * summary is coverage/results-round3/integ/). Default: $COV_RESULTS_JSON, else coverage/all-round3-integ.json.
  */
@@ -29,16 +32,19 @@ const realOnly = pass.filter(a => {
   const types = Object.keys(a.resources || {});
   return types.length > 0 && types.every(t => TF_TO_CFN[t]);
 });
-const selected = realOnly.filter(a => !a.resources.awscc_s3_bucket && !a.resources.cfncompat_custom_resource);
-const excludedBucket = realOnly.filter(a => a.resources.awscc_s3_bucket).map(a => a.id);
+const CDKTN = require('../lib/image').selected().flavour === 'cdktn';
+const bucketBlocked = a => !CDKTN && a.resources.awscc_s3_bucket;
+const selected = realOnly.filter(a => !bucketBlocked(a) && !a.resources.cfncompat_custom_resource);
+const excludedBucket = realOnly.filter(bucketBlocked).map(a => a.id);
 
 const out = {
   rule: 'round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator ' +
-    `${require('../real-types.json').emulatorVersion} (real-types.json); no awscc_s3_bucket; no custom resource`,
+    (CDKTN ? '1.0.1029-cdktn.1 (real-types.json + real-types-cdktn.json); no custom resource'
+      : `${require('../real-types.json').emulatorVersion} (real-types.json); no awscc_s3_bucket; no custom resource`),
   source: { file: path.relative(ROOT, input).startsWith('..') ? input.replace(require('os').homedir(), '~') : path.relative(ROOT, input), sha256: crypto.createHash('sha256').update(raw).digest('hex'), summary: 'coverage/results-round3/integ/summary.json' },
   counts: { apps: apps.length, pass: pass.length, realTypesOnly: realOnly.length, excludedForBucket: excludedBucket.length, selected: selected.length },
   excludedForBucket: excludedBucket,
   selected: selected.map(a => ({ id: a.id, file: a.file, types: Object.keys(a.resources).sort(), resources: Object.values(a.resources).reduce((x, y) => x + y, 0), stacks: a.stackCount })),
 };
-fs.writeFileSync(path.join(__dirname, 'selection.json'), JSON.stringify(out, null, 1) + '\n');
+fs.writeFileSync(path.join(__dirname, CDKTN ? 'selection-cdktn.json' : 'selection.json'), JSON.stringify(out, null, 1) + '\n');
 console.log(JSON.stringify(out.counts));

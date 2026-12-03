@@ -1,0 +1,19 @@
+# A locally built aws-emulator binary (an aarch64 source build, e.g. the cdktn patch) installed over the RPM's
+# binary in an image build-image.sh already made from the signed RPM: same layout, non-root user, entrypoint;
+# adds the TerraConstructs health check. No registry pull: BASE_IMAGE is a local image.
+ARG BASE_IMAGE=aws-emulator:1.0.1029
+FROM ${BASE_IMAGE}
+ARG BINARY_SHA256
+USER root
+COPY healthcheck.sh /usr/local/bin/aws-emulator-healthcheck
+# bind-mounted, not COPYed: a COPY layer would hold a second 1.2 GB copy of the binary
+RUN --mount=type=bind,source=aws-emulator,target=/mnt/aws-emulator set -eu; \
+    echo "${BINARY_SHA256}  /mnt/aws-emulator" | sha256sum -c -; \
+    target="$(command -v aws-emulator)"; \
+    install -m 0755 /mnt/aws-emulator "$target"; \
+    chmod 0755 /usr/local/bin/aws-emulator-healthcheck; \
+    aws-emulator --version
+USER 1000
+ENV HOME=/home/emulator EMULATOR_HEALTHCHECK_PORT=9297
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["/usr/local/bin/aws-emulator-healthcheck"]
+ENTRYPOINT ["aws-emulator", "-b", "0.0.0.0"]

@@ -1,0 +1,26 @@
+{
+  "//": [
+    "Types the cdktn patch makes real (T1_EMULATOR=cdktn only; merged into real-types.json by lib/guard.js via lib/image.js).",
+    "Patch: ~/tcons/research/aws-emulator/emulator-cdktn.patch on aws-emulator v1.0.1029. Cloud Control falls back to CloudFormation's provisioner (a one-resource shadow stack) for types CloudFormation really provisions; the resource lands in the owning service's store.",
+    "Each type has an inventory read through its own service API; the 'lister' entries are sub-resources read through their parent (lib/inventory-listers.js).",
+    "Results and caveats: ~/cdktn/awscdk-rfc/research/aws-emulator-cdktn-patch.md"
+  ],
+  "emulatorVersion": "1.0.1029-cdktn.1",
+  "types": {
+    "AWS::IAM::Role":                      { "tf": "awscc_iam_role",                          "kind": "cfn-fallback", "inventory": ["iam", "list-roles", "--query", "Roles[].RoleName"] },
+    "AWS::IAM::RolePolicy":                { "tf": "awscc_iam_role_policy",                   "kind": "cfn-fallback", "inventory": { "lister": "iam-role-inline-policies", "service": "iam" } },
+    "AWS::IAM::InstanceProfile":           { "tf": "awscc_iam_instance_profile",              "kind": "cfn-fallback", "inventory": ["iam", "list-instance-profiles", "--query", "InstanceProfiles[].InstanceProfileName"] },
+    "AWS::Lambda::Permission":             { "tf": "awscc_lambda_permission",                 "kind": "cfn-fallback", "inventory": { "lister": "lambda-permissions", "service": "lambda" } },
+    "AWS::EC2::VPC":                       { "tf": "awscc_ec2_vpc",                           "kind": "cfn-fallback", "inventory": ["ec2", "describe-vpcs", "--query", "Vpcs[].VpcId"] },
+    "AWS::EC2::Subnet":                    { "tf": "awscc_ec2_subnet",                        "kind": "cfn-fallback", "inventory": ["ec2", "describe-subnets", "--query", "Subnets[].SubnetId"] },
+    "AWS::EC2::RouteTable":                { "tf": "awscc_ec2_route_table",                   "kind": "cfn-fallback", "inventory": ["ec2", "describe-route-tables", "--query", "RouteTables[].RouteTableId"] },
+    "AWS::EC2::SubnetRouteTableAssociation": { "tf": "awscc_ec2_subnet_route_table_association", "kind": "cfn-fallback", "inventory": { "lister": "ec2-route-table-associations", "service": "ec2" } },
+    "AWS::EC2::InternetGateway":           { "tf": "awscc_ec2_internet_gateway",              "kind": "cfn-fallback", "inventory": ["ec2", "describe-internet-gateways", "--query", "InternetGateways[].InternetGatewayId"] },
+    "AWS::EC2::VPCGatewayAttachment":      { "tf": "awscc_ec2_vpc_gateway_attachment",        "kind": "cfn-fallback", "inventory": { "lister": "ec2-gateway-attachments", "service": "ec2" } },
+    "AWS::EC2::Route":                     { "tf": "awscc_ec2_route",                         "kind": "cfn-fallback", "inventory": { "lister": "ec2-routes", "service": "ec2" } },
+    "AWS::EC2::SecurityGroup":             { "tf": "awscc_ec2_security_group",                "kind": "cfn-fallback", "inventory": ["ec2", "describe-security-groups", "--query", "SecurityGroups[].GroupId"] },
+    "AWS::EC2::EIP":                       { "tf": "awscc_ec2_eip",                           "kind": "cfn-fallback", "inventory": ["ec2", "describe-addresses", "--query", "Addresses[].AllocationId"] },
+    "AWS::EC2::NatGateway":                { "tf": "awscc_ec2_nat_gateway",                   "kind": "cfn-fallback", "inventory": ["ec2", "describe-nat-gateways", "--query", "NatGateways[?State!='deleted'].NatGatewayId"] },
+    "AWS::Route53::HostedZone":            { "tf": "awscc_route53_hosted_zone",               "kind": "cfn-fallback", "inventory": ["route53", "list-hosted-zones", "--query", "HostedZones[].Id"] }
+  }
+}

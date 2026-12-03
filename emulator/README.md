@@ -90,6 +90,12 @@ image>` avoids a registry pull. On a bump: update the pin, re-derive `real-types
 (`native.rs` `NativeResources::built()`, `owning_api/*.rs`), re-run the evaluation's `cc-probe.sh`, then
 `corpus/select.js` and the whole tier.
 
+`T1_EMULATOR=cdktn` selects the opt-in patched image (`EMULATOR_IMAGE_CDKTN`), which is built from a source patch in which
+Cloud Control falls back to CloudFormation. Selecting it merges `real-types-cdktn.json` into the guard: those types are
+checked through their own service API. It also drops the fake IAM roles and uses `corpus/selection-cdktn.json`.
+Build it with `LOCAL_BINARY=<aarch64 binary> LOCAL_TAG=<tag> docker/build-image.sh`. The binary's `.sha256` must sit
+next to it.
+
 ## Three tiers
 
 | Tier | What | Where |

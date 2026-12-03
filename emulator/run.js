@@ -21,6 +21,8 @@ const { writeOverride } = require('./lib/override');
 const { stackOrder } = require('./lib/synth');
 
 const HERE = __dirname;
+// the image emu.sh starts follows T1_EMULATOR (stock pin by default; lib/image.js)
+process.env.EMULATOR_IMAGE = require('./lib/image').selected().image;
 const SCRATCH = process.env.T1_SCRATCH || path.join(HERE, '.scratch');
 const PLUGIN_DIR = process.env.T1_PLUGIN_DIR = process.env.T1_PLUGIN_DIR || path.join(SCRATCH, 'plugins');
 const FIXTURE_BUCKETS = ['tfstate', 'cdk-hnb659fds-assets-000000000000-us-east-1', 't1-cfncompat-responses'];

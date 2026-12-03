@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const synth = require('../lib/synth');
 const { fakeIamRoles } = require('../lib/fake-iam-roles');
+const CDKTN = require('../lib/image').selected().flavour === 'cdktn';
 
 const asm = (ctx, n = 'asm') => path.join(ctx.dir, n);
 const eq = (what, got, want) => { if (got !== want) throw new Error(`${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
@@ -16,9 +17,10 @@ const LAMBDA_LOGS = /^\/aws\/lambda\//; // the Lambda runtime creates its log gr
 const named = [
   {
     name: 'showcase-c-sfn',
-    about: 'showcase app C (Step Functions, Lambda, SQS, DynamoDB) with IAM roles as declared fakes; an execution; one in-place update',
+    about: 'showcase app C (Step Functions, Lambda, SQS, DynamoDB); IAM roles real on the cdktn image, declared fakes on the stock pin; an execution; one in-place update',
     synth: ctx => synth.showcase('c', 'agnostic', asm(ctx), ctx.log),
-    prepare: ctx => ctx.note('fake IAM roles (M1)', true, fakeIamRoles(ctx, 'SfnApp')),
+    // the cdktn patch image creates IAM roles for real; the stock pin still needs the M1 stand-ins
+    prepare: ctx => ctx.note(CDKTN ? 'IAM roles real (cdktn image, no stand-ins)' : 'fake IAM roles (M1)', true, CDKTN ? '' : fakeIamRoles(ctx, 'SfnApp')),
     allowLeftovers: [LAMBDA_LOGS],
     check: ctx => {
       const sm = ctx.outputs('SfnApp').StateMachineArn;
@@ -105,8 +107,8 @@ const named = [
   },
   {
     name: 'guard-rejects-blob',
-    about: 'negative test: an IAM role applies "successfully" as an empty Cloud Control record; the guard must fail the run',
-    synth: ctx => synth.tierApp('blob-role.ts', [], asm(ctx), ctx.log),
+    about: 'negative test: a blob type (IAM role on the stock pin, Logs QueryDefinition on the cdktn image) applies "successfully" as an empty Cloud Control record; the guard must fail the run',
+    synth: ctx => synth.tierApp('blob-role.ts', CDKTN ? ['cdktn'] : [], asm(ctx), ctx.log),
     expectFailAt: 'initial guard',
   },
 ];
@@ -126,7 +128,7 @@ function paramIs(ctx, name, want) {
 
 /** corpus apps: emulator/corpus/selection.json (written by corpus/select.js from the round-3 sweep) */
 function corpusTests() {
-  const f = path.join(__dirname, '..', 'corpus', 'selection.json');
+  const f = path.join(__dirname, '..', 'corpus', CDKTN ? 'selection-cdktn.json' : 'selection.json');
   if (!fs.existsSync(f)) return [];
   return JSON.parse(fs.readFileSync(f, 'utf8')).selected.map(a => ({
     name: `corpus:${a.id}`,

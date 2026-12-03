@@ -10,6 +10,7 @@ const { REAL } = require('./guard');
 const EXTRA = { 'IAM roles (service API)': ['iam', 'list-roles', '--query', 'Roles[].RoleName'] };
 
 function list(env, args) {
+  if (!Array.isArray(args)) return require('./inventory-listers').runLister(args.lister, env, args.regionArgs || []);
   const r = aws(env, [...args, '--output', 'json']);
   if (r.code !== 0) return { error: r.out.trim().split('\n').slice(-1)[0] };
   const v = JSON.parse(r.stdout || 'null');
@@ -17,16 +18,17 @@ function list(env, args) {
 }
 
 /** services whose listing is account-wide; listing them once per region would count every item again */
-const GLOBAL = new Set(['iam', 's3api']);
+const GLOBAL = new Set(['iam', 's3api', 'route53']);
 
 /** regional lists run once per region; items outside the default region are prefixed with theirs */
 function listAll(env, args, regions) {
   const first = list(env, args);
-  if (first.error || GLOBAL.has(args[0])) return first;
+  const service = Array.isArray(args) ? args[0] : args.service;
+  if (first.error || GLOBAL.has(service)) return first;
   const items = [...first.items];
   for (const r of regions) {
     if (r === env.AWS_REGION || r === env.AWS_DEFAULT_REGION) continue;
-    const x = list(env, [...args, '--region', r]);
+    const x = list(env, Array.isArray(args) ? [...args, '--region', r] : { ...args, regionArgs: ['--region', r] });
     if (x.error) return x;
     items.push(...x.items.map(i => `${r}:${i}`));
   }

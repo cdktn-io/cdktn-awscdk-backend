@@ -24,6 +24,7 @@ coverage/missing-types.json
 coverage/results*/run*.log
 coverage/results*/start.epoch
 emulator/.scratch/
+emulator/.scratch-*/
 
 # terraform / opentofu
 .terraform/

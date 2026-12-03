@@ -10,6 +10,14 @@ const fs = require('fs');
 const path = require('path');
 
 const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'real-types.json'), 'utf8'));
+// the cdktn patch image adds the types it makes real; never for the stock pin (lib/image.js)
+const { overlay } = require('./image').selected();
+if (overlay) {
+  const extra = JSON.parse(fs.readFileSync(overlay, 'utf8'));
+  for (const cfn of Object.keys(extra.types)) if (REAL.types[cfn]) throw new Error(`${overlay}: ${cfn} is already in real-types.json`);
+  Object.assign(REAL.types, extra.types);
+  REAL.emulatorVersion = extra.emulatorVersion;
+}
 const TF_TO_CFN = Object.fromEntries(Object.entries(REAL.types).map(([cfn, t]) => [t.tf, cfn]));
 
 /** every resource of a `terraform show -json` / `tofu show -json` document, child modules included */

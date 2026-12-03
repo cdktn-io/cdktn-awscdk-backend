@@ -1,0 +1,1545 @@
+{
+ "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1029-cdktn.1 (real-types.json + real-types-cdktn.json); no custom resource",
+ "source": {
+  "file": "~/cdktn/wt-bridge-round2/coverage/all-round3-integ.json",
+  "sha256": "8846b244afe825455b5185f927d8ad239dbaf51bee383dea286d7c56c4fb3c40",
+  "summary": "coverage/results-round3/integ/summary.json"
+ },
+ "counts": {
+  "apps": 1493,
+  "pass": 1332,
+  "realTypesOnly": 141,
+  "excludedForBucket": 0,
+  "selected": 141
+ },
+ "excludedForBucket": [],
+ "selected": [
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api-apikey",
+   "file": "aws-apigatewayv2/test/websocket/integ.api-apikey.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api-dualstack",
+   "file": "aws-apigatewayv2/test/websocket/integ.api-dualstack.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-apigatewayv2__test__websocket__integ.api",
+   "file": "aws-apigatewayv2/test/websocket/integ.api.ts",
+   "types": [
+    "awscc_apigatewayv2_api"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-assets",
+   "file": "aws-cloudformation/test/integ.nested-stacks-assets.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi-refs",
+   "file": "aws-cloudformation/test/integ.nested-stacks-multi-refs.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-multi",
+   "file": "aws-cloudformation/test/integ.nested-stacks-multi.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-nested-export-to-sibling",
+   "file": "aws-cloudformation/test/integ.nested-stacks-nested-export-to-sibling.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs1",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs1.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs2",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs2.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudformation__test__integ.nested-stacks-refs3",
+   "file": "aws-cloudformation/test/integ.nested-stacks-refs3.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.alarm-with-label",
+   "file": "aws-cloudwatch/test/integ.alarm-with-label.ts",
+   "types": [
+    "awscc_cloudwatch_alarm"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.metric-with-dimensions",
+   "file": "aws-cloudwatch/test/integ.metric-with-dimensions.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_sqs_queue"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-cloudwatch__test__integ.promql-alarm",
+   "file": "aws-cloudwatch/test/integ.promql-alarm.ts",
+   "types": [
+    "awscc_cloudwatch_alarm"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.add-to-resource-policy",
+   "file": "aws-dynamodb/test/integ.dynamodb.add-to-resource-policy.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.alarm-metrics",
+   "file": "aws-dynamodb/test/integ.dynamodb.alarm-metrics.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_dynamodb_table"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.cci",
+   "file": "aws-dynamodb/test/integ.dynamodb.cci.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.compound",
+   "file": "aws-dynamodb/test/integ.dynamodb.compound.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.contirubtor-insights-for-gsi",
+   "file": "aws-dynamodb/test/integ.dynamodb.contirubtor-insights-for-gsi.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.grant-service-principal",
+   "file": "aws-dynamodb/test/integ.dynamodb.grant-service-principal.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.mixed-key-gsi",
+   "file": "aws-dynamodb/test/integ.dynamodb.mixed-key-gsi.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.ondemand",
+   "file": "aws-dynamodb/test/integ.dynamodb.ondemand.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.pitr",
+   "file": "aws-dynamodb/test/integ.dynamodb.pitr.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.policy",
+   "file": "aws-dynamodb/test/integ.dynamodb.policy.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.dynamodb.warm-throughput",
+   "file": "aws-dynamodb/test/integ.dynamodb.warm-throughput.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-dynamodb__test__integ.table-with-customized-role",
+   "file": "aws-dynamodb/test/integ.table-with-customized-role.ts",
+   "types": [
+    "awscc_dynamodb_table"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "aws-ec2__test__integ.import-default-vpc.lit",
+   "file": "aws-ec2/test/integ.import-default-vpc.lit.ts",
+   "types": [
+    "awscc_ec2_security_group"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-ec2__test__integ.ports",
+   "file": "aws-ec2/test/integ.ports.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_security_group",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 48,
+   "stacks": 3
+  },
+  {
+   "id": "aws-ec2__test__integ.reserved-private-subnet",
+   "file": "aws-ec2/test/integ.reserved-private-subnet.ts",
+   "types": [
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 11,
+   "stacks": 1
+  },
+  {
+   "id": "aws-ec2__test__integ.share-vpcs.lit",
+   "file": "aws-ec2/test/integ.share-vpcs.lit.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 23,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-azs",
+   "file": "aws-ec2/test/integ.vpc-azs.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 13,
+   "stacks": 1
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-filter-subnets",
+   "file": "aws-ec2/test/integ.vpc-filter-subnets.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 23,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-gateway",
+   "file": "aws-ec2/test/integ.vpc-gateway.ts",
+   "types": [
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 11,
+   "stacks": 1
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-reserved-azs",
+   "file": "aws-ec2/test/integ.vpc-reserved-azs.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 23,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc",
+   "file": "aws-ec2/test/integ.vpc.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_security_group",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment"
+   ],
+   "resources": 24,
+   "stacks": 1
+  },
+  {
+   "id": "aws-iam__test__integ.composite-principal",
+   "file": "aws-iam/test/integ.composite-principal.ts",
+   "types": [
+    "awscc_iam_role"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.condition-with-ref",
+   "file": "aws-iam/test/integ.condition-with-ref.ts",
+   "types": [
+    "awscc_iam_role"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.custom-permissions-boundary-aspect",
+   "file": "aws-iam/test/integ.custom-permissions-boundary-aspect.ts",
+   "types": [
+    "awscc_iam_role"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.instance-profile",
+   "file": "aws-iam/test/integ.instance-profile.ts",
+   "types": [
+    "awscc_iam_instance_profile",
+    "awscc_iam_role"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "file": "aws-iam/test/integ.permissions-boundary.ts",
+   "types": [
+    "awscc_iam_managed_policy",
+    "awscc_iam_role"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "aws-iam__test__integ.policy-statement-sid",
+   "file": "aws-iam/test/integ.policy-statement-sid.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.principal-with-conditions-and-tags",
+   "file": "aws-iam/test/integ.principal-with-conditions-and-tags.ts",
+   "types": [
+    "awscc_iam_role"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.principal-with-conditions",
+   "file": "aws-iam/test/integ.principal-with-conditions.ts",
+   "types": [
+    "awscc_iam_role"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-iam__test__integ.role",
+   "file": "aws-iam/test/integ.role.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy"
+   ],
+   "resources": 5,
+   "stacks": 2
+  },
+  {
+   "id": "aws-kms__test__integ.alias-from-alias-name",
+   "file": "aws-kms/test/integ.alias-from-alias-name.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.bundling-user",
+   "file": "aws-lambda-nodejs/test/integ.bundling-user.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.compilations",
+   "file": "aws-lambda-nodejs/test/integ.compilations.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.esbuildArgs",
+   "file": "aws-lambda-nodejs/test/integ.esbuildArgs.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.esm",
+   "file": "aws-lambda-nodejs/test/integ.esm.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.function-exclude-smithy-models",
+   "file": "aws-lambda-nodejs/test/integ.function-exclude-smithy-models.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda-nodejs__test__integ.function",
+   "file": "aws-lambda-nodejs/test/integ.function.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_security_group",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment",
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 42,
+   "stacks": 1
+  },
+  {
+   "id": "aws-lambda__test__integ.assets.file",
+   "file": "aws-lambda/test/integ.assets.file.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-lambda__test__integ.assets.lit",
+   "file": "aws-lambda/test/integ.assets.lit.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-lambda__test__integ.durable-config",
+   "file": "aws-lambda/test/integ.durable-config.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function",
+    "awscc_logs_log_group"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-adot",
+   "file": "aws-lambda/test/integ.lambda-adot.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function"
+   ],
+   "resources": 30,
+   "stacks": 3
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-customize-roles",
+   "file": "aws-lambda/test/integ.lambda-customize-roles.ts",
+   "types": [
+    "awscc_lambda_function",
+    "awscc_s3_bucket"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-insights-mapping",
+   "file": "aws-lambda/test/integ.lambda-insights-mapping.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 12,
+   "stacks": 1
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-policy-with-token-resolution",
+   "file": "aws-lambda/test/integ.lambda-policy-with-token-resolution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda-recursive-loop",
+   "file": "aws-lambda/test/integ.lambda-recursive-loop.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.docker-arm64",
+   "file": "aws-lambda/test/integ.lambda.docker-arm64.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.log-retention",
+   "file": "aws-lambda/test/integ.log-retention.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function",
+    "awscc_logs_log_group"
+   ],
+   "resources": 9,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.logging-config",
+   "file": "aws-lambda/test/integ.logging-config.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function",
+    "awscc_logs_log_group"
+   ],
+   "resources": 18,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.multi-tenancy",
+   "file": "aws-lambda/test/integ.multi-tenancy.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.params-and-secrets",
+   "file": "aws-lambda/test/integ.params-and-secrets.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_secretsmanager_secret",
+    "awscc_ssm_parameter"
+   ],
+   "resources": 10,
+   "stacks": 3
+  },
+  {
+   "id": "aws-lambda__test__integ.runtime-management",
+   "file": "aws-lambda/test/integ.runtime-management.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.runtime.inlinecode",
+   "file": "aws-lambda/test/integ.runtime.inlinecode.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 18,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.runtimes",
+   "file": "aws-lambda/test/integ.runtimes.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-lambda__test__integ.vpc-lambda",
+   "file": "aws-lambda/test/integ.vpc-lambda.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_security_group",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment",
+    "awscc_iam_role",
+    "awscc_lambda_function"
+   ],
+   "resources": 26,
+   "stacks": 1
+  },
+  {
+   "id": "aws-logs__test__integ.log-group-metrics",
+   "file": "aws-logs/test/integ.log-group-metrics.ts",
+   "types": [
+    "awscc_cloudwatch_alarm",
+    "awscc_logs_log_group"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-route53__test__integ.accelerated-recovery",
+   "file": "aws-route53/test/integ.accelerated-recovery.ts",
+   "types": [
+    "awscc_route53_hosted_zone"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-acls",
+   "file": "aws-s3/test/integ.bucket-acls.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 3,
+   "stacks": 4
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-block-access",
+   "file": "aws-s3/test/integ.bucket-block-access.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 5,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-intelligent-tiering",
+   "file": "aws-s3/test/integ.bucket-intelligent-tiering.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-legacy-naming",
+   "file": "aws-s3/test/integ.bucket-legacy-naming.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-name-prefix",
+   "file": "aws-s3/test/integ.bucket-name-prefix.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-object-lock",
+   "file": "aws-s3/test/integ.bucket-object-lock.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-replication-time-control",
+   "file": "aws-s3/test/integ.bucket-replication-time-control.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_s3_bucket"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket.domain-name",
+   "file": "aws-s3/test/integ.bucket.domain-name.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket.url",
+   "file": "aws-s3/test/integ.bucket.url.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.bucket.website-routing-rules",
+   "file": "aws-s3/test/integ.bucket.website-routing-rules.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.lifecycle-expiration",
+   "file": "aws-s3/test/integ.lifecycle-expiration.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.lifecycle-transitions",
+   "file": "aws-s3/test/integ.lifecycle-transitions.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-s3__test__integ.lifecycle",
+   "file": "aws-s3/test/integ.lifecycle.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-secretsmanager__test__integ.replica",
+   "file": "aws-secretsmanager/test/integ.replica.ts",
+   "types": [
+    "awscc_secretsmanager_secret"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-secretsmanager__test__integ.secret.dynamic-reference-key",
+   "file": "aws-secretsmanager/test/integ.secret.dynamic-reference-key.ts",
+   "types": [
+    "awscc_secretsmanager_secret"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo-throughput-scope",
+   "file": "aws-sns/test/integ.sns-fifo-throughput-scope.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo.no-name",
+   "file": "aws-sns/test/integ.sns-fifo.no-name.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "aws-sns__test__integ.sns-fifo",
+   "file": "aws-sns/test/integ.sns-fifo.ts",
+   "types": [
+    "awscc_sns_topic"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "aws-sqs__test__integ.sqs-source-queue-permission",
+   "file": "aws-sqs/test/integ.sqs-source-queue-permission.ts",
+   "types": [
+    "awscc_sqs_queue"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ssm__test__integ.parameter-arns",
+   "file": "aws-ssm/test/integ.parameter-arns.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 8,
+   "stacks": 2
+  },
+  {
+   "id": "aws-ssm__test__integ.parameter",
+   "file": "aws-ssm/test/integ.parameter.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_ssm_parameter"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__athena__integ.get-query-execution",
+   "file": "aws-stepfunctions-tasks/test/athena/integ.get-query-execution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__athena__integ.get-query-results",
+   "file": "aws-stepfunctions-tasks/test/athena/integ.get-query-results.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__athena__integ.start-query-execution",
+   "file": "aws-stepfunctions-tasks/test/athena/integ.start-query-execution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__athena__integ.stop-query-execution",
+   "file": "aws-stepfunctions-tasks/test/athena/integ.stop-query-execution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service-efs",
+   "file": "aws-stepfunctions-tasks/test/aws-sdk/integ.call-aws-service-efs.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__aws-sdk__integ.call-aws-service",
+   "file": "aws-stepfunctions-tasks/test/aws-sdk/integ.call-aws-service.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_s3_bucket",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__bedrock__integ.invoke-model",
+   "file": "aws-stepfunctions-tasks/test/bedrock/integ.invoke-model.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__dynamodb__integ.call-dynamodb",
+   "file": "aws-stepfunctions-tasks/test/dynamodb/integ.call-dynamodb.ts",
+   "types": [
+    "awscc_dynamodb_table",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__dynamodb__integ.stringset-after-parallel",
+   "file": "aws-stepfunctions-tasks/test/dynamodb/integ.stringset-after-parallel.ts",
+   "types": [
+    "awscc_dynamodb_table",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-on-demand-instance-fleet",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-on-demand-instance-fleet.ts",
+   "types": [
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-prioritized-instance-fleet",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-prioritized-instance-fleet.ts",
+   "types": [
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-spot-instance-fleet",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-spot-instance-fleet.ts",
+   "types": [
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-tags",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-tags.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment",
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 40,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-v1-policy",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-v1-policy.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment",
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 40,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-v2-policy",
+   "file": "aws-stepfunctions-tasks/test/emr/integ.emr-create-cluster-with-v2-policy.ts",
+   "types": [
+    "awscc_ec2_eip",
+    "awscc_ec2_internet_gateway",
+    "awscc_ec2_nat_gateway",
+    "awscc_ec2_route",
+    "awscc_ec2_route_table",
+    "awscc_ec2_subnet",
+    "awscc_ec2_subnet_route_table_association",
+    "awscc_ec2_vpc",
+    "awscc_ec2_vpc_gateway_attachment",
+    "awscc_iam_instance_profile",
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 40,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-arm64",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-arm64.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-default-runtime",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-default-runtime.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-default",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-default.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-mixed-arch",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-mixed-arch.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 8,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-nodejs22",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-nodejs22.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression-x86",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression-x86.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.evaluate-expression",
+   "file": "aws-stepfunctions-tasks/test/integ.evaluate-expression.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__integ.start-execution",
+   "file": "aws-stepfunctions-tasks/test/integ.start-execution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 5,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.invoke-function",
+   "file": "aws-stepfunctions-tasks/test/lambda/integ.invoke-function.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.invoke.payload.only",
+   "file": "aws-stepfunctions-tasks/test/lambda/integ.invoke.payload.only.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__lambda__integ.run-lambda",
+   "file": "aws-stepfunctions-tasks/test/lambda/integ.run-lambda.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 7,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__mediaconvert__test__integ.create-job",
+   "file": "aws-stepfunctions-tasks/test/mediaconvert/test/integ.create-job.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__sagemaker__integ.create-transform-job",
+   "file": "aws-stepfunctions-tasks/test/sagemaker/integ.create-transform-job.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__sqs__integ.send-message",
+   "file": "aws-stepfunctions-tasks/test/sqs/integ.send-message.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_sqs_queue",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions-tasks__test__stepfunctions__integ.start-execution",
+   "file": "aws-stepfunctions-tasks/test/stepfunctions/integ.start-execution.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 5,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.custom-state",
+   "file": "aws-stepfunctions/test/integ.custom-state.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 2,
+   "stacks": 1
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.distributed-map-execution-type",
+   "file": "aws-stepfunctions/test/integ.distributed-map-execution-type.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 3,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.listAt-after-parallel",
+   "file": "aws-stepfunctions/test/integ.listAt-after-parallel.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-distributed",
+   "file": "aws-stepfunctions/test/integ.map-distributed.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.map-inline",
+   "file": "aws-stepfunctions/test/integ.map-inline.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-credentials",
+   "file": "aws-stepfunctions/test/integ.state-machine-credentials.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 10,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-disable-xray",
+   "file": "aws-stepfunctions/test/integ.state-machine-disable-xray.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-logging",
+   "file": "aws-stepfunctions/test/integ.state-machine-logging.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_logs_log_group",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 6,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine-string",
+   "file": "aws-stepfunctions/test/integ.state-machine-string.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "aws-stepfunctions__test__integ.state-machine",
+   "file": "aws-stepfunctions/test/integ.state-machine.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 4,
+   "stacks": 1
+  },
+  {
+   "id": "cloudformation-include__test__integ.intrinsic-deletion-policy",
+   "file": "cloudformation-include/test/integ.intrinsic-deletion-policy.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "cloudformation-include__test__integ.nested-stacks",
+   "file": "cloudformation-include/test/integ.nested-stacks.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 1
+  },
+  {
+   "id": "cloudformation-include__test__integ.resource-tags-wtih-intrinsics",
+   "file": "cloudformation-include/test/integ.resource-tags-wtih-intrinsics.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "core__test__integ.cfn-mappings-find-in-map",
+   "file": "core/test/integ.cfn-mappings-find-in-map.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "core__test__integ.cross-region-references-weak",
+   "file": "core/test/integ.cross-region-references-weak.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.logical-id",
+   "file": "core/test/integ.logical-id.ts",
+   "types": [
+    "awscc_sqs_queue"
+   ],
+   "resources": 2,
+   "stacks": 2
+  },
+  {
+   "id": "core__test__integ.same-region-references-both",
+   "file": "core/test/integ.same-region-references-both.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.same-region-references-strong",
+   "file": "core/test/integ.same-region-references-strong.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.same-region-references-weak",
+   "file": "core/test/integ.same-region-references-weak.ts",
+   "types": [
+    "awscc_ssm_parameter"
+   ],
+   "resources": 2,
+   "stacks": 3
+  },
+  {
+   "id": "core__test__integ.stack-with-mixin",
+   "file": "core/test/integ.stack-with-mixin.ts",
+   "types": [
+    "awscc_s3_bucket"
+   ],
+   "resources": 1,
+   "stacks": 2
+  },
+  {
+   "id": "custom-resources__test__provider-framework__integ.provider-with-waiter-state-machine-custom-role",
+   "file": "custom-resources/test/provider-framework/integ.provider-with-waiter-state-machine-custom-role.ts",
+   "types": [
+    "awscc_iam_role",
+    "awscc_iam_role_policy",
+    "awscc_lambda_function",
+    "awscc_stepfunctions_state_machine"
+   ],
+   "resources": 14,
+   "stacks": 2
+  }
+ ]
+}
