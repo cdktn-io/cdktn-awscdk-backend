@@ -1,0 +1,509 @@
+{
+ "comment": "Corpus apps expected to fail per image flavour; see lib/known-gaps.js. A gap that starts passing fails the run until removed.",
+ "gaps": [
+  {
+   "test": "corpus:aws-cloudwatch__test__integ.alarm-with-label",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::CloudWatch::Alarm Metrics",
+   "match": "Metrics is a property of AWS::CloudWatch::Alarm",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-cloudwatch__test__integ.promql-alarm",
+   "flavour": "cdktn",
+   "category": "emulator-bug",
+   "detail": "PromQL alarm: emulator schema requires ComparisonOperator",
+   "match": "required key [ComparisonOperator] not found",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.add-to-resource-policy",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.alarm-metrics",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::CloudWatch::Alarm Metrics",
+   "match": "Metrics is a property of AWS::CloudWatch::Alarm",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.cci",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ContributorInsightsSpecification",
+   "match": "ContributorInsightsSpecification is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.compound",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.contirubtor-insights-for-gsi",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.grant-service-principal",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.mixed-key-gsi",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.ondemand",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table OnDemandThroughput",
+   "match": "OnDemandThroughput is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.pitr",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table PointInTimeRecoverySpecification",
+   "match": "PointInTimeRecoverySpecification is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.policy",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.warm-throughput",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.table-with-customized-role",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-ec2__test__integ.import-default-vpc.lit",
+   "flavour": "cdktn",
+   "category": "synth-environment",
+   "detail": "imported default VPC absent from the emulator",
+   "match": "does not exist (Service: Ec2",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-iam__test__integ.permissions-boundary",
+   "flavour": "cdktn",
+   "category": "missing-aws-managed-object",
+   "detail": "CDK bootstrap PermissionsBoundary policy",
+   "match": "PermissionsBoundary",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.durable-config",
+   "flavour": "cdktn",
+   "category": "unknown-property",
+   "detail": "AWS::Lambda::Function DurableConfig (newer than the emulator's schema)",
+   "match": "DurableConfig is not a property of AWS::Lambda::Function",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.lambda-adot",
+   "flavour": "cdktn",
+   "category": "missing-aws-managed-object",
+   "detail": "public Lambda layer aws-otel-nodejs-arm64-ver-1-30-1",
+   "match": "layer:aws-otel-nodejs-arm64-ver-1-30-1:",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.lambda-insights-mapping",
+   "flavour": "cdktn",
+   "category": "missing-aws-managed-object",
+   "detail": "AWS-managed policy CloudWatchLambdaInsightsExecutionRolePolicy",
+   "match": "policy/CloudWatchLambdaInsightsExecutionRolePolicy does not exist",
+   "upstream": "aws/aws-emulator#708"
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.lambda-recursive-loop",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::Lambda::Function RecursiveLoop",
+   "match": "RecursiveLoop is a property of AWS::Lambda::Function",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.lambda.docker-arm64",
+   "flavour": "cdktn",
+   "category": "out-of-scope",
+   "detail": "Docker image asset",
+   "match": "Docker image assets are not run in T1",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.multi-tenancy",
+   "flavour": "cdktn",
+   "category": "unknown-property",
+   "detail": "AWS::Lambda::Function TenancyConfig (newer than the emulator's schema)",
+   "match": "TenancyConfig is not a property of AWS::Lambda::Function",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.params-and-secrets",
+   "flavour": "cdktn",
+   "category": "missing-aws-managed-object",
+   "detail": "public Lambda layer AWS-Parameters-and-Secrets-Lambda-Extension",
+   "match": "layer:AWS-Parameters-and-Secrets-Lambda-Extension:",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda__test__integ.runtime-management",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::Lambda::Function RuntimeManagementConfig",
+   "match": "RuntimeManagementConfig is a property of AWS::Lambda::Function",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.bundling-user",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.compilations",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.esbuildArgs",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.esm",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.function",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-lambda-nodejs__test__integ.function-exclude-smithy-models",
+   "flavour": "cdktn",
+   "category": "harness",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
+   "match": "cdk-assets ETIMEDOUT",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-route53__test__integ.accelerated-recovery",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::Route53::HostedZone HostedZoneFeatures",
+   "match": "does not apply the HostedZoneFeatures property of AWS::Route53::HostedZone",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket-acls",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::S3::Bucket AccessControl",
+   "match": "AccessControl is a property of AWS::S3::Bucket",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket-intelligent-tiering",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::S3::Bucket IntelligentTieringConfigurations",
+   "match": "IntelligentTieringConfigurations is a property of AWS::S3::Bucket",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket-name-prefix",
+   "flavour": "cdktn",
+   "category": "unknown-property",
+   "detail": "AWS::S3::Bucket BucketNamePrefix (newer than the emulator's schema)",
+   "match": "BucketNamePrefix is not a property of AWS::S3::Bucket",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket-object-lock",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::S3::Bucket ObjectLockEnabled",
+   "match": "ObjectLockEnabled is a property of AWS::S3::Bucket",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket-replication-time-control",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::S3::Bucket ReplicationConfiguration",
+   "match": "ReplicationConfiguration is a property of AWS::S3::Bucket",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket.url",
+   "flavour": "cdktn",
+   "category": "emulator-bug",
+   "detail": "AWS::S3::Bucket RegionalDomainName not returned by the native read",
+   "match": "regional_domain_name is null",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.bucket.website-routing-rules",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::S3::Bucket WebsiteConfiguration.RoutingRules",
+   "match": "RoutingRules of WebsiteConfiguration is not applied",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.lifecycle",
+   "flavour": "cdktn",
+   "category": "emulator-bug",
+   "detail": "lifecycle ObjectSize* read back as numbers; awscc panics (fixed in 811ec4b687, not yet built)",
+   "match": "GRPCProvider).ApplyResourceChange",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-s3__test__integ.lifecycle-transitions",
+   "flavour": "cdktn",
+   "category": "emulator-bug",
+   "detail": "lifecycle ObjectSize* read back as numbers; awscc panics (fixed in 811ec4b687, not yet built)",
+   "match": "GRPCProvider).ApplyResourceChange",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-secretsmanager__test__integ.replica",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::SecretsManager::Secret ReplicaRegions",
+   "match": "ReplicaRegions is a property of AWS::SecretsManager::Secret",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-stepfunctions__test__integ.state-machine-disable-xray",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::StepFunctions::StateMachine TracingConfiguration",
+   "match": "TracingConfiguration is a property of AWS::StepFunctions::StateMachine",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-stepfunctions__test__integ.state-machine-logging",
+   "flavour": "cdktn",
+   "category": "refused-property",
+   "detail": "AWS::StepFunctions::StateMachine LoggingConfiguration",
+   "match": "LoggingConfiguration is a property of AWS::StepFunctions::StateMachine",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-tags",
+   "flavour": "cdktn",
+   "category": "synth-environment",
+   "detail": "CDK integ context AZ test-region-1a",
+   "match": "test-region-1a",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-v1-policy",
+   "flavour": "cdktn",
+   "category": "synth-environment",
+   "detail": "CDK integ context AZ test-region-1a",
+   "match": "test-region-1a",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-stepfunctions-tasks__test__emr__integ.emr-create-cluster-with-v2-policy",
+   "flavour": "cdktn",
+   "category": "synth-environment",
+   "detail": "CDK integ context AZ test-region-1a",
+   "match": "test-region-1a",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-cloudwatch__test__integ.alarm-with-label",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::CloudWatch::Alarm Metrics",
+   "match": "Metrics is a property of AWS::CloudWatch::Alarm",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-cloudwatch__test__integ.metric-with-dimensions",
+   "flavour": "stock",
+   "category": "emulator-bug",
+   "detail": "unnamed AWS::CloudWatch::Alarm gets an invented AlarmId (fixed by the cdktn patch, part 2)",
+   "match": "AlarmId is not a property",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-cloudwatch__test__integ.promql-alarm",
+   "flavour": "stock",
+   "category": "emulator-bug",
+   "detail": "PromQL alarm: emulator schema requires ComparisonOperator",
+   "match": "required key [ComparisonOperator] not found",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.add-to-resource-policy",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.alarm-metrics",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::CloudWatch::Alarm Metrics",
+   "match": "Metrics is a property of AWS::CloudWatch::Alarm",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.cci",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ContributorInsightsSpecification",
+   "match": "ContributorInsightsSpecification is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.compound",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.contirubtor-insights-for-gsi",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.grant-service-principal",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.mixed-key-gsi",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.ondemand",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table OnDemandThroughput",
+   "match": "OnDemandThroughput is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.pitr",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table PointInTimeRecoverySpecification",
+   "match": "PointInTimeRecoverySpecification is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.policy",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table ResourcePolicy",
+   "match": "ResourcePolicy is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.dynamodb.warm-throughput",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-dynamodb__test__integ.table-with-customized-role",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::DynamoDB::Table GlobalSecondaryIndexes",
+   "match": "GlobalSecondaryIndexes is a property of AWS::DynamoDB::Table",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-logs__test__integ.log-group-metrics",
+   "flavour": "stock",
+   "category": "emulator-bug",
+   "detail": "unnamed AWS::CloudWatch::Alarm gets an invented AlarmId (fixed by the cdktn patch, part 2)",
+   "match": "AlarmId is not a property",
+   "upstream": null
+  },
+  {
+   "test": "corpus:aws-secretsmanager__test__integ.replica",
+   "flavour": "stock",
+   "category": "refused-property",
+   "detail": "AWS::SecretsManager::Secret ReplicaRegions",
+   "match": "ReplicaRegions is a property of AWS::SecretsManager::Secret",
+   "upstream": null
+  }
+ ]
+}

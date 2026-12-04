@@ -67,17 +67,26 @@ with AdministratorAccess, so its policy documents are untested). The emulator's 
 ## Results (2026-12-03, emulator 1.0.1029)
 
 The five named tests pass on terraform and tofu. Corpus: 37 apps selected (1,332 pass → 54 real-types-only → 37
-without bucket or custom resource); **19 pass on both tools**, 18 fail on both with the same first error:
+without bucket or custom resource); **20 pass on both tools**, 17 fail on both with the same first error:
 
 - 14 at a native handler that refuses a property: DynamoDB `GlobalSecondaryIndexes` (5), `ResourcePolicy` (3),
   `PointInTimeRecoverySpecification`, `OnDemandThroughput`, `ContributorInsightsSpecification`; CloudWatch Alarm
   `Metrics` (2); SecretsManager `ReplicaRegions`;
 - 2 at an unnamed CloudWatch alarm ("AlarmId is not a property": the unnamed-bucket identifier bug, another type);
 - 1 PromQL alarm refused by the emulator's schema ("required key [ComparisonOperator]");
-- `core/integ.cross-region-references-weak`: was a bridge defect (the synthesizer `region` option overrode the consumer's
-  concrete us-east-2; fixed, the stack's region now wins). It now applies, with one parameter per region, and fails only
-  at the visibility check: `lib/inventory.js` lists SSM in the default region, so the us-east-2 parameter is not seen
-  ("2 in state, 1 new in the service"). The emulator itself is region-aware (audit log: us-east-1 and us-east-2).
+- `core/integ.cross-region-references-weak` passes. Two bridge defects were fixed: the stack's concrete region now wins
+  over the synthesizer option, and `lib/inventory.js` lists every provider region the stacks use. Before those fixes
+  the tier was 19/37.
+
+`known-gaps.json` lists every failing corpus app for each flavour, with its cause category, the refused property or
+missing object, and an upstream issue where one exists. The runner labels each failure as a known gap or a new failure.
+It exits non-zero only on new failures, and on known gaps that now pass, which must be removed from the list.
+
+Accepted differences on the `T1_EMULATOR=cdktn` image (rulings, 2026-12-04):
+- Each fallback type creates a shadow `CloudControl-*` stack, and those stacks appear in CloudFormation `ListStacks`.
+- Reads of fallback types come from CloudFormation's stored declaration, so a change made through the service API is
+  not seen. The tier cannot test drift detection for those types.
+- The default pin stays stock, and the patched image stays opt-in through `T1_EMULATOR=cdktn`.
 
 ## Pin and rebuild
 

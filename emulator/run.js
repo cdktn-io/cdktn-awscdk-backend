@@ -258,7 +258,13 @@ async function main() {
   const file = path.join(SCRATCH, `summary-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(file, JSON.stringify(results, null, 1));
   console.log(`${results.filter(r => r.result === 'pass').length}/${results.length} passed; ${file}`);
-  process.exit(results.every(r => r.result === 'pass') ? 0 : 1);
+  const gaps = require('./lib/known-gaps');
+  const v = gaps.verdict(results, gaps.load(require('./lib/image').selected().flavour));
+  for (const r of v.labelled.filter(r => r.gapLabel === 'new-failure' || r.gapLabel === 'stale-gap')) {
+    console.log(`${r.gapLabel === 'stale-gap' ? 'STALE GAP (now passes; remove it from known-gaps.json)' : 'NEW FAILURE'} ${r.test} [${r.tool}]`);
+  }
+  console.log(`known gaps: ${v.counts.knownGap}, new failures: ${v.counts.newFailure}, stale gaps: ${v.counts.staleGap}`);
+  process.exit(v.ok ? 0 : 1);
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(2); });
