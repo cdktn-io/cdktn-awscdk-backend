@@ -5,7 +5,7 @@
     "Each type has an inventory read through its own service API; the 'lister' entries are sub-resources read through their parent (lib/inventory-listers.js).",
     "Results and caveats: ~/cdktn/awscdk-rfc/research/aws-emulator-cdktn-patch.md"
   ],
-  "emulatorVersion": "1.0.1029-cdktn.1",
+  "emulatorVersion": "1.0.1029-cdktn.2",
   "types": {
     "AWS::IAM::Role":                      { "tf": "awscc_iam_role",                          "kind": "cfn-fallback", "inventory": ["iam", "list-roles", "--query", "Roles[].RoleName"] },
     "AWS::IAM::RolePolicy":                { "tf": "awscc_iam_role_policy",                   "kind": "cfn-fallback", "inventory": { "lister": "iam-role-inline-policies", "service": "iam" } },

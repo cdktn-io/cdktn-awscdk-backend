@@ -1,5 +1,5 @@
 {
- "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1029-cdktn.1 (real-types.json + real-types-cdktn.json); no custom resource",
+ "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1029-cdktn.2 (real-types.json + real-types-cdktn.json); no custom resource",
  "source": {
   "file": "~/cdktn/wt-bridge-round2/coverage/all-round3-integ.json",
   "sha256": "8846b244afe825455b5185f927d8ad239dbaf51bee383dea286d7c56c4fb3c40",

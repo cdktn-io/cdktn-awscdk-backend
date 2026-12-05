@@ -306,22 +306,6 @@
    "upstream": null
   },
   {
-   "test": "corpus:aws-s3__test__integ.lifecycle",
-   "flavour": "cdktn",
-   "category": "emulator-bug",
-   "detail": "lifecycle ObjectSize* read back as numbers; awscc panics (fixed in 811ec4b687, not yet built)",
-   "match": "GRPCProvider).ApplyResourceChange",
-   "upstream": null
-  },
-  {
-   "test": "corpus:aws-s3__test__integ.lifecycle-transitions",
-   "flavour": "cdktn",
-   "category": "emulator-bug",
-   "detail": "lifecycle ObjectSize* read back as numbers; awscc panics (fixed in 811ec4b687, not yet built)",
-   "match": "GRPCProvider).ApplyResourceChange",
-   "upstream": null
-  },
-  {
    "test": "corpus:aws-secretsmanager__test__integ.replica",
    "flavour": "cdktn",
    "category": "refused-property",
