@@ -17,7 +17,7 @@ const RULES = [
   [/UpdatePolicy is not supported/, 'engine-unsupported', () => 'UpdatePolicy'],
   [/CreationPolicy is not supported/, 'engine-unsupported', () => 'CreationPolicy'],
   // feat/update-policy messages: the first unsupported key names the planned cfncompat resource
-  [/ (UpdatePolicy|CreationPolicy)\.\w+ (needs|has) /, 'engine-unsupported', m => m.match(/ ((?:UpdatePolicy|CreationPolicy)\.\w+) (?:needs|has) /)[1]],
+  [/ (UpdatePolicy|CreationPolicy)(\.\w+)+ (needs|has) /, 'engine-unsupported', m => m.match(/ ((?:UpdatePolicy|CreationPolicy)(?:\.\w+)+) (?:needs|has) /)[1]],
   [/AWS::CloudFormation::WaitCondition(Handle)? (needs cfncompat|which context)/, 'engine-unsupported', () => 'WaitCondition types'],
   [/explicit AutoScalingGroupName.*AutoScalingReplacingUpdate/, 'engine-unsupported', () => 'ReplacingUpdate on a named Auto Scaling group'],
   [/has an explicit \w+ and is replaced with Auto Scaling group/, 'engine-unsupported', () => 'ReplacingUpdate dependent with an explicit name'],

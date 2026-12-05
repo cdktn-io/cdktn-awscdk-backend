@@ -25,7 +25,8 @@ import { tfValues } from './interop';
 import type { CdktnStackSynthesizer } from './synthesizer';
 import { IMPORT_VALUES_CONTEXT, EnvScope, producerManifest, remoteStateFor, remoteStateName, sameEnv, stockNames } from './crossstack';
 import type { IConstruct } from 'constructs';
-import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, POLICY_FLAGS, DEPLOY_TIME, PolicyPlan, cfnBool, cfnTrue, dropLoss, planPolicies, unsupportedMessage } from './policies';
+import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, POLICY_FLAGS, DEPLOY_TIME, PolicyPlan, cfnBool, cfnTrue, dropLoss, planPolicies, unsupportedMessage, UPDATE_POLICY_CFNCOMPAT_VERSION, UPDATE_POLICY_RESOURCE } from './policies';
+import { CfncompatAutoscalingUpdatePolicy } from './update-policy';
 
 const AWSCC = path.join(__dirname, '..', 'awscc-generated');
 const ccModules = new Map<string, any>();
@@ -196,6 +197,8 @@ export class StackBridge {
   // ---- UpdatePolicy (applyPolicies)
   /** Auto Scaling groups of this stack with their resource, policy plan and the scheduled actions already reported */
   private readonly asgs = new Map<string, { res: TerraformResource; plan: PolicyPlan; reported: Set<string> }>();
+  /** cfncompat_autoscaling_update_policy per group lid, with the logical ids it depends on (dependents wait for the roll) */
+  private readonly rolls = new Map<string, { res: TerraformResource; inputs: Set<string> }>();
   /** scheduled actions in other top-level stacks that target a group of this stack: group lid → labels */
   private readonly foreignActions = new Map<string, string[]>();
 
@@ -303,6 +306,7 @@ export class StackBridge {
     for (const b of group) { b.decidePresence(); }
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
     for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
+    for (const b of group) { if (!b.skipped) { b.waitForRolls(); } }
     for (const it of this.items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
     // an Export in a nested stack (CloudFormation allows it): an output of the root module, so other stacks can read it
     for (const b of group.slice(1)) {
@@ -891,8 +895,8 @@ export class StackBridge {
     }
     if (plan.willReplace && def.Properties?.AutoScalingGroupName !== undefined) {
       const name = typeof def.Properties.AutoScalingGroupName === 'string' ? ` "${def.Properties.AutoScalingGroupName}"` : '';
-      throw new Error(`[cdktn-bridge] ${where}: Auto Scaling group ${lid} has an explicit AutoScalingGroupName${name}, and UpdatePolicy.AutoScalingReplacingUpdate `
-        + 'creates the new group before the old one is destroyed: two groups cannot share a name. Remove the name or the replacing update (CloudFormation cannot replace a custom-named group either)');
+      this.report.warnings.push(`${where}: Auto Scaling group ${lid} has an explicit AutoScalingGroupName${name} and UpdatePolicy.AutoScalingReplacingUpdate: `
+        + 'synthesized with create_before_destroy, but a replacement fails at apply with AlreadyExists (two groups cannot share a name), as it does in CloudFormation');
     }
     // Cloud Control always updates these in place (EngineVersion, NumNodeGroups/NodeGroupConfiguration are not createOnly)
     const inPlace = (key: string, what: string) => {
@@ -986,6 +990,8 @@ export class StackBridge {
    */
   private applyPolicies(l1: cdk.CfnResource, res: TerraformResource, lid: string, def: any, plan: PolicyPlan): TerraformResource[] {
     if (def.Type !== ASG_TYPE) { return []; }
+    this.report.warnings.push(`${lid} awscc_autoscaling_auto_scaling_group: in-place updates of the group currently fail at apply (the Cloud Control handler refuses the `
+      + 'SuspendedProcesses it reads back; hashicorp/terraform-provider-awscc#3440). Create and delete work; a size, subnet or other property edit does not');
     const lc: any = { ...(res.lifecycle ?? {}) };
     const made: TerraformResource[] = [];
     /** resources of this module of `type` whose property at `at` names this group, with their bridge */
@@ -1024,6 +1030,11 @@ export class StackBridge {
           + 'CloudFormation documents only LaunchConfigurationName, LaunchTemplate, VPCZoneIdentifier and PlacementGroup as replacing-update triggers; what it does on a MixedInstancesPolicy change is unverified');
       }
     }
+    if (plan.rolling && plan.willReplace) {
+      this.report.warnings.push(`${lid} UpdatePolicy.AutoScalingRollingUpdate not mapped: AutoScalingReplacingUpdate WillReplace true takes precedence, as in CloudFormation`);
+    } else if (plan.rolling || plan.refresh) {
+      made.push(this.updatePolicy(l1, res, lid, def, plan, lc));
+    }
     if (Object.keys(lc).length) { res.lifecycle = lc; }
     this.asgs.set(lid, { res, plan, reported: new Set() });
     this.scheduledSizes(lid, targeting(SCHEDULED_ACTION, p => p.AutoScalingGroupName).map(t => t.label));
@@ -1043,6 +1054,223 @@ export class StackBridge {
     st.res.lifecycle = lc;
     this.report.losses.push(`${lid} UpdatePolicy.AutoScalingScheduledAction: ignore_changes on ${SIZE_ATTRIBUTES.join(', ')} because ScheduledAction ${fresh.join(', ')} targets the group: `
       + 'a size edit in the template is not applied either (CloudFormation applies sizes the template changes and keeps only those the scheduled action changed)');
+  }
+
+  /**
+   * RollingUpdate / InstanceRefresh → cfncompat_autoscaling_update_policy (cfncompat RFC 009 §1, §4). With a launch template
+   * or mixed instances policy it owns the switch (mode B: desired configuration, ignore_changes on the group); with a
+   * launch configuration it rolls to what the group already has (mode A).
+   */
+  private updatePolicy(l1: cdk.CfnResource, res: TerraformResource, lid: string, def: any, plan: PolicyPlan, lc: any): TerraformResource {
+    const where = `${l1.node.path} (${lid})`;
+    const p = def.Properties ?? {};
+    const present = (k: string) => p[k] !== undefined && !(isCarrier(p[k]) && p[k][CARRIER].t === 'null');
+    const key = plan.rolling ? 'UpdatePolicy.AutoScalingRollingUpdate' : 'UpdatePolicy.AutoScalingInstanceRefresh';
+    const modeB = present('LaunchTemplate') || present('MixedInstancesPolicy');
+    const g: any = res;
+    const triggers: Record<string, string> = {};
+    // CloudFormation's roll triggers (UpdatePolicy reference): RollingUpdate and InstanceRefresh lists differ
+    const keys = plan.rolling
+      ? ['launch_configuration_name', 'launch_template', 'vpc_zone_identifier', 'placement_group', ...(present('MixedInstancesPolicy') ? ['mixed_instances_policy'] : [])]
+      : ['launch_template', 'mixed_instances_policy', 'vpc_zone_identifier', 'availability_zones', 'availability_zone_ids', 'placement_group'];
+    const cfnKey: Record<string, string> = {
+      launch_configuration_name: 'LaunchConfigurationName', launch_template: 'LaunchTemplate', vpc_zone_identifier: 'VPCZoneIdentifier',
+      placement_group: 'PlacementGroup', mixed_instances_policy: 'MixedInstancesPolicy', availability_zones: 'AvailabilityZones', availability_zone_ids: 'AvailabilityZoneIds',
+    };
+    for (const k of keys) {
+      const c = cfnKey[k];
+      if (!present(c)) { triggers[k] = ''; continue; }
+      if (k === 'launch_template') { triggers[k] = this.templateTrigger(p.LaunchTemplate); continue; }
+      if (k === 'mixed_instances_policy') { triggers[k] = Fn.sha256(Fn.jsonencode(new HclExpr(exprData(this.val(this.versionsAsData(p.MixedInstancesPolicy)))) as any)); continue; }
+      if (k === 'vpc_zone_identifier') { triggers[k] = Fn.join(',', g.vpcZoneIdentifier); continue; }
+      const x = this.attrValue(p[c]);
+      triggers[k] = typeof x === 'string' ? x : Fn.join(',', x);
+    }
+    const cfg: any = { autoScalingGroupName: g.autoScalingGroupName, triggers };
+    if (present('LaunchTemplate')) {
+      cfg.launchTemplate = this.desiredTemplate(p.LaunchTemplate, `${where}: LaunchTemplate`);
+    } else if (present('MixedInstancesPolicy')) {
+      this.desiredMixedVersions(p.MixedInstancesPolicy, `${where}: MixedInstancesPolicy`);
+      cfg.mixedInstancesPolicyJson = Fn.jsonencode(new HclExpr(exprData(this.val(this.withoutLatestVersions(p.MixedInstancesPolicy)))) as any);
+    }
+    if (modeB) { lc.ignoreChanges = [...new Set([...(lc.ignoreChanges ?? []), 'launch_template', 'mixed_instances_policy'])]; }
+    if (plan.rolling) {
+      const r = plan.rolling;
+      cfg.rollingUpdate = {
+        max_batch_size: r.MaxBatchSize === undefined ? undefined : this.policyNumber(r.MaxBatchSize, `${where}: ${key}.MaxBatchSize`),
+        min_instances_in_service: r.MinInstancesInService === undefined ? undefined : this.policyNumber(r.MinInstancesInService, `${where}: ${key}.MinInstancesInService`),
+        pause_time: r.PauseTime === undefined ? undefined : this.attrValue(r.PauseTime),
+        suspend_processes: r.SuspendProcesses === undefined ? undefined : this.attrValue(r.SuspendProcesses),
+      };
+    } else {
+      const ir = plan.refresh!;
+      const pr = ir.Preferences ?? {};
+      const n = (f: string) => (pr[f] === undefined ? undefined : this.policyNumber(pr[f], `${where}: ${key}.Preferences.${f}`));
+      const v = (f: string) => (pr[f] === undefined ? undefined : this.attrValue(pr[f]));
+      const alarms = pr.AlarmSpecification;
+      if (alarms !== undefined && (alarms === null || typeof alarms !== 'object' || Object.keys(alarms).some(k => k !== 'Alarms'))) {
+        throw new Error(`[cdktn-bridge] ${where}: ${key}.Preferences.AlarmSpecification is not {Alarms}`);
+      }
+      cfg.instanceRefresh = {
+        strategy: ir.Strategy === undefined ? undefined : this.attrValue(ir.Strategy),
+        preferences: ir.Preferences === undefined ? undefined : {
+          min_healthy_percentage: n('MinHealthyPercentage'), max_healthy_percentage: n('MaxHealthyPercentage'), instance_warmup: n('InstanceWarmup'),
+          skip_matching: v('SkipMatching'), checkpoint_percentages: pr.CheckpointPercentages === undefined ? undefined : (Array.isArray(pr.CheckpointPercentages)
+            ? pr.CheckpointPercentages.map((x: any, i: number) => this.policyNumber(x, `${where}: ${key}.Preferences.CheckpointPercentages[${i}]`)) : this.val(pr.CheckpointPercentages)),
+          checkpoint_delay: n('CheckpointDelay'), bake_time: n('BakeTime'),
+          alarm_specification: alarms === undefined ? undefined : { alarms: alarms.Alarms === undefined ? undefined : this.attrValue(alarms.Alarms) },
+          scale_in_protected_instances: v('ScaleInProtectedInstances'), standby_instances: v('StandbyInstances'),
+        },
+      };
+    }
+    const up = this.own(new CfncompatAutoscalingUpdatePolicy(l1, 'CcUpdatePolicy', cfg));
+    up.overrideLogicalId(this.tfName(`${lid}_UpdatePolicy`));
+    if (!this.synthesizer.options.cfncompatVersion) { this.root.tfStack.addOverride('terraform.required_providers.cfncompat.version', UPDATE_POLICY_CFNCOMPAT_VERSION); }
+    const inputs = this.inputsClosure([def.Properties, def.UpdatePolicy, ...(def.DependsOn ?? []).map((d: string) => ({ [CARRIER]: { t: 'ref', lid: d, type: '', attr: 'Ref' } }))]);
+    inputs.add(lid);
+    this.rolls.set(lid, { res: up, inputs });
+    const tf = `${UPDATE_POLICY_RESOURCE}.${up.friendlyUniqueId}`;
+    if (modeB) {
+      this.report.losses.push(`${lid} ${key} approximated: ${tf} rolls the instances with an EC2 Auto Scaling instance refresh carrying the ${present('LaunchTemplate') ? 'launch template' : 'mixed instances policy'} `
+        + 'as its desired configuration with AutoRollback (the group ignores changes to launch_template and mixed_instances_policy; the refresh saves them on success). '
+        + `${plan.rolling ? 'Batch size, in-service floor and PauseTime are translated to refresh percentages and instance warmup against the live desired capacity (approximate batch arithmetic). ' : ''}`
+        + 'A failed roll reverts only the template or mixed instances policy: other group properties changed in the same apply stay changed, unlike a CloudFormation rollback');
+    } else {
+      this.report.losses.push(`${lid} ${key} approximated: ${tf} rolls the instances with an EC2 Auto Scaling instance refresh after the group update (launch configuration: no desired configuration, so no AutoRollback). `
+        + 'A failed roll leaves a mixed fleet and the group on the new launch configuration; CloudFormation rolls back to the old one');
+    }
+    if (plan.rolling && present('MixedInstancesPolicy')) {
+      this.report.losses.push(`${lid} MixedInstancesPolicy is a roll trigger here (${tf} triggers.mixed_instances_policy): CloudFormation's AutoScalingRollingUpdate trigger list does not name it, but with ignore_changes on the group `
+        + 'a mixed instances policy change would otherwise never be applied. A change rolls the instances where CloudFormation may update the group in place');
+    }
+    return up;
+  }
+
+  /** the launch_template trigger (RFC 009 §4): the template's id and data hashed, not latest_version_number (stale at plan) */
+  private templateTrigger(spec: any): string {
+    const t = this.sameTemplate(spec);
+    if (t) { return Fn.sha256(Fn.jsonencode([t.res.getStringAttribute('launch_template_id'), t.res.interpolationForAttribute('launch_template_data')])); }
+    return Fn.sha256(Fn.jsonencode(new HclExpr(exprData(this.val(this.versionsAsData(spec)))) as any));
+  }
+
+  /** {LaunchTemplateId|Name: Ref/GetAtt X, Version: GetAtt X.LatestVersionNumber} of one template of this stack: its handle */
+  private sameTemplate(spec: any): { lid: string; res: TerraformResource } | undefined {
+    const n = (v: any) => (isCarrier(v) && v[CARRIER].t === 'ref' && v[CARRIER].type === 'AWS::EC2::LaunchTemplate' ? v[CARRIER] as any : undefined);
+    const ver = n(spec?.Version);
+    const id = n(spec?.LaunchTemplateId ?? spec?.LaunchTemplateName);
+    if (!ver || !id || ver.lid !== id.lid || ver.attr !== 'LatestVersionNumber' || Object.values(spec).filter(x => x !== undefined).length !== 2) { return undefined; }
+    const el = this.l1ByLid.get(ver.lid);
+    if (!el || this.absent.has(ver.lid) || entryOf('AWS::EC2::LaunchTemplate').state !== 'generated') { return undefined; }
+    return { lid: ver.lid, res: this.resourceFor(el as cdk.CfnResource) as TerraformResource };
+  }
+
+  /** a value with each GetAtt <LaunchTemplate>.LatestVersionNumber|DefaultVersionNumber replaced by a hash of the template's id and data */
+  private versionsAsData(v: any): any {
+    if (isCarrier(v)) {
+      const n = v[CARRIER] as any;
+      if (n.t === 'ref' && n.type === 'AWS::EC2::LaunchTemplate' && (n.attr === 'LatestVersionNumber' || n.attr === 'DefaultVersionNumber') && this.l1ByLid.has(n.lid)) {
+        const lt = this.resourceFor(this.l1ByLid.get(n.lid) as cdk.CfnResource) as TerraformResource;
+        const h = Fn.sha256(Fn.jsonencode([lt.getStringAttribute('launch_template_id'), lt.interpolationForAttribute('launch_template_data')]));
+        return carrier({ t: 'tf', id: tfValues.push(h) - 1, kind: 'string' });
+      }
+      return v;
+    }
+    if (Array.isArray(v)) { return v.map(x => this.versionsAsData(x)); }
+    if (v && typeof v === 'object') { return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, this.versionsAsData(x)])); }
+    return v;
+  }
+
+  /**
+   * The desired launch template (RFC 009 §4): a version unset means the latest number, resolved at apply, which is
+   * what GetAtt LatestVersionNumber stands for; $Latest and $Default are refused (no rollback with them).
+   */
+  private desiredTemplate(spec: any, at: string): any {
+    if (!spec || typeof spec !== 'object' || isCarrier(spec)) { throw new Error(`[cdktn-bridge] ${at} is not a literal LaunchTemplateSpecification`); }
+    const out: any = {};
+    for (const k of Object.keys(spec)) { if (!['LaunchTemplateId', 'LaunchTemplateName', 'Version'].includes(k)) { throw new Error(`[cdktn-bridge] ${at}.${k} is not a LaunchTemplateSpecification field`); } }
+    if (spec.LaunchTemplateId !== undefined) { out.launch_template_id = this.attrValue(spec.LaunchTemplateId); }
+    if (spec.LaunchTemplateName !== undefined) { out.launch_template_name = this.attrValue(spec.LaunchTemplateName); }
+    const version = this.desiredVersion(spec.Version, `${at}.Version`);
+    if (version !== undefined) { out.version = version; }
+    return out;
+  }
+
+  /** a launch template version for the desired configuration: undefined = the latest number at apply */
+  private desiredVersion(v: any, at: string): any {
+    const why = 'cfncompat_autoscaling_update_policy refuses it because Auto Scaling cannot roll back to it (cfncompat RFC 009 §4)';
+    if (v === undefined) { throw new Error(`[cdktn-bridge] ${at} is unset, which Auto Scaling reads as $Default: ${why}`); }
+    if (isCarrier(v) && v[CARRIER].t === 'ref' && v[CARRIER].type === 'AWS::EC2::LaunchTemplate') {
+      const a = (v[CARRIER] as any).attr;
+      if (a === 'LatestVersionNumber') { return undefined; }
+      throw new Error(`[cdktn-bridge] ${at} is GetAtt ${(v[CARRIER] as any).lid}.${a}: awscc plans it from state (stale when the template changes), and the update policy can only resolve the latest version at apply. Use LatestVersionNumber`);
+    }
+    const c = this.constOf(v);
+    if (c.c && (c.v === '$Latest' || c.v === '$Default')) { throw new Error(`[cdktn-bridge] ${at} is ${c.v}: ${why}`); }
+    if (c.c) { return String(c.v); }
+    return this.attrValue(v);
+  }
+
+  /** every launch template specification of a mixed instances policy, checked as desiredVersion does */
+  private desiredMixedVersions(mip: any, at: string) {
+    const lt = mip?.LaunchTemplate;
+    if (lt?.LaunchTemplateSpecification !== undefined) { this.desiredVersion(lt.LaunchTemplateSpecification.Version, `${at}.LaunchTemplate.LaunchTemplateSpecification.Version`); }
+    (Array.isArray(lt?.Overrides) ? lt.Overrides : []).forEach((o: any, i: number) => {
+      if (o?.LaunchTemplateSpecification !== undefined) { this.desiredVersion(o.LaunchTemplateSpecification.Version, `${at}.LaunchTemplate.Overrides[${i}].LaunchTemplateSpecification.Version`); }
+    });
+  }
+
+  /** a mixed instances policy with each Version that is GetAtt LatestVersionNumber removed (the provider resolves the latest number) */
+  private withoutLatestVersions(v: any): any {
+    if (Array.isArray(v)) { return v.map(x => this.withoutLatestVersions(x)); }
+    if (!v || typeof v !== 'object' || isCarrier(v)) { return v; }
+    return Object.fromEntries(Object.entries(v).filter(([k, x]) => !(k === 'Version' && isCarrier(x) && x[CARRIER].t === 'ref' && (x[CARRIER] as any).attr === 'LatestVersionNumber'))
+      .map(([k, x]) => [k, this.withoutLatestVersions(x)]));
+  }
+
+  /** a value in an attribute position of a bridge-built resource: literal text escaped, a deploy-time Fn::If as an expression */
+  private attrValue(v: any): any {
+    const x = this.val(v);
+    return containsIf(x) ? exprToken(exprData(x)) : strings(x, cfnText);
+  }
+
+  /** an integer policy field: a number or numeric text at synth, else the deploy-time value */
+  private policyNumber(v: any, at: string): any {
+    const c = this.constOf(v);
+    if (!c.c) { return this.val(v); }
+    const x = typeof c.v === 'string' && /^-?\d+$/.test(c.v.trim()) ? Number(c.v) : c.v;
+    if (typeof x !== 'number' || !Number.isInteger(x)) { throw new Error(`[cdktn-bridge] ${at} is ${JSON.stringify(c.v)}: not an integer`); }
+    return x;
+  }
+
+  /** logical ids of this stack that `roots` refer to, followed through references and DependsOn */
+  private inputsClosure(roots: any[]): Set<string> {
+    const seen = new Set<string>();
+    const queue = roots.flatMap(r => [...refsIn(r)]);
+    while (queue.length) {
+      const id = queue.pop()!;
+      if (seen.has(id)) { continue; }
+      seen.add(id);
+      const it = this.items.find(i => i.section === 'Resources' && i.lid === id);
+      if (!it) { continue; }
+      queue.push(...refsIn(it.def.Properties), ...(it.def.DependsOn ?? []));
+    }
+    return seen;
+  }
+
+  /**
+   * Resources of this stack that refer to a rolled group wait for its roll (depends_on), as they wait for the group
+   * update in CloudFormation; those the update policy itself depends on are left out (a cycle).
+   */
+  private waitForRolls() {
+    for (const [g, roll] of this.rolls) {
+      for (const it of this.items) {
+        if (it.section !== 'Resources' || roll.inputs.has(it.lid) || this.absent.has(it.lid) || this.dropped.has(it.lid) || this.folded.has(it.lid)) { continue; }
+        if (!refersTo(it.def.Properties, g)) { continue; }
+        const h = this.cc.get(it.el);
+        const rs = h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
+        for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), dependable(roll.res)])]; }
+      }
+    }
   }
 
   /** a scheduled action in another top-level stack targets group `lid` of this stack (applied now, or when the group materializes) */
@@ -1153,7 +1381,7 @@ export class StackBridge {
     if (this.folded.has(lid)) { return []; } // a folded CfnJson: its value is in place, nothing to wait for
     const l1 = this.l1ByLid.get(lid);
     const h = l1 && this.cc.get(l1);
-    if (h instanceof TerraformResource) { return [h]; }
+    if (h instanceof TerraformResource) { return [h, ...(this.rolls.has(lid) ? [this.rolls.get(lid)!.res] : [])]; }
     if (h) { return Object.values((h as Decomposed).children); }
     if (l1 && cdk.CfnResource.isCfnResource(l1)) { return [this.resourceFor(l1) as TerraformResource]; } // not yet hydrated
     throw new Error(`[cdktn-bridge] ${where}: DependsOn ${lid} is not a materialized resource`);
@@ -1303,6 +1531,9 @@ export class StackBridge {
     const rendered = containsIf(value) ? exprToken(exprData(value)) : typeof value === 'string' ? cfnText(value) : value;
     const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description, ...(entry.sensitive ? { sensitive: true } : {}) }));
     out.overrideLogicalId(entry.tf);
+    const rolled = [...this.rolls.keys()].filter(g => refersTo(o.Value, g));
+    // plain addresses: core renders an output's dependables as "${...}"
+    if (rolled.length) { out.addOverride('depends_on', rolled.map(g => dependable(this.rolls.get(g)!.res))); }
     this.report.outputs.push(lid);
     if (entry.exportNameUnknown) {
       this.report.warnings.push(`Output ${lid}: its export name is only known at deploy (it refers to a resource or a parameter); the output is emitted, but no stack of this app can import it by name`);
@@ -1747,6 +1978,16 @@ export class StackBridge {
  * `_`. CFN logical ids are [A-Za-z0-9] only, so the `_`-prefixed form cannot collide with another one.
  */
 export const tfName = (lid: string) => (/^[0-9]/.test(lid) ? `_${lid}` : lid);
+
+/** logical ids a value refers to (Ref / GetAtt carriers, at any depth) */
+function refsIn(v: any, out = new Set<string>()): Set<string> {
+  if (Array.isArray(v)) { v.forEach(x => refsIn(x, out)); return out; }
+  if (!v || typeof v !== 'object') { return out; }
+  if (isCarrier(v) && v[CARRIER].t === 'ref') { out.add((v[CARRIER] as any).lid); }
+  for (const x of Object.values(v)) { refsIn(x, out); }
+  return out;
+}
+const refersTo = (v: any, lid: string) => refsIn(v).has(lid);
 
 /** every string of a plain value through `f` (keys are left alone: provider-function maps have plain keys) */
 function strings(v: any, f: (s: string) => string): any {
