@@ -194,8 +194,9 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
 
 ## UpdatePolicy and CreationPolicy
 
-Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what needs
-no new provider code (`bridge/src/policies.ts`) and records every gap in the report's `losses`:
+Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what it can
+(`bridge/src/policies.ts`, `materialize.ts`), the rolling policies through cfncompat's
+`cfncompat_autoscaling_update_policy` (cfncompat RFC 009), and records every gap in the report's `losses`:
 
 - **Policy values** are read as CloudFormation applies them: an `Fn::If` decided at synth (around the whole attribute,
   a key or a field) is its branch, `AWS::NoValue` removes it, and `WillReplace` / `IgnoreUnmodifiedGroupSizeProperties`
@@ -215,18 +216,48 @@ no new provider code (`bridge/src/policies.ts`) and records every gap in the rep
   a `terraform_data` (`<group>_ReplaceTrigger`) whose input is the replacement triggers present: `LaunchConfigurationName`,
   `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup` (see "ReplacingUpdate trigger" below). Lifecycle hooks, warm
   pools, scaling policies, scheduled actions and ECS capacity providers of the same module (nested stacks included) whose
-  createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`,
-  or a capacity provider with an explicit `Name`, is a synth error. Loss: the old group is destroyed without waiting
-  for signals or capacity on the new one, and a failed apply leaves it deposed instead of rolling back to it. A group
+  createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`
+  gets a warning instead: a replacement fails at apply with AlreadyExists, as in CloudFormation (ruling Q8). A
+  capacity provider with an explicit `Name` replaced with the group is still a synth error. Loss: the old group is
+  destroyed without waiting for signals or capacity on the new one, and a failed apply leaves it deposed instead of
+  rolling back to it. A group
   with a `MixedInstancesPolicy` gets a second loss: the policy's launch template is not a trigger (CloudFormation
   documents only the four properties above; its behaviour on a mixed-policy change is unverified).
 - **`EnableVersionUpgrade`** (OpenSearch domain), **`UseOnlineResharding`** (ElastiCache replication group): nothing is
   emitted; Cloud Control always updates in place, so when the policy is absent or false a loss says that CloudFormation
   would replace the resource.
-- **Errors naming the planned cfncompat resource**: `AutoScalingRollingUpdate` and `AutoScalingInstanceRefresh`
-  (`cfncompat_autoscaling_update_policy`), `CodeDeployLambdaAliasUpdate` (`cfncompat_codedeploy_lambda_alias_update`),
-  `CreationPolicy` `ResourceSignal` / `AutoScalingCreationPolicy` and the `AWS::CloudFormation::WaitCondition(Handle)`
-  types (`cfncompat_wait_condition`, `cfncompat_wait_condition_handle`); `StartFleet` has none planned. A resource with
+- **`AutoScalingRollingUpdate`, `AutoScalingInstanceRefresh`** → `cfncompat_autoscaling_update_policy`
+  (`<group>_UpdatePolicy`), wired as cfncompat's RFC 009 example: `auto_scaling_group_name` from the group, `triggers`
+  over CloudFormation's roll-trigger list (RollingUpdate: launch configuration, launch template, subnets, placement
+  group; InstanceRefresh: launch template, mixed instances policy, subnets, availability zones and zone ids, placement
+  group; `""` when absent), the launch template hashed as `sha256(jsonencode([id, launch_template_data]))`.
+  - With a launch template or mixed instances policy (mode B) the resource gets it as the desired configuration
+    (`launch_template` without `version` for `GetAtt LatestVersionNumber`, a literal number as is;
+    `mixed_instances_policy_json` with those versions removed) and the group gets `ignore_changes =
+    [launch_template, mixed_instances_policy]`. `$Latest`, `$Default`, an unset version and `GetAtt
+    DefaultVersionNumber` are synth errors. A launch configuration rolls in mode A (no desired configuration, no
+    rollback, a loss).
+  - RollingUpdate maps `MaxBatchSize`, `MinInstancesInService`, `PauseTime`, `SuspendProcesses`; InstanceRefresh maps
+    `Strategy` and every preference. Unknown fields are errors.
+  - Refused at synth: `WaitOnResourceSignals: true` and `MinSuccessfulInstancesPercent` (cfn-signal, cfncompat RFC
+    008), `MinActiveInstancesPercent` (no faithful translation, open tracking item 2), RollingUpdate with
+    InstanceRefresh, InstanceRefresh with `WillReplace: true`. `WillReplace: true` with RollingUpdate replaces (it takes
+    precedence, as in CloudFormation) and warns. A RollingUpdate on a mixed instances policy group also triggers on the
+    policy (a loss): CloudFormation's RollingUpdate trigger list lacks it, and the group ignores it.
+  - Resources of the same stack that refer to the group, a `DependsOn` on it and outputs reading it get `depends_on`
+    the update policy, except what the policy itself depends on.
+  - Version: no released cfncompat has the resource, and there is no generated binding for it. The bridge emits it as a
+    plain `TerraformResource` with the exact type name (`src/update-policy.ts`) and pins cfncompat `0.4.0-dev.rfc009` in
+    the stacks that emit it (the `cfncompatVersion` option wins). Build it from the cfncompat RFC 009 branch with
+    `go build -ldflags "-X main.version=0.4.0-dev.rfc009"` into a `-plugin-dir` beside awscc and cfncompat 0.4.0-dev
+    (copies or file symlinks; terraform does not follow a symlinked provider directory).
+- **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
+  Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
+  policy's own template switch does not go through Cloud Control.
+- **Errors naming the planned cfncompat resource** (all wait for cfncompat RFC 008): `CodeDeployLambdaAliasUpdate`
+  (`cfncompat_codedeploy_lambda_alias_update`), `CreationPolicy` `ResourceSignal` / `AutoScalingCreationPolicy` and the
+  `AWS::CloudFormation::WaitCondition(Handle)` types (`cfncompat_wait_condition`, `cfncompat_wait_condition_handle`);
+  `StartFleet` has none planned. A resource with
   a supported and an unsupported policy fails on the unsupported one. Context
   `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each (a dropped WaitCondition resource that
   something still references stays an error). A key CloudFormation does not define for the type is always an error.
@@ -345,6 +376,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
     against round 2); integ-runner flags and context **1,332** (27 pass only with them, 3 only without: an
     env-derived 9-digit account, a lookup under the harness's strict context, an awscc schema gap). With the flags, 29
     of the 30 ReplacingUpdate groups use launch templates (all 29 used launch configurations before).
+  - RFC 009 update policy (branch `feat/rfc009-update-policy`, `coverage/run-rfc009.sh`, the 89 Auto Scaling and policy
+    apps only): **77** pass against 74 in round 3 (3 fixed, 0 regressed; `coverage/results-rfc009/rfc009.md`). The full
+    sweep was not re-run.
 - **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
   `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
@@ -352,9 +386,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
   lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
-- **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (32 cases, each with its expected outcome;
-  `evidence/probes/probes-updatepolicy.txt`); the 19 that synthesize pass `terraform validate` and `tofu validate`
-  (38 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
+- **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (54 cases, each with its expected outcome;
+  `evidence/probes/probes-updatepolicy.txt`); the 34 that synthesize pass `terraform validate` and `tofu validate`
+  against the `0.4.0-dev.rfc009` build (68 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
   stand-ins with both tools: re-plan empty, a launch-template data change replaces the group and its dependents
   create-before-destroy, the old group destroyed last (`evidence/updatepolicy/e2e-replace-trigger.txt`). No AWS.
 - **Round-3 probes** (the independent verifier's findings): `bridge/probes-round3.ts`, 24 cases that state what must
@@ -373,7 +407,7 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
-  `AutoScalingRollingUpdate`/`AutoScalingInstanceRefresh`/`CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
+  signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
   WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
@@ -386,6 +420,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   `create_before_destroy`; CloudFormation refuses that update while the export is in use), and createOnly references
   one level further (a resource replaced because a dependent was). The trigger's misses are listed under
   "ReplacingUpdate trigger".
+- `cfncompat_autoscaling_update_policy` is schema-validated only (terraform and tofu `validate` against a local build of
+  an unreleased cfncompat); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
+  another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
   (Terraform has no dependency edge on the object or image); the default destinations are the CDK bootstrap bucket and

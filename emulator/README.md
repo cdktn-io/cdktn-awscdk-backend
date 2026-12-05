@@ -115,6 +115,12 @@ next to it.
 
 **Stays real-AWS-only (T2):**
 
+- `cfncompat_autoscaling_update_policy` (UpdatePolicy RollingUpdate and InstanceRefresh). The bridge creates the group
+  and launch template through awscc, and Cloud Control stores both as empty records on the stock and the `cdktn` image
+  (neither is in `real-types*.json`), so a refresh would target a group that does not exist in the Auto Scaling service.
+  The provider's own emulator test creates them through the Auto Scaling and EC2 APIs instead. The resource also needs
+  an unreleased cfncompat build that `setup.sh` does not install.
+
 - IAM: Role, RolePolicy, InstanceProfile are blobs, so policy documents are never exercised; IAM propagation waits
   cannot be tested (the emulator is immediately consistent); full IAM policy evaluation.
 - Blob types: EC2/VPC, KMS, Events, Route 53, ECS, ECR, ELBv2, API Gateway v1, Lambda Permission and
