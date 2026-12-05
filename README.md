@@ -233,10 +233,16 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   group; `""` when absent), the launch template hashed as `sha256(jsonencode([id, launch_template_data]))`.
   - With a launch template or mixed instances policy (mode B) the resource gets it as the desired configuration
     (`launch_template` without `version` for `GetAtt LatestVersionNumber`, a literal number as is;
-    `mixed_instances_policy_json` with those versions removed) and the group gets `ignore_changes =
-    [launch_template, mixed_instances_policy]`. `$Latest`, `$Default`, an unset version and `GetAtt
-    DefaultVersionNumber` are synth errors. A launch configuration rolls in mode A (no desired configuration, no
-    rollback, a loss).
+    `mixed_instances_policy_json` with those versions removed, each field in the Auto Scaling API's JSON type:
+    numeric and boolean text become numbers and booleans, numbers in string fields become text) and the group gets
+    `ignore_changes = [launch_template, mixed_instances_policy]`. `$Latest`, `$Default`, an unset version, `GetAtt
+    DefaultVersionNumber` and a same-stack template whose `ImageId` is an SSM alias (`resolve:ssm:`, Auto Scaling
+    refuses AutoRollback for it) are synth errors. A launch configuration rolls in mode A (no desired configuration,
+    no rollback, a loss).
+  - The resource's create rolls nothing, so a policy added to a deployed group in the same apply as a template
+    change leaves the group on its old template until the next change (mode B: the group ignores it), and a deployed
+    launch-configuration group moved to a launch template drops `launch_configuration_name` without taking the
+    template (apply outcome unverified). Both are in the mode A / mode B loss: apply the policy first, then the change.
   - RollingUpdate maps `MaxBatchSize`, `MinInstancesInService`, `PauseTime`, `SuspendProcesses`; InstanceRefresh maps
     `Strategy` and every preference. Unknown fields are errors.
   - Refused at synth: `WaitOnResourceSignals: true` and `MinSuccessfulInstancesPercent` (cfn-signal, cfncompat RFC
@@ -245,7 +251,8 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
     precedence, as in CloudFormation) and warns. A RollingUpdate on a mixed instances policy group also triggers on the
     policy (a loss): CloudFormation's RollingUpdate trigger list lacks it, and the group ignores it.
   - Resources of the same stack that refer to the group, a `DependsOn` on it and outputs reading it get `depends_on`
-    the update policy, except what the policy itself depends on.
+    the update policy, except what the policy itself depends on (an alarm in `AlarmSpecification` that also
+    `DependsOn` the group waits for the group only: a cycle otherwise).
   - Version: no released cfncompat has the resource, and there is no generated binding for it. The bridge emits it as a
     plain `TerraformResource` with the exact type name (`src/update-policy.ts`) and pins cfncompat `0.4.0-dev.rfc009` in
     the stacks that emit it (the `cfncompatVersion` option wins). Build it from the cfncompat RFC 009 branch with
@@ -386,9 +393,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
   lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
-- **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (54 cases, each with its expected outcome;
-  `evidence/probes/probes-updatepolicy.txt`); the 34 that synthesize pass `terraform validate` and `tofu validate`
-  against the `0.4.0-dev.rfc009` build (68 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
+- **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (60 cases, each with its expected outcome;
+  `evidence/probes/probes-updatepolicy.txt`); the 38 that synthesize pass `terraform validate` and `tofu validate`
+  against the `0.4.0-dev.rfc009` build (76 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
   stand-ins with both tools: re-plan empty, a launch-template data change replaces the group and its dependents
   create-before-destroy, the old group destroyed last (`evidence/updatepolicy/e2e-replace-trigger.txt`). No AWS.
 - **Round-3 probes** (the independent verifier's findings): `bridge/probes-round3.ts`, 24 cases that state what must
