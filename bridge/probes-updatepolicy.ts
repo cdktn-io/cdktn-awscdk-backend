@@ -139,6 +139,12 @@ run('instance-refresh-lt-full', 'OK', s => { // every preference; the alarm refe
     alarmSpecification: { alarms: [alarm.alarmName] }, scaleInProtectedInstances: 'Refresh', standbyInstances: 'Ignore',
   } } } as any;
 }, LT);
+run('refresh-alarm-dependson-group', 'OK', s => { // an input of the policy that also DependsOn the group: waits for the group only (no cycle)
+  const asg = asgOf(s);
+  const alarm = new cloudwatch.Alarm(s, 'Cpu', { metric: new cloudwatch.Metric({ namespace: 'AWS/EC2', metricName: 'CPUUtilization' }), threshold: 90, evaluationPeriods: 1 });
+  alarm.node.addDependency(asg);
+  cfn(asg).cfnOptions.updatePolicy = { autoScalingInstanceRefresh: { strategy: 'Rolling', preferences: { alarmSpecification: { alarms: [alarm.alarmName] } } } } as any;
+}, LT);
 run('rolling-dependents-wait', 'OK', s => { // resources, a DependsOn and an output that refer to the group wait for the roll; the lifecycle hook too
   const vpc = vpcOf(s);
   const cluster = new ecs.Cluster(s, 'Cluster', { vpc });
@@ -173,6 +179,35 @@ run('rolling-lt-version-default-getatt', 'ERROR', s => {
   cfn(asg).addOverride('Properties.LaunchTemplate.Version', lt.attrDefaultVersionNumber);
 }, LT);
 run('rolling-lt-version-literal', 'OK', s => { cfn(asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() })).addOverride('Properties.LaunchTemplate.Version', '3'); }, LT);
+// an AMI taken from an SSM parameter at launch: Auto Scaling refuses AutoRollback for such templates (RFC 009 §4)
+const ssmAlias = () => ec2.MachineImage.resolveSsmParameterAtLaunch('/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64');
+run('rolling-lt-ssm-alias', 'ERROR', s => { asgOf(s, { machineImage: ssmAlias(), updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); }, LT);
+run('refresh-mixed-ssm-alias', 'ERROR', s => {
+  const lt = new ec2.LaunchTemplate(s, 'Lt', { instanceType: new ec2.InstanceType('t3.micro'), machineImage: ssmAlias() });
+  new autoscaling.AutoScalingGroup(s, 'Asg', { vpc: vpcOf(s), updatePolicy: autoscaling.UpdatePolicy.instanceRefresh({ strategy: autoscaling.InstanceRefreshStrategy.ROLLING }),
+    mixedInstancesPolicy: { launchTemplate: lt, launchTemplateOverrides: [{ instanceType: new ec2.InstanceType('t3.small') }] } });
+});
+run('replacing-lt-ssm-alias', 'OK', s => { asgOf(s, { machineImage: ssmAlias(), updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() }); }, LT); // no update policy resource: allowed
+run('rolling-lt-by-name', 'OK', s => { // a template given by literal name: launch_template_name, the spec hashed as the trigger
+  const asg = asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() });
+  (asg.node.findChild('LaunchTemplate').node.defaultChild as ec2.CfnLaunchTemplate).launchTemplateName = 'my-lt';
+  cfn(asg).addPropertyDeletionOverride('LaunchTemplate.LaunchTemplateId');
+  cfn(asg).addPropertyOverride('LaunchTemplate.LaunchTemplateName', 'my-lt');
+}, LT);
+// numeric text, a numeric Version and boolean text in the mixed instances policy become the JSON types the provider decodes
+run('rolling-mixed-text-numbers', 'OK', s => {
+  const lt = new ec2.LaunchTemplate(s, 'Lt', { instanceType: new ec2.InstanceType('t3.micro'), machineImage: new ec2.AmazonLinuxImage({ generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX_2 }) });
+  const asg = new autoscaling.AutoScalingGroup(s, 'Asg', { vpc: vpcOf(s), updatePolicy: autoscaling.UpdatePolicy.rollingUpdate(), mixedInstancesPolicy: {
+    launchTemplate: lt, instancesDistribution: { onDemandPercentageAboveBaseCapacity: 50 }, launchTemplateOverrides: [{ instanceType: new ec2.InstanceType('t3.small') }],
+  } });
+  cfn(asg).addPropertyOverride('MixedInstancesPolicy.InstancesDistribution.OnDemandBaseCapacity', '1');
+  cfn(asg).addPropertyOverride('MixedInstancesPolicy.InstancesDistribution.SpotMaxPrice', 0.05);
+  cfn(asg).addPropertyOverride('MixedInstancesPolicy.LaunchTemplate.Overrides', [
+    { InstanceType: 't3.small', WeightedCapacity: 2 },
+    { InstanceRequirements: { VCpuCount: { Min: '2', Max: '4' }, MemoryMiB: { Min: '4096' }, MemoryGiBPerVCpu: { Max: '4.5' }, RequireHibernateSupport: 'false', SpotMaxPricePercentageOverLowestPrice: '20' },
+      LaunchTemplateSpecification: { LaunchTemplateId: lt.launchTemplateId, Version: 1 } },
+  ]);
+});
 // shapes CloudFormation refuses or does not define
 run('rolling-and-refresh', 'ERROR', s => { cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingRollingUpdate: {}, autoScalingInstanceRefresh: { strategy: 'Rolling' } } as any; }, LT);
 run('refresh-and-replacing', 'ERROR', s => { cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingReplacingUpdate: { willReplace: true }, autoScalingInstanceRefresh: { strategy: 'Rolling' } } as any; }, LT);
