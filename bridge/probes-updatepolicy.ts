@@ -1,8 +1,9 @@
 /**
  * UpdatePolicy / CreationPolicy probes (policies.ts). Usage: tsx probes-updatepolicy.ts <src|copy-of-src> <outdir>
  * Each case builds a tiny app, synthesizes it and prints the expected outcome, then OK/ERROR plus what it checks: the
- * lifecycle of the Auto Scaling group and its dependents, the terraform_data replacement trigger, and the policy losses
- * of the bridge report. A line ending in `!! UNEXPECTED` differs from the stated expectation.
+ * lifecycle of the Auto Scaling group and its dependents, the terraform_data replacement trigger, the
+ * cfncompat_autoscaling_update_policy resource, the depends_on that wait for it, the cfncompat version pin when it is not
+ * the default, and the policy losses and warnings of the bridge report. A line ending in `!! UNEXPECTED` differs from the stated expectation.
  * `validate-updatepolicy.sh` runs terraform/tofu validate on every case that synthesizes.
  */
 import * as fs from 'fs';
@@ -17,12 +18,15 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as opensearch from 'aws-cdk-lib/aws-opensearchservice';
 import * as elasticache from 'aws-cdk-lib/aws-elasticache';
 import * as appstream from 'aws-cdk-lib/aws-appstream';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 const [srcDir, outRoot] = process.argv.slice(2);
 const bridge = require(`./${srcDir}`);
 fs.mkdirSync(outRoot, { recursive: true });
 
 const DROP = '@cdktn/bridge:dropUnsupportedPolicies';
-const POLICY_LOSS = /UpdatePolicy|CreationPolicy|WaitCondition|dropped \(context/;
+const POLICY_LOSS = /UpdatePolicy|CreationPolicy|WaitCondition|dropped \(context|MixedInstancesPolicy/;
+const POLICY_WARNING = /UpdatePolicy|AutoScalingGroupName|terraform-provider-awscc#3440/;
+const LT = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
 
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack) => void, context: Record<string, any> = {}) {
   const outdir = path.join(outRoot, name);
@@ -51,7 +55,23 @@ function show(outdir: string, report: any) {
     for (const [n, r] of Object.entries<any>(byName)) { if (r.lifecycle) { lifecycles[`${type}.${n}`] = r.lifecycle; } }
   }
   const triggers = Object.fromEntries(Object.entries<any>(t.resource?.terraform_data ?? {}).map(([n, r]) => [n, r.input]));
-  return { lifecycles, triggers, losses: report.losses.filter((l: string) => POLICY_LOSS.test(l)) };
+  const out: any = { lifecycles, triggers };
+  const policies = t.resource?.cfncompat_autoscaling_update_policy;
+  if (policies) {
+    out.updatePolicies = policies;
+    const waits: Record<string, any> = {};
+    for (const [type, byName] of Object.entries<any>(t.resource ?? {})) {
+      for (const [n, r] of Object.entries<any>(byName)) { if ((r.depends_on ?? []).some((d: string) => d.startsWith('cfncompat_autoscaling_update_policy.'))) { waits[`${type}.${n}`] = r.depends_on; } }
+    }
+    for (const [n, o] of Object.entries<any>(t.output ?? {})) { if (o.depends_on) { waits[`output.${n}`] = o.depends_on; } }
+    out.waits = waits;
+  }
+  const pin = t.terraform?.required_providers?.cfncompat?.version;
+  if (pin !== '0.4.0-dev') { out.cfncompatPin = pin; }
+  out.losses = report.losses.filter((l: string) => POLICY_LOSS.test(l));
+  const warnings = report.warnings.filter((w: string) => POLICY_WARNING.test(w));
+  if (warnings.length) { out.warnings = warnings; }
+  return out;
 }
 
 const vpcOf = (s: cdk.Stack) => new ec2.Vpc(s, 'Vpc', { maxAzs: 2, natGateways: 0, subnetConfiguration: [{ name: 'pub', subnetType: ec2.SubnetType.PUBLIC }] });
@@ -81,7 +101,8 @@ run('replacing-ecs-capacity', 'OK', s => { // the ECS shape of 21 corpus apps: c
   cluster.addAsgCapacityProvider(new ecs.AsgCapacityProvider(s, 'Cp', { autoScalingGroup: asg }));
   asg.addLifecycleHook('Drain', { lifecycleTransition: autoscaling.LifecycleTransition.INSTANCE_TERMINATING });
 });
-run('replacing-named-asg', 'ERROR', s => { asgOf(s, { autoScalingGroupName: 'my-group', updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() }); });
+// Q8: create_before_destroy and a warning (AlreadyExists at apply, as in CloudFormation)
+run('replacing-named-asg', 'OK', s => { asgOf(s, { autoScalingGroupName: 'my-group', updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() }); });
 run('replacing-named-capacity-provider', 'ERROR', s => {
   const vpc = vpcOf(s);
   const asg = asgOf(s, { machineImage: ecs.EcsOptimizedImage.amazonLinux2(), updatePolicy: autoscaling.UpdatePolicy.replacingUpdate() }, vpc);
@@ -89,11 +110,74 @@ run('replacing-named-capacity-provider', 'ERROR', s => {
 });
 run('replacing-will-replace-false', 'OK', s => { cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingReplacingUpdate: { willReplace: false } }; });
 
-// ---- (ASG, AutoScalingRollingUpdate) and (ASG, AutoScalingInstanceRefresh): need cfncompat_autoscaling_update_policy
-run('rolling', 'ERROR', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); });
-run('rolling-drop', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); }, { [DROP]: true });
-run('instance-refresh', 'ERROR', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.instanceRefresh({ strategy: autoscaling.InstanceRefreshStrategy.ROLLING }) }); });
+// ---- (ASG, AutoScalingRollingUpdate) and (ASG, AutoScalingInstanceRefresh): cfncompat_autoscaling_update_policy
+// launch configuration (aws-cdk's default without the flag): mode A, no desired configuration and no ignore_changes
+run('rolling', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); });
+run('rolling-drop', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); }, { [DROP]: true }); // nothing to drop: same as rolling
+run('instance-refresh', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.instanceRefresh({ strategy: autoscaling.InstanceRefreshStrategy.ROLLING }) }); });
 run('instance-refresh-drop', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.instanceRefresh({ strategy: autoscaling.InstanceRefreshStrategy.ROLLING }) }); }, { [DROP]: true });
+// launch template: mode B, launch_template without version, ignore_changes on the group, the RFC's launch_template trigger
+run('rolling-lt', 'OK', s => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }); }, LT);
+run('rolling-lt-fields', 'OK', s => { // every mapped RollingUpdate field
+  asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate({ maxBatchSize: 2, minInstancesInService: 1, pauseTime: cdk.Duration.minutes(5), suspendProcesses: [autoscaling.ScalingProcess.HEALTH_CHECK, autoscaling.ScalingProcess.REPLACE_UNHEALTHY] }) });
+}, LT);
+run('rolling-lt-text-numbers', 'OK', s => { // numeric text as CloudFormation accepts it, WaitOnResourceSignals false (its default) mapped to nothing
+  cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatchSize: '3', MinInstancesInService: '1', WaitOnResourceSignals: 'false' });
+}, LT);
+run('rolling-mixed-instances', 'OK', s => { // mixed instances policy: mixed_instances_policy_json without the version, a trigger CloudFormation's list lacks (a loss)
+  const vpc = vpcOf(s);
+  const lt = new ec2.LaunchTemplate(s, 'Lt', { instanceType: new ec2.InstanceType('t3.micro'), machineImage: new ec2.AmazonLinuxImage({ generation: ec2.AmazonLinuxGeneration.AMAZON_LINUX_2 }) });
+  new autoscaling.AutoScalingGroup(s, 'Asg', { vpc, updatePolicy: autoscaling.UpdatePolicy.rollingUpdate(), mixedInstancesPolicy: {
+    launchTemplate: lt, instancesDistribution: { onDemandPercentageAboveBaseCapacity: 50 }, launchTemplateOverrides: [{ instanceType: new ec2.InstanceType('t3.small') }],
+  } });
+});
+run('instance-refresh-lt-full', 'OK', s => { // every preference; the alarm refers to the group and is an input of the policy: it does not wait for the roll
+  const asg = asgOf(s);
+  const alarm = new cloudwatch.Alarm(s, 'Cpu', { metric: new cloudwatch.Metric({ namespace: 'AWS/EC2', metricName: 'CPUUtilization', dimensionsMap: { AutoScalingGroupName: asg.autoScalingGroupName } }), threshold: 90, evaluationPeriods: 1 });
+  cfn(asg).cfnOptions.updatePolicy = { autoScalingInstanceRefresh: { strategy: 'Rolling', preferences: {
+    minHealthyPercentage: 90, maxHealthyPercentage: 110, instanceWarmup: 300, skipMatching: false, checkpointPercentages: [50, 100], checkpointDelay: 600, bakeTime: 60,
+    alarmSpecification: { alarms: [alarm.alarmName] }, scaleInProtectedInstances: 'Refresh', standbyInstances: 'Ignore',
+  } } } as any;
+}, LT);
+run('rolling-dependents-wait', 'OK', s => { // resources, a DependsOn and an output that refer to the group wait for the roll; the lifecycle hook too
+  const vpc = vpcOf(s);
+  const cluster = new ecs.Cluster(s, 'Cluster', { vpc });
+  const asg = asgOf(s, { machineImage: ecs.EcsOptimizedImage.amazonLinux2(), updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }, vpc);
+  cluster.addAsgCapacityProvider(new ecs.AsgCapacityProvider(s, 'Cp', { autoScalingGroup: asg }));
+  asg.addLifecycleHook('Drain', { lifecycleTransition: autoscaling.LifecycleTransition.INSTANCE_TERMINATING });
+  new s3.Bucket(s, 'After').node.addDependency(asg);
+  new cdk.CfnOutput(s, 'GroupName', { value: asg.autoScalingGroupName });
+}, LT);
+run('rolling-scheduled-action', 'OK', s => { // Q5: ignore_changes on the sizes next to the template ignore, both losses
+  asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }).scaleOnSchedule('Night', { schedule: autoscaling.Schedule.cron({ hour: '20', minute: '0' }), minCapacity: 0 });
+}, LT);
+// refusals (Q4 and tracking item 2): signal-dependent fields name RFC 008; the opt-in drops them and maps the rest
+const waitSignals = (s: cdk.Stack) => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatchSize: 1, PauseTime: 'PT10M', WaitOnResourceSignals: true }); };
+run('rolling-wait-signals', 'ERROR', waitSignals, LT);
+run('rolling-wait-signals-drop', 'OK', waitSignals, { ...LT, [DROP]: true });
+run('rolling-min-successful', 'ERROR', s => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MinSuccessfulInstancesPercent: 75 }); }, LT);
+const minActive = (s: cdk.Stack) => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatchSize: 2, MinActiveInstancesPercent: 50 }); };
+run('rolling-min-active', 'ERROR', minActive, LT);
+run('rolling-min-active-drop', 'OK', minActive, { ...LT, [DROP]: true });
+const includeShape = (s: cdk.Stack) => { // the corpus app cloudformation-include/integ.autoscaling-update-policy
+  cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatchSize: 2, MinInstancesInService: 1, MinSuccessfulInstancesPercent: 75, MinActiveInstancesPercent: 50, PauseTime: 'PT5M', SuspendProcesses: ['HealthCheck', 'ReplaceUnhealthy'], WaitOnResourceSignals: true });
+};
+run('rolling-include-shape', 'ERROR', includeShape, LT);
+run('rolling-include-shape-drop', 'OK', includeShape, { ...LT, [DROP]: true });
+run('asg-creation-policy', 'ERROR', s => { cfn(asgOf(s)).cfnOptions.creationPolicy = { autoScalingCreationPolicy: { minSuccessfulInstancesPercent: 50 } }; }); // names RFC 008
+// launch template versions the provider refuses (no rollback with them)
+run('rolling-lt-version-latest', 'ERROR', s => { cfn(asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() })).addOverride('Properties.LaunchTemplate.Version', '$Latest'); }, LT);
+run('rolling-lt-version-default-getatt', 'ERROR', s => {
+  const asg = asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() });
+  const lt = asg.node.findChild('LaunchTemplate').node.defaultChild as ec2.CfnLaunchTemplate;
+  cfn(asg).addOverride('Properties.LaunchTemplate.Version', lt.attrDefaultVersionNumber);
+}, LT);
+run('rolling-lt-version-literal', 'OK', s => { cfn(asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() })).addOverride('Properties.LaunchTemplate.Version', '3'); }, LT);
+// shapes CloudFormation refuses or does not define
+run('rolling-and-refresh', 'ERROR', s => { cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingRollingUpdate: {}, autoScalingInstanceRefresh: { strategy: 'Rolling' } } as any; }, LT);
+run('refresh-and-replacing', 'ERROR', s => { cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingReplacingUpdate: { willReplace: true }, autoScalingInstanceRefresh: { strategy: 'Rolling' } } as any; }, LT);
+run('rolling-unknown-field', 'ERROR', s => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatch: 2 }); }, LT);
+run('refresh-unknown-preference', 'ERROR', s => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingInstanceRefresh', { Strategy: 'Rolling', Preferences: { AutoRollback: true } }); }, LT);
 
 // ---- (Lambda::Alias, CodeDeployLambdaAliasUpdate)
 const aliasApp = (s: cdk.Stack) => {
@@ -129,7 +213,7 @@ run('wait-handle-drop-unreferenced', 'OK', s => { new cdk.CfnWaitConditionHandle
 const mixed = (s: cdk.Stack) => { asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.replacingUpdate(), signals: autoscaling.Signals.waitForMinCapacity({ timeout: cdk.Duration.minutes(5) }) }); };
 run('mixed-replacing-signal', 'ERROR', mixed);
 run('mixed-replacing-signal-drop', 'OK', mixed, { [DROP]: true }); // the signal wait is dropped, the replacement still mapped
-run('mixed-rolling-replacing', 'ERROR', s => {
+run('mixed-rolling-replacing', 'OK', s => { // WillReplace true takes precedence over RollingUpdate (CloudFormation): replaced, a warning
   cfn(asgOf(s)).cfnOptions.updatePolicy = { autoScalingReplacingUpdate: { willReplace: true }, autoScalingRollingUpdate: { maxBatchSize: 1 } };
 });
 

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage: validate-updatepolicy.sh [probe outdir] — offline terraform + tofu validate of every update-policy probe case
-# that synthesized (probes-updatepolicy.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins-lift.
+# that synthesized (probes-updatepolicy.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins-lift; the
+# cases with cfncompat_autoscaling_update_policy pin cfncompat 0.4.0-dev.rfc009, so it must also hold that build (README).
 set -u
 cd "$(dirname "$0")"
 P=${1:-out/probes/updatepolicy}
