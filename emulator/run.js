@@ -40,7 +40,19 @@ function emulatorEnv(port) {
 
 function setupScratch() {
   fs.mkdirSync(SCRATCH, { recursive: true });
-  fs.writeFileSync(path.join(SCRATCH, 'cli.tfrc'), 'disable_checkpoint = true\n');
+  // terraform: awscc from the Terraform registry, cfncompat from PLUGIN_DIR; tofu passes -plugin-dir, which overrides this
+  const cfncompat = 'registry.terraform.io/cdktn-io/cfncompat';
+  fs.writeFileSync(path.join(SCRATCH, 'cli.tfrc'), `disable_checkpoint = true
+provider_installation {
+  filesystem_mirror {
+    path    = ${JSON.stringify(PLUGIN_DIR)}
+    include = ["${cfncompat}"]
+  }
+  direct {
+    exclude = ["${cfncompat}"]
+  }
+}
+`);
   if (!fs.existsSync(PLUGIN_DIR)) throw new Error(`no plugin dir at ${PLUGIN_DIR}: run emulator/setup.sh first`);
 }
 
@@ -184,7 +196,7 @@ async function runOne(test, tool, port) {
     ctx.regions = [...new Set(ctx.stacks.flatMap(s => inventory.providerRegions(JSON.parse(fs.readFileSync(path.join(ctx.stackDir(s), 'cdk.tf.json'), 'utf8')))))];
     ctx.baseline = inventory.snapshot(ctx.env, ctx.regions);
     for (const s of ctx.stacks) {
-      const i = ctx.tf(s, ['init', `-plugin-dir=${PLUGIN_DIR}`, '-input=false'], 'init');
+      const i = ctx.tf(s, ['init', ...(ctx.tool === 'tofu' ? [`-plugin-dir=${PLUGIN_DIR}`] : []), '-input=false'], 'init');
       ctx.note(`init ${s}`, i.code === 0, i.code === 0 ? '' : firstError(i.out) || `exit ${i.code}`);
     }
     applyAndCheck(ctx, 'initial');

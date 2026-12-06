@@ -1,7 +1,7 @@
 # T1: emulator apply tier
 
 Apply bridge output against a local [AWS Emulator](https://github.com/aws/aws-emulator) with the real providers
-(awscc 1.109.0, cfncompat 0.4.0-dev), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
+(cdktn-io/awscc 1.111.0, cfncompat 0.4.0-dev), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
 credentials: every call goes to `https://127.0.0.1:<port>` with the emulator's dummy credentials.
 
 Spec and measurements: `~/cdktn/awscdk-rfc/research/aws-emulator-bridge-adoption.md` (2026-12-03).
@@ -25,7 +25,8 @@ failed apply poisons a later destroy, so state is never reused), then:
 3. `emulator_override.tf.json` next to each `cdk.tf.json`: an `endpoints` block per provider configuration (aliases
    kept, region untouched). No bridge change; S3 state comes from the bridge's own `backend` option;
 4. `cdk-assets publish` for each asset manifest with file assets (Docker image assets fail the run: not in T1);
-5. `init` (`-plugin-dir`), `apply` per stack in dependency order;
+5. `init` (terraform: awscc from the Terraform registry, cfncompat from the plugin dir; tofu: `-plugin-dir`), `apply`
+   per stack in dependency order;
 6. **guard** (below), then a **visibility check**: each real resource in state must appear in its owning service's
    own listing (SQS `ListQueues`, Lambda `ListFunctions`, ...), never Cloud Control;
 7. re-plan with `-detailed-exitcode` must be empty; the test's checks run against the service APIs;
