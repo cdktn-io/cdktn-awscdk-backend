@@ -1,0 +1,23 @@
+# run holder bytes unknown-values (report.userDataBytes / userDataUnknown, src after the review fixes)
+out-rfc008-signals aws-ec2__test__integ.enable-sum-timeout-instance-init Instance255F35265517621a4238fb70e 3684 7
+out-rfc008-signals aws-ec2__test__integ.instance-init-multiple FirstInstanceBF358C65 2884 5
+out-rfc008-signals aws-ec2__test__integ.instance-init-multiple SecondInstance4834A636 3008 5
+out-rfc008-signals aws-ec2__test__integ.instance-init Instance255F35265517621a4238fb70e 3684 7
+out-rfc008-signals aws-ec2__test__integ.vpc-dual-stack-ec2 MyInstanceA12EC128 3231 5
+out-rfc008-signals aws-ecs__test__integ.cluster.amazonlinux2023-ami StandardASGLaunchTemplateD06BAB94 4335 2
+out-rfc008-signals aws-ecs__test__integ.cluster.amazonlinux2023-ami NeuronASGLaunchTemplateA7CEC6FD 4335 2
+out-rfc008-signals aws-efs__test__integ.efs.permission WriteInstance7FF20E8E3431c047e248b759 2732 1
+out-rfc008-signals aws-efs__test__integ.efs.permission ReadInstanceE94183C720ef6b107438d2c3 2662 1
+out-rfc008-signals aws-efs__test__integ.efs.permission AnonymousInstance51D4C71536ab229b10623a87 2618 0
+out-rfc008-signals aws-elasticloadbalancing__test__integ.instanceTarget.elb targetInstance603C5817938bd4740abf2387 2991 0
+out-rfc008-signals-drop aws-ec2__test__integ.enable-sum-timeout-instance-init Instance255F35265517621a4238fb70e 3684 7
+out-rfc008-signals-drop aws-ec2__test__integ.instance-init-multiple FirstInstanceBF358C65 2884 5
+out-rfc008-signals-drop aws-ec2__test__integ.instance-init-multiple SecondInstance4834A636 3008 5
+out-rfc008-signals-drop aws-ec2__test__integ.instance-init Instance255F35265517621a4238fb70e 3684 7
+out-rfc008-signals-drop aws-ec2__test__integ.vpc-dual-stack-ec2 MyInstanceA12EC128 3231 5
+out-rfc008-signals-drop aws-ecs__test__integ.cluster.amazonlinux2023-ami StandardASGLaunchTemplateD06BAB94 4335 2
+out-rfc008-signals-drop aws-ecs__test__integ.cluster.amazonlinux2023-ami NeuronASGLaunchTemplateA7CEC6FD 4335 2
+out-rfc008-signals-drop aws-efs__test__integ.efs.permission WriteInstance7FF20E8E3431c047e248b759 2732 1
+out-rfc008-signals-drop aws-efs__test__integ.efs.permission ReadInstanceE94183C720ef6b107438d2c3 2662 1
+out-rfc008-signals-drop aws-efs__test__integ.efs.permission AnonymousInstance51D4C71536ab229b10623a87 2618 0
+out-rfc008-signals-drop aws-elasticloadbalancing__test__integ.instanceTarget.elb targetInstance603C5817938bd4740abf2387 2991 0

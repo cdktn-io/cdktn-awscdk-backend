@@ -1,0 +1,14 @@
+out-rfc008-signals aws-ec2__test__integ.enable-sum-timeout-instance-init/integ-init terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-ec2__test__integ.instance-init-multiple/integ-ec2-multiple-instances-in-stack terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-ec2__test__integ.instance-init/integ-init terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-ec2__test__integ.vpc-dual-stack-ec2/vpc-dual-stack-ec2 terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-ecs__test__integ.cluster.amazonlinux2023-ami/integ-ecs-al2023-ami terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-efs__test__integ.efs.permission/test-efs-permission-integ terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals aws-elasticloadbalancing__test__integ.instanceTarget.elb/aws-cdk-elb-instance-target-integ terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-ec2__test__integ.enable-sum-timeout-instance-init/integ-init terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-ec2__test__integ.instance-init-multiple/integ-ec2-multiple-instances-in-stack terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-ec2__test__integ.instance-init/integ-init terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-ec2__test__integ.vpc-dual-stack-ec2/vpc-dual-stack-ec2 terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-ecs__test__integ.cluster.amazonlinux2023-ami/integ-ecs-al2023-ami terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-efs__test__integ.efs.permission/test-efs-permission-integ terraform init 0 validate 0 tofu init 0 validate 0 
+out-rfc008-signals-drop aws-elasticloadbalancing__test__integ.instanceTarget.elb/aws-cdk-elb-instance-target-integ terraform init 0 validate 0 tofu init 0 validate 0 
