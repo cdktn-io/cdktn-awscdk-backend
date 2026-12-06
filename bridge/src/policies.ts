@@ -189,7 +189,7 @@ export function dropLoss(lid: string, key: string, need: string): string {
 export const REPLACE_TRIGGERS = ['LaunchConfigurationName', 'LaunchTemplate', 'VPCZoneIdentifier', 'PlacementGroup'];
 
 /**
- * Resources replaced with the group: their createOnly property (awscc 1.109 schema) refers to it. `named`: a createOnly
+ * Resources replaced with the group: their createOnly property (cdktn-io/awscc 1.111.0 schema) refers to it. `named`: a createOnly
  * name unique beyond the group, which cannot exist twice while create_before_destroy overlaps old and new.
  */
 export const ASG_DEPENDENTS: Record<string, { path: string[]; named?: string }> = {

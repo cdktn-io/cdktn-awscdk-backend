@@ -23,7 +23,7 @@ export const URL_BUDGET = 2048;
 export const METADATA_DIR = '/var/lib/cfncompat';
 const HEREDOC_END = 'CFNCOMPAT_EOF';
 
-/** createOnlyProperties of the signal targets (awscc 1.109.0 schemas): `generation` hashes the template's values of these */
+/** createOnlyProperties of the signal targets (cdktn-io/awscc 1.111.0 schemas): `generation` hashes the template's values of these */
 export const CREATE_ONLY: Record<string, string[]> = {
   'AWS::EC2::Instance': ['AvailabilityZone', 'CpuOptions', 'ElasticGpuSpecifications', 'ElasticInferenceAccelerators', 'EnclaveOptions',
     'HibernationOptions', 'HostResourceGroupArn', 'ImageId', 'Ipv6AddressCount', 'Ipv6Addresses', 'KeyName', 'LaunchTemplate',
