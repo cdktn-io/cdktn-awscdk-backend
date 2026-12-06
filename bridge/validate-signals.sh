@@ -3,6 +3,7 @@
 # that synthesized (probes-signals.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins-lift; the
 # signal cases pin cfncompat 0.4.0-dev.rfc008, so it must also hold that build (README, Signals).
 set -u
+. "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 P=${1:-out/probes/signals}
 PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
@@ -16,7 +17,7 @@ for d in "$P"/*/terraform/stacks/*/; do
   for TOOL in terraform tofu; do
     if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
     D=validate/sig-$c-$TOOL; rm -rf "$D"; mkdir -p "$D"; cp "$d/cdk.tf.json" "$D/"
-    ( cd "$D" && mise x $V -- $TOOL init -backend=false -plugin-dir="$PLUG" -input=false -no-color > init.log 2>&1; i=$?
+    ( cd "$D" && provider_init $TOOL $V -backend=false -input=false -no-color > init.log 2>&1; i=$?
       mise x $V -- $TOOL validate -no-color > validate.log 2>&1; v=$?
       echo "$c $TOOL init $i validate $v$( [ $v = 0 ] || echo " :: $(grep -m1 -E 'Error' validate.log)")" )
   done

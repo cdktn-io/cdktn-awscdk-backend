@@ -8,7 +8,8 @@
  * Per app (own child processes, own output dir <out>/<id>/):
  *   cfn pass   synth with the stock CloudFormation backend (baseline: does the app synth at all here? which CFN types/features?)
  *   tf pass    synth with the bridge injected by shim/preload.ts
- *   validate   offline `terraform validate -json` on each emitted stack
+ *   validate   offline `terraform validate -json` on each emitted stack (awscc from the registry, cfncompat from PLUGIN_DIR;
+ *              set TF_PLUGIN_CACHE_DIR, warmed by one init first, so parallel inits do not each download awscc)
  * --context integ (default): both passes get the context and env aws-cdk's integ runner synthesizes the app with for
  * its snapshots (feature flags, pragmas, lookup dummies, CDK_INTEG_* env; integ-context.js). --context legacy: none
  * of that (the harness before round 3: default flags, which `cdk init` projects do not have).
@@ -28,6 +29,18 @@ if (!process.env.COV_FORK) { console.error('set COV_FORK to the aws-cdk fork che
 const FORK = path.resolve(process.env.COV_FORK);
 const TESTROOT = path.join(FORK, 'packages/@aws-cdk-testing/framework-integ/test');
 const PLUGINS = path.resolve(process.env.PLUGIN_DIR || path.join(SPIKE, 'plugins'));
+/** CLI config for `terraform init`: awscc from the Terraform registry, only cdktn-io/cfncompat (dev builds) from PLUGINS */
+const REGISTRY_TFRC = `provider_installation {
+  filesystem_mirror {
+    path    = ${JSON.stringify(PLUGINS)}
+    include = ["registry.terraform.io/cdktn-io/cfncompat"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/cdktn-io/cfncompat"]
+  }
+}
+plugin_cache_may_break_dependency_lock_file = true
+`;
 const PRELOAD = path.join(HERE, 'shim', 'preload.ts');
 
 const args = process.argv.slice(2);
@@ -117,7 +130,8 @@ async function validateStack(dir, file) {
   fs.copyFileSync(file, path.join(dir, 'cdk.tf.json'));
   const env = baseEnv();
   const t0 = Date.now();
-  const init = await run(TERRAFORM, ['init', '-backend=false', `-plugin-dir=${PLUGINS}`, '-input=false', '-no-color'], { cwd: dir, env, timeout: TIMEOUT, logFile: path.join(dir, 'init.log') });
+  fs.writeFileSync(path.join(dir, 'registry.tfrc'), REGISTRY_TFRC);
+  const init = await run(TERRAFORM, ['init', '-backend=false', '-input=false', '-no-color'], { cwd: dir, env: { ...env, TF_CLI_CONFIG_FILE: path.join(dir, 'registry.tfrc') }, timeout: TIMEOUT, logFile: path.join(dir, 'init.log') });
   if (init.code !== 0) return { ok: false, initFailed: true, ms: Date.now() - t0, diagnostics: [{ summary: 'terraform init failed', detail: fs.readFileSync(path.join(dir, 'init.log'), 'utf8').slice(-800) }] };
   const v = await run(TERRAFORM, ['validate', '-json', '-no-color'], { cwd: dir, env, timeout: TIMEOUT, logFile: path.join(dir, 'validate.json') });
   let j = null;

@@ -3,6 +3,7 @@
 # and evaluate those renderings for DeploymentStage=prod/dev in terraform and tofu console, against the value
 # CloudFormation would deliver. Reuses eval-conditions.js (one config per case, references swapped for variables).
 set -u
+. "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 O=$PWD/conditions/nested; PLUG=${PLUGIN_DIR:-$PWD/../plugins}; mkdir -p "$O"
 export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
@@ -23,7 +24,7 @@ fs.writeFileSync(process.argv[1] + "/cases.json", JSON.stringify(cases, null, 1)
 for spec in "terraform@1.17.0 terraform" "opentofu@1.13.2 tofu"; do
   set -- $spec
   E=$O/eval-$2; rm -rf "$E"; mise x node@22 -- node eval-conditions.js build "$O/cases.json" "$E"
-  ( cd "$E/base" && CHECKPOINT_DISABLE=1 mise x "$1" -- "$2" init -backend=false -plugin-dir="$PLUG" -input=false -no-color > init.log 2>&1 || echo "$2 init failed" )
+  ( cd "$E/base" && CHECKPOINT_DISABLE=1 provider_init "$2" "$1" -backend=false -input=false -no-color > init.log 2>&1 || echo "$2 init failed" )
   for c in "$E"/c*/; do
     n=$(basename "$c"); ln -s "$E/base/.terraform" "$c/.terraform"; cp "$E/base/.terraform.lock.hcl" "$c/"
     for a in "$c"args*; do

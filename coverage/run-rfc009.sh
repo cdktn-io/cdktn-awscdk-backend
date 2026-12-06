@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH=~/.local/corepack-bin:$PATH NODE_OPTIONS="--use-system-ca --max-old-space-size=8192" COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-export PLUGIN_DIR=${PLUGIN_DIR:?set PLUGIN_DIR to a plugin dir with awscc 1.109.0 and cfncompat 0.4.0-dev and 0.4.0-dev.rfc009}
+export PLUGIN_DIR=${PLUGIN_DIR:?set PLUGIN_DIR to a plugin dir with cfncompat 0.4.0-dev and 0.4.0-dev.rfc009 (awscc comes from the Terraform registry)}
 export NODE_PATH=${NODE_PATH:-$COV_FORK/node_modules}
 N="mise x node@22 -- node"
 S=rfc009-asg
