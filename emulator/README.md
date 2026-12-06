@@ -65,7 +65,7 @@ with AdministratorAccess, so its policy documents are untested). The emulator's 
 | `guard-rejects-blob` | negative test (above) |
 | `corpus:<id>` | coverage-corpus apps chosen by `corpus/select.js`: round-3 pass, every managed type real, no bucket, no custom resource (`corpus/selection.json`) |
 
-## Results (2026-12-03, emulator 1.0.1029)
+## Results (2026-12-03, emulator 1.0.1029; same outcomes on 2026-12-06 with cdktn-io/awscc 1.111.0)
 
 The five named tests pass on terraform and tofu. Corpus: 37 apps selected (1,332 pass → 54 real-types-only → 37
 without bucket or custom resource); **20 pass on both tools**, 17 fail on both with the same first error:
