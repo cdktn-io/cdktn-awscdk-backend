@@ -78,3 +78,4 @@ wait-handle-drop-referenced terraform init 0 validate 0
 wait-handle-drop-referenced tofu init 0 validate 0
 wait-handle-drop-unreferenced terraform init 0 validate 0
 wait-handle-drop-unreferenced tofu init 0 validate 0
+# provider builds: 0.4.0-dev.rfc009 = the RFC 009 build (md5 5b6519ec..., no cfncompat_wait_condition*), 0.4.0-dev.rfc008 = f85af7f (md5 7df789b8...); the signal cases pin rfc008, the others rfc009

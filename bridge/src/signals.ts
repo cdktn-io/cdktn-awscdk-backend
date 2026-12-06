@@ -112,8 +112,10 @@ export interface RewriteContext {
   isThisStack(c: Record<string, any>): boolean;
   /** the handle URL of target `lid`, as a carrier */
   url(lid: string): Record<string, any>;
-  /** `lid`'s metadata as JSON text (a carrier) and its measured size in bytes */
-  metadata(lid: string): { carrier: Record<string, any>; bytes: number };
+  /** `lid`'s metadata as JSON text (a carrier), its bytes known at synth and how many deploy-time values it holds */
+  metadata(lid: string): { carrier: Record<string, any>; bytes: number; unknown: number };
+  /** another carrier of the user data: its text bytes known at synth and how many deploy-time values it holds */
+  measure(c: Record<string, any>): { bytes: number; unknown: number };
 }
 
 export interface Problem { message: string; targets: string[] }
@@ -126,7 +128,7 @@ export interface RewriteResult {
   problems: Problem[];
   /** lines left as they were, with why (report warnings) */
   notes: string[];
-  /** raw size after the rewrite: literal bytes, URL_BUDGET per URL, measured metadata; carriers of unknown length listed */
+  /** raw size after the rewrite: literal bytes, URL_BUDGET per URL, measured metadata and carriers; deploy-time values counted in `unknown` (0 bytes each) */
   bytes: number;
   unknown: number;
 }
@@ -345,6 +347,7 @@ export function rewriteUserData(parts: any[], ctx: RewriteContext, where: string
           counted.add(meta.carrier);
           before.push([`mkdir -p ${METADATA_DIR} && cat > ${file} <<'${HEREDOC_END}'`], [meta.carrier], [HEREDOC_END]);
           res.bytes += meta.bytes;
+          res.unknown += meta.unknown;
           lineOut.push(` ${file}`);
           res.inlined.push(r.lid);
         }
@@ -363,7 +366,11 @@ export function rewriteUserData(parts: any[], ctx: RewriteContext, where: string
   out.forEach((l, k) => { if (k > 0) { rebuilt.push('\n'); } rebuilt.push(...l); });
   res.parts = mergeLiterals(rebuilt);
   for (const p of res.parts) {
-    if (typeof p === 'string') { res.bytes += Buffer.byteLength(p, 'utf8'); } else if (!counted.has(p)) { res.unknown++; }
+    if (typeof p === 'string') { res.bytes += Buffer.byteLength(p, 'utf8'); continue; }
+    if (counted.has(p)) { continue; }
+    const m = ctx.measure(p);
+    res.bytes += m.bytes;
+    res.unknown += m.unknown;
   }
   return res;
 }

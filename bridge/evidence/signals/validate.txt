@@ -10,6 +10,8 @@ asg-signal-replacing-update terraform init 0 validate 0
 asg-signal-replacing-update tofu init 0 validate 0
 asg-signal-with-rolling-update terraform init 0 validate 0
 asg-signal-with-rolling-update tofu init 0 validate 0
+command-substitution-drop terraform init 0 validate 0
+command-substitution-drop tofu init 0 validate 0
 instance-dependents-wait terraform init 0 validate 0
 instance-dependents-wait tofu init 0 validate 0
 instance-generation-launch-template terraform init 0 validate 0
@@ -28,14 +30,32 @@ instance-signal-on-exit terraform init 0 validate 0
 instance-signal-on-exit tofu init 0 validate 0
 line-for-unsignalled-resource terraform init 0 validate 0
 line-for-unsignalled-resource tofu init 0 validate 0
+multipart-user-data-drop terraform init 0 validate 0
+multipart-user-data-drop tofu init 0 validate 0
+nested-consumer terraform init 0 validate 0
+nested-consumer tofu init 0 validate 0
+nested-depends-on terraform init 0 validate 0
+nested-depends-on tofu init 0 validate 0
 nested-instance-init terraform init 0 validate 0
 nested-instance-init tofu init 0 validate 0
+nested-producer terraform init 0 validate 0
+nested-producer tofu init 0 validate 0
 nothing-signals-drop terraform init 0 validate 0
 nothing-signals-drop tofu init 0 validate 0
+signal-bucket-option terraform init 0 validate 0
+signal-bucket-option tofu init 0 validate 0
 size-at-limit terraform init 0 validate 0
 size-at-limit tofu init 0 validate 0
 size-calibration terraform init 0 validate 0
 size-calibration tofu init 0 validate 0
+size-token-near-limit terraform init 0 validate 0
+size-token-near-limit tofu init 0 validate 0
+sub-user-data-drop terraform init 0 validate 0
+sub-user-data-drop tofu init 0 validate 0
+sub-user-data-init-other-drop terraform init 0 validate 0
+sub-user-data-init-other-drop tofu init 0 validate 0
+sub-user-data-unrelated terraform init 0 validate 0
+sub-user-data-unrelated tofu init 0 validate 0
 wait-condition-creation-policy terraform init 0 validate 0
 wait-condition-creation-policy tofu init 0 validate 0
 wait-condition terraform init 0 validate 0
@@ -44,6 +64,7 @@ wait-handle-unreferenced terraform init 0 validate 0
 wait-handle-unreferenced tofu init 0 validate 0
 windows-init-drop terraform init 0 validate 0
 windows-init-drop tofu init 0 validate 0
-# negative control (wait-condition case + bogus_attribute on the wait, expires_in 604801 on the handle), both tools:
-negative terraform validate 1 :: Error: Invalid expires_in (expires_in must be between 1 and 604800, got 604801.); with expires_in fixed: Error: Extraneous JSON object property (No argument or block type is named "bogus_attribute".)
-negative tofu validate 1 :: same two errors
+# provider builds: 0.4.0-dev.rfc008 = go build of cfncompat feat/rfc008-signals f85af7f (md5 7df789b8...); awscc 1.109.0
+# negative control (nested-consumer case), both tools: expires_in 604801 on the handle -> "Error: Invalid expires_in"; bogus_attribute on the wait alone -> "Error: Extraneous JSON object property"
+negative terraform validate 1 :: Invalid expires_in; Extraneous JSON object property (separate runs)
+negative tofu validate 1 :: Invalid expires_in; Extraneous JSON object property (separate runs)

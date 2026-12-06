@@ -93,7 +93,7 @@ process.on('exit', () => {
     const { bridges } = require(path.join(B2, 'src', 'materialize'));
     const stacks: any = {};
     for (const [stack, b] of bridges as Map<any, any>) {
-      stacks[stack.artifactId] = { assertion: isAssertionStack(stack), failed: (b.hasTfStack ?? true) && failedTf.has(b.tfStack), cfnResources: Object.keys(b.report.mapping).length, losses: b.report.losses, warnings: b.report.warnings, assets: b.report.assets?.length ?? 0 };
+      stacks[stack.artifactId] = { assertion: isAssertionStack(stack), failed: (b.hasTfStack ?? true) && failedTf.has(b.tfStack), cfnResources: Object.keys(b.report.mapping).length, losses: b.report.losses, warnings: b.report.warnings, assets: b.report.assets?.length ?? 0, ...(b.report.userDataBytes ? { userDataBytes: b.report.userDataBytes, userDataUnknown: b.report.userDataUnknown ?? {} } : {}) };
     }
     if (stackErrors.length && !process.exitCode) { process.exitCode = 1; }
     require('fs').writeFileSync(out, JSON.stringify({ appsConstructed: injected.n, stacks, errors: stackErrors }));

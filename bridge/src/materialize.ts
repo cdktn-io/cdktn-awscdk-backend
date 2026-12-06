@@ -63,6 +63,8 @@ export interface BridgeReport {
   exports?: Record<string, { output: string; name: 'user' | 'stock-equivalent' | 'bridge'; sensitive?: boolean }>;
   /** raw user-data bytes after the signal rewrite (signals.ts): logical id of the instance, template or configuration → bytes */
   userDataBytes?: Record<string, number>;
+  /** holders whose user data also carries values known only at deploy (counted as 0 bytes in userDataBytes) */
+  userDataUnknown?: Record<string, number>;
   /** outputs of other stacks this stack reads (terraform_remote_state): producer = its Terraform stack id */
   imports?: Array<{ producer: string; producerStack: string; output: string; export?: string; via: 'Fn::ImportValue' | 'Fn::GetStackOutput'; manifest?: string }>;
   /** Fn::ImportValue names no stack in the app exports, valued by context IMPORT_VALUES_CONTEXT */
@@ -466,7 +468,8 @@ export class StackBridge {
   private allResources(): TerraformResource[] {
     if (this.skipped) { return []; }
     const own = [...this.cc.values()].flatMap(h => (h instanceof TerraformResource ? [h] : Object.values((h as Decomposed).children)));
-    return [...own, ...this.children.flatMap(c => c.allResources())];
+    const signals = [...this.signalWaits.values()].flatMap(w => [w.handle, w.res]);
+    return [...own, ...signals, ...this.children.flatMap(c => c.allResources())];
   }
 
   /** a policy other than Delete on the CfnStack of this stack or of an ancestor (the nearest wins) */
@@ -999,6 +1002,7 @@ export class StackBridge {
       if (def[p] !== undefined && def[p] !== 'Delete') { this.report.losses.push(`${lid} ${p}=${def[p]} has no Terraform equivalent: dropped (destroy deletes)`); }
     }
     for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+    if (def.Type === WAIT_CONDITION) { this.report.losses.push(`${lid} ${WAIT_CONDITION} approximated: a FAILURE or timeout fails the apply with no rollback; ${URL_RENEWAL_LOSS}`); }
     const extra = def.Type === 'AWS::CloudFormation::WaitCondition' && this.waitHandles.has(`${lid}#implicit`) ? [this.waitHandles.get(`${lid}#implicit`)!] : [];
     this.report.mapping[lid] = { type: def.Type, tf: [...extra, res].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
   }
@@ -1368,14 +1372,15 @@ export class StackBridge {
     const userData = (it: (typeof live)[number]) => USER_DATA_PATHS[it.def.Type].reduce((o: any, k) => o?.[k], it.def.Properties);
 
     // analysis pass: placeholder tokens, every problem and every signalled target
-    const analyse = (isTarget: (lid: string) => boolean, real?: { url: (lid: string) => any; metadata: (lid: string) => { carrier: any; bytes: number } }) => {
+    const analyse = (isTarget: (lid: string) => boolean, real?: { url: (lid: string) => any; metadata: (lid: string) => { carrier: any; bytes: number; unknown: number } }) => {
       const problems: Problem[] = [];
       const signalled = new Map<string, string[]>();
       const results: Array<{ it: (typeof live)[number]; r: ReturnType<typeof rewriteUserData> }> = [];
       const ctx: RewriteContext = {
         isTarget, hasInit: lid => init.has(lid), stackName: this.stackNameLiteral,
         isThisStack: c => isCarrier(c) && c[CARRIER].t === 'pseudo' && ['AWS::StackName', 'AWS::StackId'].includes((c[CARRIER] as any).name),
-        url: real?.url ?? (() => carrier({ t: 'null' })), metadata: real?.metadata ?? (() => ({ carrier: carrier({ t: 'null' }), bytes: 0 })),
+        url: real?.url ?? (() => carrier({ t: 'null' })), metadata: real?.metadata ?? (() => ({ carrier: carrier({ t: 'null' }), bytes: 0, unknown: 0 })),
+        measure: c => { const k = this.knownText(c); return { bytes: Buffer.byteLength(k.text, 'utf8'), unknown: k.unknown }; },
       };
       for (const it of holders) {
         const ud = userData(it);
@@ -1383,7 +1388,13 @@ export class StackBridge {
         const parts = userDataParts(ud);
         const nested = parts?.some(p => typeof p !== 'string' && mentionsHelpers(p));
         if (!parts || nested) {
-          problems.push({ message: `[cdktn-bridge] ${where(it)}: user data names cfn-signal or cfn-init ${nested ? 'inside a nested value (MultipartUserData or another intrinsic)' : 'but is not Fn::Base64 over literal text or Fn::Join'}: the bridge rewrites only top-level shell lines, so those lines cannot be pointed at a cfncompat handle`, targets: [] });
+          // the resources its text names (--resource / -r): a named target can be dropped; naming none of ours is a note
+          const named = [...new Set(stringsIn(ud).flatMap(s => [...s.matchAll(/(?:--resource|-r)(?:\s+|=)['"]?([A-Za-z0-9]+)/g)].map(m => m[1])))];
+          const message = `[cdktn-bridge] ${where(it)}: user data names cfn-signal or cfn-init ${nested ? 'inside a nested value (MultipartUserData or another intrinsic)' : 'but is not Fn::Base64 over literal text or Fn::Join'}: the bridge rewrites only top-level shell lines, so those lines cannot be pointed at a cfncompat handle`;
+          const hit = named.filter(isTarget);
+          if (hit.length) { problems.push({ message, targets: hit }); } else if (named.length && !named.some(l => init.has(l))) {
+            if (real) { this.report.warnings.push(`${message.replace('[cdktn-bridge] ', '')}; left unchanged: it names only ${named.join(', ')}, neither a signal target nor a resource with AWS::CloudFormation::Init metadata`); }
+          } else { problems.push({ message, targets: [] }); }
           continue;
         }
         const r = rewriteUserData(parts, ctx, where(it));
@@ -1402,9 +1413,13 @@ export class StackBridge {
     const kept = new Set(targets.keys());
     const first = analyse(lid => kept.has(lid));
     const hard = first.problems.find(p => !p.targets.length);
-    if (hard) { throw new Error(hard.message); }
+    if (hard && !this.dropPolicies) { throw new Error(hard.message); }
     if (first.problems.length && !this.dropPolicies) {
       throw new Error(`${first.problems[0].message}. Context "${DROP_UNSUPPORTED_POLICIES_CONTEXT}": true drops the ResourceSignal as a recorded loss`);
+    }
+    // with the context, a line tied to no target stays as written (as without RFC 008); a target left with no rewritten line is dropped below
+    for (const p of first.problems.filter(x => !x.targets.length)) {
+      this.report.warnings.push(`${p.message.replace('[cdktn-bridge] ', '')}; left unchanged (context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}): the line still addresses a CloudFormation stack that does not exist`);
     }
     for (const p of first.problems) {
       for (const lid of p.targets) {
@@ -1454,15 +1469,16 @@ export class StackBridge {
       const via = (holdersOf.get(lid) ?? []).join(', ');
       this.report.losses.push(`${lid} CreationPolicy.ResourceSignal approximated: ${WAIT_RESOURCE}.${wait.friendlyUniqueId} waits for cfn-signal at the handle URL (user data of ${via}); `
         + 'a FAILURE or timeout fails the apply but leaves the target (no rollback), a re-apply counts signals already sent since its launch, the instance needs a route to S3, '
-        + 'and the URL expires with the signing session of the Terraform run (cfncompat RFC 008 §6)'
+        + `and ${URL_RENEWAL_LOSS} (cfncompat RFC 008 §6)`
         + (pct !== undefined ? '; MinSuccessfulInstancesPercent: rounding and the tolerance of FAILURE signals are cfncompat\'s reading, not verified on AWS' : '')
-        + (t.def.UpdatePolicy?.AutoScalingReplacingUpdate?.WillReplace === true ? '; a ReplacingUpdate replacement keeps the handle and URL (the group\'s createOnly properties do not change), so it works only while the URL is unexpired' : ''));
+        + (t.def.UpdatePolicy?.AutoScalingReplacingUpdate?.WillReplace === true ? '; a ReplacingUpdate replacement re-creates the wait (the new group has a new name) but keeps the handle: no createOnly property of the group changes, '
+          + 'and a generation from its launch configuration or template would be a cycle (they hold the URL). So from 7 days minus the timeout after the handle was created, a replacement fails the URL-expiry pre-check with the old group deposed, until the handle is replaced' : ''));
     }
     if (!this.waitHandles.size) { return; }
     this.root.pinCfncompat(SIGNALS_CFNCOMPAT_VERSION);
 
     // rewrite pass with the real tokens; a token for each handle URL and each inlined metadata file
-    const metaTokens = new Map<string, { carrier: any; bytes: number }>();
+    const metaTokens = new Map<string, { carrier: any; bytes: number; unknown: number }>();
     const second = analyse(lid => kept.has(lid), {
       url: lid => carrier({ t: 'tf', id: tfValues.push(this.waitHandles.get(targets.get(lid)!.def.Type === WAIT_CONDITION ? `${lid}#implicit` : lid)!.url) - 1, kind: 'string' }),
       metadata: lid => {
@@ -1470,7 +1486,7 @@ export class StackBridge {
         if (have) { return have; }
         const m = this.items.find(i => i.section === 'Resources' && i.lid === lid)!.def.Metadata;
         const doc = Object.fromEntries(INIT_KEYS.filter(k => m[k] !== undefined).map(k => [k, m[k]]));
-        const made = { carrier: carrier({ t: 'tf', id: tfValues.push(Fn.jsonencode(new HclExpr(exprData(this.val(doc))) as any)) - 1, kind: 'string' }), bytes: jsonBytes(doc) };
+        const made = { carrier: carrier({ t: 'tf', id: tfValues.push(Fn.jsonencode(new HclExpr(exprData(this.val(doc))) as any)) - 1, kind: 'string' }), ...this.jsonBytes(doc) };
         metaTokens.set(lid, made);
         return made;
       },
@@ -1486,6 +1502,7 @@ export class StackBridge {
       }
       if (r.unknown && r.bytes > USER_DATA_LIMIT - 1024) { this.report.warnings.push(`${where(it)}: user data of ${it.lid} is ${r.bytes} bytes after the rewrite${unknown}: within 1 KB of EC2's ${USER_DATA_LIMIT}-byte limit`); }
       (this.report.userDataBytes ??= {})[it.lid] = r.bytes;
+      if (r.unknown) { (this.report.userDataUnknown ??= {})[it.lid] = r.unknown; }
       const path = USER_DATA_PATHS[it.def.Type];
       const props = structuredCloneShallow(it.def.Properties, path, userDataFrom(userData(it), r.parts));
       it.def = { ...it.def, Properties: props };
@@ -1516,6 +1533,50 @@ export class StackBridge {
     return w;
   }
 
+  /**
+   * Bytes of a document as Terraform's jsonencode writes it (Go's encoding/json: <, >, & and U+2028/9 escaped). A
+   * carrier counts its text known at synth (knownText); each deploy-time piece counts 0 bytes and one `unknown`.
+   */
+  private jsonBytes(doc: any): { bytes: number; unknown: number } {
+    let unknown = 0;
+    const fill = (v: any): any => {
+      if (Array.isArray(v)) { return v.map(fill); }
+      if (!v || typeof v !== 'object') { return v; }
+      if (!isCarrier(v)) { return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])); }
+      const c = this.constOf(v);
+      if (c.c && c.v !== null && typeof c.v === 'object') { return fill(c.v); }
+      const k = this.knownText(v);
+      unknown += k.unknown;
+      return k.text;
+    };
+    const text = JSON.stringify(fill(doc)).replace(/[<>&\u2028\u2029]/g, ch => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    return { bytes: Buffer.byteLength(text, 'utf8'), unknown };
+  }
+
+  /** a value's text known at synth: literal pieces of joins, concats and Fn::Sub, constants; each deploy-time piece is '' and one `unknown` */
+  private knownText(v: any): { text: string; unknown: number } {
+    if (typeof v === 'string') { return { text: v, unknown: 0 }; }
+    if (typeof v === 'number' || typeof v === 'boolean') { return { text: String(v), unknown: 0 }; }
+    const c = this.constOf(v);
+    if (c.c && c.v === undefined) { return { text: '', unknown: 0 }; }
+    if (c.c && ['string', 'number', 'boolean'].includes(typeof c.v)) { return { text: String(c.v), unknown: 0 }; }
+    const n = isCarrier(v) ? v[CARRIER] as any : undefined;
+    const seq = (xs: any[], sep: string) => { const ks = xs.map(x => this.knownText(x)); return { text: ks.map(k => k.text).join(sep), unknown: ks.reduce((a, k) => a + k.unknown, 0) }; };
+    if (n?.t === 'concat') { return seq(n.parts, ''); }
+    if (n?.t === 'join' && Array.isArray(n.values) && typeof n.delim === 'string') { return seq(n.values.filter((x: any) => !(isCarrier(x) && x[CARRIER].t === 'null')), n.delim); }
+    if (n?.t === 'sub' && typeof n.body === 'string') {
+      let unknown = 0;
+      const text = n.body.replace(/\$\{(!?)([^}]*)\}/g, (_m: string, bang: string, name: string) => {
+        if (bang) { return `\${${name}}`; }
+        const x = n.vars?.[name] !== undefined ? this.knownText(n.vars[name]) : name.startsWith('AWS::') ? this.knownText(carrier({ t: 'pseudo', name })) : { text: '', unknown: 1 };
+        unknown += x.unknown;
+        return x.text;
+      });
+      return { text, unknown };
+    }
+    return { text: '', unknown: 1 };
+  }
+
   /** Count: undefined (the provider's default 1), an integer >= 1 at synth, or a deploy-time value */
   private signalCount(v: any, at: string): any {
     if (v === undefined) { return undefined; }
@@ -1537,7 +1598,10 @@ export class StackBridge {
     const keys = (CREATE_ONLY[t.def.Type] ?? []).filter(k => props[k] !== undefined && !(isCarrier(props[k]) && props[k][CARRIER].t === 'null'));
     const safe = keys.filter(k => {
       const cyc = holders.find(h => this.inputsClosure([props[k]]).has(h));
-      if (cyc) { this.report.warnings.push(`${t.where}: ${k} left out of the signal handle's generation: it depends on ${cyc}, whose user data holds the handle URL (a cycle)`); }
+      if (cyc) {
+        this.report.losses.push(`${t.where}: ${k} left out of the signal handle's generation: it depends on ${cyc}, whose user data holds the handle URL (a cycle). `
+          + `A change of ${k} replaces the target and re-creates the wait but not the handle: from 7 days minus the timeout after the handle was created, that fails the URL-expiry pre-check until the handle is replaced`);
+      }
       return !cyc;
     });
     if (!safe.length) { return undefined; }
@@ -1560,17 +1624,35 @@ export class StackBridge {
     throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: ${type} maps only ${type === WAIT_HANDLE ? 'Ref (the handle URL)' : 'GetAtt Data'} (cfncompat RFC 008)`);
   }
 
-  /** Resources of this stack that refer to or DependsOn a signalled instance or group wait for its signals, as in CloudFormation */
+  /**
+   * Resources that refer to a signalled instance or group wait for its signals, as in CloudFormation (DependsOn:
+   * addressesOf). A flattened nested stack is one resource there: every resource of a nested stack whose Parameters
+   * refer to the target waits, and a reference to a nested stack's output waits for every signal inside it.
+   */
   private waitForSignals() {
-    for (const [lid, w] of this.signalWaits) {
-      for (const it of this.items) {
-        if (it.section !== 'Resources' || w.inputs.has(it.lid) || this.absent.has(it.lid) || this.folded.has(it.lid)) { continue; }
-        if (!refersTo(it.def.Properties, lid) && !refersTo(it.def.Metadata, lid)) { continue; } // DependsOn: addressesOf
-        const h = this.cc.get(it.el);
-        const rs = h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
-        for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), dependable(w.res)])]; }
-      }
+    for (const it of this.items) {
+      if (it.section !== 'Resources' || this.absent.has(it.lid) || this.folded.has(it.lid)) { continue; }
+      const waits = this.signalWaitsOf([it.def.Properties, it.def.Metadata], it.lid);
+      if (!waits.length) { continue; }
+      const nested = this.nestedByLid.get(it.lid);
+      const h = this.cc.get(it.el);
+      const rs = nested ? nested.allResources() : h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
+      for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), ...waits.map(w => dependable(w))])]; }
     }
+  }
+
+  /** the signal waits a value of this stack waits for: signalled resources it refers to (unless `from` is an input of one), and every wait in a nested stack it reads */
+  private signalWaitsOf(roots: any[], from?: string): CfncompatWaitCondition[] {
+    const refs = refsIn(roots);
+    const own = [...this.signalWaits].filter(([g, w]) => refs.has(g) && !(from !== undefined && w.inputs.has(from))).map(([, w]) => w.res);
+    const inNested = [...refs].flatMap(l => { const n = this.nestedByLid.get(l); return n && l !== from && !this.absent.has(l) ? n.allSignalWaits() : []; });
+    return [...new Set([...own, ...inNested])];
+  }
+
+  /** the signal waits of this (nested) stack and its nested stacks */
+  private allSignalWaits(): CfncompatWaitCondition[] {
+    if (this.skipped) { return []; }
+    return [...[...this.signalWaits.values()].map(w => w.res), ...this.children.flatMap(c => c.allSignalWaits())];
   }
 
   /** pins an unreleased cfncompat build in this (top-level) stack; the later build carries the earlier one's resources */
@@ -1844,7 +1926,7 @@ export class StackBridge {
     const rendered = containsIf(value) ? exprToken(exprData(value)) : typeof value === 'string' ? cfnText(value) : value;
     const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description, ...(entry.sensitive ? { sensitive: true } : {}) }));
     out.overrideLogicalId(entry.tf);
-    const waits = [...[...this.rolls].filter(([g]) => refersTo(o.Value, g)).map(([, r]) => r.res), ...[...this.signalWaits].filter(([g]) => refersTo(o.Value, g)).map(([, w]) => w.res)];
+    const waits = [...[...this.rolls].filter(([g]) => refersTo(o.Value, g)).map(([, r]) => r.res), ...this.signalWaitsOf([o.Value])];
     // plain addresses: core renders an output's dependables as "${...}"
     if (waits.length) { out.addOverride('depends_on', waits.map(r => dependable(r))); }
     this.report.outputs.push(lid);
@@ -2331,14 +2413,12 @@ function refsIn(v: any, out = new Set<string>()): Set<string> {
 }
 const refersTo = (v: any, lid: string) => refsIn(v).has(lid);
 const WAIT_CONDITION = 'AWS::CloudFormation::WaitCondition';
+/** the handle URL is signed once, at the handle's create; cfncompat_wait_condition refuses a URL that expires before its timeout ends */
+const URL_RENEWAL_LOSS = 'the URL expires 7 days after the handle was created (sooner with temporary credentials) and is not renewed when only the wait is re-created '
+  + '(a re-apply after a failed or timed-out wait, or a target replacement the handle\'s generation does not see): from 7 days minus the timeout on, the wait\'s URL-expiry '
+  + 'pre-check then fails every apply until the handle is replaced (terraform apply -replace=<handle>)';
 const WAIT_HANDLE = 'AWS::CloudFormation::WaitConditionHandle';
 
-/** bytes of a document as Terraform's jsonencode writes it (Go's encoding/json: <, >, & and U+2028/9 escaped); carriers count 0 */
-function jsonBytes(doc: any): number {
-  const blank = (v: any): any => (isCarrier(v) ? '' : Array.isArray(v) ? v.map(blank) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : v);
-  const text = JSON.stringify(blank(doc)).replace(/[<>&\u2028\u2029]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-  return Buffer.byteLength(text, 'utf8');
-}
 
 /** `props` with the value at `path` replaced (copies along the path only) */
 function structuredCloneShallow(props: any, path: string[], value: any): any {

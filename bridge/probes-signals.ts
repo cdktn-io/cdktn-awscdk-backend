@@ -21,10 +21,10 @@ const DROP = '@cdktn/bridge:dropUnsupportedPolicies';
 const LT = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
 const SIGNAL_TEXT = /Signal|signal|Metadata|WaitCondition|cfncompat_signals|user data|UpdatePolicy|cfn-init|cfn-signal/;
 
-function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}): any {
+function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}, backend: Record<string, any> = {}): any {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, ...context } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, ...context } });
   let line: string;
   let got: string;
   let report: any;
@@ -33,7 +33,7 @@ function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cd
     build(s, app);
     app.synth();
     got = 'OK';
-    report = bridge.reportFor(s);
+    report = merged(s);
     line = JSON.stringify(show(outdir, report));
   } catch (e: any) {
     got = 'ERROR';
@@ -41,6 +41,22 @@ function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cd
   }
   console.log(`${name} expect ${expect} ${got} ${line}${got === expect ? '' : ' !! UNEXPECTED'}`);
   return report;
+}
+
+/** the root stack's report with its flattened nested stacks' losses, warnings and user-data sizes (keys `<nested lid path>/<lid>`) */
+function merged(root: cdk.Stack): any {
+  const r = bridge.reportFor(root);
+  const out = { ...r, losses: [...r.losses], warnings: [...r.warnings], userDataBytes: r.userDataBytes && { ...r.userDataBytes }, userDataUnknown: r.userDataUnknown && { ...r.userDataUnknown } };
+  for (const n of root.node.findAll().filter(c => c !== root && cdk.Stack.isStack(c)) as cdk.Stack[]) {
+    const nr = bridge.reportFor(n);
+    const at = n.node.path.slice(root.node.path.length + 1);
+    out.losses.push(...nr.losses.map((l: string) => `${at}: ${l}`));
+    out.warnings.push(...nr.warnings.map((w: string) => `${at}: ${w}`));
+    for (const k of ['userDataBytes', 'userDataUnknown']) {
+      for (const [lid, v] of Object.entries<number>(nr[k] ?? {})) { (out[k] ??= {})[`${at}/${lid}`] = v; }
+    }
+  }
+  return out;
 }
 
 /** the signal-relevant parts of the Terraform JSON */
@@ -68,6 +84,7 @@ function show(outdir: string, report: any) {
   const pin = t.terraform?.required_providers?.cfncompat?.version;
   if (pin !== '0.4.0-dev') { out.cfncompatPin = pin; }
   if (report.userDataBytes) { out.userDataBytes = report.userDataBytes; }
+  if (report.userDataUnknown) { out.userDataUnknown = report.userDataUnknown; }
   out.losses = report.losses.filter((l: string) => SIGNAL_TEXT.test(l) && !/^\S+ (DeletionPolicy|UpdateReplacePolicy)=/.test(l));
   const warnings = report.warnings.filter((w: string) => SIGNAL_TEXT.test(w));
   if (warnings.length) { out.warnings = warnings; }
@@ -88,7 +105,7 @@ run('instance-init', 'OK', s => { instance(s, { init: initOf() }); }); // handle
 run('instance-init-options', 'OK', s => { // includeUrl, includeRole (dropped), ignoreFailures (-e 0 kept), configSets, no log, no fingerprint
   instance(s, { init: initOf(), initOptions: { includeUrl: true, includeRole: true, ignoreFailures: true, configSets: ['default'], printLog: false, embedFingerprint: false } });
 });
-run('instance-init-hours-timeout', 'OK', s => { instance(s, { init: initOf(), resourceSignalTimeout: cdk.Duration.minutes(85) }); }); // Timeout PT1H30M (init adds 5 min) -> 5400
+run('instance-init-hours-timeout', 'OK', s => { instance(s, { init: initOf(), resourceSignalTimeout: cdk.Duration.minutes(85) }); }); // stock CDK: PT1H25M (init's 5 min is a maximum, not a sum, without the sum flag) -> 5100
 run('instance-signal-on-exit', 'OK', s => { // UserData.addSignalOnExitCommand: `|| echo ...` and the trap are kept
   const i = instance(s, { resourceSignalTimeout: cdk.Duration.minutes(10) });
   i.userData.addSignalOnExitCommand(i);
@@ -193,6 +210,13 @@ run('multipart-user-data', 'ERROR', s => { // MultipartUserData: the lines sit i
   const i = instance(s, { userData: mp, resourceSignalTimeout: cdk.Duration.minutes(5) });
   inner.addCommands(`/opt/aws/bin/cfn-signal -e $? --stack P --resource ${cfn(i).logicalId}`);
 });
+run('multipart-user-data-drop', 'OK', s => { // the text names the target: dropped as a loss
+  const inner = ec2.UserData.forLinux();
+  const mp = new ec2.MultipartUserData();
+  mp.addUserDataPart(inner, ec2.MultipartBody.SHELL_SCRIPT, true);
+  const i = instance(s, { userData: mp, resourceSignalTimeout: cdk.Duration.minutes(5) });
+  inner.addCommands(`/opt/aws/bin/cfn-signal -e $? --stack P --resource ${cfn(i).logicalId}`);
+}, { [DROP]: true });
 run('timeout-over-12h', 'ERROR', s => { const i = instance(s, { init: initOf() }); cfn(i).addOverride('CreationPolicy.ResourceSignal.Timeout', 'PT13H'); });
 run('timeout-deploy-time', 'ERROR', s => { const i = instance(s, { init: initOf() }); cfn(i).addOverride('CreationPolicy.ResourceSignal.Timeout', new cdk.CfnParameter(s, 'T', { default: 'PT5M' }).valueAsString); });
 run('count-zero', 'ERROR', s => { const i = instance(s, { init: initOf() }); cfn(i).addOverride('CreationPolicy.ResourceSignal.Count', 0); });
@@ -220,3 +244,53 @@ const base = run('size-calibration', 'OK', sized(1000));
 const bytes = base?.userDataBytes ? Object.values<number>(base.userDataBytes)[0] : 0;
 run('size-at-limit', 'OK', sized(1000 + 16384 - bytes));
 run('size-over-limit', 'ERROR', sized(1000 + 16384 - bytes + 1));
+// a deploy-time value in the metadata counts its literal text and is listed as unknown (0 bytes): over the limit is still an error
+const sizedTok = (n: number) => (s: cdk.Stack) => { instance(s, { init: initOf(cdk.Fn.join('', [cdk.Aws.REGION, 'x'.repeat(n)])) }); };
+run('size-token-over-limit', 'ERROR', sizedTok(1000 + 16384 - bytes + 1));
+run('size-token-over-limit-drop', 'ERROR', sizedTok(1000 + 16384 - bytes + 1), { [DROP]: true }); // the limit is not a policy
+run('size-token-near-limit', 'OK', sizedTok(1000 + 16384 - bytes - 500)); // within 1 KB with an unknown value: a warning
+
+// ---- user data the rewrite cannot parse (Fn::Sub, the CloudFormation-template shape): attributed by its --resource words
+const subInstance = (s: cdk.Stack, lid: string, signal: boolean, init: boolean) => {
+  const i = new ec2.CfnInstance(s, lid, { imageId: 'ami-12345678', instanceType: 't3.micro', userData: cdk.Fn.base64(cdk.Fn.sub('#!/bin/bash -xe\n'
+    + `/opt/aws/bin/cfn-init -v --stack \${AWS::StackName} --resource ${lid} --region \${AWS::Region}\n`
+    + (signal ? `/opt/aws/bin/cfn-signal -e $? --stack \${AWS::StackName} --resource ${lid} --region \${AWS::Region}\n` : ''))) });
+  i.overrideLogicalId(lid);
+  if (init) { i.addMetadata('AWS::CloudFormation::Init', { config: { commands: { a: { command: 'echo hi' } } } }); }
+  if (signal) { i.cfnOptions.creationPolicy = { resourceSignal: { timeout: 'PT5M' } }; }
+};
+run('sub-user-data', 'ERROR', s => { subInstance(s, 'WebServer', true, true); });
+run('sub-user-data-drop', 'OK', s => { subInstance(s, 'WebServer', true, true); }, { [DROP]: true }); // the ResourceSignal and the Init metadata dropped as losses (as before RFC 008)
+run('sub-user-data-unrelated', 'OK', s => { subInstance(s, 'Other', false, false); instance(s, { init: initOf() }); }); // names no target and no Init resource: a warning
+run('sub-user-data-init-other', 'ERROR', s => { subInstance(s, 'Other', false, true); instance(s, { init: initOf() }); }); // its cfn-init line cannot be rewritten
+run('sub-user-data-init-other-drop', 'OK', s => { subInstance(s, 'Other', false, true); instance(s, { init: initOf() }); }, { [DROP]: true }); // left unchanged with a warning; Web still mapped
+run('command-substitution-drop', 'OK', s => { // a line tied to no target stays as written; the target with no rewritten line is dropped
+  const i = instance(s, { resourceSignalTimeout: cdk.Duration.minutes(5) });
+  i.userData.addCommands('/opt/aws/bin/cfn-signal -e $? --stack P --resource $(cat /etc/lid)');
+}, { [DROP]: true });
+
+// ---- flattened nested stacks: the nested stack is one resource in CloudFormation, so whatever depends on it, or that it depends on, waits as a whole
+const nestedAmi = () => ec2.MachineImage.genericLinux({ 'us-east-1': 'ami-12345678' });
+run('nested-consumer', 'OK', s => { // a parent instance's id passed as a nested parameter: every resource of the nested stack waits for its signal
+  const i = instance(s, { init: initOf(), machineImage: nestedAmi() });
+  const n = new cdk.NestedStack(s, 'Inner');
+  new ssm.StringParameter(n, 'Id', { stringValue: i.instanceId });
+  new s3.Bucket(n, 'Other');
+});
+run('nested-producer', 'OK', s => { // a parent resource reading a nested output waits for the signals inside the nested stack
+  const n = new cdk.NestedStack(s, 'Inner');
+  const i = instance(n, { init: initOf(), machineImage: nestedAmi() });
+  new ssm.StringParameter(s, 'Id', { stringValue: i.instanceId });
+  new cdk.CfnOutput(s, 'InstanceId', { value: i.instanceId });
+});
+run('nested-depends-on', 'OK', s => { // DependsOn a nested stack holding a signalled instance
+  const n = new cdk.NestedStack(s, 'Inner');
+  instance(n, { init: initOf(), machineImage: nestedAmi() });
+  new s3.Bucket(s, 'After').node.addDependency(n);
+});
+
+// ---- option signalBucket: an existing versioned bucket for every handle, nested stacks included; no cfncompat_signals
+run('signal-bucket-option', 'OK', s => {
+  instance(s, { init: initOf(), machineImage: nestedAmi() });
+  instance(new cdk.NestedStack(s, 'Inner'), { init: initOf(), machineImage: nestedAmi() });
+}, {}, { signalBucket: 'my-signals' });
