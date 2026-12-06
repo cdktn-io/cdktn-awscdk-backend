@@ -38,6 +38,8 @@ export interface BridgeAssetOptions {
   readonly qualifier?: string;
   /** existing bucket for custom-resource responses; default: a bucket created in each stack that has a custom resource */
   readonly customResourceResponseBucket?: string;
+  /** existing bucket with versioning Enabled for cfn-signal signals; default: a bucket created in each stack that has a wait condition */
+  readonly signalBucket?: string;
 }
 
 export const DEFAULT_QUALIFIER = cdk.DefaultStackSynthesizer.DEFAULT_QUALIFIER;
@@ -93,6 +95,27 @@ export function responseBucketFor(b: StackBridge, opts: BridgeAssetOptions): str
     res.overrideLogicalId('cfncompat_responses');
     b.report.warnings.push('bridge-owned bucket cfncompat_responses added (custom-resource response transport; no CloudFormation counterpart)');
     responseBuckets.set(b, name = res.bucketName as string);
+  }
+  return name;
+}
+
+const signalBuckets = new WeakMap<StackBridge, string>();
+
+/**
+ * Signal transport for cfncompat_wait_condition_handle (cfncompat RFC 008): lazily, one versioned awscc_s3_bucket per
+ * stack, separate from the response bucket (ruling 2026-11-13). Destroying a handle deletes every version under its
+ * key, so the bucket is empty when Terraform destroys it after the handles.
+ */
+export function signalBucketFor(b: StackBridge, opts: BridgeAssetOptions): string {
+  if (opts.signalBucket) { return opts.signalBucket; }
+  let name = signalBuckets.get(b);
+  if (!name) {
+    const K = ccClass(generated('AWS::S3::Bucket'));
+    const tags = Object.entries(b.cdkStack.tags.tagValues()).filter(([k]) => !k.startsWith('aws:')).map(([key, value]) => ({ key, value }));
+    const res = new K(b.tfStack, 'CfncompatSignals', { versioningConfiguration: { status: 'Enabled' }, ...(tags.length ? { tags } : {}) });
+    res.overrideLogicalId('cfncompat_signals');
+    b.report.warnings.push('bridge-owned bucket cfncompat_signals added (versioned; cfn-signal transport of the wait-condition handles; no CloudFormation counterpart)');
+    signalBuckets.set(b, name = res.bucketName as string);
   }
   return name;
 }

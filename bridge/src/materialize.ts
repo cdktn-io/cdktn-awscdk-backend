@@ -15,7 +15,7 @@ import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/d
 import { DataCfncompatAvailabilityZones } from '../gen/.gen/providers/cfncompat/data-cfncompat-availability-zones';
 import { DataCfncompatSsmParameterValue } from '../gen/.gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
 import { CustomResource as CfncompatCustomResource } from '../gen/.gen/providers/cfncompat/custom-resource';
-import { responseBucketFor } from './assets';
+import { responseBucketFor, signalBucketFor } from './assets';
 // the TypeScript-only runtime entry point (published subpath; tsconfig `paths` maps it to awscc-generated/_from-cfn.ts)
 import { CfnShape, CfnShapeError, cfnShapeOf, hydrateFromCfn, cfnText, cfnDocument } from '@cdktn/awscc/bridge';
 import { entryOf, generated, tfAttr, refParts, camel, Generated, Override } from './bridge-data';
@@ -27,6 +27,8 @@ import { IMPORT_VALUES_CONTEXT, EnvScope, producerManifest, remoteStateFor, remo
 import type { IConstruct } from 'constructs';
 import { DROP_UNSUPPORTED_POLICIES_CONTEXT, WAIT_CONDITION_TYPES, ASG_DEPENDENTS, REPLACE_TRIGGERS, SIZE_ATTRIBUTES, POLICY_FLAGS, DEPLOY_TIME, PolicyPlan, cfnBool, cfnTrue, dropLoss, planPolicies, unsupportedMessage, UPDATE_POLICY_CFNCOMPAT_VERSION, UPDATE_POLICY_RESOURCE } from './policies';
 import { CfncompatAutoscalingUpdatePolicy } from './update-policy';
+import { CfncompatWaitCondition, CfncompatWaitConditionHandle, CREATE_ONLY, HANDLE_EXPIRES_IN, METADATA_DIR, Problem, RewriteContext, SIGNALS_CFNCOMPAT_VERSION, TARGET_TYPES,
+  USER_DATA_LIMIT, USER_DATA_PATHS, URL_BUDGET, WAIT_RESOURCE, mentionsHelpers, rewriteUserData, timeoutSeconds, userDataFrom, userDataParts } from './signals';
 
 const AWSCC = path.join(__dirname, '..', 'awscc-generated');
 const ccModules = new Map<string, any>();
@@ -59,6 +61,8 @@ export interface BridgeReport {
   nestedStacks?: Record<string, { path: string; prefix: string; stackName: string }>;
   /** exports of this stack (and its flattened nested stacks): export name → the Terraform output holding the value */
   exports?: Record<string, { output: string; name: 'user' | 'stock-equivalent' | 'bridge'; sensitive?: boolean }>;
+  /** raw user-data bytes after the signal rewrite (signals.ts): logical id of the instance, template or configuration → bytes */
+  userDataBytes?: Record<string, number>;
   /** outputs of other stacks this stack reads (terraform_remote_state): producer = its Terraform stack id */
   imports?: Array<{ producer: string; producerStack: string; output: string; export?: string; via: 'Fn::ImportValue' | 'Fn::GetStackOutput'; manifest?: string }>;
   /** Fn::ImportValue names no stack in the app exports, valued by context IMPORT_VALUES_CONTEXT */
@@ -170,8 +174,6 @@ export class StackBridge {
   private readonly pinned = new Map<string, any>();
   /** logical id of a resource or output → the condition that is false at synth */
   private readonly absent = new Map<string, string>();
-  /** WaitCondition resources dropped by DROP_UNSUPPORTED_POLICIES_CONTEXT: logical id → type (a reference is an error) */
-  private readonly dropped = new Map<string, string>();
   /** lid → item of a CfnJson or of its provider's resources, not emitted (foldCfnJson); known from collect() on */
   private readonly folded = new Map<string, { def: any }>();
   private items: Array<{ el: cdk.CfnElement; section: string; lid: string; def: any }> = [];
@@ -201,6 +203,17 @@ export class StackBridge {
   private readonly rolls = new Map<string, { res: TerraformResource; inputs: Set<string> }>();
   /** scheduled actions in other top-level stacks that target a group of this stack: group lid → labels */
   private readonly foreignActions = new Map<string, string[]>();
+
+  // ---- signals (prepareSignals, signals.ts)
+  /** CreationPolicy.ResourceSignal on an instance or group: its handle and wait, and the logical ids the wait depends on */
+  private readonly signalWaits = new Map<string, { handle: CfncompatWaitConditionHandle; res: CfncompatWaitCondition; inputs: Set<string> }>();
+  /** WaitConditionHandle / WaitCondition resources (and the implicit handle of a WaitCondition with a CreationPolicy), by logical id */
+  private readonly waitHandles = new Map<string, CfncompatWaitConditionHandle>();
+  private readonly waitConditions = new Map<string, CfncompatWaitCondition>();
+  /** logical id whose AWS::CloudFormation::Init metadata is inlined → the resources whose user data holds it */
+  private readonly inlinedInit = new Map<string, string[]>();
+  /** the cfncompat version this (top-level) stack pins for an unreleased resource, when above the default */
+  private cfncompatPin?: string;
 
   // ---- cross-stack references (crossstack.ts)
   private outIndex?: OutputEntry[];
@@ -304,9 +317,10 @@ export class StackBridge {
     for (const b of group) { b.collect(); }
     for (const b of group) { b.defineParameters(); }
     for (const b of group) { b.decidePresence(); }
+    for (const b of group) { if (!b.skipped) { b.prepareSignals(); } }
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
     for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
-    for (const b of group) { if (!b.skipped) { b.waitForRolls(); } }
+    for (const b of group) { if (!b.skipped) { b.waitForRolls(); b.waitForSignals(); } }
     for (const it of this.items.filter(i => i.section === 'Outputs' && !this.absent.has(i.lid))) { this.output(it.el, it.lid, it.def); }
     // an Export in a nested stack (CloudFormation allows it): an output of the root module, so other stacks can read it
     for (const b of group.slice(1)) {
@@ -415,8 +429,7 @@ export class StackBridge {
     for (const { lid, made, deps, where } of this.pendingDeps) {
       // a resource that a false Condition removed has nothing to wait for
       for (const d of deps.filter(x => this.absent.has(x))) { this.report.warnings.push(`${where}: DependsOn ${d} dropped (Condition ${this.absent.get(d)} is false at synth)`); }
-      for (const d of deps.filter(x => this.dropped.has(x))) { this.report.losses.push(`${where}: DependsOn ${d} dropped (${this.dropped.get(d)} dropped by context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}): nothing waits for its signals`); }
-      const targets = deps.filter(d => !this.absent.has(d) && !this.dropped.has(d)).flatMap(d => this.addressesOf(d, where, lid));
+      const targets = deps.filter(d => !this.absent.has(d)).flatMap(d => this.addressesOf(d, where, lid));
       if (!targets.length) { continue; } // e.g. only removed or empty nested stacks: no `depends_on: []`
       for (const r of typeof made === 'function' ? made() : made) { r.dependsOn = [...(r.dependsOn ?? []), ...targets.map(d => dependable(d))]; }
     }
@@ -782,7 +795,7 @@ export class StackBridge {
   private resource(l1: cdk.CfnResource, lid: string, def: any) {
     const where = `${l1.node.path} (${lid})`;
     for (const k of Object.keys(def)) { if (!KNOWN_RESOURCE_KEYS.has(k)) { throw new Error(`[cdktn-bridge] ${where}: unknown resource key ${k}`); } }
-    if (WAIT_CONDITION_TYPES[def.Type]) { this.waitConditionType(l1, lid, def.Type, where); return; }
+    if (WAIT_CONDITION_TYPES[def.Type]) { this.waitConditionType(l1, lid, def, where); return; }
     if (this.folded.has(lid)) { this.foldCfnJson(l1, lid, def); return; }
     const plan = this.policyPlan(lid, def, where); // Condition: decided in materialize (true here)
     const e = isCustomType(def.Type) ? undefined : entryOf(def.Type);
@@ -800,6 +813,8 @@ export class StackBridge {
       res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where, true);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
+      const sig = this.signalWaits.get(lid);
+      if (sig) { extra.push(sig.handle, sig.res); }
       if (def.Type === CFN_STACK) {
         // awscc requires stack_name, which the CloudFormation type does not have: CloudFormation names the stack
         // <parent>-<logical id>-<random suffix>; the bridge uses the same rule as for a flattened nested stack
@@ -837,7 +852,12 @@ export class StackBridge {
       }
       const cdkPath = def.Metadata?.['aws:cdk:path'];
       if (cdkPath) { r.node.addMetadata('aws:cdk:path', cdkPath); }
-      for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+      for (const k of Object.keys(def.Metadata ?? {})) {
+        if (k === 'aws:cdk:path') { continue; }
+        const holders = this.inlinedInit.get(lid);
+        if (holders && INIT_KEYS.includes(k)) { this.report.warnings.push(`${lid} Metadata.${k} inlined into the user data of ${holders.join(', ')} (cfn-init reads ${METADATA_DIR}/${lid}.json)`); continue; }
+        this.report.losses.push(`${lid} Metadata.${k} dropped`);
+      }
     }
     this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
   }
@@ -969,16 +989,18 @@ export class StackBridge {
     return this.deployInputsOf(v);
   }
 
-  /** AWS::CloudFormation::WaitCondition(Handle): needs a cfncompat resource; the opt-in drops it (a reference stays an error) */
-  private waitConditionType(l1: cdk.CfnResource, lid: string, type: string, where: string) {
-    if (!this.dropPolicies) {
-      throw new Error(`[cdktn-bridge] ${where}: ${type} needs ${WAIT_CONDITION_TYPES[type]}, which is not built yet: not supported. `
-        + `Context "${DROP_UNSUPPORTED_POLICIES_CONTEXT}": true drops it as a recorded loss (a reference to it stays an error)`);
+  /** AWS::CloudFormation::WaitCondition(Handle): emitted by prepareSignals; here its DependsOn, policies and mapping */
+  private waitConditionType(l1: cdk.CfnResource, lid: string, def: any, where: string) {
+    const res = this.waitHandles.get(lid) ?? this.waitConditions.get(lid);
+    if (!res) { throw new Error(`[cdktn-bridge] ${where}: ${def.Type} was not prepared`); }
+    if (def.UpdatePolicy !== undefined) { throw new Error(`[cdktn-bridge] ${where}: UpdatePolicy is not a CloudFormation attribute of ${def.Type}`); }
+    if (def.DependsOn?.length) { this.pendingDeps.push({ lid, made: [res], deps: def.DependsOn, where }); }
+    for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
+      if (def[p] !== undefined && def[p] !== 'Delete') { this.report.losses.push(`${lid} ${p}=${def[p]} has no Terraform equivalent: dropped (destroy deletes)`); }
     }
-    if (this.cc.has(l1)) { throw new Error(`[cdktn-bridge] ${where}: ${type} is dropped, but a Terraform handle was taken for it`); }
-    this.dropped.set(lid, type);
-    this.report.losses.push(`${lid} ${type} dropped (context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}; needs ${WAIT_CONDITION_TYPES[type]}): nothing waits for its signals`);
-    this.report.mapping[lid] = { type, tf: [], path: l1.node.path };
+    for (const k of Object.keys(def.Metadata ?? {})) { if (k !== 'aws:cdk:path') { this.report.losses.push(`${lid} Metadata.${k} dropped`); } }
+    const extra = def.Type === 'AWS::CloudFormation::WaitCondition' && this.waitHandles.has(`${lid}#implicit`) ? [this.waitHandles.get(`${lid}#implicit`)!] : [];
+    this.report.mapping[lid] = { type: def.Type, tf: [...extra, res].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
   }
 
   /**
@@ -1126,7 +1148,7 @@ export class StackBridge {
     }
     const up = this.own(new CfncompatAutoscalingUpdatePolicy(l1, 'CcUpdatePolicy', cfg));
     up.overrideLogicalId(this.tfName(`${lid}_UpdatePolicy`));
-    if (!this.synthesizer.options.cfncompatVersion) { this.root.tfStack.addOverride('terraform.required_providers.cfncompat.version', UPDATE_POLICY_CFNCOMPAT_VERSION); }
+    this.root.pinCfncompat(UPDATE_POLICY_CFNCOMPAT_VERSION);
     const inputs = this.inputsClosure([def.Properties, def.UpdatePolicy, ...(def.DependsOn ?? []).map((d: string) => ({ [CARRIER]: { t: 'ref', lid: d, type: '', attr: 'Ref' } }))]);
     inputs.add(lid);
     this.rolls.set(lid, { res: up, inputs });
@@ -1312,13 +1334,252 @@ export class StackBridge {
   private waitForRolls() {
     for (const [g, roll] of this.rolls) {
       for (const it of this.items) {
-        if (it.section !== 'Resources' || roll.inputs.has(it.lid) || this.absent.has(it.lid) || this.dropped.has(it.lid) || this.folded.has(it.lid)) { continue; }
+        if (it.section !== 'Resources' || roll.inputs.has(it.lid) || this.absent.has(it.lid) || this.folded.has(it.lid)) { continue; }
         if (!refersTo(it.def.Properties, g)) { continue; }
         const h = this.cc.get(it.el);
         const rs = h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
         for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), dependable(roll.res)])]; }
       }
     }
+  }
+
+  // ---------------------------------------------------------------- signals (cfncompat RFC 008, signals.ts)
+
+  /**
+   * Before any resource renders: WaitConditionHandle/WaitCondition resources, and for every CreationPolicy.ResourceSignal
+   * a handle and a wait, with the cfn-signal / cfn-init lines of this stack's user data rewritten to the handle URL and
+   * an inlined metadata file. Lines are analysed once to find refusals; a refused target is an error, or with context
+   * DROP_UNSUPPORTED_POLICIES_CONTEXT dropped as a loss (its lines stay as they were).
+   */
+  private prepareSignals() {
+    const live = this.items.filter(i => i.section === 'Resources' && !this.absent.has(i.lid) && !this.folded.has(i.lid) && !this.nestedByLid.has(i.lid));
+    const targets = new Map<string, { it: (typeof live)[number]; def: any; where: string }>();
+    for (const it of live) {
+      if (it.def.CreationPolicy === undefined || !(TARGET_TYPES.includes(it.def.Type) || it.def.Type === WAIT_CONDITION)) { continue; }
+      const where = `${it.el.node.path} (${it.lid})`;
+      const def = this.policyDef(it.def, where);
+      if (def.CreationPolicy?.ResourceSignal !== undefined) { targets.set(it.lid, { it, def, where }); }
+    }
+    const waitTypes = live.filter(i => WAIT_CONDITION_TYPES[i.def.Type]);
+    const holders = live.filter(i => USER_DATA_PATHS[i.def.Type]);
+    const init = new Set(live.filter(i => i.def.Metadata?.['AWS::CloudFormation::Init'] !== undefined).map(i => i.lid));
+    if (!targets.size && !waitTypes.length) { return; } // a stack without signals: user data untouched
+    const where = (it: { el: cdk.CfnElement; lid: string }) => `${it.el.node.path} (${it.lid})`;
+    const userData = (it: (typeof live)[number]) => USER_DATA_PATHS[it.def.Type].reduce((o: any, k) => o?.[k], it.def.Properties);
+
+    // analysis pass: placeholder tokens, every problem and every signalled target
+    const analyse = (isTarget: (lid: string) => boolean, real?: { url: (lid: string) => any; metadata: (lid: string) => { carrier: any; bytes: number } }) => {
+      const problems: Problem[] = [];
+      const signalled = new Map<string, string[]>();
+      const results: Array<{ it: (typeof live)[number]; r: ReturnType<typeof rewriteUserData> }> = [];
+      const ctx: RewriteContext = {
+        isTarget, hasInit: lid => init.has(lid), stackName: this.stackNameLiteral,
+        isThisStack: c => isCarrier(c) && c[CARRIER].t === 'pseudo' && ['AWS::StackName', 'AWS::StackId'].includes((c[CARRIER] as any).name),
+        url: real?.url ?? (() => carrier({ t: 'null' })), metadata: real?.metadata ?? (() => ({ carrier: carrier({ t: 'null' }), bytes: 0 })),
+      };
+      for (const it of holders) {
+        const ud = userData(it);
+        if (ud === undefined || !mentionsHelpers(ud)) { continue; }
+        const parts = userDataParts(ud);
+        const nested = parts?.some(p => typeof p !== 'string' && mentionsHelpers(p));
+        if (!parts || nested) {
+          problems.push({ message: `[cdktn-bridge] ${where(it)}: user data names cfn-signal or cfn-init ${nested ? 'inside a nested value (MultipartUserData or another intrinsic)' : 'but is not Fn::Base64 over literal text or Fn::Join'}: the bridge rewrites only top-level shell lines, so those lines cannot be pointed at a cfncompat handle`, targets: [] });
+          continue;
+        }
+        const r = rewriteUserData(parts, ctx, where(it));
+        problems.push(...r.problems.map(p => ({ ...p, message: `[cdktn-bridge] ${p.message}` })));
+        for (const n of r.notes) { if (real) { this.report.warnings.push(n); } }
+        for (const lid of r.signalled) { signalled.set(lid, [...(signalled.get(lid) ?? []), it.lid]); }
+        results.push({ it, r });
+      }
+      for (const [lid, t] of targets) {
+        if (!isTarget(lid) || signalled.has(lid)) { continue; }
+        problems.push({ message: `[cdktn-bridge] ${t.where}: CreationPolicy.ResourceSignal, but no cfn-signal --resource ${lid} line in the user data of an instance, launch template or launch configuration of this stack: `
+          + `${WAIT_RESOURCE} would wait until its timeout (the handle URL that replaces CloudFormation's SignalResource is only reachable from rewritten user data)`, targets: [lid] });
+      }
+      return { problems, signalled, results };
+    };
+    const kept = new Set(targets.keys());
+    const first = analyse(lid => kept.has(lid));
+    const hard = first.problems.find(p => !p.targets.length);
+    if (hard) { throw new Error(hard.message); }
+    if (first.problems.length && !this.dropPolicies) {
+      throw new Error(`${first.problems[0].message}. Context "${DROP_UNSUPPORTED_POLICIES_CONTEXT}": true drops the ResourceSignal as a recorded loss`);
+    }
+    for (const p of first.problems) {
+      for (const lid of p.targets) {
+        if (!kept.delete(lid)) { continue; }
+        if (targets.get(lid)!.it.def.Type === WAIT_CONDITION) { throw new Error(p.message); } // a WaitCondition is nothing without its signals
+        this.report.losses.push(`${lid} CreationPolicy.ResourceSignal dropped (context ${DROP_UNSUPPORTED_POLICIES_CONTEXT}; ${p.message.replace('[cdktn-bridge] ', '')}): `
+          + 'nothing waits for cfn-signal; its cfn-init/cfn-signal lines still address a CloudFormation stack that does not exist');
+      }
+    }
+
+    // handles and waits
+    const bucket = () => signalBucketFor(this.root, this.synthesizer.options);
+    const handleFor = (it: (typeof live)[number], id: string, name: string, generation?: string) => {
+      const h = this.own(new CfncompatWaitConditionHandle(it.el, id, { bucket: bucket(), keyPrefix: `${this.stackNameLiteral}/${it.lid}/`, generation, expiresIn: HANDLE_EXPIRES_IN }));
+      h.overrideLogicalId(this.tfName(name));
+      return h;
+    };
+    for (const it of waitTypes.filter(i => i.def.Type === WAIT_HANDLE)) {
+      if (Object.keys(it.def.Properties ?? {}).length) { throw new Error(`[cdktn-bridge] ${where(it)}: ${WAIT_HANDLE} takes no properties`); }
+      if (it.def.CreationPolicy !== undefined) { throw new Error(`[cdktn-bridge] ${where(it)}: CreationPolicy is not a CloudFormation attribute of ${WAIT_HANDLE}`); }
+      this.waitHandles.set(it.lid, handleFor(it, 'Cc', it.lid));
+    }
+    const holdersOf = new Map(first.signalled);
+    for (const lid of kept) {
+      const t = targets.get(lid)!;
+      const isWait = t.def.Type === WAIT_CONDITION;
+      const handle = handleFor(t.it, isWait ? 'CcHandle' : 'CcSignalHandle', `${lid}_${isWait ? 'Handle' : 'SignalHandle'}`, isWait ? undefined : this.generation(t, holdersOf.get(lid) ?? []));
+      this.waitHandles.set(isWait ? `${lid}#implicit` : lid, handle);
+    }
+    for (const it of waitTypes.filter(i => i.def.Type === WAIT_CONDITION)) { this.waitConditions.set(it.lid, this.waitCondition(it, targets.get(it.lid)?.def)); }
+    for (const lid of kept) {
+      const t = targets.get(lid)!;
+      if (t.def.Type === WAIT_CONDITION) { continue; }
+      const handle = this.waitHandles.get(lid)!;
+      const rs = t.def.CreationPolicy.ResourceSignal;
+      const pct = t.def.CreationPolicy.AutoScalingCreationPolicy?.MinSuccessfulInstancesPercent;
+      const wait = this.own(new CfncompatWaitCondition(t.it.el, 'CcSignal', {
+        handleId: handle.handleId,
+        signalCount: this.signalCount(rs.Count, `${t.where}: CreationPolicy.ResourceSignal.Count`),
+        timeout: timeoutSeconds(this.constOrRaw(rs.Timeout ?? 'PT5M'), `${t.where}: CreationPolicy.ResourceSignal.Timeout`, true),
+        target: { type: t.def.Type, id: this.attrToken(lid, t.def.Type, 'Ref'), min_successful_instances_percent: pct === undefined ? undefined : this.policyNumber(pct, `${t.where}: CreationPolicy.AutoScalingCreationPolicy.MinSuccessfulInstancesPercent`) },
+      }));
+      wait.overrideLogicalId(this.tfName(`${lid}_Signal`));
+      const inputs = this.inputsClosure([t.def.Properties, ...(t.def.DependsOn ?? []).map((d: string) => ({ [CARRIER]: { t: 'ref', lid: d, type: '', attr: 'Ref' } }))]);
+      inputs.add(lid);
+      this.signalWaits.set(lid, { handle, res: wait, inputs });
+      const via = (holdersOf.get(lid) ?? []).join(', ');
+      this.report.losses.push(`${lid} CreationPolicy.ResourceSignal approximated: ${WAIT_RESOURCE}.${wait.friendlyUniqueId} waits for cfn-signal at the handle URL (user data of ${via}); `
+        + 'a FAILURE or timeout fails the apply but leaves the target (no rollback), a re-apply counts signals already sent since its launch, the instance needs a route to S3, '
+        + 'and the URL expires with the signing session of the Terraform run (cfncompat RFC 008 §6)'
+        + (pct !== undefined ? '; MinSuccessfulInstancesPercent: rounding and the tolerance of FAILURE signals are cfncompat\'s reading, not verified on AWS' : '')
+        + (t.def.UpdatePolicy?.AutoScalingReplacingUpdate?.WillReplace === true ? '; a ReplacingUpdate replacement keeps the handle and URL (the group\'s createOnly properties do not change), so it works only while the URL is unexpired' : ''));
+    }
+    if (!this.waitHandles.size) { return; }
+    this.root.pinCfncompat(SIGNALS_CFNCOMPAT_VERSION);
+
+    // rewrite pass with the real tokens; a token for each handle URL and each inlined metadata file
+    const metaTokens = new Map<string, { carrier: any; bytes: number }>();
+    const second = analyse(lid => kept.has(lid), {
+      url: lid => carrier({ t: 'tf', id: tfValues.push(this.waitHandles.get(targets.get(lid)!.def.Type === WAIT_CONDITION ? `${lid}#implicit` : lid)!.url) - 1, kind: 'string' }),
+      metadata: lid => {
+        const have = metaTokens.get(lid);
+        if (have) { return have; }
+        const m = this.items.find(i => i.section === 'Resources' && i.lid === lid)!.def.Metadata;
+        const doc = Object.fromEntries(INIT_KEYS.filter(k => m[k] !== undefined).map(k => [k, m[k]]));
+        const made = { carrier: carrier({ t: 'tf', id: tfValues.push(Fn.jsonencode(new HclExpr(exprData(this.val(doc))) as any)) - 1, kind: 'string' }), bytes: jsonBytes(doc) };
+        metaTokens.set(lid, made);
+        return made;
+      },
+    });
+    for (const { it, r } of second.results) {
+      if (!r.parts) { continue; }
+      for (const lid of r.inlined) { this.inlinedInit.set(lid, [...new Set([...(this.inlinedInit.get(lid) ?? []), it.lid])]); }
+      const unknown = r.unknown ? ` plus ${r.unknown} value(s) known only at deploy` : '';
+      if (r.bytes > USER_DATA_LIMIT) {
+        throw new Error(`[cdktn-bridge] ${where(it)}: user data of ${it.lid} would be ${r.bytes} bytes${unknown} after the rewrite (limit ${USER_DATA_LIMIT} bytes, EC2's user-data limit before base64; `
+          + `${r.inlined.length ? `inlined AWS::CloudFormation::Init metadata of ${r.inlined.join(', ')}` : 'no metadata inlined'}, ${URL_BUDGET} bytes counted per handle URL). `
+          + 'cfn-init metadata is inlined only (no S3-hosted metadata in v1): reduce the metadata (an InitSource or S3 asset instead of inline file content)');
+      }
+      if (r.unknown && r.bytes > USER_DATA_LIMIT - 1024) { this.report.warnings.push(`${where(it)}: user data of ${it.lid} is ${r.bytes} bytes after the rewrite${unknown}: within 1 KB of EC2's ${USER_DATA_LIMIT}-byte limit`); }
+      (this.report.userDataBytes ??= {})[it.lid] = r.bytes;
+      const path = USER_DATA_PATHS[it.def.Type];
+      const props = structuredCloneShallow(it.def.Properties, path, userDataFrom(userData(it), r.parts));
+      it.def = { ...it.def, Properties: props };
+    }
+  }
+
+  /** a WaitCondition: Handle (a Ref to a handle of this stack), Count and Timeout; or a CreationPolicy with its implicit handle */
+  private waitCondition(it: { el: cdk.CfnElement; lid: string; def: any }, policyDef?: any): CfncompatWaitCondition {
+    const at = `${it.el.node.path} (${it.lid})`;
+    const p = it.def.Properties ?? {};
+    for (const k of Object.keys(p)) { if (!['Handle', 'Count', 'Timeout'].includes(k)) { throw new Error(`[cdktn-bridge] ${at}: ${k} is not an ${WAIT_CONDITION} property`); } }
+    let cfg: { handleId: string; signalCount?: any; timeout: number };
+    if (policyDef) {
+      if (p.Handle !== undefined || p.Timeout !== undefined) { throw new Error(`[cdktn-bridge] ${at}: ${WAIT_CONDITION} with both a CreationPolicy and Handle/Timeout: CloudFormation uses the CreationPolicy, the bridge does not choose one`); }
+      const rs = policyDef.CreationPolicy.ResourceSignal;
+      const handle = this.waitHandles.get(`${it.lid}#implicit`);
+      if (!handle) { throw new Error(`[cdktn-bridge] ${at}: ${WAIT_CONDITION} with a CreationPolicy was not prepared`); }
+      cfg = { handleId: handle.handleId, signalCount: this.signalCount(rs.Count, `${at}: CreationPolicy.ResourceSignal.Count`), timeout: timeoutSeconds(this.constOrRaw(rs.Timeout ?? 'PT5M'), `${at}: CreationPolicy.ResourceSignal.Timeout`, true) };
+    } else {
+      const h = isCarrier(p.Handle) ? p.Handle[CARRIER] as any : undefined;
+      const handle = h?.t === 'ref' && h.type === WAIT_HANDLE && h.attr === 'Ref' ? this.waitHandles.get(h.lid) : undefined;
+      if (!handle) { throw new Error(`[cdktn-bridge] ${at}: Handle is not a Ref to a ${WAIT_HANDLE} of this stack (${JSON.stringify(p.Handle)?.slice(0, 120)}): cfncompat_wait_condition needs that handle's id`); }
+      if (p.Timeout === undefined) { throw new Error(`[cdktn-bridge] ${at}: ${WAIT_CONDITION} without Timeout or a CreationPolicy (CloudFormation requires one)`); }
+      cfg = { handleId: handle.handleId, signalCount: this.signalCount(p.Count, `${at}: Count`), timeout: timeoutSeconds(this.constOrRaw(p.Timeout), `${at}: Timeout`, false) };
+    }
+    const w = this.own(new CfncompatWaitCondition(it.el, 'Cc', cfg));
+    w.overrideLogicalId(this.tfName(it.lid));
+    return w;
+  }
+
+  /** Count: undefined (the provider's default 1), an integer >= 1 at synth, or a deploy-time value */
+  private signalCount(v: any, at: string): any {
+    if (v === undefined) { return undefined; }
+    const n = this.policyNumber(v, at);
+    if (typeof n === 'number' && n < 1) { throw new Error(`[cdktn-bridge] ${at} is ${n}: CloudFormation and cfncompat_wait_condition need at least 1`); }
+    return n;
+  }
+
+  /** a value known at synth, else the raw value (the caller's own check names it) */
+  private constOrRaw(v: any): any { const c = this.constOf(v); return c.c ? c.v : v; }
+
+  /**
+   * The handle's generation: a hash of the target's createOnly property values in the template, so the handle (and its
+   * URL) is replaced exactly when the target is. A property whose value depends on a resource holding the handle URL in
+   * its user data would make a cycle: left out, with a warning.
+   */
+  private generation(t: { def: any; where: string }, holders: string[]): string | undefined {
+    const props = t.def.Properties ?? {};
+    const keys = (CREATE_ONLY[t.def.Type] ?? []).filter(k => props[k] !== undefined && !(isCarrier(props[k]) && props[k][CARRIER].t === 'null'));
+    const safe = keys.filter(k => {
+      const cyc = holders.find(h => this.inputsClosure([props[k]]).has(h));
+      if (cyc) { this.report.warnings.push(`${t.where}: ${k} left out of the signal handle's generation: it depends on ${cyc}, whose user data holds the handle URL (a cycle)`); }
+      return !cyc;
+    });
+    if (!safe.length) { return undefined; }
+    return Fn.sha256(Fn.jsonencode(new HclExpr(exprData(this.val(Object.fromEntries(safe.map(k => [k, props[k]]))))) as any));
+  }
+
+  /** Ref / GetAtt of a WaitConditionHandle (Ref = the URL) or WaitCondition (GetAtt Data) */
+  private waitAttr(lid: string, type: string, attr: string): any {
+    if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
+    if (type === WAIT_HANDLE && attr === 'Ref') {
+      const h = this.waitHandles.get(lid);
+      if (!h) { throw new Error(`[cdktn-bridge] reference to ${lid}.Ref: ${WAIT_HANDLE} not prepared (a handle of another stack?)`); }
+      return h.url;
+    }
+    if (type === WAIT_CONDITION && attr === 'Data') {
+      const w = this.waitConditions.get(lid);
+      if (!w) { throw new Error(`[cdktn-bridge] reference to ${lid}.Data: ${WAIT_CONDITION} not prepared (a wait condition of another stack?)`); }
+      return w.data;
+    }
+    throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: ${type} maps only ${type === WAIT_HANDLE ? 'Ref (the handle URL)' : 'GetAtt Data'} (cfncompat RFC 008)`);
+  }
+
+  /** Resources of this stack that refer to or DependsOn a signalled instance or group wait for its signals, as in CloudFormation */
+  private waitForSignals() {
+    for (const [lid, w] of this.signalWaits) {
+      for (const it of this.items) {
+        if (it.section !== 'Resources' || w.inputs.has(it.lid) || this.absent.has(it.lid) || this.folded.has(it.lid)) { continue; }
+        if (!refersTo(it.def.Properties, lid) && !refersTo(it.def.Metadata, lid)) { continue; } // DependsOn: addressesOf
+        const h = this.cc.get(it.el);
+        const rs = h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
+        for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), dependable(w.res)])]; }
+      }
+    }
+  }
+
+  /** pins an unreleased cfncompat build in this (top-level) stack; the later build carries the earlier one's resources */
+  public pinCfncompat(version: string) {
+    if (this.synthesizer.options.cfncompatVersion) { return; }
+    const rank = [UPDATE_POLICY_CFNCOMPAT_VERSION, SIGNALS_CFNCOMPAT_VERSION];
+    if (this.cfncompatPin && rank.indexOf(this.cfncompatPin) >= rank.indexOf(version)) { return; }
+    this.cfncompatPin = version;
+    this.tfStack.addOverride('terraform.required_providers.cfncompat.version', version);
   }
 
   /** a scheduled action in another top-level stack targets group `lid` of this stack (applied now, or when the group materializes) */
@@ -1431,7 +1692,8 @@ export class StackBridge {
     const h = l1 && this.cc.get(l1);
     if (h instanceof TerraformResource) {
       const roll = this.rolls.get(lid);
-      return [h, ...(roll && !roll.inputs.has(from) ? [roll.res] : [])];
+      const sig = this.signalWaits.get(lid);
+      return [h, ...(roll && !roll.inputs.has(from) ? [roll.res] : []), ...(sig && !sig.inputs.has(from) ? [sig.res] : [])];
     }
     if (h) { return Object.values((h as Decomposed).children); }
     if (l1 && cdk.CfnResource.isCfnResource(l1)) { return [this.resourceFor(l1) as TerraformResource]; } // not yet hydrated
@@ -1582,9 +1844,9 @@ export class StackBridge {
     const rendered = containsIf(value) ? exprToken(exprData(value)) : typeof value === 'string' ? cfnText(value) : value;
     const out = this.own(new TerraformOutput(el, 'Tf', { value: rendered, description: o.Description, ...(entry.sensitive ? { sensitive: true } : {}) }));
     out.overrideLogicalId(entry.tf);
-    const rolled = [...this.rolls.keys()].filter(g => refersTo(o.Value, g));
+    const waits = [...[...this.rolls].filter(([g]) => refersTo(o.Value, g)).map(([, r]) => r.res), ...[...this.signalWaits].filter(([g]) => refersTo(o.Value, g)).map(([, w]) => w.res)];
     // plain addresses: core renders an output's dependables as "${...}"
-    if (rolled.length) { out.addOverride('depends_on', rolled.map(g => dependable(this.rolls.get(g)!.res))); }
+    if (waits.length) { out.addOverride('depends_on', waits.map(r => dependable(r))); }
     this.report.outputs.push(lid);
     if (entry.exportNameUnknown) {
       this.report.warnings.push(`Output ${lid}: its export name is only known at deploy (it refers to a resource or a parameter); the output is emitted, but no stack of this app can import it by name`);
@@ -1686,6 +1948,8 @@ export class StackBridge {
     if (!v || typeof v !== 'object') { return false; }
     if (isCarrier(v)) {
       const n = v[CARRIER] as any;
+      // a handle's Ref is its presigned URL, Sensitive in cfncompat
+      if (n.t === 'ref' && n.type === 'AWS::CloudFormation::WaitConditionHandle' && n.attr === 'Ref') { return true; }
       if (n.t === 'param') {
         const p = this.cdkStack.node.findAll().find(c => c instanceof cdk.CfnParameter && cdk.Stack.of(c) === this.cdkStack && this.cdkStack.resolve(c.logicalId) === n.lid) as cdk.CfnParameter | undefined;
         if (p?.noEcho) { return true; }
@@ -1893,10 +2157,7 @@ export class StackBridge {
   }
 
   private attrToken(lid: string, cfnType: string, attr: string, kind?: Kind): any {
-    if (WAIT_CONDITION_TYPES[cfnType]) {
-      const how = this.dropped.has(lid) ? `which context ${DROP_UNSUPPORTED_POLICIES_CONTEXT} dropped` : `which needs ${WAIT_CONDITION_TYPES[cfnType]}, not built yet`;
-      throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: ${cfnType} ${how}: not supported`);
-    }
+    if (WAIT_CONDITION_TYPES[cfnType]) { return this.waitAttr(lid, cfnType, attr); }
     if (this.absent.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}, which Condition ${this.absent.get(lid)} removes at synth (CloudFormation rejects it too)`); }
     if (cfnType === CFN_JSON) { return this.cfnJsonValue(lid, attr); }
     if (this.folded.has(lid)) { throw new Error(`[cdktn-bridge] reference to ${lid}.${attr}: the CfnJson provider is not emitted (CfnJson is folded)`); }
@@ -2069,6 +2330,24 @@ function refsIn(v: any, out = new Set<string>()): Set<string> {
   return out;
 }
 const refersTo = (v: any, lid: string) => refsIn(v).has(lid);
+const WAIT_CONDITION = 'AWS::CloudFormation::WaitCondition';
+const WAIT_HANDLE = 'AWS::CloudFormation::WaitConditionHandle';
+
+/** bytes of a document as Terraform's jsonencode writes it (Go's encoding/json: <, >, & and U+2028/9 escaped); carriers count 0 */
+function jsonBytes(doc: any): number {
+  const blank = (v: any): any => (isCarrier(v) ? '' : Array.isArray(v) ? v.map(blank) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : v);
+  const text = JSON.stringify(blank(doc)).replace(/[<>&\u2028\u2029]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  return Buffer.byteLength(text, 'utf8');
+}
+
+/** `props` with the value at `path` replaced (copies along the path only) */
+function structuredCloneShallow(props: any, path: string[], value: any): any {
+  if (!path.length) { return value; }
+  return { ...props, [path[0]]: structuredCloneShallow(props?.[path[0]], path.slice(1), value) };
+}
+
+/** the metadata keys cfn-init reads from its metadata file */
+const INIT_KEYS = ['AWS::CloudFormation::Init', 'AWS::CloudFormation::Authentication'];
 
 /** every string of a plain value through `f` (keys are left alone: provider-function maps have plain keys) */
 function strings(v: any, f: (s: string) => string): any {

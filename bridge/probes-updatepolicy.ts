@@ -223,7 +223,7 @@ const aliasApp = (s: cdk.Stack) => {
 run('codedeploy-alias', 'ERROR', aliasApp);
 run('codedeploy-alias-drop', 'OK', aliasApp, { [DROP]: true });
 
-// ---- (EC2::Instance, ResourceSignal) and (ASG, ResourceSignal): need cfncompat_wait_condition(_handle)
+// ---- (EC2::Instance, ResourceSignal) and (ASG, ResourceSignal) with no cfn-signal line: nothing can signal (the mapped shapes: probes-signals.ts)
 const instanceApp = (s: cdk.Stack) => {
   new ec2.Instance(s, 'Web', { vpc: vpcOf(s), instanceType: new ec2.InstanceType('t3.micro'), machineImage: ec2.MachineImage.latestAmazonLinux2023(), resourceSignalTimeout: cdk.Duration.minutes(5) });
 };
@@ -232,14 +232,14 @@ run('instance-signal-drop', 'OK', instanceApp, { [DROP]: true });
 run('asg-signal', 'ERROR', s => { asgOf(s, { signals: autoscaling.Signals.waitForAll({ timeout: cdk.Duration.minutes(5) }) }); });
 run('asg-signal-drop', 'OK', s => { asgOf(s, { signals: autoscaling.Signals.waitForAll({ timeout: cdk.Duration.minutes(5) }) }); }, { [DROP]: true });
 
-// ---- WaitCondition types (L1 only)
+// ---- WaitCondition types (L1 only): mapped to cfncompat_wait_condition(_handle) (cfncompat RFC 008)
 const waitApp = (s: cdk.Stack) => {
   const h = new cdk.CfnWaitConditionHandle(s, 'Handle');
   new cdk.CfnWaitCondition(s, 'Wait', { handle: h.ref, timeout: '300', count: 1 });
 };
-run('wait-condition', 'ERROR', waitApp);
-run('wait-condition-drop', 'OK', waitApp, { [DROP]: true }); // both dropped: the only Ref to the handle is in the dropped WaitCondition
-run('wait-handle-drop-referenced', 'ERROR', s => { // the handle is dropped, an output's Ref to it is not
+run('wait-condition', 'OK', waitApp);
+run('wait-condition-drop', 'OK', waitApp, { [DROP]: true }); // mapped: the drop context no longer applies
+run('wait-handle-drop-referenced', 'OK', s => { // mapped: the output's Ref is the handle URL (sensitive)
   new cdk.CfnOutput(s, 'Url', { value: new cdk.CfnWaitConditionHandle(s, 'Handle').ref });
 }, { [DROP]: true });
 run('wait-handle-drop-unreferenced', 'OK', s => { new cdk.CfnWaitConditionHandle(s, 'Handle'); new s3.Bucket(s, 'B'); }, { [DROP]: true });

@@ -72,5 +72,9 @@ scheduled-off-with-action terraform init 0 validate 0
 scheduled-off-with-action tofu init 0 validate 0
 wait-condition-drop terraform init 0 validate 0
 wait-condition-drop tofu init 0 validate 0
+wait-condition terraform init 0 validate 0
+wait-condition tofu init 0 validate 0
+wait-handle-drop-referenced terraform init 0 validate 0
+wait-handle-drop-referenced tofu init 0 validate 0
 wait-handle-drop-unreferenced terraform init 0 validate 0
 wait-handle-drop-unreferenced tofu init 0 validate 0

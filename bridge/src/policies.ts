@@ -8,7 +8,6 @@
 export const DROP_UNSUPPORTED_POLICIES_CONTEXT = '@cdktn/bridge:dropUnsupportedPolicies';
 
 const ASG = 'AWS::AutoScaling::AutoScalingGroup';
-const SIGNAL = 'cfncompat_wait_condition_handle + cfncompat_wait_condition (signal design, cfncompat RFC 008)';
 /** the cfncompat resource UpdatePolicy.AutoScalingRollingUpdate / AutoScalingInstanceRefresh map to (cfncompat RFC 009) */
 export const UPDATE_POLICY_RESOURCE = 'cfncompat_autoscaling_update_policy';
 /**
@@ -31,16 +30,17 @@ const RULES: Record<'UpdatePolicy' | 'CreationPolicy', Record<string, KeyRule>> 
     StartFleet: { types: ['AWS::AppStream::Fleet'], need: 'no planned cfncompat resource (non-goal of the rolling-update design)' },
   },
   CreationPolicy: {
-    ResourceSignal: { types: ['AWS::EC2::Instance', ASG], need: SIGNAL },
-    AutoScalingCreationPolicy: { types: [ASG], need: 'cfncompat_wait_condition with target.min_successful_instances_percent (signal design, cfncompat RFC 008)' },
+    // mapped by StackBridge.prepareSignals (signals.ts, cfncompat RFC 008)
+    ResourceSignal: { types: ['AWS::EC2::Instance', ASG, 'AWS::CloudFormation::WaitCondition'] },
+    AutoScalingCreationPolicy: { types: [ASG] },
     StartFleet: { types: ['AWS::AppStream::Fleet'], need: 'no planned cfncompat resource (non-goal of the signal design)' },
   },
 };
 
-/** CloudFormation types the signal design replaces with cfncompat resources */
+/** CloudFormation types mapped to the cfncompat RFC 008 resources (StackBridge.prepareSignals) */
 export const WAIT_CONDITION_TYPES: Record<string, string> = {
-  'AWS::CloudFormation::WaitCondition': 'cfncompat_wait_condition (signal design, cfncompat RFC 008)',
-  'AWS::CloudFormation::WaitConditionHandle': 'cfncompat_wait_condition_handle (signal design, cfncompat RFC 008)',
+  'AWS::CloudFormation::WaitCondition': 'cfncompat_wait_condition',
+  'AWS::CloudFormation::WaitConditionHandle': 'cfncompat_wait_condition_handle',
 };
 
 /** a CloudFormation boolean as the template carries it */
@@ -112,6 +112,10 @@ export function planPolicies(type: string, def: any, where: string): PolicyPlan 
       if (key === 'AutoScalingRollingUpdate') { plan.rolling = rollingFields(v, where, plan); }
       if (key === 'AutoScalingInstanceRefresh') { plan.refresh = refreshFields(v, where); }
     }
+  }
+  if (def.CreationPolicy?.AutoScalingCreationPolicy !== undefined && def.CreationPolicy?.ResourceSignal === undefined) {
+    throw new Error(`[cdktn-bridge] ${where}: CreationPolicy.AutoScalingCreationPolicy without CreationPolicy.ResourceSignal: its percentage counts `
+      + 'ResourceSignal.Count signals, and without a ResourceSignal nothing waits (what CloudFormation does with it alone is not documented)');
   }
   if (plan.rolling && plan.refresh) {
     throw new Error(`[cdktn-bridge] ${where}: UpdatePolicy has both AutoScalingRollingUpdate and AutoScalingInstanceRefresh: CloudFormation fails the stack update with both`);
