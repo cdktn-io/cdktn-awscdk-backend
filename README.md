@@ -465,8 +465,8 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
   signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, signal
-  shapes the user-data rewrite refuses (Signals), user data over 16 KB after inlining cfn-init metadata (unless context
-  `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+  shapes the user-data rewrite refuses (Signals; context `@cdktn/bridge:dropUnsupportedPolicies` drops them), user data
+  over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
 - awscc 1.109.0's `AWS::Logs::LogGroup` schema lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
