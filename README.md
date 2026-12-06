@@ -36,7 +36,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`) Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -261,13 +261,11 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
 - **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
   Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
   policy's own template switch does not go through Cloud Control.
-- **Errors naming the planned cfncompat resource** (all wait for cfncompat RFC 008): `CodeDeployLambdaAliasUpdate`
-  (`cfncompat_codedeploy_lambda_alias_update`), `CreationPolicy` `ResourceSignal` / `AutoScalingCreationPolicy` and the
-  `AWS::CloudFormation::WaitCondition(Handle)` types (`cfncompat_wait_condition`, `cfncompat_wait_condition_handle`);
-  `StartFleet` has none planned. A resource with
-  a supported and an unsupported policy fails on the unsupported one. Context
-  `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each (a dropped WaitCondition resource that
-  something still references stays an error). A key CloudFormation does not define for the type is always an error.
+- **Errors naming the planned cfncompat resource**: `CodeDeployLambdaAliasUpdate`
+  (`cfncompat_codedeploy_lambda_alias_update`, cfncompat RFC 008); `StartFleet` has none planned. `CreationPolicy` and
+  the WaitCondition types are mapped (Signals below). A resource with a supported and an unsupported policy fails on the
+  unsupported one. Context `@cdktn/bridge:dropUnsupportedPolicies: true` drops them instead, one loss each. A key
+  CloudFormation does not define for the type is always an error.
 
 ### ReplacingUpdate trigger
 
@@ -293,6 +291,55 @@ old value, so it cannot stand for a change.
   resource whose output is unknown at plan and resolves unchanged updates the launch template only (the previous
   trigger replaced the group and five dependents); a replaced security group and a user-data change replace the group
   and its dependents (`bridge/evidence/round3/e2e-replace-identity.txt`).
+
+## Signals (CreationPolicy, WaitCondition)
+
+`bridge/src/signals.ts` and `StackBridge.prepareSignals` map cfncompat RFC 008. Signal stacks pin cfncompat
+`0.4.0-dev.rfc008`, an unreleased build from the RFC 008 branch that also carries RFC 009 (built like the RFC 009 one;
+`PLUGIN_DIR` must hold it).
+
+- **Mapped:**
+  - `CreationPolicy.ResourceSignal` on `AWS::EC2::Instance` and `AWS::AutoScaling::AutoScalingGroup` becomes
+    `cfncompat_wait_condition_handle` `<lid>_SignalHandle` plus `cfncompat_wait_condition` `<lid>_Signal`, with
+    `target`, `signal_count` and `timeout` in seconds. `AutoScalingCreationPolicy.MinSuccessfulInstancesPercent`
+    becomes `target.min_successful_instances_percent` (passed through).
+  - The L1 `WaitConditionHandle`/`WaitCondition` map 1:1. `Ref` of the handle is its `url`, and an output with it is
+    sensitive. `GetAtt Data` is `data`. A WaitCondition with a CreationPolicy gets an implicit handle.
+- **User data rewrite:** Linux shell only. The bridge rewrites the instance's `UserData`, or the launch template's or
+  launch configuration's.
+  - `cfn-signal ... --stack <this stack> --resource <lid>` becomes `cfn-signal <kept options> '<handle url>'`.
+  - `cfn-init ... --resource <lid>` reads `/var/lib/cfncompat/<lid>.json`, which a quoted heredoc writes just before it
+    from the resource's `AWS::CloudFormation::Init` metadata (jsonencode). The metadata is inlined only (ruling
+    2026-12-05).
+  - User data that would exceed 16,384 bytes after the rewrite is a synth error naming the resource and the size. The
+    count is the literal bytes, plus 2,048 per URL, plus the metadata as Terraform will encode it.
+  - Lines naming a resource that is not a signal target are left unchanged, with a warning (the EKS corpus lines).
+- **Ordering:** whatever references the target, depends on it or outputs it gets `depends_on` the wait. The target's
+  own inputs do not, so there is no cycle.
+- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0). A property that
+  depends on the user data holding the handle URL is left out, with a warning.
+- **Bucket:** a per-stack versioned bucket, `awscc_s3_bucket.cfncompat_signals`, separate from the custom-resource
+  response bucket (ruling 2026-11-13). Option `signalBucket` uses an existing one.
+- **Timeouts:** `expires_in` is always 604800. A `Timeout` outside 1-43200 s is a synth error. The URL therefore
+  outlives every wait by at least 6.5 days, unless Terraform signs with temporary credentials that expire sooner. The
+  provider's pre-check catches that at apply.
+- **CDK's grant stays:** CDK's `cloudformation:SignalResource`/`DescribeStackResource` grant is inert and left in place.
+- **Refused:**
+  - Windows user data and MIME or cloud-config user data.
+  - Lines the lexer cannot prove are commands: continuations, an earlier heredoc, substitutions, redirections, an
+    unknown option, a non-literal `--resource`, or another stack.
+  - A target with no line ("nothing signals").
+  - A non-ISO or deploy-time timeout, or `Count` < 1.
+  - `AutoScalingCreationPolicy` without `ResourceSignal`.
+  - `Ref` of a WaitCondition, and a WaitCondition with both a CreationPolicy and a `Handle`.
+
+  `--drop` turns a refused target into a loss. The rolling-update signal fields and `CodeDeployLambdaAliasUpdate` stay
+  refused with their existing messages.
+- **Evidence:**
+  - `bridge/probes-signals.ts` has 43 cases (23 synthesize). All 23 pass `terraform validate` 1.17.0 and `tofu
+    validate` 1.13.2 (`validate-signals.sh`, `evidence/signals/validate.txt`, with a negative control).
+  - Sweep: `coverage/results-rfc008/rfc008.md`.
+  - Emulator: not covered yet (`emulator/README.md`).
 
 ## Assets
 
@@ -386,6 +433,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   - RFC 009 update policy (branch `feat/rfc009-update-policy`, `coverage/run-rfc009.sh`, the 89 Auto Scaling and policy
     apps only): **77** pass against 74 in round 3 (3 fixed, 0 regressed; `coverage/results-rfc009/rfc009.md`). The full
     sweep was not re-run.
+  - RFC 008 signals (branch `feat/rfc008-signals`, `coverage/run-rfc008.sh`, the same 89 apps): **84**, against 77
+    (7 ResourceSignal apps fixed, 0 regressed; `coverage/results-rfc008/rfc008.md`). With `--drop`: 86, unchanged. The
+    full sweep was not re-run.
 - **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
   `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
@@ -414,8 +464,9 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
 
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
-  signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, `CreationPolicy` and
-  WaitCondition types (unless context `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
+  signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, signal
+  shapes the user-data rewrite refuses (Signals), user data over 16 KB after inlining cfn-init metadata (unless context
+  `@cdktn/bridge:dropUnsupportedPolicies` drops them), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
 - awscc 1.109.0's `AWS::Logs::LogGroup` schema lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a

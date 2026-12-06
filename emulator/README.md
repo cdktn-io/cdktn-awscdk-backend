@@ -120,6 +120,23 @@ next to it.
   (neither is in `real-types*.json`), so a refresh would target a group that does not exist in the Auto Scaling service.
   The provider's own emulator test creates them through the Auto Scaling and EC2 APIs instead. The resource also needs
   an unreleased cfncompat build that `setup.sh` does not install.
+- `cfncompat_wait_condition_handle` / `cfncompat_wait_condition` (cfncompat RFC 008 signals). There is no tier test
+  yet, for four reasons:
+  - Signal stacks pin `0.4.0-dev.rfc008`, which `setup.sh` does not install (it copies `0.4.0-dev` only).
+  - The bridge's `cfncompat_signals` bucket is an unnamed `awscc_s3_bucket`, which the emulator refuses. A test would
+    need the `signalBucket` option with a fixture bucket.
+  - EC2 is a blob type, so no instance boots and runs the rewritten user data.
+  - The runner applies each stack in one pass, with nothing to send a signal while the wait polls.
+
+  A test that fits the tier would be a WaitCondition-only app (handle, wait, `Data` output, `signalBucket` = fixture)
+  with these steps:
+  1. `apply -target` the handle.
+  2. Read the URL with `output -raw`.
+  3. PUT a cfn-signal body to it.
+  4. Run the full apply: the wait must finish, and `Data` must hold the signal's data.
+
+  The schema side is covered at T0 (`bridge/probes-signals.ts`, `validate-signals.sh`). The provider's own tests cover
+  the transport.
 
 - IAM: Role, RolePolicy, InstanceProfile are blobs, so policy documents are never exercised; IAM propagation waits
   cannot be tested (the emulator is immediately consistent); full IAM policy evaluation.
