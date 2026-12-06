@@ -2,7 +2,8 @@
 
 A proof of concept: unmodified `aws-cdk-lib` constructs (L1 and L2) are synthesized to Terraform/OpenTofu JSON instead of
 a CloudFormation template. The bridge runs through [cdktn](https://github.com/open-constructs/cdk-terrain), the
-`hashicorp/awscc` provider and the [`cdktn-io/cfncompat`](https://github.com/cdktn-io/terraform-provider-cfncompat) provider.
+[`cdktn-io/awscc`](https://registry.terraform.io/providers/cdktn-io/awscc) provider (upstream `hashicorp/awscc` plus a
+few carried patches, among them four lifted resource types) and the [`cdktn-io/cfncompat`](https://github.com/cdktn-io/terraform-provider-cfncompat) provider.
 
 **This is a PoC, not a product.** There is no support, no stability promise and no release. Nothing here is published to
 a package registry. The bridge **cannot run on stock aws-cdk-lib**: it needs an aws-cdk fork with a synthesis-backend
@@ -51,9 +52,9 @@ All of these must be built locally. Three code dependencies are unpublished bran
 |---|---|---|
 | aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | **not published.** The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
 | cdktn core (cdk-terrain), branch `poc/awscdk-bridge` | not published; tested at version string `0.26.0-awscdkbridge.1` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.1.tgz` |
-| `@cdktn/awscc` generator (cdktn-awscc), branch `feat/from-cfn` | not published; tested at commit `3216710` | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
+| `@cdktn/awscc` generator (cdktn-awscc), branch `feat/published-awscc` (on `feat/awscc-lift`) | not published; tested at commit `3006612c` | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
 | cfncompat provider 0.4.0 | unreleased (cfncompat PR #23); the bridge pins `0.4.0-dev` | plugin dir `plugins/` |
-| awscc provider 1.109.0 | released | plugin dir `plugins/` |
+| awscc provider `cdktn-io/awscc` 1.111.0 | released on the Terraform registry, not yet on the OpenTofu registry | terraform: the registry; tofu: plugin dir `plugins/` |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev) | |
 
 Setup, from the repository root:
@@ -64,16 +65,22 @@ Setup, from the repository root:
    `packages/cdktn`. Copy `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz` to
    `local-packages/cdktn-0.26.0-awscdkbridge.1.tgz`. The name without `@` matters: macOS `tar` cannot open the original
    name. The version string only shows up in the `//` metadata of `cdk.tf.json`.
-3. **awscc classes and bridge data.** In cdktn-awscc on `feat/from-cfn`, run
+3. **awscc classes and bridge data.** In cdktn-awscc on `feat/published-awscc`, run
    `ln -s <cdktn-awscc>/generated bridge/awscc-generated` (or copy it). Then run `pnpm install`, `pnpm schema:fetch`
-   (awscc 1.109.0 schema) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
-4. **Providers.** Create `plugins/` in the `-plugin-dir` layout for both `registry.terraform.io` and
-   `registry.opentofu.org`:
-   - awscc 1.109.0 via `terraform providers mirror` and `tofu providers mirror`;
+   (`cdktn-io/awscc` 1.111.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
+4. **Providers.** Create `plugins/` in the `-plugin-dir` layout. Terraform runs take awscc from the Terraform registry
+   and only cfncompat from `plugins/` (`bridge/providers.sh`, `coverage/harness.js` and `emulator/run.js` write a CLI
+   config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest); tofu runs use `-plugin-dir`:
+   - awscc for tofu only, from the `darwin_arm64` (or your platform's) zip of the
+     [v1.111.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.111.0), checked against its
+     `SHA256SUMS`, as `plugins/registry.opentofu.org/cdktn-io/awscc/1.111.0/<os_arch>/terraform-provider-awscc_v1.111.0`;
    - cfncompat built from the PR #23 branch with `go build -ldflags "-X main.version=0.4.0-dev"`, installed as
      `plugins/<host>/cdktn-io/cfncompat/0.4.0-dev/<os_arch>/terraform-provider-cfncompat_v0.4.0-dev`.
 
-   The scripts take another location from `PLUGIN_DIR`.
+   The scripts take another location from `PLUGIN_DIR` (an absolute path). Terraform downloads awscc on every `init`
+   unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` before a parallel sweep.
+   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.111"` (the `MAJOR.MINOR` of the bridge data;
+   synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
 5. **Node deps.** In `bridge/`, run `npm install` (not `npm ci`: your tarball's integrity differs from the lock file),
    **then** create the `aws-cdk-lib` symlink. A later `npm install` can remove it.
 
@@ -256,7 +263,7 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   - Version: no released cfncompat has the resource, and there is no generated binding for it. The bridge emits it as a
     plain `TerraformResource` with the exact type name (`src/update-policy.ts`) and pins cfncompat `0.4.0-dev.rfc009` in
     the stacks that emit it (the `cfncompatVersion` option wins). Build it from the cfncompat RFC 009 branch with
-    `go build -ldflags "-X main.version=0.4.0-dev.rfc009"` into a `-plugin-dir` beside awscc and cfncompat 0.4.0-dev
+    `go build -ldflags "-X main.version=0.4.0-dev.rfc009"` into the plugin dir beside cfncompat 0.4.0-dev
     (copies or file symlinks; terraform does not follow a symlinked provider directory).
 - **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
   Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
@@ -324,7 +331,7 @@ old value, so it cannot stand for a change.
   own inputs do not, so there is no cycle. A flattened nested stack counts as one resource, as in CloudFormation. If
   its parameters read the target, or it `DependsOn` the target, every resource in it waits. A resource or output that
   reads one of its outputs, or `DependsOn` it, waits for every signal inside it.
-- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0). A property that
+- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0, unchanged in 1.111.0). A property that
   depends on the user data holding the handle URL is left out, as a recorded loss (see Timeouts).
 - **Bucket:** a versioned bucket per top-level stack (nested stacks use their root's),
   `awscc_s3_bucket.cfncompat_signals`, separate from the custom-resource response bucket (ruling 2026-11-13). Option
@@ -487,7 +494,7 @@ Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/a
   over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
-- awscc 1.109.0's `AWS::Logs::LogGroup` schema lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
+- awscc's `AWS::Logs::LogGroup` schema (1.109.0 and 1.111.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`
   and `bridge/evidence/round3/e2e-replace-identity.txt`), never against AWS: not shown are the awscc group's real
