@@ -1,9 +1,8 @@
 {
   "//": [
     "Types the cdktn patch makes real (T1_EMULATOR=cdktn only; merged into real-types.json by lib/guard.js via lib/image.js).",
-    "Patch: ~/tcons/research/aws-emulator/emulator-cdktn.patch on aws-emulator v1.0.1029. Cloud Control falls back to CloudFormation's provisioner (a one-resource shadow stack) for types CloudFormation really provisions; the resource lands in the owning service's store.",
-    "Each type has an inventory read through its own service API; the 'lister' entries are sub-resources read through their parent (lib/inventory-listers.js).",
-    "Results and caveats: ~/cdktn/awscdk-rfc/research/aws-emulator-cdktn-patch.md"
+    "Patch: a local, unpublished change to aws-emulator v1.0.1029 (not part of this repository). Cloud Control falls back to CloudFormation's provisioner (a one-resource shadow stack) for types CloudFormation really provisions; the resource lands in the owning service's store.",
+    "Each type has an inventory read through its own service API; the 'lister' entries are sub-resources read through their parent (lib/inventory-listers.js)."
   ],
   "emulatorVersion": "1.0.1029-cdktn.2",
   "types": {

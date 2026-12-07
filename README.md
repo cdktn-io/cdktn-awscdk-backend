@@ -50,11 +50,11 @@ All of these must be built locally. Three code dependencies are unpublished bran
 
 | Dependency | State | Where it goes |
 |---|---|---|
-| aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | **not published.** The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
+| aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend), not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
 | cdktn core (cdk-terrain), branch `poc/awscdk-bridge-rebased` (the stack rebased onto cdk-terrain `main` `1209589a8`) | not published; tested at version string `0.26.0-awscdkbridge.2` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.2.tgz` |
 | `@cdktn/awscc` generator (cdktn-awscc), branch `feat/published-awscc` (on `feat/awscc-lift`) | not published; tested at commit `3006612c` | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
 | cfncompat provider 0.4.0 | unreleased (cfncompat PR #23); the bridge pins `0.4.0-dev` | plugin dir `plugins/` |
-| awscc provider `cdktn-io/awscc` 1.111.0 | released on the Terraform registry, not yet on the OpenTofu registry | terraform: the registry; tofu: plugin dir `plugins/` |
+| awscc provider `cdktn-io/awscc` 1.111.0 | released on the Terraform registry and, since 2026-12-07, the OpenTofu registry | terraform: the registry; tofu: the scripts still use the plugin dir `plugins/` |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev) | |
 
 Setup, from the repository root:

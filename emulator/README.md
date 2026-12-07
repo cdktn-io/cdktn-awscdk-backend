@@ -4,7 +4,7 @@ Apply bridge output against a local [AWS Emulator](https://github.com/aws/aws-em
 (cdktn-io/awscc 1.111.0, cfncompat 0.4.0-dev), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
 credentials: every call goes to `https://127.0.0.1:<port>` with the emulator's dummy credentials.
 
-Spec and measurements: `~/cdktn/awscdk-rfc/research/aws-emulator-bridge-adoption.md` (2026-12-03).
+The type list and the measurements behind it date from a per-type probe of the pinned image (2026-12-03).
 
 ## Run
 
