@@ -51,7 +51,7 @@ All of these must be built locally. Three code dependencies are unpublished bran
 | Dependency | State | Where it goes |
 |---|---|---|
 | aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend), not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
-| cdktn core (cdk-terrain), branch `poc/awscdk-bridge-rebased` (the stack rebased onto cdk-terrain `main` `1209589a8`) | not published; tested at version string `0.26.0-awscdkbridge.2` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.2.tgz` |
+| cdktn core (cdk-terrain), branch `poc/awscdk-bridge-core3` on cdk-terrain `main` `504473757` | not published. Four bridge fixes are now on upstream `main` (#649 escaping, #650 number-list token tag, #651 dependsOn validation and `addDependsOn`, #652 `instanceFqn`). Six commits are still carried: foreign token resolver, lazy logical ids, aspects before prepare, prepare/render fixpoints, and two for hosted stacks. Tested at version string `0.26.0-awscdkbridge.3` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz` |
 | `@cdktn/awscc` generator (cdktn-awscc), branch `feat/published-awscc` (on `feat/awscc-lift`) | not published; tested at commit `3006612c` | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
 | cfncompat provider 0.4.0 | unreleased (cfncompat PR #23); the bridge pins `0.4.0-dev` | plugin dir `plugins/` |
 | awscc provider `cdktn-io/awscc` 1.111.0 | released on the Terraform registry and, since 2026-12-07, the OpenTofu registry | terraform: the registry; tofu: the scripts still use the plugin dir `plugins/` |
@@ -61,10 +61,10 @@ Setup, from the repository root:
 
 1. **aws-cdk fork.** Build `aws-cdk-lib` (and `@aws-cdk/integ-tests-alpha` for the coverage harness) as described in
    aws-cdk's `CONTRIBUTING.md`, e.g. `npx lerna run build --scope=aws-cdk-lib --include-dependencies`.
-2. **cdktn.** In cdk-terrain on `poc/awscdk-bridge-rebased`, set `packages/cdktn/package.json` to version
-   `0.26.0-awscdkbridge.2`, run `pnpm install`, then `pnpm build` and `pnpm package:js` in
+2. **cdktn.** In cdk-terrain on `poc/awscdk-bridge-core3`, set `packages/cdktn/package.json` to version
+   `0.26.0-awscdkbridge.3`, run `pnpm install`, then `pnpm build` and `pnpm package:js` in
    `packages/cdktn`. Copy `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz` to
-   `local-packages/cdktn-0.26.0-awscdkbridge.2.tgz`. The name without `@` matters: macOS `tar` cannot open the original
+   `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz`. The name without `@` matters: macOS `tar` cannot open the original
    name. The version string only shows up in the `//` metadata of `cdk.tf.json`. Since `.2` (cdk-terrain #555) each
    stack directory also gets `settings.tofu.json` (`required_version = ">= 1.7.0"`, from the `targetVersions` context
    `run.ts` and the coverage shim set) and the manifest a warning that `settings.tf.json` is not written.
