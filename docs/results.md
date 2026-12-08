@@ -194,3 +194,29 @@ above. No AWS: every deployment ran against the local emulator (`aws-emulator-cd
   - No state file inside `cdk.out`.
 - **Not re-run:** the coverage sweep, the emulator tier's `run.js`, and the read-only plans. Their inputs
   (`cdk.tf.json`, `terraform/manifest.json`) are unchanged.
+
+## 2026-12-09: the CDK CLI path on the seam rebased onto aws-cdk v2.278.0
+
+The five CLI-path commits cherry-picked onto the v2.278.0 branch (one conflict, in this file). Seam build on
+v2.278.0, the CLI fork with two fixes (a refused approval discards the saved plan; a failed engine deploy is reported
+once, plus the trace a developer build prints for every error). Same providers and tools. No AWS: every deployment ran
+against the local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`), each on a fresh one.
+
+- **Offline:** engine unit tests 25/25, emulator guard unit tests 22/22, `run-probes.sh` equal to the evidence for
+  all 13 probe sets, `run-all.sh` (apps A agnostic and concrete, B, C) synthesizes all 4 with both backends and passes
+  8/8 validate runs, `validate-crossstack.sh` 132/132. The synthesized manifest lists the `cdk:deployable`.
+- **Terraform 1.17.0** (`engine/e2e/run.sh`, Vpc showcase, 40 resources): every step with its expected exit code. `ls`,
+  `ls --long`, `synth` 0; deploy without a terminal 1; approved deploy at a terminal 0 (63 s); no-op deploy 0; direct
+  re-plan 0; destroy 0 with an empty state and the EC2 inventory back to its starting point. Ctrl-C after the VPC was
+  created: exit 1, no lock file, no tool process, the VPC, internet gateway and name seed in state, `plan
+  -lock-timeout=0s` 2; the next deploy 0, destroy 0. One Elastic IP, in flight at the Ctrl-C, stayed in the emulator
+  outside state (on v2.275.0 it was the internet gateway: it depends on what is in flight, not on the tool). The
+  interrupted deploy now prints its `EnginePartialApply` report once.
+- **OpenTofu 1.13.2** (by hand, following [cli.md](cli.md#against-the-local-emulator)): `ls` 0; deploy without a
+  terminal 1, with no `cdk-deploy.tfplan` left in the workspace; deploy at a terminal under the default `broadening`
+  0, with no prompt and no plan text; destroy at a terminal 0 (40 destroyed, empty state, EC2 inventory equal to the
+  start).
+- **Two stacks** (`emulator/apps/crossstack.ts`, S3 state in the emulator): `ls` lists Producer and Consumer;
+  `deploy --all` at a terminal deploys Producer then Consumer (0); `destroy --all --force` removes Consumer then
+  Producer (0); the queue, topic and parameter are gone. Under the default `broadening` both stacks asked for
+  approval, because policy-named attributes that awscc computes are unknown in the plan.
