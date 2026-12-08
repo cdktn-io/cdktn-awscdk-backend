@@ -30,7 +30,7 @@
   own inputs do not, so there is no cycle. A flattened nested stack counts as one resource, as in CloudFormation. If
   its parameters read the target, or it `DependsOn` the target, every resource in it waits. A resource or output that
   reads one of its outputs, or `DependsOn` it, waits for every signal inside it.
-- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0, unchanged in 1.111.0). A property that
+- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0, unchanged through 1.112.0). A property that
   depends on the user data holding the handle URL is left out, as a recorded loss (see Timeouts).
 - **Bucket:** a versioned bucket per top-level stack (nested stacks use their root's),
   `awscc_s3_bucket.cfncompat_signals`, separate from the custom-resource response bucket. Option

@@ -59,9 +59,9 @@ All of these must be built locally; none of the code dependencies is released.
 |---|---|---|
 | aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend), not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
 | cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz` |
-| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)), `main` at [`1a894132`](https://github.com/cdktn-io/cdktn-awscc/commit/1a8941329eae242dbe507d4adea9ae1c5ab61eb0) | merged (PR #12), not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
+| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)), the 1.112.0 bump of [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13) (on `main` [`1a894132`](https://github.com/cdktn-io/cdktn-awscc/commit/1a8941329eae242dbe507d4adea9ae1c5ab61eb0), 1.111.0) | PR #13 open, not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
 | cfncompat provider 0.4.0 | unreleased; the features the bridge uses (RFCs 007 to 009) are on cfncompat `main`. The bridge pins dev version strings (`0.4.0-dev`, and `0.4.0-dev.rfc008` / `0.4.0-dev.rfc009` for signal and update-policy stacks) | plugin dir `plugins/` |
-| awscc provider `cdktn-io/awscc` 1.111.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
+| awscc provider `cdktn-io/awscc` 1.112.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions) | |
 
 Setup, from the repository root:
@@ -76,9 +76,9 @@ Setup, from the repository root:
    `settings.tofu.json` (`required_version = ">= 1.8.0"`, from the `targetVersions` context that `run.ts` and the
    coverage shim set; cdk-terrain [#555](https://github.com/open-constructs/cdk-terrain/pull/555)), and the manifest a
    warning that `settings.tf.json` is not written.
-3. **awscc classes and bridge data.** In cdktn-awscc at `main` `1a894132`, run
+3. **awscc classes and bridge data.** In cdktn-awscc at the PR #13 branch (1.112.0), run
    `ln -s <cdktn-awscc>/generated bridge/awscc-generated` (or copy it). Then run `pnpm install`, `pnpm schema:fetch`
-   (`cdktn-io/awscc` 1.111.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
+   (`cdktn-io/awscc` 1.112.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
 4. **Providers.** Both tools install `cdktn-io/awscc` from their own registry. Only the unreleased cfncompat builds come
    from `plugins/`, in the `-plugin-dir` layout: `bridge/providers.sh`, `coverage/harness.js` and `emulator/run.js`
    write a CLI config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest. Build cfncompat
@@ -87,13 +87,13 @@ Setup, from the repository root:
    `plugins/<host>/cdktn-io/cfncompat/<version>/<os_arch>/terraform-provider-cfncompat_v<version>`, for both hosts
    `registry.terraform.io` and `registry.opentofu.org` (copies or file symlinks; terraform does not follow a symlinked
    provider directory). The emulator tier still runs tofu with `-plugin-dir`, so for it also put the awscc binary from
-   the `<os_arch>` zip of the [v1.111.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.111.0)
+   the `<os_arch>` zip of the [v1.112.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.112.0)
    (checked against its `SHA256SUMS`) at
-   `plugins/registry.opentofu.org/cdktn-io/awscc/1.111.0/<os_arch>/terraform-provider-awscc_v1.111.0`.
+   `plugins/registry.opentofu.org/cdktn-io/awscc/1.112.0/<os_arch>/terraform-provider-awscc_v1.112.0`.
 
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
-   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.111"` (the `MAJOR.MINOR` of the bridge data;
+   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.112"` (the `MAJOR.MINOR` of the bridge data;
    synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
 5. **Node deps.** In `bridge/`, run `npm install` (not `npm ci`: your tarball's integrity differs from the lock file),
    **then** create the `aws-cdk-lib` symlink. A later `npm install` can remove it.
