@@ -358,7 +358,7 @@ run('decompose-clash', app => {
   return p;
 }, () => 'unexpected');
 
-// ---- rulings 2026-11-13
+// ---- nested stack names and ids
 
 // 15. AWS::StackName of a nested stack: `<parent name>-<CfnStack logical id>`, cut to 128 characters ending in a short
 // hash of the whole name when longer (a nested stack inside it starts from the cut name); AWS::StackId follows the name

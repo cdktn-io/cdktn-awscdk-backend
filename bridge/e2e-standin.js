@@ -1,6 +1,5 @@
 // Convert a bridge cdk.tf.json into an all-terraform_data stand-in (no provider, no AWS), keeping the bridge's lifecycle
 // blocks, depends_on and reference graph. Usage: node e2e-standin.js <cdk.tf.json> <out main.tf.json>
-// Adapted from the independent verifier's converter (research/verify-update-policy-and-docker-assets.md, finding 4).
 // Model of awscc (every computed attribute UseStateForUnknown, schema f7a7625a):
 // - a reference to any awscc attribute -> terraform_data.<name>.id (stable on update, new on replace);
 //   launch_template_data -> .input.launch_template_data (known at plan, as an awscc config value);

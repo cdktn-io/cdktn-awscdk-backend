@@ -103,7 +103,7 @@ const signalBuckets = new WeakMap<StackBridge, string>();
 
 /**
  * Signal transport for cfncompat_wait_condition_handle (cfncompat RFC 008): lazily, one versioned awscc_s3_bucket per
- * stack, separate from the response bucket (ruling 2026-11-13). Destroying a handle deletes every version under its
+ * stack, separate from the custom-resource response bucket. Destroying a handle deletes every version under its
  * key, so the bucket is empty when Terraform destroys it after the handles.
  */
 export function signalBucketFor(b: StackBridge, opts: BridgeAssetOptions): string {

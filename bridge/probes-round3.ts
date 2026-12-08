@@ -1,5 +1,5 @@
 /**
- * Round-3 probes (independent verifier's findings 1-5, 7). Usage: tsx probes-round3.ts <src|copy-of-src> <outdir>
+ * Round-3 probes (one case per finding of an independent review). Usage: tsx probes-round3.ts <src|copy-of-src> <outdir>
  * Each case states what must hold and prints PASS or FAIL with the evidence. Run against src.pre-r3 (the bridge before
  * the repair) every case FAILs or errors; against src every case PASSes (evidence/round3/).
  *

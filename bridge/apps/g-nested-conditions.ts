@@ -9,7 +9,7 @@
  *   E  Not(Equals(stage, "prod"))  gates an SNS topic
  *   F  Not(Equals(stage, "prod"))  Fn::If in a custom-resource property, list of 2 objects / list of 2 objects
  * Values also flow both ways: the root's bucket name goes down, a nested function ARN comes back up to the root.
- * Variants: `unpinned` (no context: B, C and E are deploy-time, a synth error by ruling), `ifs-only` (unpinned, B, C
+ * Variants: `unpinned` (no context: B, C and E are deploy-time: a synth error by design), `ifs-only` (unpinned, B, C
  * and E gate nothing), `prod` and `dev` (the root parameter pinned with @cdktn/bridge:parameterValues: all six decided).
  */
 import * as cdk from 'aws-cdk-lib';

@@ -118,7 +118,7 @@ run('instance-dependents-wait', 'OK', s => { // a Ref, a DependsOn and an output
   new s3.Bucket(s, 'After').node.addDependency(i);
   new cdk.CfnOutput(s, 'InstanceId', { value: i.instanceId });
 });
-run('instance-inert-iam-grant', 'OK', s => { // CDK's cloudformation:DescribeStackResource/SignalResource grant on AWS::StackId stays (ruling 2026-12-05)
+run('instance-inert-iam-grant', 'OK', s => { // CDK's cloudformation:DescribeStackResource/SignalResource grant on AWS::StackId stays (inert, left in place by design)
   const i = instance(s, { init: initOf() });
   i.role.addToPrincipalPolicy(new iam.PolicyStatement({ actions: ['cloudformation:SignalResource'], resources: [cdk.Aws.STACK_ID] }));
 });
@@ -238,7 +238,7 @@ run('rolling-wait-on-signals', 'ERROR', s => {
   a.userData.addSignalOnExitCommand(a);
 }, LT);
 
-// ---- the 16 KB user-data limit (ruling 2026-12-05): metadata inlined to exactly 16384 bytes, then one byte more
+// ---- the 16 KB user-data limit: metadata inlined to exactly 16384 bytes, then one byte more
 const sized = (n: number) => (s: cdk.Stack) => { instance(s, { init: initOf('x'.repeat(n)) }); };
 const base = run('size-calibration', 'OK', sized(1000));
 const bytes = base?.userDataBytes ? Object.values<number>(base.userDataBytes)[0] : 0;

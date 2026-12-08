@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round-3 sweeps (branch feat/verifier-round3): the full list once per context mode, same harness, fork build, awscc
+# Round-3 sweeps: the full list once per context mode, same harness, fork build, awscc
 # fork providers (PLUGIN_DIR, default ../plugins) and bindings as round 2.
 #   bash run-round3.sh legacy   -> out-round3-legacy/, all-round3-legacy.json   (context as before: default flags)
 #   bash run-round3.sh integ    -> out-round3-integ/,  all-round3-integ.json    (the integ runner's snapshot context)
