@@ -59,12 +59,9 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   - Resources of the same stack that refer to the group, a `DependsOn` on it and outputs reading it get `depends_on`
     the update policy, except what the policy itself depends on (an alarm in `AlarmSpecification` that also
     `DependsOn` the group waits for the group only: a cycle otherwise).
-  - Version: no released cfncompat has the resource (it is on cfncompat `main`, unreleased), and there is no generated
-    binding for it. The bridge emits it as a plain `TerraformResource` with the exact type name
-    (`bridge/src/update-policy.ts`) and pins cfncompat `0.4.0-dev.rfc009` in the stacks that emit it (the
-    `cfncompatVersion` option wins). Build cfncompat `main` with `go build -ldflags "-X main.version=0.4.0-dev.rfc009"`
-    into the plugin dir beside cfncompat 0.4.0-dev (copies or file symlinks; terraform does not follow a symlinked
-    provider directory).
+  - Version: cfncompat 0.4.0 is the first release with the resource, and `bridge/gen` has no binding for it. The
+    bridge emits it as a plain `TerraformResource` with the exact type name (`bridge/src/update-policy.ts`) and
+    pins cfncompat `0.4.0`, as in every stack (the `cfncompatVersion` option wins).
 - **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
   Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
   policy's own template switch does not go through Cloud Control.

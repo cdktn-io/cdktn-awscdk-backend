@@ -67,7 +67,7 @@ function show(outdir: string, report: any) {
     out.waits = waits;
   }
   const pin = t.terraform?.required_providers?.cfncompat?.version;
-  if (pin !== '0.4.0-dev') { out.cfncompatPin = pin; }
+  if (pin !== '0.4.0') { out.cfncompatPin = pin; }
   out.losses = report.losses.filter((l: string) => POLICY_LOSS.test(l));
   const warnings = report.warnings.filter((w: string) => POLICY_WARNING.test(w));
   if (warnings.length) { out.warnings = warnings; }

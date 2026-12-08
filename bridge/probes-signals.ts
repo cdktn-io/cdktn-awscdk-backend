@@ -82,7 +82,7 @@ function show(outdir: string, report: any) {
   if (Object.keys(userData).length) { out.userData = userData; }
   if (Object.keys(waits).length) { out.waits = waits; }
   const pin = t.terraform?.required_providers?.cfncompat?.version;
-  if (pin !== '0.4.0-dev') { out.cfncompatPin = pin; }
+  if (pin !== '0.4.0') { out.cfncompatPin = pin; }
   if (report.userDataBytes) { out.userDataBytes = report.userDataBytes; }
   if (report.userDataUnknown) { out.userDataUnknown = report.userDataUnknown; }
   out.losses = report.losses.filter((l: string) => SIGNAL_TEXT.test(l) && !/^\S+ (DeletionPolicy|UpdateReplacePolicy)=/.test(l));
@@ -101,7 +101,7 @@ const asgOf = (s: cdk.Stack, props: Partial<autoscaling.AutoScalingGroupProps> =
 const cfn = (c: any) => c.node.defaultChild as cdk.CfnResource;
 
 // ---- mappings: CreationPolicy.ResourceSignal on an instance (CloudFormationInit, the 6 corpus instance apps' shape)
-run('instance-init', 'OK', s => { instance(s, { init: initOf() }); }); // handle + wait + versioned bucket, cfn-init file mode, cfn-signal URL form, pin rfc008
+run('instance-init', 'OK', s => { instance(s, { init: initOf() }); }); // handle + wait + versioned bucket, cfn-init file mode, cfn-signal URL form, pin 0.4.0
 run('instance-init-options', 'OK', s => { // includeUrl, includeRole (dropped), ignoreFailures (-e 0 kept), configSets, no log, no fingerprint
   instance(s, { init: initOf(), initOptions: { includeUrl: true, includeRole: true, ignoreFailures: true, configSets: ['default'], printLog: false, embedFingerprint: false } });
 });
@@ -147,7 +147,7 @@ run('asg-shared-user-data-stack-id', 'OK', s => { // the ECS AL2023 corpus shape
   const b = asgOf(s, { userData: ud, signals: autoscaling.Signals.waitForCount(1) }, vpc, 'Neuron');
   for (const g of [a, b]) { ud.addCommands('set -e', `/opt/aws/bin/cfn-signal -e $? --stack ${cdk.Aws.STACK_ID} --resource ${cfn(g).logicalId} --region ${cdk.Aws.REGION}`); }
 }, LT);
-run('asg-signal-with-rolling-update', 'OK', s => { // RFC 009 and RFC 008 resources in one stack: one pin (rfc008 carries both)
+run('asg-signal-with-rolling-update', 'OK', s => { // RFC 009 and RFC 008 resources in one stack: one pin (0.4.0 has both)
   const a = asgOf(s, { signals: autoscaling.Signals.waitForCount(1), updatePolicy: autoscaling.UpdatePolicy.rollingUpdate({ waitOnResourceSignals: false }) });
   a.userData.addSignalOnExitCommand(a);
 }, LT);

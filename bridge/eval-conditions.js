@@ -8,7 +8,7 @@ const path = require('path');
 const [mode, file, dir] = process.argv.slice(2);
 const cases = JSON.parse(fs.readFileSync(file, 'utf8'));
 const REF = /\b(?:data\.[a-z0-9_]+\.[A-Za-z0-9_-]+\.[a-z0-9_]+|(?:awscc|cfncompat|terraform)_[a-z0-9_]+\.[A-Za-z0-9_-]+\.[a-z0-9_]+)\b/g;
-const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0-dev' } } };
+const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0' } } };
 const swap = (v, refs) => (typeof v === 'string' ? v.replace(REF, r => { const n = r.split('.').pop(); refs.add(n); return `var.${n}`; })
   : Array.isArray(v) ? v.map(x => swap(x, refs)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x, refs)])) : v);
 if (mode === 'build') {

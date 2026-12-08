@@ -11,10 +11,10 @@ const ASG = 'AWS::AutoScaling::AutoScalingGroup';
 /** the cfncompat resource UpdatePolicy.AutoScalingRollingUpdate / AutoScalingInstanceRefresh map to (cfncompat RFC 009) */
 export const UPDATE_POLICY_RESOURCE = 'cfncompat_autoscaling_update_policy';
 /**
- * The cfncompat version pinned in a stack that emits UPDATE_POLICY_RESOURCE: no released cfncompat has it. The
- * binary is a build of cfncompat main (docs/update-policy.md); the synthesizer's cfncompatVersion option wins.
+ * The cfncompat version pinned in a stack that emits UPDATE_POLICY_RESOURCE: the first release with it (0.4.0, also
+ * the default pin). The synthesizer's cfncompatVersion option wins.
  */
-export const UPDATE_POLICY_CFNCOMPAT_VERSION = '0.4.0-dev.rfc009';
+export const UPDATE_POLICY_CFNCOMPAT_VERSION = '0.4.0';
 
 /** how the bridge treats one policy key: `need` set = unsupported (the planned cfncompat resource, or none planned) */
 interface KeyRule { types: string[]; need?: string }

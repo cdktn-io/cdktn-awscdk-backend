@@ -1,7 +1,7 @@
 # T1: emulator apply tier
 
 Apply bridge output against a local [AWS Emulator](https://github.com/aws/aws-emulator) with the real providers
-(cdktn-io/awscc 1.112.0, cfncompat 0.4.0-dev), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
+(cdktn-io/awscc 1.112.0, cfncompat 0.4.0), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
 credentials: every call goes to `https://127.0.0.1:<port>` with the emulator's dummy credentials.
 
 The type list and the measurements behind it date from a per-type probe of the pinned image (2026-12-03).
@@ -119,11 +119,9 @@ next to it.
 - `cfncompat_autoscaling_update_policy` (UpdatePolicy RollingUpdate and InstanceRefresh). The bridge creates the group
   and launch template through awscc, and Cloud Control stores both as empty records on the stock and the `cdktn` image
   (neither is in `real-types*.json`), so a refresh would target a group that does not exist in the Auto Scaling service.
-  The provider's own emulator test creates them through the Auto Scaling and EC2 APIs instead. The resource also needs
-  an unreleased cfncompat build that `setup.sh` does not install.
+  The provider's own emulator test creates them through the Auto Scaling and EC2 APIs instead.
 - `cfncompat_wait_condition_handle` / `cfncompat_wait_condition` (cfncompat RFC 008 signals). There is no tier test
-  yet, for four reasons:
-  - Signal stacks pin `0.4.0-dev.rfc008`, which `setup.sh` does not install (it copies `0.4.0-dev` only).
+  yet, for three reasons:
   - The bridge's `cfncompat_signals` bucket is an unnamed `awscc_s3_bucket`, which the emulator refuses. A test would
     need the `signalBucket` option with a fixture bucket.
   - EC2 is a blob type, so no instance boots and runs the rewritten user data.

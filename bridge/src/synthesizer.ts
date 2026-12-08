@@ -202,7 +202,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
       new AwsccProvider(tf, 'awscc', region, parent.options.awsccVersion ?? awsccDefaultConstraint);
       new CfncompatProvider(tf, 'cfncompat', { region });
-      tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0-dev');
+      tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
     };
     const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });

@@ -26,7 +26,7 @@ if (mode === 'build') {
   const variable = Object.fromEntries([...refs].map(([r, v]) => [v, r.endsWith('.names')
     ? { type: 'list(string)', default: [`${v}-a`, `${v}-b`, `${v}-c`] } : { type: 'string', default: `${v}-value` }]));
   locals.pairs = Object.fromEntries(Object.keys(keys).map(k => [k, { old: `\${local.${k}_old}`, new: `\${local.${k}_new}`, eq: `\${local.${k}_old == local.${k}_new}` }]));
-  const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0-dev' } } };
+  const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0' } } };
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'main.tf.json'), JSON.stringify({ terraform, variable, locals }, null, 1));
   fs.writeFileSync(path.join(dir, 'keys.json'), JSON.stringify(keys, null, 1));

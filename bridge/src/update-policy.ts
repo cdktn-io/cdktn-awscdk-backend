@@ -1,6 +1,6 @@
 /**
- * cfncompat_autoscaling_update_policy (cfncompat RFC 009) as a plain TerraformResource: no released cfncompat has the
- * resource, so there is no generated binding; the attributes below are the provider schema's, in Terraform names.
+ * cfncompat_autoscaling_update_policy (cfncompat RFC 009) as a plain TerraformResource: bridge/gen has no binding for the
+ * resource (released in cfncompat 0.4.0); the attributes below are the provider schema's, in Terraform names.
  * Emission and wiring live in materialize.ts (StackBridge.updatePolicy).
  */
 import { Construct } from 'constructs';

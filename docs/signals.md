@@ -1,8 +1,7 @@
 # Signals (CreationPolicy, WaitCondition)
 
 `bridge/src/signals.ts` and `StackBridge.prepareSignals` map [cfncompat RFC 008](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/008-resource-signal-polyfill.md). Signal stacks pin cfncompat
-`0.4.0-dev.rfc008`: a build of cfncompat `main` (unreleased, carries RFC 008 and RFC 009) made with
-`go build -ldflags "-X main.version=0.4.0-dev.rfc008"`; `PLUGIN_DIR` must hold it.
+`0.4.0`, the first release with the wait resources, like every other stack.
 
 - **Mapped:**
   - `CreationPolicy.ResourceSignal` on `AWS::EC2::Instance` and `AWS::AutoScaling::AutoScalingGroup` becomes
