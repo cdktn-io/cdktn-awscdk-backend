@@ -1,5 +1,5 @@
 {
-  "name": "awscdk-bridge-poc",
+  "name": "cdktn-awscdk-backend",
   "private": true,
   "version": "0.0.0",
   "dependencies": {
