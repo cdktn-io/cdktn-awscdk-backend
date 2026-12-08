@@ -1,0 +1,11 @@
+{
+  "name": "cdktn-terraform-engine",
+  "private": true,
+  "version": "0.0.0",
+  "description": "CDK CLI deployment engine plugin for cdk:deployable artifacts synthesized to Terraform/OpenTofu",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "../bridge/node_modules/.bin/tsc -p ."
+  }
+}
