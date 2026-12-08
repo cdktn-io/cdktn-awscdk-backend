@@ -87,7 +87,7 @@ tf() { (cd "$WS" && TF_CLI_CONFIG_FILE="$PROJECT/cli.tfrc" CHECKPOINT_DISABLE=1 
 inventory() {
   case "$AWS_ENDPOINT_URL" in https://127.0.0.1:*) ;; *) echo "refusing: not the local emulator" >&2; exit 2 ;; esac
   local q; q() { aws ec2 "$1" --query "length($2)" --output text --no-cli-pager 2>/dev/null || echo '?'; }
-  echo "$1: emulator has vpcs=$(q describe-vpcs Vpcs) igws=$(q describe-internet-gateways InternetGateways) eips=$(q describe-addresses Addresses) nat=$(q describe-nat-gateways NatGateways)" | tee -a "$OUT/steps.txt"
+  echo "$1: emulator has vpcs=$(q describe-vpcs Vpcs) igws=$(q describe-internet-gateways InternetGateways) eips=$(q describe-addresses Addresses) nat=$(q describe-nat-gateways "NatGateways[?State!='deleted']")" | tee -a "$OUT/steps.txt"
 }
 
 inventory "00-before-deploy"
