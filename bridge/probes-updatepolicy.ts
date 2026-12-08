@@ -157,7 +157,7 @@ run('rolling-dependents-wait', 'OK', s => { // resources, a DependsOn and an out
 run('rolling-scheduled-action', 'OK', s => { // Q5: ignore_changes on the sizes next to the template ignore, both losses
   asgOf(s, { updatePolicy: autoscaling.UpdatePolicy.rollingUpdate() }).scaleOnSchedule('Night', { schedule: autoscaling.Schedule.cron({ hour: '20', minute: '0' }), minCapacity: 0 });
 }, LT);
-// refusals (Q4 and tracking item 2): signal-dependent fields name RFC 008; the opt-in drops them and maps the rest
+// refusals: signal-dependent fields name RFC 008, MinActiveInstancesPercent has no faithful translation; the opt-in drops them and maps the rest
 const waitSignals = (s: cdk.Stack) => { cfn(asgOf(s)).addOverride('UpdatePolicy.AutoScalingRollingUpdate', { MaxBatchSize: 1, PauseTime: 'PT10M', WaitOnResourceSignals: true }); };
 run('rolling-wait-signals', 'ERROR', waitSignals, LT);
 run('rolling-wait-signals-drop', 'OK', waitSignals, { ...LT, [DROP]: true });

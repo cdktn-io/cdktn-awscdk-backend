@@ -12,7 +12,7 @@ const ASG = 'AWS::AutoScaling::AutoScalingGroup';
 export const UPDATE_POLICY_RESOURCE = 'cfncompat_autoscaling_update_policy';
 /**
  * The cfncompat version pinned in a stack that emits UPDATE_POLICY_RESOURCE: no released cfncompat has it. The
- * binary is built from the RFC 009 branch (README "UpdatePolicy"); the synthesizer's cfncompatVersion option wins.
+ * binary is a build of cfncompat main (docs/update-policy.md); the synthesizer's cfncompatVersion option wins.
  */
 export const UPDATE_POLICY_CFNCOMPAT_VERSION = '0.4.0-dev.rfc009';
 
@@ -87,7 +87,7 @@ export interface PolicyPlan {
 const ROLLING_FIELDS: Record<string, { need?: string }> = {
   MaxBatchSize: {}, MinInstancesInService: {}, PauseTime: {}, SuspendProcesses: {}, WaitOnResourceSignals: {},
   MinSuccessfulInstancesPercent: { need: 'cfn-signal support (cfncompat RFC 008; cfncompat_autoscaling_update_policy v1 has no signal fields)' },
-  MinActiveInstancesPercent: { need: 'a faithful translation, deferred to the signal work (cfncompat RFC 009 §7, open tracking item 2)' },
+  MinActiveInstancesPercent: { need: 'a faithful translation, deferred to the signal work (cfncompat RFC 009 §7)' },
 };
 const WAIT_ON_SIGNALS_NEED = 'cfn-signal support (cfncompat RFC 008; PauseTime is then the signal timeout; cfncompat_autoscaling_update_policy v1 has no signal fields)';
 /** AutoScalingInstanceRefresh fields (CloudFormation UpdatePolicy reference) */
