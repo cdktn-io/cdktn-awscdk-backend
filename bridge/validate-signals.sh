@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: validate-signals.sh [probe outdir] — offline terraform + tofu validate of every signal probe case
 # that synthesized (probes-signals.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins; the
-# signal cases pin cfncompat 0.4.0-dev.rfc008, so it must also hold that build (README, Signals).
+# signal cases pin cfncompat 0.4.0-dev.rfc008, so it must also hold that build (docs/signals.md).
 set -u
 . "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"

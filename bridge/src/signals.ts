@@ -11,7 +11,7 @@ import { CARRIER, isCarrier } from './carrier';
 
 export const WAIT_HANDLE_RESOURCE = 'cfncompat_wait_condition_handle';
 export const WAIT_RESOURCE = 'cfncompat_wait_condition';
-/** pinned in a stack that emits the wait resources; the build carries the RFC 009 resource too (README "Signals") */
+/** pinned in a stack that emits the wait resources; the build carries the RFC 009 resource too (docs/signals.md) */
 export const SIGNALS_CFNCOMPAT_VERSION = '0.4.0-dev.rfc008';
 /** provider limits: wait timeout 1-43200 s; handle expires_in up to 604800 s (the SigV4 maximum) */
 export const MAX_TIMEOUT = 43200;

@@ -2,7 +2,7 @@
  * Cross-stack references between top-level stacks (design B1): an aws-cdk Export becomes a Terraform output of the
  * producer's root module, and Fn::ImportValue / Fn::GetStackOutput in a consumer becomes a read of that output through
  * one `terraform_remote_state` per producer, configured from the producer's own Terraform backend element (the one
- * the synthesizer's `backend` option created). README "Cross-stack references".
+ * the synthesizer's `backend` option created). docs/cross-stack.md.
  */
 import * as crypto from 'crypto';
 import * as fs from 'fs';

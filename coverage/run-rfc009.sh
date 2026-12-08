@@ -1,7 +1,7 @@
 #!/bin/bash
 # RFC 009 bridge sweep (branch feat/rfc009-update-policy): the Auto Scaling and UpdatePolicy/CreationPolicy apps of the
 # round-3 integ run (lists/updatepolicy-rfc009.txt, 89 apps) into out-rfc009-asg/ and all-rfc009-asg.json; `--drop`
-# repeats it with the opt-in policy drop. PLUGIN_DIR must also hold cfncompat 0.4.0-dev.rfc009 (README "UpdatePolicy").
+# repeats it with the opt-in policy drop. PLUGIN_DIR must also hold cfncompat 0.4.0-dev.rfc009 (docs/update-policy.md).
 set -eu
 cd "$(dirname "$0")"
 export PATH=~/.local/corepack-bin:$PATH NODE_OPTIONS="--use-system-ca --max-old-space-size=8192" COREPACK_ENABLE_DOWNLOAD_PROMPT=0

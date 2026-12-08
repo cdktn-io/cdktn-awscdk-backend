@@ -180,7 +180,7 @@ export class StackBridge {
   private readonly folded = new Map<string, { def: any }>();
   private items: Array<{ el: cdk.CfnElement; section: string; lid: string; def: any }> = [];
 
-  // ---- nested stacks (flattened into the root's TerraformStack, README "Nested stacks")
+  // ---- nested stacks (flattened into the root's TerraformStack, docs/nested-stacks.md)
   /** the bridge of the parent stack, for a NestedStack; undefined for a top-level stack */
   public readonly parentBridge?: StackBridge;
   /** bridges of the NestedStacks directly inside this stack, in bind order */
@@ -1738,7 +1738,7 @@ export class StackBridge {
    * holds only what is known at plan: literal text, parameters, pseudo parameters, data sources and other stacks'
    * outputs by value; a resource of this module by its `id` (awscc plans every computed attribute from state, so `id` is
    * unknown only when the resource is created or replaced); a custom resource by the text of the reference; a launch
-   * template version by the template's own data rendered the same way, with its `id`. README "ReplacingUpdate trigger"
+   * template version by the template's own data rendered the same way, with its `id`. docs/update-policy.md, "ReplacingUpdate trigger"
    * lists what this misses and what it over-triggers.
    */
   private triggerValue(v: any): any {
