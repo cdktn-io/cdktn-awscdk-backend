@@ -1,0 +1,92 @@
+{
+ "compared": 1493,
+ "fixed": [],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources-node-18",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources-service-timeout",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ec2__test__integ.client-vpn-endpoint",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-ec2",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.12]}",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.7]}:",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-auto-delete-objects-mixin",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-s3/",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-auto-delete-objects",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-s3/",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.nested-stack-in-product-stack",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+   "now": "app fails with the stock CFN backend too: «ProductStackBucketNameError» The ProductStack's assetBucket may not have Tokens in its physical nam",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.product.encrypted.asset",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+   "now": "app fails with the stock CFN backend too: «ProductStackBucketNameError» The ProductStack's assetBucket may not have Tokens in its physical nam",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.product",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+   "now": "app fails with the stock CFN backend too: «ProductStackBucketNameError» The ProductStack's assetBucket may not have Tokens in its physical nam",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-servicecatalog__test__integ.two-products",
+   "was": "app fails with the stock CFN backend too: TypeError: bucketName.match is not a function",
+   "now": "app fails with the stock CFN backend too: «ProductStackBucketNameError» The ProductStack's assetBucket may not have Tokens in its physical nam",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.12]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.12]}: no such e"
+  }
+ ],
+ "missing": []
+}

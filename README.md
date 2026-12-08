@@ -57,7 +57,7 @@ All of these must be built locally; none of the code dependencies is released.
 
 | Dependency | State | Where it goes |
 |---|---|---|
-| aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend), not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
+| aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | the v2.275.0 branch is public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend); the rebased branch is not published yet. Not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
 | cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz` |
 | `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)), the 1.112.0 bump of [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13) (on `main` [`1a894132`](https://github.com/cdktn-io/cdktn-awscc/commit/1a8941329eae242dbe507d4adea9ae1c5ab61eb0), 1.111.0) | PR #13 open, not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
 | cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
@@ -153,10 +153,11 @@ The cfncompat design documents cited there are in that repository's
   Read-only plans in us-east-1 gave 0 errors.
 - **Probes:** every probe set gives its recorded outcome (`bridge/evidence/probes/`); console evaluation on both tools
   matches CloudFormation semantics for 33/33 Conditions/Mappings cases and is exact for 22/22 escaping cases.
-- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,362 of
-  1,493** (91.2%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.0 (1,336 with default flags); the stock
-  CloudFormation synth succeeds for 1,486 (`coverage/results-awscc112/`, 2026-12-08). `validate` is schema-only: no
-  integ app was planned or applied.
+- **Coverage, upstream aws-cdk integ apps (v2.278.0), with the integ runner's feature flags and context:** **1,383 of
+  1,517** (91.2%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.0 (1,357 with default flags); the stock
+  CloudFormation synth succeeds for 1,510 (`coverage/results-aws278/`, 2026-12-08). On the 1,493 apps that v2.275.0
+  also has, every app gives the same outcome as on v2.275.0. `validate` is schema-only: no integ app was planned or
+  applied.
 
 Details and the earlier sweeps: [docs/results.md](docs/results.md). Limits: [docs/known-limits.md](docs/known-limits.md).
 
