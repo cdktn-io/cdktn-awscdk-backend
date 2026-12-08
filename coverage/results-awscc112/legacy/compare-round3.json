@@ -1,0 +1,142 @@
+{
+ "compared": 1493,
+ "fixed": [
+  {
+   "id": "aws-autoscaling__test__integ.asg-instance-refresh-update-policy",
+   "was": "UpdatePolicy.AutoScalingInstanceRefresh"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-lt",
+   "was": "UpdatePolicy.AutoScalingRollingUpdate"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-update-policy",
+   "was": "UpdatePolicy.AutoScalingRollingUpdate"
+  },
+  {
+   "id": "aws-autoscaling__test__integ.asg-w-elbv2",
+   "was": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.api-gateway-target",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-auto-generated-name",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-iam-credential-provider",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-identity-outbound",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-no-auth",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway-with-runtime-m2m",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.gateway",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.multiple-schemas",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__gateway__integ.target",
+   "was": "type:AWS::BedrockAgentCore::GatewayTarget"
+  },
+  {
+   "id": "aws-codedeploy__test__ecs__integ.deployment-group",
+   "was": "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}"
+  },
+  {
+   "id": "aws-codedeploy__test__server__integ.deployment-group-multiple-load-balancers",
+   "was": "Duplicate List Value: This attribute contains duplicate values of: {\"name\":<unknown>}"
+  },
+  {
+   "id": "aws-ec2__test__integ.enable-sum-timeout-instance-init",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-init-multiple",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-ec2__test__integ.instance-init",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-ec2__test__integ.vpc-dual-stack-ec2",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-ecs__test__integ.cluster.amazonlinux2023-ami",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-efs__test__integ.efs.permission",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-elasticloadbalancing__test__integ.instanceTarget.elb",
+   "was": "CreationPolicy.ResourceSignal"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.two-target-groups",
+   "was": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}"
+  },
+  {
+   "id": "aws-elasticloadbalancingv2__test__integ.alb.weighte-random-algorithm",
+   "was": "Duplicate List Value: This attribute contains duplicate values of: {\"target_group_arn\":<unknown>,\"weight\":1}"
+  },
+  {
+   "id": "aws-logs__test__integ.loggroup-transformer",
+   "was": "type:AWS::Logs::Transformer"
+  },
+  {
+   "id": "aws-logs__test__integ.transformer",
+   "was": "type:AWS::Logs::Transformer"
+  },
+  {
+   "id": "aws-ses-actions__test__integ.actions",
+   "was": "type:AWS::SES::ReceiptRule"
+  },
+  {
+   "id": "aws-ses__test__integ.receipt",
+   "was": "type:AWS::SES::ReceiptRule"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-iam__test__integ.permissions-boundary",
+   "was": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.11]}",
+   "now": "app fails with the stock CFN backend too: «PermissionsBoundaryContainsPseudoParameter» The permissions boundary arn:${Token[AWS.Partition.12]}",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.17]}: no such e"
+  },
+  {
+   "id": "cloudformation-include__test__integ.autoscaling-update-policy",
+   "was": "UpdatePolicy.AutoScalingRollingUpdate",
+   "now": "UpdatePolicy.AutoScalingRollingUpdate.MinSuccessfulInstancesPercent",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] Stack/Stack/ASG (ASG): AWS::AutoScaling::AutoScalingGroup UpdatePolicy.AutoScalingRollingUpdate.MinSuccessfulInstancesPercent needs cfn-signal su"
+  }
+ ],
+ "missing": []
+}

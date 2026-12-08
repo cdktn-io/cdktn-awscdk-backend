@@ -214,7 +214,7 @@ export class StackBridge {
   private readonly waitConditions = new Map<string, CfncompatWaitCondition>();
   /** logical id whose AWS::CloudFormation::Init metadata is inlined → the resources whose user data holds it */
   private readonly inlinedInit = new Map<string, string[]>();
-  /** the cfncompat version this (top-level) stack pins for an unreleased resource, when above the default */
+  /** the cfncompat version this (top-level) stack pins for a policy or signal resource, when above the default */
   private cfncompatPin?: string;
 
   // ---- cross-stack references (crossstack.ts)
@@ -1655,7 +1655,7 @@ export class StackBridge {
     return [...[...this.signalWaits.values()].map(w => w.res), ...this.children.flatMap(c => c.allSignalWaits())];
   }
 
-  /** pins an unreleased cfncompat build in this (top-level) stack; the later build carries the earlier one's resources */
+  /** pins the cfncompat version a policy or signal resource needs in this (top-level) stack (all 0.4.0 today) */
   public pinCfncompat(version: string) {
     if (this.synthesizer.options.cfncompatVersion) { return; }
     const rank = [UPDATE_POLICY_CFNCOMPAT_VERSION, SIGNALS_CFNCOMPAT_VERSION];

@@ -1,7 +1,7 @@
 /**
  * CreationPolicy.ResourceSignal and AWS::CloudFormation::WaitCondition(Handle) through cfncompat RFC 008: the two
- * resources as plain TerraformResources (no released cfncompat has them; attribute names are the provider schema's,
- * branch feat/rfc008-signals), and the rewrite of the cfn-signal / cfn-init lines of user data into the forms that make
+ * resources as plain TerraformResources (bridge/gen has no binding for them; attribute names are the provider schema's,
+ * cfncompat 0.4.0), and the rewrite of the cfn-signal / cfn-init lines of user data into the forms that make
  * no CloudFormation call. The rewrite works on the user data's parts (literal text and carriers), never on rendered text.
  * Wiring (handles, waits, depends_on fan-out, bucket, pin) lives in materialize.ts (StackBridge.prepareSignals).
  */
@@ -11,8 +11,8 @@ import { CARRIER, isCarrier } from './carrier';
 
 export const WAIT_HANDLE_RESOURCE = 'cfncompat_wait_condition_handle';
 export const WAIT_RESOURCE = 'cfncompat_wait_condition';
-/** pinned in a stack that emits the wait resources; the build carries the RFC 009 resource too (docs/signals.md) */
-export const SIGNALS_CFNCOMPAT_VERSION = '0.4.0-dev.rfc008';
+/** pinned in a stack that emits the wait resources: the first release with them (0.4.0, also the default pin) */
+export const SIGNALS_CFNCOMPAT_VERSION = '0.4.0';
 /** provider limits: wait timeout 1-43200 s; handle expires_in up to 604800 s (the SigV4 maximum) */
 export const MAX_TIMEOUT = 43200;
 export const HANDLE_EXPIRES_IN = 604800;
@@ -23,7 +23,7 @@ export const URL_BUDGET = 2048;
 export const METADATA_DIR = '/var/lib/cfncompat';
 const HEREDOC_END = 'CFNCOMPAT_EOF';
 
-/** createOnlyProperties of the signal targets (cdktn-io/awscc 1.111.0 schemas): `generation` hashes the template's values of these */
+/** createOnlyProperties of the signal targets (cdktn-io/awscc 1.112.0 schemas): `generation` hashes the template's values of these */
 export const CREATE_ONLY: Record<string, string[]> = {
   'AWS::EC2::Instance': ['AvailabilityZone', 'CpuOptions', 'ElasticGpuSpecifications', 'ElasticInferenceAccelerators', 'EnclaveOptions',
     'HibernationOptions', 'HostResourceGroupArn', 'ImageId', 'Ipv6AddressCount', 'Ipv6Addresses', 'KeyName', 'LaunchTemplate',

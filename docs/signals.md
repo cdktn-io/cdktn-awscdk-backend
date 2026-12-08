@@ -1,8 +1,7 @@
 # Signals (CreationPolicy, WaitCondition)
 
 `bridge/src/signals.ts` and `StackBridge.prepareSignals` map [cfncompat RFC 008](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/008-resource-signal-polyfill.md). Signal stacks pin cfncompat
-`0.4.0-dev.rfc008`: a build of cfncompat `main` (unreleased, carries RFC 008 and RFC 009) made with
-`go build -ldflags "-X main.version=0.4.0-dev.rfc008"`; `PLUGIN_DIR` must hold it.
+`0.4.0`, the first release with the wait resources, like every other stack.
 
 - **Mapped:**
   - `CreationPolicy.ResourceSignal` on `AWS::EC2::Instance` and `AWS::AutoScaling::AutoScalingGroup` becomes
@@ -30,7 +29,7 @@
   own inputs do not, so there is no cycle. A flattened nested stack counts as one resource, as in CloudFormation. If
   its parameters read the target, or it `DependsOn` the target, every resource in it waits. A resource or output that
   reads one of its outputs, or `DependsOn` it, waits for every signal inside it.
-- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0, unchanged in 1.111.0). A property that
+- **The handle's `generation`:** a sha256 of the target's create-only properties (awscc 1.109.0, unchanged through 1.112.0). A property that
   depends on the user data holding the handle URL is left out, as a recorded loss (see Timeouts).
 - **Bucket:** a versioned bucket per top-level stack (nested stacks use their root's),
   `awscc_s3_bucket.cfncompat_signals`, separate from the custom-resource response bucket. Option

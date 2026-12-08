@@ -10,7 +10,7 @@ if (mode === 'build') {
   const refs = new Map();
   const vname = r => { if (!refs.has(r)) refs.set(r, `r${refs.size}`); return `var.${refs.get(r)}`; };
   // one config per case (a case that does not parse must not hide the others); <dir>/base only declares the provider
-  const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0-dev' } } };
+  const terraform = { required_providers: { cfncompat: { source: 'cdktn-io/cfncompat', version: '0.4.0' } } };
   fs.mkdirSync(path.join(arg, 'base'), { recursive: true });
   fs.writeFileSync(path.join(arg, 'base', 'main.tf.json'), JSON.stringify({ terraform }));
   cases.forEach((c, i) => {

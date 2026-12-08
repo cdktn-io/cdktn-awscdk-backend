@@ -16,7 +16,7 @@ import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
 
-/** awscc releases on the MAJOR.MINOR the classes were generated from ("~> 1.111"); cdktn-io keeps upstream's MAJOR.MINOR */
+/** awscc releases on the MAJOR.MINOR the classes were generated from ("~> 1.112"); cdktn-io keeps upstream's MAJOR.MINOR */
 const awsccDefaultConstraint = `~> ${awsccProviderVersion.split('.').slice(0, 2).join('.')}`;
 
 /** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
@@ -202,7 +202,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
       new AwsccProvider(tf, 'awscc', region, parent.options.awsccVersion ?? awsccDefaultConstraint);
       new CfncompatProvider(tf, 'cfncompat', { region });
-      tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0-dev');
+      tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
     };
     const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });

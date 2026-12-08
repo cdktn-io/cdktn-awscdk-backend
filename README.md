@@ -45,7 +45,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
 | `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
-| `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get`, cfncompat 0.4.0-dev schema), checked in |
+| `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
 | `coverage/` | harness that runs the upstream aws-cdk integ apps through the bridge, plus result summaries (`results*/`) |
 | `emulator/` | T1 tier: apply, re-plan, update and destroy against a local AWS emulator, with a guard that fails runs on emulated-but-empty resource types (`emulator/README.md`) |
@@ -59,9 +59,9 @@ All of these must be built locally; none of the code dependencies is released.
 |---|---|---|
 | aws-cdk fork, branch `seam/synthesis-backend` (based on v2.275.0) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend), not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
 | cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz` |
-| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)), `main` at [`1a894132`](https://github.com/cdktn-io/cdktn-awscc/commit/1a8941329eae242dbe507d4adea9ae1c5ab61eb0) | merged (PR #12), not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
-| cfncompat provider 0.4.0 | unreleased; the features the bridge uses (RFCs 007 to 009) are on cfncompat `main`. The bridge pins dev version strings (`0.4.0-dev`, and `0.4.0-dev.rfc008` / `0.4.0-dev.rfc009` for signal and update-policy stacks) | plugin dir `plugins/` |
-| awscc provider `cdktn-io/awscc` 1.111.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
+| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)), the 1.112.0 bump of [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13) (on `main` [`1a894132`](https://github.com/cdktn-io/cdktn-awscc/commit/1a8941329eae242dbe507d4adea9ae1c5ab61eb0), 1.111.0) | PR #13 open, not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
+| cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
+| awscc provider `cdktn-io/awscc` 1.112.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions) | |
 
 Setup, from the repository root:
@@ -76,24 +76,23 @@ Setup, from the repository root:
    `settings.tofu.json` (`required_version = ">= 1.8.0"`, from the `targetVersions` context that `run.ts` and the
    coverage shim set; cdk-terrain [#555](https://github.com/open-constructs/cdk-terrain/pull/555)), and the manifest a
    warning that `settings.tf.json` is not written.
-3. **awscc classes and bridge data.** In cdktn-awscc at `main` `1a894132`, run
+3. **awscc classes and bridge data.** In cdktn-awscc at the PR #13 branch (1.112.0), run
    `ln -s <cdktn-awscc>/generated bridge/awscc-generated` (or copy it). Then run `pnpm install`, `pnpm schema:fetch`
-   (`cdktn-io/awscc` 1.111.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
-4. **Providers.** Both tools install `cdktn-io/awscc` from their own registry. Only the unreleased cfncompat builds come
+   (`cdktn-io/awscc` 1.112.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
+4. **Providers.** Both tools install `cdktn-io/awscc` from their own registry. Only cfncompat comes
    from `plugins/`, in the `-plugin-dir` layout: `bridge/providers.sh`, `coverage/harness.js` and `emulator/run.js`
-   write a CLI config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest. Build cfncompat
-   `main` with `go build -ldflags "-X main.version=<version>"` for each pinned version (`0.4.0-dev`, `0.4.0-dev.rfc008`,
-   `0.4.0-dev.rfc009`) and install each binary as
-   `plugins/<host>/cdktn-io/cfncompat/<version>/<os_arch>/terraform-provider-cfncompat_v<version>`, for both hosts
+   write a CLI config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest. Take the binary from
+   the `<os_arch>` zip of the cfncompat v0.4.0 release (checked against its `SHA256SUMS`) and install it as
+   `plugins/<host>/cdktn-io/cfncompat/0.4.0/<os_arch>/terraform-provider-cfncompat_v0.4.0`, for both hosts
    `registry.terraform.io` and `registry.opentofu.org` (copies or file symlinks; terraform does not follow a symlinked
    provider directory). The emulator tier still runs tofu with `-plugin-dir`, so for it also put the awscc binary from
-   the `<os_arch>` zip of the [v1.111.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.111.0)
+   the `<os_arch>` zip of the [v1.112.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.112.0)
    (checked against its `SHA256SUMS`) at
-   `plugins/registry.opentofu.org/cdktn-io/awscc/1.111.0/<os_arch>/terraform-provider-awscc_v1.111.0`.
+   `plugins/registry.opentofu.org/cdktn-io/awscc/1.112.0/<os_arch>/terraform-provider-awscc_v1.112.0`.
 
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
-   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.111"` (the `MAJOR.MINOR` of the bridge data;
+   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.112"` (the `MAJOR.MINOR` of the bridge data;
    synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
 5. **Node deps.** In `bridge/`, run `npm install` (not `npm ci`: your tarball's integrity differs from the lock file),
    **then** create the `aws-cdk-lib` symlink. A later `npm install` can remove it.
@@ -154,9 +153,10 @@ The cfncompat design documents cited there are in that repository's
   Read-only plans in us-east-1 gave 0 errors.
 - **Probes:** every probe set gives its recorded outcome (`bridge/evidence/probes/`); console evaluation on both tools
   matches CloudFormation semantics for 33/33 Conditions/Mappings cases and is exact for 22/22 escaping cases.
-- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,332 of
-  1,493** (89.2%) pass synth + `terraform validate`; the stock CloudFormation synth succeeds for 1,486
-  (`coverage/results-round3/round3.md`). `validate` is schema-only: no integ app was planned or applied.
+- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,362 of
+  1,493** (91.2%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.0 (1,336 with default flags); the stock
+  CloudFormation synth succeeds for 1,486 (`coverage/results-awscc112/`, 2026-12-08). `validate` is schema-only: no
+  integ app was planned or applied.
 
 Details and the earlier sweeps: [docs/results.md](docs/results.md). Limits: [docs/known-limits.md](docs/known-limits.md).
 

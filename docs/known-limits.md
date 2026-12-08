@@ -6,8 +6,8 @@
   shapes the user-data rewrite refuses ([signals.md](signals.md); context `@cdktn/bridge:dropUnsupportedPolicies` drops them), user data
   over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
-  `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0-dev has no list `value_type`).
-- awscc's `AWS::Logs::LogGroup` schema (1.109.0 and 1.111.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
+  `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0 has no list `value_type`).
+- awscc's `AWS::Logs::LogGroup` schema (1.109.0 to 1.112.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`
   and `bridge/evidence/round3/e2e-replace-identity.txt`), never against AWS: not shown are the awscc group's real
@@ -16,8 +16,8 @@
   `create_before_destroy`; CloudFormation refuses that update while the export is in use), and createOnly references
   one level further (a resource replaced because a dependent was). The trigger's misses are listed under
   "ReplacingUpdate trigger" in [update-policy.md](update-policy.md).
-- `cfncompat_autoscaling_update_policy` is schema-validated only (terraform and tofu `validate` against a local build of
-  an unreleased cfncompat); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
+- `cfncompat_autoscaling_update_policy` is schema-validated only (terraform and tofu `validate`, cfncompat 0.4.0 and
+  earlier pre-release builds); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
@@ -29,5 +29,5 @@
 - Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
   after apply is not shown here.
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
-  cdktn re-runs aws-cdk validations in hosted mode (masked); awscc's unique-list validator rejects distinct unknown
-  values (`evidence/awscc-dup-list-repro/`).
+  cdktn re-runs aws-cdk validations in hosted mode (masked). awscc's unique-list validator rejected distinct unknown
+  values (`evidence/awscc-dup-list-repro/`) until `cdktn-io/awscc` 1.112.0, which carries a fix (upstream: unmerged).
