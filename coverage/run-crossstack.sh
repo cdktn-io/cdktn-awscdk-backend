@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH=~/.local/corepack-bin:$PATH NODE_OPTIONS="--use-system-ca --max-old-space-size=8192" COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-export PLUGIN_DIR=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+export PLUGIN_DIR=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export NODE_PATH=${NODE_PATH:-$COV_FORK/node_modules}
 N="mise x node@22 -- node"
 mkdir -p results-crossstack

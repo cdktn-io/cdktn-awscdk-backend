@@ -1,11 +1,11 @@
 #!/bin/bash
 # Usage: validate-round2.sh [probe outdir] — offline terraform + tofu validate of every round-2 defect probe case
-# that synthesized (probes-round2.ts). One line per case, stack and tool. PLUGIN_DIR defaults to ../plugins-lift.
+# that synthesized (probes-round2.ts). One line per case, stack and tool. PLUGIN_DIR defaults to ../plugins.
 set -u
 . "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 P=${1:-out/probes/round2}
-PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
 for d in "$P"/*/terraform/stacks/*/; do
   [ -d "$d" ] || continue

@@ -5,7 +5,7 @@ set -u
 . "$(dirname "$0")/../bridge/providers.sh"
 cd "$(dirname "$0")"
 CMP=$1; OUT=$2
-PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
 W=$(mktemp -d)
 for id in $(node -e 'for (const f of require(require("path").resolve(process.argv[1])).fixed) console.log(f.id)' "$CMP"); do

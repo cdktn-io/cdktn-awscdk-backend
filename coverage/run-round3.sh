@@ -1,6 +1,6 @@
 #!/bin/bash
 # Round-3 sweeps (branch feat/verifier-round3): the full list once per context mode, same harness, fork build, awscc
-# fork providers (plugins-lift/) and bindings as round 2.
+# fork providers (PLUGIN_DIR, default ../plugins) and bindings as round 2.
 #   bash run-round3.sh legacy   -> out-round3-legacy/, all-round3-legacy.json   (context as before: default flags)
 #   bash run-round3.sh integ    -> out-round3-integ/,  all-round3-integ.json    (the integ runner's snapshot context)
 # Summaries in results-round3/<mode>/ (tables.md, missing-types.json, compare.json against round 2's all-round2.json).
@@ -9,7 +9,7 @@ set -eu
 cd "$(dirname "$0")"
 MODE=${1:?usage: run-round3.sh legacy|integ [harness args]}; shift
 export PATH=~/.local/corepack-bin:$PATH NODE_OPTIONS="--use-system-ca --max-old-space-size=8192" COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-export PLUGIN_DIR=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+export PLUGIN_DIR=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export NODE_PATH=${NODE_PATH:-$COV_FORK/node_modules}
 N="mise x node@22 -- node"
 S=round3-$MODE; R=results-round3/$MODE

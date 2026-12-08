@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup of the tier's ignored scratch area (emulator/.scratch) and cdk-assets. Plugin dir: cfncompat 0.4.0-dev
-# for both hosts, cdktn-io/awscc 1.111.0 for registry.opentofu.org only (its registry lacks it); terraform installs awscc
+# for both hosts, cdktn-io/awscc 1.111.0 for registry.opentofu.org only (tofu runs of this tier use -plugin-dir); terraform installs awscc
 # from the Terraform registry (run.js). PLUGIN_SRC: a -plugin-dir layout holding those (default: the repository's plugins/,
 # README "Prerequisites"). Never writes outside the worktree; never touches ~/.terraformrc or the plugin cache.
 set -euo pipefail

@@ -1,12 +1,12 @@
 #!/bin/bash
 # Usage: validate-signals.sh [probe outdir] — offline terraform + tofu validate of every signal probe case
-# that synthesized (probes-signals.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins-lift; the
+# that synthesized (probes-signals.ts). One line per case and tool. PLUGIN_DIR defaults to ../plugins; the
 # signal cases pin cfncompat 0.4.0-dev.rfc008, so it must also hold that build (README, Signals).
 set -u
 . "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 P=${1:-out/probes/signals}
-PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins-lift}
+PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
 for d in "$P"/*/terraform/stacks/*/; do
   [ -d "$d" ] || continue
