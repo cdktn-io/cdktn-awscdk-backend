@@ -40,8 +40,8 @@ emulator log) and `emulator/.scratch/summary-*.json`. Telemetry is off in every 
 
 ## The honesty guard
 
-The emulator implements 15 Cloud Control types for real at 1.0.1029 (`real-types.json`, from the source tag and the
-evaluation's probe). Every other type is stored as an empty record and reports SUCCESS: an IAM role "applies" while
+The emulator implements 15 Cloud Control types for real at 1.0.1029 (`real-types.json`, from the source tag and a
+per-type probe of the image). Every other type is stored as an empty record and reports SUCCESS: an IAM role "applies" while
 nothing exists in IAM and its `Arn` is null. After every apply, `lib/guard.js` fails the run when state holds a
 resource whose type is not real, unless the test declares that resource as a fake with a reason. Non-Cloud-Control
 entries are accepted only when `real-types.json` lists them (`cfncompat_custom_resource`, `terraform_data`, cfncompat
@@ -58,7 +58,7 @@ with AdministratorAccess, so its policy documents are untested). The emulator's 
 
 | Test | What |
 |---|---|
-| `showcase-c-sfn` | app C (Step Functions, Lambda, SQS, DynamoDB). Roles: the evaluation's mask M1 as declared fakes (`lib/fake-iam-roles.js`). Starts an execution (SUCCEEDED, the DynamoDB item and SQS message checked); update: Lambda timeout, queue visibility, table tag, read back |
+| `showcase-c-sfn` | app C (Step Functions, Lambda, SQS, DynamoDB). Roles: pre-created through the IAM API and declared as fakes (`lib/fake-iam-roles.js`). Starts an execution (SUCCEEDED, the DynamoDB item and SQS message checked); update: Lambda timeout, queue visibility, table tag, read back |
 | `crossstack-s3-remote-state` | `apps/crossstack.ts`: S3 state in the emulator, `terraform_remote_state`; update renames the producer's queue and the consumer's topic is replaced |
 | `cfncompat-python-custom-resource` | `apps/python-cr.ts`: python3.13 handler from a file asset (cdk-assets), imported pre-created role, `customResourceResponseBucket` option; Create, Update (property change), Delete |
 | `cfncompat-pseudo-and-data-sources` | `apps/pseudo.ts`: account, region, partition, URL suffix, stack name/id, `Fn::GetAZs` (vs EC2), SSM-typed parameter, `sub`/`base64`/`cidr`; no resource |
@@ -83,7 +83,7 @@ without bucket or custom resource); **20 pass on both tools**, 17 fail on both w
 missing object, and an upstream issue where one exists. The runner labels each failure as a known gap or a new failure.
 It exits non-zero only on new failures, and on known gaps that now pass, which must be removed from the list.
 
-Accepted differences on the `T1_EMULATOR=cdktn` image (rulings, 2026-12-04):
+Accepted differences on the `T1_EMULATOR=cdktn` image:
 - Each fallback type creates a shadow `CloudControl-*` stack, and those stacks appear in CloudFormation `ListStacks`.
 - Reads of fallback types come from CloudFormation's stored declaration, so a change made through the service API is
   not seen. The tier cannot test drift detection for those types.
@@ -97,11 +97,11 @@ TerraConstructs/aws-emulator-docker (not a source build, not patched). Upstream 
 RPM, checks its sha256 against the pin, and the Docker build checks the RPM signature against the AWS key
 (`docker/aws-emulator-signing-key.asc`, fingerprint in the pin) before `rpm -i`. `BASE_IMAGE=<local amazonlinux 2023
 image>` avoids a registry pull. On a bump: update the pin, re-derive `real-types.json` from the source
-(`native.rs` `NativeResources::built()`, `owning_api/*.rs`), re-run the evaluation's `cc-probe.sh`, then
+(`native.rs` `NativeResources::built()`, `owning_api/*.rs`), re-probe each Cloud Control type on the new image, then
 `corpus/select.js` and the whole tier.
 
-`T1_EMULATOR=cdktn` selects the opt-in patched image (`EMULATOR_IMAGE_CDKTN`), which is built from a source patch in which
-Cloud Control falls back to CloudFormation. Selecting it merges `real-types-cdktn.json` into the guard: those types are
+`T1_EMULATOR=cdktn` selects the opt-in patched image (`EMULATOR_IMAGE_CDKTN`), which is built from an emulator source patch (not part
+of this repository) in which Cloud Control falls back to CloudFormation. Selecting it merges `real-types-cdktn.json` into the guard: those types are
 checked through their own service API. It also drops the fake IAM roles and uses `corpus/selection-cdktn.json`.
 Build it with `LOCAL_BINARY=<aarch64 binary> LOCAL_TAG=<tag> docker/build-image.sh`. The binary's `.sha256` must sit
 next to it.

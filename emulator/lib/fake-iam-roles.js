@@ -1,5 +1,5 @@
 /**
- * The evaluation's test-only mask M1 (aws-emulator-bridge-adoption.md §2, mask.js), as a declared fake:
+ * A test-only IAM mask, as a declared fake:
  * IAM Role is a Cloud Control blob in the emulator (null Arn, nothing in IAM). So each awscc_iam_role gets a
  * role_name (its logical id), every `${awscc_iam_role.X.arn}` becomes the literal ARN, and the role is pre-created
  * through the IAM API with AdministratorAccess. The blob awscc_iam_role and awscc_iam_role_policy entries stay in
@@ -35,8 +35,8 @@ function fakeIamRoles(ctx, stack) {
     if (c.code || a.code) throw new Error(`pre-creating IAM role ${r.name} failed: ${(c.out + a.out).trim().slice(0, 300)}`);
   }
   ctx.fakes.push(
-    { address: 'awscc_iam_role.*', reason: 'IAM Role is a Cloud Control blob in the emulator; the role is pre-created through the IAM API and its ARN inlined (evaluation mask M1)' },
-    { address: 'awscc_iam_role_policy.*', reason: 'IAM RolePolicy is a Cloud Control blob; the pre-created role carries AdministratorAccess instead (evaluation mask M1)' },
+    { address: 'awscc_iam_role.*', reason: 'IAM Role is a Cloud Control blob in the emulator; the role is pre-created through the IAM API and its ARN inlined (test-only IAM mask)' },
+    { address: 'awscc_iam_role_policy.*', reason: 'IAM RolePolicy is a Cloud Control blob; the pre-created role carries AdministratorAccess instead (test-only IAM mask)' },
   );
   return `${edits.join(', ')}; pre-created ${roles.map(r => r.name).join(', ')}`;
 }

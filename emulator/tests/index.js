@@ -19,8 +19,8 @@ const named = [
     name: 'showcase-c-sfn',
     about: 'showcase app C (Step Functions, Lambda, SQS, DynamoDB); IAM roles real on the cdktn image, declared fakes on the stock pin; an execution; one in-place update',
     synth: ctx => synth.showcase('c', 'agnostic', asm(ctx), ctx.log),
-    // the cdktn patch image creates IAM roles for real; the stock pin still needs the M1 stand-ins
-    prepare: ctx => ctx.note(CDKTN ? 'IAM roles real (cdktn image, no stand-ins)' : 'fake IAM roles (M1)', true, CDKTN ? '' : fakeIamRoles(ctx, 'SfnApp')),
+    // the cdktn patch image creates IAM roles for real; the stock pin still needs the IAM stand-ins (lib/fake-iam-roles.js)
+    prepare: ctx => ctx.note(CDKTN ? 'IAM roles real (cdktn image, no stand-ins)' : 'fake IAM roles', true, CDKTN ? '' : fakeIamRoles(ctx, 'SfnApp')),
     allowLeftovers: [LAMBDA_LOGS],
     check: ctx => {
       const sm = ctx.outputs('SfnApp').StateMachineArn;
