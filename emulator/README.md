@@ -38,6 +38,26 @@ Results: `emulator/.scratch/runs/<test>/<tool>/` (`result.json`, per-step logs, 
 emulator log) and `emulator/.scratch/summary-*.json`. Telemetry is off in every container
 (`EMULATOR_TELEMETRY=off` and `--telemetry off`); `emu.sh` refuses to continue unless the startup log says so.
 
+## An emulator for the CDK CLI path
+
+`cdk deploy` through the CLI fork and `engine/` ([docs/cli.md](../docs/cli.md#against-the-local-emulator)) uses an
+emulator started by hand, without `run.js`:
+
+```sh
+lsof -nP -iTCP:47812 -sTCP:LISTEN || true                      # nothing printed: the port is free
+EMULATOR_IMAGE=aws-emulator-cdktn:1.0.1029-cdktn.2 emulator/emu.sh start 47812
+eval "$(emulator/emu.sh env 47812)"                            # endpoint, CA bundle, dummy credentials, us-east-1
+emulator/emu.sh stop 47812                                     # when done (stop only the ports you started)
+```
+
+`EMULATOR_IMAGE` overrides the pin of `emulator-image.env` for `emu.sh`. The Vpc showcase (app A) needs the opt-in
+`cdktn` image (`EMULATOR_IMAGE_CDKTN`): on the default pin the EC2/VPC types are empty records, so its resources
+"apply" without existing in EC2. The provider endpoints go into the project's `cdk.json` as
+`engines.terraform.providerOverrides`, with the services of `lib/override.js` for each provider (`awscc`:
+`cloudcontrolapi`, `iam`, `sts`; `cfncompat`: `ec2`, `lambda`, `s3`, `secretsmanager`, `sns`, `ssm`, `sts`);
+[docs/cli.md](../docs/cli.md#against-the-local-emulator) has a complete example. `engine/e2e/run.sh` starts, uses and
+stops its own emulator.
+
 ## The honesty guard
 
 The emulator implements 15 Cloud Control types for real at 1.0.1029 (`real-types.json`, from the source tag and a
