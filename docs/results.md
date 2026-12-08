@@ -75,3 +75,45 @@ branches each sweep ran on; those branches are not published.
   `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
   local backend, terraform and tofu: the consumer reads the producer's value through the emitted path, and a changed
   producer value shows in the consumer's next plan (`evidence/crossstack/e2e-remote-state.txt`). No AWS.
+
+## 2026-12-08: cdktn-io/awscc 1.112.0 and cfncompat 0.4.0
+
+The bindings and bridge data come from the cdktn-awscc 1.112.0 bump (PR #13: 1,794 resources, 1,703 of them with a CFN
+type). Every stack pins the released cfncompat 0.4.0 instead of the `0.4.0-dev*` builds; its schema equals the
+`0.4.0-dev.rfc008` build's. Same fork build (aws-cdk v2.275.0 with the seam), terraform 1.17.0, OpenTofu 1.13.2. No AWS.
+
+- **Showcase:** all 8 variants synthesize, and all 16 validate runs pass on both tools, as recorded. The read-only plans
+  were not re-run.
+- **Probes:** every probe set gives its recorded outcome. Since the cfncompat pin moved, the signal and update-policy
+  records have no `cfncompatPin` field; nothing else in them changed. The `validate-*.sh` runs (nested 46, cross-stack
+  132, update policy 80, signals 66, Docker assets 22, round 2 18, round 3 48) all pass. They give the same lines on
+  1.112.0 with the dev builds as with 0.4.0. Console evaluation: 33/33 Conditions/Mappings, 22/22 escaping,
+  6/6 nested, on both tools. `e2e-remote-state.sh`, `e2e-replace-trigger.sh` and `e2e-replace-identity.sh` pass.
+- **Emulator tier (T1):** 22/22 guard unit tests pass. `run.js --tool both all` gives 50/84: the 5 named tests on both
+  tools plus 20 of the 37 corpus apps on both. The other 17 fail as known gaps, 0 of them new, the same as recorded
+  in `emulator/README.md`.
+- **Coverage, full sweep** (`coverage/results-awscc112/<mode>/`, compared with round 3's per-app results):
+  - integ-runner flags and context: **1,362 of 1,493** (91.2%; 1,486 baseline-OK). That is 30 fixed and 0 regressed
+    against 1,332. Outcomes: synth-fail 120, validate-fail 4, baseline failure 7.
+  - default flags (`--context legacy`): **1,336** (1,443 baseline-OK). That is 28 fixed and 0 regressed against 1,308.
+  - Why the 30 were fixed (integ):
+    - 18 come from awscc 1.112.0:
+      - `AWS::BedrockAgentCore::GatewayTarget` is now in awscc: 9 `aws-bedrockagentcore` gateway apps.
+      - `AWS::Logs::Transformer`: `integ.transformer` and `integ.loggroup-transformer`.
+      - `AWS::SES::ReceiptRule`: `aws-ses/integ.receipt` and `aws-ses-actions/integ.actions`.
+      - "Duplicate List Value" on distinct unknown values, fixed by a patch that `cdktn-io/awscc` 1.112.0 carries:
+        `asg-w-elbv2`, `alb.two-target-groups`, `alb.weighte-random-algorithm` and two CodeDeploy deployment groups.
+        `asg-w-elbv2`, the only one of the 5 in the RFC 008 run of 2026-12-06 (1.111.0), still failed there.
+    - 2 come from awscc 1.111.0: `AWS::EC2::ClientVpnEndpoint`, in the two `client-vpn-endpoint` apps (integ flags
+      only).
+    - 10 come from bridge work already counted in the 89-app runs: RFC 008 `ResourceSignal` 7, RFC 009 update policy 3.
+  - With default flags, the same causes apply except the two ClientVpnEndpoint apps: 18 + 10 = 28.
+  - Two apps changed only their first error: `cloudformation-include/integ.autoscaling-update-policy` (now
+    `MinSuccessfulInstancesPercent`) and `aws-ssm/integ.import-parameter` (a token number).
+  - `AWS::Cognito::UserPool` moved no app: 51 passing apps contain it, 44 in round 3, all of them apps that pass
+    for the reasons above.
+  - Top first errors with integ flags: CloudFormation types absent from awscc 69 (14 types; `AWS::AppSync::GraphQLSchema`
+    30, `AWS::DocDB::DBCluster` 9, `AWS::Elasticsearch::Domain` 6, `AWS::FSx::FileSystem` 6), pipelines refused 12.
+  - cfncompat 0.4.0 against the dev builds: the 89 Auto Scaling and policy apps (`lists/updatepolicy-rfc009.txt`,
+    integ flags) give 86 passes with 0.4.0 pinned in all 308 stacks. Each app's outcome is the same as in the full sweep.
+    The full sweep itself ran with the dev builds.

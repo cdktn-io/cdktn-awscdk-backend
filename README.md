@@ -153,9 +153,10 @@ The cfncompat design documents cited there are in that repository's
   Read-only plans in us-east-1 gave 0 errors.
 - **Probes:** every probe set gives its recorded outcome (`bridge/evidence/probes/`); console evaluation on both tools
   matches CloudFormation semantics for 33/33 Conditions/Mappings cases and is exact for 22/22 escaping cases.
-- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,332 of
-  1,493** (89.2%) pass synth + `terraform validate`; the stock CloudFormation synth succeeds for 1,486
-  (`coverage/results-round3/round3.md`). `validate` is schema-only: no integ app was planned or applied.
+- **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,362 of
+  1,493** (91.2%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.0 (1,336 with default flags); the stock
+  CloudFormation synth succeeds for 1,486 (`coverage/results-awscc112/`, 2026-12-08). `validate` is schema-only: no
+  integ app was planned or applied.
 
 Details and the earlier sweeps: [docs/results.md](docs/results.md). Limits: [docs/known-limits.md](docs/known-limits.md).
 
