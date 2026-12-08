@@ -16,8 +16,9 @@ const app = new cdk.App({
   synthesisBackendBeta1: tf ? new CdktnSynthesisBackend({ region: 'us-east-1' }) : undefined,
   context: {
     ...(mod.appContext?.(variant) ?? {}),
-    // provider-defined functions (cfncompat) need terraform >= 1.8 / opentofu >= 1.7; cdktn validates this
-    targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' },
+    // provider-defined functions (cfncompat) need terraform >= 1.8 / opentofu >= 1.7; cdktn validates this.
+    // The OpenTofu target is >= 1.8.0, the minimum this PoC states for both tools.
+    targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.8.0' },
   },
 });
 const t1 = performance.now();
