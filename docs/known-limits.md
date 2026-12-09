@@ -21,11 +21,14 @@
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack
-  ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the
+  ([cli.md](cli.md#assets)); shown on the local emulator and on AWS for a file asset (Terraform and OpenTofu), and on
+  AWS for a Docker image asset consumed by a Lambda function (Terraform). Applying the
   Terraform output by hand still needs standalone `cdk-assets` first (Terraform has no dependency edge on the object
   or image). Either way the destinations are the CDK bootstrap bucket and ECR repository, which must exist, and the
-  caller's credentials publish (no publishing roles). Image pushes, and a service pulling the image, are not shown,
-  neither on the emulator nor against AWS. `cdk gc` would delete these assets (it sees only CloudFormation templates).
+  caller's credentials publish (no publishing roles). On the emulator an image push cannot complete: its registry
+  refuses uploads. Image assets with OpenTofu, and with services other than Lambda, are not shown. `cdk gc` builds its
+  in-use set from CloudFormation templates only, so with default flags it would delete these objects and images once
+  they are older than `created-buffer-days` (1).
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
   Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
   option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).

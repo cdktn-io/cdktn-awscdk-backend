@@ -208,6 +208,8 @@ again. `cdk publish-assets` (unstable) publishes without deploying.
 - **Credentials:** the caller's, from the process environment, the same the engine uses. The manifest carries no
   publishing role and no bootstrap version requirement, so no role is assumed and no SSM parameter is read; the CLI
   reads the `CDKToolkit` stack only for its cross-account check, and treats a missing stack as allowed.
+  That read happens only when something is published: on AWS a deploy with nothing to publish made no S3, ECR or
+  CloudFormation call for assets.
 
 ### Workspace and state
 

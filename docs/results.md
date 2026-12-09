@@ -306,3 +306,27 @@ role created by the stack).
 - **CLI fork unit tests:** toolkit-lib 2,366 passed, 1 skipped (9 new); aws-cdk 1,116 passed, 12 failed, 3 skipped (1 new
   test, passing): the 11 .NET init/migrate failures of the base, and one TypeScript init test that timed out under
   load and passes alone.
+
+## 2026-12-09: assets on the CDK CLI path on AWS
+
+The CLI fork with `feat/deployable-assets` against a real account (us-east-1, local state, caller credentials), app:
+a copy of `emulator/apps/lambda-asset.ts` adapted for AWS (variant `file`: python3.13 `Code.fromAsset`; variant
+`image`: `DockerImageFunction` from `DockerImageCode.fromImageAsset`, arm64 build and function). The account was
+already bootstrapped (`CDKToolkit` v32); the run added and then removed only its own objects and image. The inventory
+before and after is equal.
+
+- **Terraform 1.17.0, file asset:** deploy 0: the asset built, published as `<hash>.zip` to the bootstrap bucket,
+  then the role and the function created (60 s); invoking returns the handler's marker; a second deploy 0 with no
+  build or publish line and no changes; after editing the handler, deploy 0 publishes a new object and updates the
+  function in place, and the invoke returns the new marker; destroy 0.
+- **Terraform 1.17.0, Docker image asset:** deploy 0: build (linux/arm64), ECR login into a private `DOCKER_CONFIG`,
+  push to the bootstrap repository (about 5.5 min for the Lambda Python base image), then the role and an Image
+  function whose `ImageUri` is the pushed tag (awscc 1.112.0, `package_type = "Image"`); invoke returns the marker;
+  redeploy 0, no push; destroy 0. This is the first completed image push on this path.
+- **OpenTofu 1.13.2, file asset:** deploy 0, invoke ok, destroy 0.
+- **Missing destination:** with `-c @aws-cdk/core:bootstrapQualifier=<unused>` the deploy exits 1 with
+  `No bucket named 'cdk-<q>-assets-<account>-us-east-1'`, before the engine touches its workspace.
+- **Credentials:** CloudTrail shows only the caller's identity: no AssumeRole, no SSM bootstrap-version read; one
+  `DescribeStacks(CDKToolkit)` per publishing deploy (cross-account check), none when nothing needs publishing.
+- **Not shown:** an image asset with OpenTofu, cross-account stacks, an account without a `CDKToolkit` stack,
+  `--force` republishing, `cdk publish-assets`, and asset ordering across several stacks.
