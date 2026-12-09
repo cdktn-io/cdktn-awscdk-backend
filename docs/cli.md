@@ -104,11 +104,11 @@ No AWS account is needed: the emulator of the T1 tier ([emulator/README.md](../e
 call on `https://127.0.0.1:<port>`.
 
 1. Start an emulator on a free port. The Vpc showcase (app A) needs the opt-in image: on the default pin
-   (`aws-emulator:1.0.1029`) the EC2/VPC types are empty records, so a deploy "succeeds" without creating anything.
+   (`aws-emulator:1.0.1163`) the EC2/VPC types are empty records, so a deploy "succeeds" without creating anything.
 
    ```sh
    lsof -nP -iTCP:47812 -sTCP:LISTEN || true          # must print nothing: the port is free
-   EMULATOR_IMAGE=aws-emulator-cdktn:1.0.1029-cdktn.2 emulator/emu.sh start 47812
+   EMULATOR_IMAGE=aws-emulator-cdktn:1.0.1163-cdktn.1 emulator/emu.sh start 47812
    eval "$(emulator/emu.sh env 47812)"                # AWS_ENDPOINT_URL, CA bundle, dummy credentials, region
    unset TF_CLI_CONFIG_FILE                           # the project's cliConfigFile is used instead
    export CDK_DISABLE_CLI_TELEMETRY=true              # see Interrupts
@@ -269,12 +269,17 @@ Results: [results.md](results.md#2026-12-09-the-cdk-cli-path).
   stack name equals its artifact id and both stacks share account and region. Not tested; use the `s3` backend
   option for apps with cross-stack references.
 - **Interrupts and in-flight resources:** on the graceful stop the awscc provider stops waiting for its Cloud Control
-  requests in flight; the requests themselves run on to completion. On AWS, Cloud Control reports the new
-  resource's identifier within a few seconds of the create call, so the provider returns it and the resource is saved
-  in state as tainted. The next `cdk deploy` replaces it. In two live runs (Terraform 1.17.0) nothing was left
-  outside state. A Ctrl-C in the first seconds of a create, before the identifier is reported, was not tried and
-  could still leave a resource outside state. On the local emulator an Elastic IP or an internet gateway whose create
-  was pending at the interrupt was left behind after the final destroy; removing such leftovers is manual.
+  requests in flight; the requests themselves run on to completion. The provider saves the identifier of the last
+  request status it polled (it polls at once, then after at least 5 s, with growing delays), so the resource is saved in
+  state as tainted when that poll already named it. The next `cdk deploy` replaces it. In two live runs on AWS
+  (Terraform 1.17.0) nothing was left outside state. A Ctrl-C after the resource exists but before the next poll
+  names it, which on AWS means the first seconds of a create, was not tried there and could still leave a resource
+  outside state; removing such leftovers is manual.
+  On the local emulator (`aws-emulator-cdktn` image) this window is wider, and resources were left behind. The cause is
+  our Cloud Control-to-CloudFormation patch, not the emulator or the tool. Up to `1.0.1029-cdktn.2` a stack-provisioned
+  type such as an Elastic IP or internet gateway named no identifier while in progress. `1.0.1163-cdktn.1` names it as
+  soon as the resource exists, but the shadow stack creates the resource only 3 to 5 s after the request. A Ctrl-C
+  before the next poll still leaves that resource outside state ([results.md](results.md#2026-12-09-emulator-101163)).
 - **No provider lock file management:** each workspace keeps the `.terraform.lock.hcl` its first `init` wrote; there is
   no project-level lock file and no `-lockfile=readonly` mode for CI.
 - **No credential hand-off:** the CLI resolves the stack's environment but gives no credentials to the engine; the
