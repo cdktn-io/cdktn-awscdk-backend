@@ -5,7 +5,6 @@
  * naming, coercion and literal escaping and rejects anything it cannot represent (CfnShapeError).
  * Deliberate approximations are recorded in report.losses.
  */
-import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as crypto from 'crypto';
 import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, DataResource, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
@@ -16,8 +15,9 @@ import { DataCfncompatAvailabilityZones } from './gen/providers/cfncompat/data-c
 import { DataCfncompatSsmParameterValue } from './gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
 import { CustomResource as CfncompatCustomResource } from './gen/providers/cfncompat/custom-resource';
 import { responseBucketFor, signalBucketFor } from './assets';
-// the TypeScript-only runtime entry point (published subpath; tsconfig `paths` maps it to awscc-generated/_from-cfn.ts)
-import { CfnShape, CfnShapeError, cfnShapeOf, hydrateFromCfn, cfnText, cfnDocument } from '@cdktn/awscc/bridge';
+// the TypeScript-only runtime entry point (`@cdktn/awscc/bridge`), located by awscc.ts
+import type { CfnShape } from '@cdktn/awscc/bridge';
+import { loadAwsccModule, loadFromCfn } from './awscc';
 import { entryOf, generated, tfAttr, refParts, camel, Generated, Override } from './bridge-data';
 import { isCarrier, carrier, CARRIER, Node, Kind } from './carrier';
 import { IfValue, HclExpr, containsIf, mayBeNull, exprData, exprToken, typedIfs } from './conditions';
@@ -30,10 +30,10 @@ import { CfncompatAutoscalingUpdatePolicy } from './update-policy';
 import { CfncompatWaitCondition, CfncompatWaitConditionHandle, CREATE_ONLY, HANDLE_EXPIRES_IN, METADATA_DIR, Problem, RewriteContext, SIGNALS_CFNCOMPAT_VERSION, TARGET_TYPES,
   USER_DATA_LIMIT, USER_DATA_PATHS, URL_BUDGET, WAIT_RESOURCE, mentionsHelpers, rewriteUserData, timeoutSeconds, userDataFrom, userDataParts } from './signals';
 
-const AWSCC = path.join(__dirname, '..', 'awscc-generated');
+const { CfnShapeError, cfnShapeOf, hydrateFromCfn, cfnText, cfnDocument } = loadFromCfn();
 const ccModules = new Map<string, any>();
 export function ccClass(e: Generated): any {
-  if (!ccModules.has(e.module)) { ccModules.set(e.module, require(`${AWSCC}/${e.module}`)); }
+  if (!ccModules.has(e.module)) { ccModules.set(e.module, loadAwsccModule(e.module)); }
   const k = ccModules.get(e.module)[e.className];
   if (!k) { throw new Error(`[cdktn-bridge] ${e.binding} not exported by awscc ${e.module}`); }
   return k;
