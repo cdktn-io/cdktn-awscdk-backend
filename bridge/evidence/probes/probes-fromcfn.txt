@@ -3,5 +3,6 @@ nested-unknown ERROR [cdktn-bridge] P/B/Resource (B08E7C7AF): AWS::S3::Bucket (C
 dollar-before-token OK ["${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}"]
 interp-before-token OK ["${join(\"\", [\"$${x}-\", awscc_sqs_queue.DCB28BBFE.queue_name])}"]
 stack-tags OK [{"Project":"p","Team":"res"},[{"key":"Project","value":"p"},{"key":"Team","value":"res"}]]
+stack-tags-json OK [["{\"Project\":\"p\",\"Team\":\"stack\"}","{\"Project\":\"p\",\"Team\":\"res\"}","{\"Team\":\"res\"}"],null,["P/Text (Text): stack tags not applied (tags shape j)","P/Cet (Cet): stack tags not applied (tags shape j)"]]
 dollar-before-token-bridge-owned OK ["${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}","${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}"]
 scalar-coercion OK [[30,true]]

@@ -814,7 +814,7 @@ export class StackBridge {
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
-      this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where, true);
+      this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where, l1);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       const sig = this.signalWaits.get(lid);
       if (sig) { extra.push(sig.handle, sig.res); }
@@ -1784,13 +1784,13 @@ export class StackBridge {
 
   /**
    * Fill a Cc instance from the CFN Properties: carriers become cdktn tokens, literal text stays raw (fromCfn
-   * escapes it), stack tags are merged in CFN shape, then one `hydrateFromCfn` call (loss-free or CfnShapeError).
+   * escapes it), the stack tags of `tagged` are merged in CFN shape, then one `hydrateFromCfn` call (loss-free or CfnShapeError).
    */
-  private hydrate(res: TerraformResource, bag: any, where: string, stackTags: boolean) {
+  private hydrate(res: TerraformResource, bag: any, where: string, tagged?: cdk.CfnResource) {
     const K = res.constructor as any;
     try {
       let cfn = this.val(bag);
-      if (stackTags) { this.mergeStackTags(cfnShapeOf(K), cfn, where); }
+      if (tagged) { this.mergeStackTags(tagged, cfnShapeOf(K), cfn, where); }
       cfn = typedIfs(cfnShapeOf(K), cfn); // deploy-time Fn::If → expression tokens the runtime passes through
       hydrateFromCfn(res, cfn);
     } catch (err) {
@@ -1803,7 +1803,7 @@ export class StackBridge {
    * CFN stack tags (manifest-only in aws-cdk; CloudFormation propagates them): emulated on every taggable Cc by
    * merging into the CFN bag before hydration. Resource tags win; a list is sorted by Key.
    */
-  private mergeStackTags(shape: CfnShape, cfn: any, where: string) {
+  private mergeStackTags(l1: cdk.CfnResource, shape: CfnShape, cfn: any, where: string) {
     const tags = this.stackTags();
     const keys = Object.keys(tags).filter(k => !k.startsWith('aws:'));
     const entry = shape.l[0].Tags;
@@ -1813,7 +1813,10 @@ export class StackBridge {
     if (cur !== undefined && Token.isUnresolved(cur)) { throw new Error(`[cdktn-bridge] ${where}: tags are a token, cannot merge stack tags`); }
     if (containsIf(cur)) { throw new Error(`[cdktn-bridge] ${where}: tags hold a deploy-time Fn::If, cannot merge stack tags`); }
     const level = /^[[(]@(\d+)[\])]$/.exec(code);
-    if (code === '<s>') {
+    // free-form JSON Tags are a tag map when aws-cdk's L1 is taggable (AWS::Glue::CustomEntityType's is not)
+    const jsonMap = code === 'j' && cdk.TagManager.of(l1) !== undefined
+      && (cur === undefined || (typeof cur === 'object' && cur !== null && !Array.isArray(cur) && !isCarrier(cur)));
+    if (code === '<s>' || jsonMap) {
       cfn.Tags = { ...Object.fromEntries(keys.map(k => [k, tags[k]])), ...(cur ?? {}) };
     } else if (level && 'Key' in shape.l[Number(level[1])] && 'Value' in shape.l[Number(level[1])]) {
       const have = new Set((cur ?? []).map((t: any) => t.Key));
@@ -1854,7 +1857,7 @@ export class StackBridge {
       res.overrideLogicalId(this.tfName(`${lid}_${t.property}`));
       const cbag: any = {};
       for (const cp of e.copiedProperties) { if (bag[cp] !== undefined) { cbag[cp] = bag[cp]; } }
-      this.hydrate(res, cbag, `${where}[${t.property}]`, false);
+      this.hydrate(res, cbag, `${where}[${t.property}]`);
       (res as any)[camel(t.principalKey)] = it.value;
       out[t.property] = res;
     }
