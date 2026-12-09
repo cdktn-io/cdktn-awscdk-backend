@@ -197,48 +197,48 @@
    "test": "corpus:aws-lambda-nodejs__test__integ.bundling-user",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
    "test": "corpus:aws-lambda-nodejs__test__integ.compilations",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
    "test": "corpus:aws-lambda-nodejs__test__integ.esbuildArgs",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
    "test": "corpus:aws-lambda-nodejs__test__integ.esm",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
    "test": "corpus:aws-lambda-nodejs__test__integ.function",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
    "test": "corpus:aws-lambda-nodejs__test__integ.function-exclude-smithy-models",
    "flavour": "cdktn",
    "category": "harness",
-   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root",
-   "match": "cdk-assets ETIMEDOUT",
+   "detail": "cdk-assets zips the whole COV_FORK checkout: bundling-stacks [] makes NodejsFunction fall back to its project root. Either the zip outlasts the 900 s spawnSync timeout (ETIMEDOUT) or, with a smaller checkout, its upload is refused by the emulator (UploadPart ServiceUnavailable for a GB-sized object, 1.0.1029 and 1.0.1163 alike)",
+   "match": "cdk-assets publish",
    "upstream": null
   },
   {
