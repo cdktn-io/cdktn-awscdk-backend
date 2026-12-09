@@ -1,7 +1,7 @@
 # The CDK CLI path: `cdk deploy` through a deployment engine
 
-With an aws-cdk CLI that has deployment engines (a local, unreleased fork of
-[aws/aws-cdk-cli](https://github.com/aws/aws-cdk-cli), branch `seam/deployment-engine`), the stacks this backend
+With an aws-cdk CLI that has deployment engines (an unreleased fork of aws/aws-cdk-cli:
+[cdktn-io/aws-cdk-cli](https://github.com/cdktn-io/aws-cdk-cli/tree/seam/deployment-engine), branch `seam/deployment-engine`), the stacks this backend
 synthesizes are listed, ordered, approved, deployed and destroyed by the usual commands: `cdk ls`, `cdk synth`,
 `cdk deploy`, `cdk destroy`. The CLI hands each stack to a plugin, the **terraform engine** in [`engine/`](../engine),
 which runs `terraform` or `tofu`. CloudFormation stacks keep the CLI's own code path.
