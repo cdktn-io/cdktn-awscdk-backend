@@ -45,7 +45,7 @@ emulator started by hand, without `run.js`:
 
 ```sh
 lsof -nP -iTCP:47812 -sTCP:LISTEN || true                      # nothing printed: the port is free
-EMULATOR_IMAGE=aws-emulator-cdktn:1.0.1029-cdktn.2 emulator/emu.sh start 47812
+EMULATOR_IMAGE=aws-emulator-cdktn:1.0.1163-cdktn.1 emulator/emu.sh start 47812
 eval "$(emulator/emu.sh env 47812)"                            # endpoint, CA bundle, dummy credentials, us-east-1
 emulator/emu.sh stop 47812                                     # when done (stop only the ports you started)
 ```
@@ -60,8 +60,8 @@ stops its own emulator.
 
 ## The honesty guard
 
-The emulator implements 15 Cloud Control types for real at 1.0.1029 (`real-types.json`, from the source tag and a
-per-type probe of the image). Every other type is stored as an empty record and reports SUCCESS: an IAM role "applies" while
+The emulator implements 15 Cloud Control types for real at 1.0.1163, the same 15 as at 1.0.1029 (`real-types.json`, from
+the source tag and a per-type probe of the image). Every other type is stored as an empty record and reports SUCCESS: an IAM role "applies" while
 nothing exists in IAM and its `Arn` is null. After every apply, `lib/guard.js` fails the run when state holds a
 resource whose type is not real, unless the test declares that resource as a fake with a reason. Non-Cloud-Control
 entries are accepted only when `real-types.json` lists them (`cfncompat_custom_resource`, `terraform_data`, cfncompat
@@ -111,7 +111,7 @@ Accepted differences on the `T1_EMULATOR=cdktn` image:
 
 ## Pin and rebuild
 
-`emulator-image.env` is the one pin: `aws-emulator:1.0.1029`, the upstream signed LTS RPM packaged like
+`emulator-image.env` is the one pin: `aws-emulator:1.0.1163`, the upstream signed LTS RPM packaged like
 TerraConstructs/aws-emulator-docker (not a source build, not patched). Upstream publishes no image, and TerraConstructs'
 `1.0.598.1` is too old (Lambda::Function is a blob there). To rebuild: `emulator/docker/build-image.sh` downloads the
 RPM, checks its sha256 against the pin, and the Docker build checks the RPM signature against the AWS key
@@ -119,12 +119,16 @@ RPM, checks its sha256 against the pin, and the Docker build checks the RPM sign
 image>` avoids a registry pull. On a bump: update the pin, re-derive `real-types.json` from the source
 (`native.rs` `NativeResources::built()`, `owning_api/*.rs`), re-probe each Cloud Control type on the new image, then
 `corpus/select.js` and the whole tier.
+At a bump both RPMs (aarch64 and x86_64) are downloaded, each passes `rpmkeys --checksig` against that key, and both
+digests go in the pin; only the host architecture's RPM is built into an image.
 
 `T1_EMULATOR=cdktn` selects the opt-in patched image (`EMULATOR_IMAGE_CDKTN`), which is built from an emulator source patch (not part
 of this repository) in which Cloud Control falls back to CloudFormation. Selecting it merges `real-types-cdktn.json` into the guard: those types are
 checked through their own service API. It also drops the fake IAM roles and uses `corpus/selection-cdktn.json`.
-Build it with `LOCAL_BINARY=<aarch64 binary> LOCAL_TAG=<tag> docker/build-image.sh`. The binary's `.sha256` must sit
-next to it.
+Build it with `LOCAL_BINARY=<aarch64 binary> LOCAL_TAG=<tag> docker/build-image.sh`, after the stock image of the same
+version (the binary is installed over it). The binary's `.sha256` must sit next to it. The patched binary is rebuilt from
+source for every upstream version: its release build peaks at about 77 GiB of memory in one compiler process, so it is
+built on a temporary 128 GiB build machine, not on a laptop.
 
 ## Three tiers
 

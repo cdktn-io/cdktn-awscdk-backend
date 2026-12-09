@@ -7,7 +7,7 @@
 # EMULATOR_IMAGE_ID, which records the build the results were measured on).
 #
 # Local-binary path (a source build such as the cdktn patch; the default pin is untouched):
-#   LOCAL_BINARY=<dir>/aws-emulator LOCAL_TAG=aws-emulator-cdktn:1.0.1029-cdktn.2 emulator/docker/build-image.sh
+#   LOCAL_BINARY=<dir>/aws-emulator LOCAL_TAG=aws-emulator-cdktn:1.0.1163-cdktn.1 emulator/docker/build-image.sh
 # checks the binary against <dir>/aws-emulator.sha256 and installs it over the RPM binary of BASE_IMAGE
 # (default: the pinned EMULATOR_IMAGE, which must exist locally), keeping its user and entrypoint.
 set -euo pipefail

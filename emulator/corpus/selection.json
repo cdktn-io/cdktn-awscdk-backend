@@ -1,5 +1,5 @@
 {
- "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1029 (real-types.json); no awscc_s3_bucket; no custom resource",
+ "rule": "round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator 1.0.1163 (real-types.json); no awscc_s3_bucket; no custom resource",
  "source": {
   "file": "coverage/all-round3-integ.json (output of the round-3 integ sweep, not committed)",
   "sha256": "8846b244afe825455b5185f927d8ad239dbaf51bee383dea286d7c56c4fb3c40",

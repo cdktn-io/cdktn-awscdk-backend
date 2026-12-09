@@ -1,7 +1,7 @@
 # A locally built aws-emulator binary (an aarch64 source build, e.g. the cdktn patch) installed over the RPM's
 # binary in an image build-image.sh already made from the signed RPM: same layout, non-root user, entrypoint;
 # adds the TerraConstructs health check. No registry pull: BASE_IMAGE is a local image.
-ARG BASE_IMAGE=aws-emulator:1.0.1029
+ARG BASE_IMAGE=aws-emulator:1.0.1163
 FROM ${BASE_IMAGE}
 ARG BINARY_SHA256
 USER root

@@ -39,7 +39,7 @@ const excludedBucket = realOnly.filter(bucketBlocked).map(a => a.id);
 
 const out = {
   rule: 'round-3 integ sweep outcome pass; >=1 managed resource; every managed type an awscc type real in emulator ' +
-    (CDKTN ? '1.0.1029-cdktn.2 (real-types.json + real-types-cdktn.json); no custom resource'
+    (CDKTN ? `${require('../real-types-cdktn.json').emulatorVersion} (real-types.json + real-types-cdktn.json); no custom resource`
       : `${require('../real-types.json').emulatorVersion} (real-types.json); no awscc_s3_bucket; no custom resource`),
   source: { file: path.relative(ROOT, input).startsWith('..') ? input.replace(require('os').homedir(), '~') : path.relative(ROOT, input), sha256: crypto.createHash('sha256').update(raw).digest('hex'), summary: 'coverage/results-round3/integ/summary.json' },
   counts: { apps: apps.length, pass: pass.length, realTypesOnly: realOnly.length, excludedForBucket: excludedBucket.length, selected: selected.length },
