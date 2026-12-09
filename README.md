@@ -100,8 +100,9 @@ Setup, from the repository root:
 
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
-   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.112"` (the `MAJOR.MINOR` of the bridge data;
-   synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
+   The bridge emits `source = "cdktn-io/awscc"` with `version = ">= 1.112.1, < 2.0.0"`: at least the version the awscc
+   classes were generated from, whose attributes an older patch release may lack (synthesizer option `awsccVersion`
+   overrides it). cfncompat is pinned exactly.
 5. **Node deps.** Pack the three builds into `local-packages/`, then install and build the backend:
 
    ```sh

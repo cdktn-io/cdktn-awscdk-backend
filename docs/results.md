@@ -352,3 +352,16 @@ awscc 1.112.1 from their registry, as each `.terraform.lock.hcl` shows. No AWS.
   satisfies it. A configuration that sets one of the new attributes then fails `validate`. Checked with OpenTofu on
   awscc 1.112.0 and the accelerator app: `Extraneous JSON object property`, `No argument or block type is named
   "accelerator_config"`. Ruling that out needs a floor at the patch level, for example `>= 1.112.1, < 2.0.0`.
+
+## 2026-12-09: awscc version floor
+
+The bridge now emits `version = ">= 1.112.1, < 2.0.0"` for awscc: at least the version the awscc classes were
+generated from, any 1.x release above it. Same inputs as the 1.112.1 section above. No AWS.
+
+- **Showcase:** 8 `cdk.tf.json` differ from the previous output, each only in that version line. 16/16 validate runs
+  pass on both tools, and each lock file records the new constraint with awscc 1.112.1.
+- **Probes:** `run-probes.sh` matches the evidence for all 13 probe sets; no committed evidence contains the constraint.
+- **Lock file at 1.112.0** (OpenTofu): the previous output initialises against it; the new output fails `init` with
+  `locked provider ... 1.112.0 does not match configured version constraint >= 1.112.1, < 2.0.0`.
+- **Lambda apps** (coverage harness, both modes): `integ.function.accelerator` and `integ.lambda.s3files-filesystem`
+  pass; `integ.runtime-config` still fails on `TemplateRequiresCloudFormationBackend`. The full sweep was not re-run.
