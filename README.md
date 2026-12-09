@@ -34,6 +34,8 @@ is not released (see Prerequisites).
   (mappings, losses, warnings). Anything without a faithful mapping fails the synth with the construct path.
 
 Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.json` when the stack has file or Docker image assets.
+Each top-level stack is also a `cdk:deployable` artifact in `cdk.out/manifest.json`, which a CDK CLI with deployment
+engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 
 ## Repository layout
 
@@ -48,6 +50,7 @@ Output: `cdk.out/terraform/stacks/<stack>/cdk.tf.json`, plus `<stack>.assets.jso
 | `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
 | `coverage/` | harness that runs the upstream aws-cdk integ apps through the bridge, plus result summaries (`results*/`) |
+| `engine/` | CDK CLI plugin: the `terraform` deployment engine that deploys the `cdk:deployable` artifacts the backend writes ([docs/cli.md](docs/cli.md)) |
 | `emulator/` | T1 tier: apply, re-plan, update and destroy against a local AWS emulator, with a guard that fails runs on emulated-but-empty resource types (`emulator/README.md`) |
 | `docs/` | how each CloudFormation feature is mapped, current results, known limits (index below) |
 
@@ -112,6 +115,8 @@ aws-cdk-lib, constructs and cdktn.
   scripts then validate the probe outputs with both tools. `./eval-conditions.sh src` and `./eval-canon-probes.sh src`
   evaluate the renderings in `terraform console` and `tofu console`.
 - **Emulator apply tier (T1):** `node emulator/run.js --tool both all` after `emulator/setup.sh`; see `emulator/README.md`.
+- **CDK CLI (`cdk ls/synth/deploy/destroy`):** with the CLI fork and the engine plugin; see [docs/cli.md](docs/cli.md).
+  `engine/e2e/run.sh <outdir> [port] [terraform|tofu]` runs it end to end against the local emulator.
 - **Coverage harness:** set `COV_FORK=<aws-cdk fork>` and run `bash ../coverage/run-all.sh` (8 workers, 120 s per app,
   about 20 minutes). Both the stock and the bridge synth get the context and environment aws-cdk's integ runner uses
   for its snapshots (`coverage/integ-context.js`: the repository's `integ.context.json` feature flags, `set-context`
@@ -141,6 +146,7 @@ aws-cdk-lib, constructs and cdktn.
 | [docs/signals.md](docs/signals.md) | CreationPolicy signals and WaitConditions, user-data rewrite |
 | [docs/assets.md](docs/assets.md) | file and Docker image assets through an aws-cdk asset manifest |
 | [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref`, pipelines, FlowLog options |
+| [docs/cli.md](docs/cli.md) | the CDK CLI path: `cdk:deployable` artifacts and the terraform deployment engine |
 | [docs/results.md](docs/results.md) | showcase, probe and coverage results in detail |
 | [docs/known-limits.md](docs/known-limits.md) | what is not supported or not shown |
 
@@ -158,6 +164,10 @@ The cfncompat design documents cited there are in that repository's
   CloudFormation synth succeeds for 1,510 (`coverage/results-aws278/`, 2026-12-08). On the 1,493 apps that v2.275.0
   also has, every app gives the same outcome as on v2.275.0. `validate` is schema-only: no integ app was planned or
   applied.
+
+- **CDK CLI path:** with the CLI fork and `engine/`, `cdk ls / deploy / destroy` of the Vpc showcase pass end to end
+  against the local emulator on both tools, including approval, a no-op redeploy and Ctrl-C during apply
+  ([docs/cli.md](docs/cli.md)).
 
 Details and the earlier sweeps: [docs/results.md](docs/results.md). Limits: [docs/known-limits.md](docs/known-limits.md).
 

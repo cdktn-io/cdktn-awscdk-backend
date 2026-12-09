@@ -161,3 +161,89 @@ terraform 1.17.0, OpenTofu 1.13.2. No AWS.
     - `aws-bedrockagentcore/integ.runtime-build-hooks`: `AWS::BedrockAgentCore::Runtime` has no `HooksConfiguration`.
   - With integ flags, CloudFormation types absent from awscc are the first error of 70 apps over 15 types: the 14
     before and `AWS::Lambda::Runtime`.
+
+## 2026-12-09: the CDK CLI path
+
+The backend now writes a `cdk:deployable` artifact per top-level stack, and `engine/` deploys it from a CDK CLI fork
+with deployment engines ([cli.md](cli.md)). Measured on the seam build on v2.275.0, with the providers and tools
+above. No AWS: every deployment ran against the local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`).
+
+- **Showcase:** all 8 variants synthesize. Every `cdk.tf.json` and `terraform/manifest.json` is byte-identical to
+  the output before the change; `manifest.json` differs only by the added deployable (apps E and F also list their
+  asset manifest as a dependency). 16/16 validate runs pass on both tools.
+- **Probes:** every probe set gives its recorded outcome; `validate-crossstack.sh` passes 132/132. Cross-stack, Stage
+  and same-stack-name probe assemblies list with their dependencies in the CLI fork (`cdk ls --show-dependencies`).
+- **Emulator guard unit tests:** 22/22.
+- **Missing context:** a pass with an unfilled AZ lookup writes `missing` and no deployable and no `terraform/`
+  directory. Through the CLI, `cdk ls` performs the lookup (against the emulator's EC2 API), runs the app again and
+  lists the stack.
+- **Engine unit tests:** 25/25 (`node --test engine/test/*.test.js`), on plan JSON recorded from terraform 1.17.0.
+- **End to end** (`engine/e2e/run.sh`, Vpc showcase, 40 resources), every step with its expected exit code on terraform
+  1.17.0 and on OpenTofu 1.13.2:
+  - `cdk ls`, `ls --long`, `synth`: exit 0.
+  - `deploy --require-approval any-change` without a terminal: exit 1 (no terminal for the approval).
+  - At a terminal: the plan is shown, the approval asked and answered, 40 resources applied, outputs printed and
+    written to `--outputs-file` (deploy about 1 minute).
+  - A second deploy reports no changes; a direct `plan -detailed-exitcode` in the workspace exits 0.
+  - `cdk destroy` (confirmed) destroys 40; the state is empty.
+  - Ctrl-C after the VPC is created: exit 1 as a partial apply, no lock file, no tool process left, the state holds the
+    resources that completed and a `plan -lock-timeout=0s` works (exit 2). The next deploy creates the rest; destroy
+    removes everything in state.
+  - Not shown clean: the resources being created at the Ctrl-C (an internet gateway; with OpenTofu also an Elastic
+    IP) stayed in the emulator outside state, because the provider cancels in-flight requests on the graceful stop.
+  - No state file inside `cdk.out`.
+- **Not re-run:** the coverage sweep, the emulator tier's `run.js`, and the read-only plans. Their inputs
+  (`cdk.tf.json`, `terraform/manifest.json`) are unchanged.
+
+## 2026-12-09: the CDK CLI path on the seam rebased onto aws-cdk v2.278.0
+
+The five CLI-path commits cherry-picked onto the v2.278.0 branch (one conflict, in this file). Seam build on
+v2.278.0, the CLI fork with two fixes (a refused approval discards the saved plan; a failed engine deploy is reported
+once, plus the trace a developer build prints for every error). Same providers and tools. No AWS: every deployment ran
+against the local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`), each on a fresh one.
+
+- **Offline:** engine unit tests 25/25, emulator guard unit tests 22/22, `run-probes.sh` equal to the evidence for
+  all 13 probe sets, `run-all.sh` (apps A agnostic and concrete, B, C) synthesizes all 4 with both backends and passes
+  8/8 validate runs, `validate-crossstack.sh` 132/132. The synthesized manifest lists the `cdk:deployable`.
+- **Terraform 1.17.0** (`engine/e2e/run.sh`, Vpc showcase, 40 resources): every step with its expected exit code. `ls`,
+  `ls --long`, `synth` 0; deploy without a terminal 1; approved deploy at a terminal 0 (63 s); no-op deploy 0; direct
+  re-plan 0; destroy 0 with an empty state and the EC2 inventory back to its starting point. Ctrl-C after the VPC was
+  created: exit 1, no lock file, no tool process, the VPC, internet gateway and name seed in state, `plan
+  -lock-timeout=0s` 2; the next deploy 0, destroy 0. One Elastic IP, in flight at the Ctrl-C, stayed in the emulator
+  outside state (on v2.275.0 it was the internet gateway: it depends on what is in flight, not on the tool). The
+  interrupted deploy now prints its `EnginePartialApply` report once.
+- **OpenTofu 1.13.2** (by hand, following [cli.md](cli.md#against-the-local-emulator)): `ls` 0; deploy without a
+  terminal 1, with no `cdk-deploy.tfplan` left in the workspace; deploy at a terminal under the default `broadening`
+  0, with no prompt and no plan text; destroy at a terminal 0 (40 destroyed, empty state, EC2 inventory equal to the
+  start).
+- **Two stacks** (`emulator/apps/crossstack.ts`, S3 state in the emulator): `ls` lists Producer and Consumer;
+  `deploy --all` at a terminal deploys Producer then Consumer (0); `destroy --all --force` removes Consumer then
+  Producer (0); the queue, topic and parameter are gone. Under the default `broadening` both stacks asked for
+  approval, because policy-named attributes that awscc computes are unknown in the plan.
+
+## 2026-12-09: the CDK CLI path on AWS
+
+The same builds as the section above, against AWS in us-east-1 with providers from the public registries
+(cdktn-io/awscc 1.112.0, cfncompat 0.4.0). Local state except where noted. The account inventory after the runs equals
+the inventory before them; every run cleaned up through `cdk destroy`.
+
+- **Terraform 1.17.0, Vpc showcase** (40 resources, one NAT gateway): `ls`, `ls --long` 0; deploy without a terminal 1
+  with no saved plan left; approved deploy at a terminal 0 (232 s, the NAT gateway alone 139 s); no-op deploy 0;
+  direct re-plan 0; destroy at a terminal 0 (136 s). The outputs match the VPC and subnets described in AWS.
+- **Ctrl-C, Terraform, two interrupt points:** right after the VPC was created, and while the NAT gateway was being
+  created. Both: exit 1 with one `EnginePartialApply` report, no lock file, no tool process left. Nothing existed in
+  AWS that was missing from state, at the interrupt and three minutes later. The resources in flight (Elastic IP and
+  internet gateway; NAT gateway, a route table and its association) were in state as tainted with their real ids.
+  Their Cloud Control requests ran on to SUCCESS; the provider made no cancel call. The next deploy replaced the
+  tainted resources (0, no "already exists"), and `destroy --force` left nothing. So the leftovers seen on the
+  emulator did not occur here. Not tried: a Ctrl-C in the first seconds of a create, and a second Ctrl-C.
+- **OpenTofu 1.13.2, Vpc showcase:** `ls` 0; deploy under the default `broadening` 0 (263 s, no prompt); direct
+  re-plan 0; `destroy --force` 0 (121 s).
+- **Two stacks, S3 state:** a copy of `emulator/apps/crossstack.ts` with the bucket and names taken from the
+  environment, since that app hard-codes the emulator's bucket and endpoints. `ls --show-dependencies` 0;
+  `deploy --all` at a terminal 0 (183 s), both stacks asking for approval under `broadening`; the queue, the topic
+  and the parameter holding the queue ARN exist in AWS; `destroy --all --force` 0 (240 s), Consumer then Producer.
+- **Workspace key:** the Vpc showcase declares the placeholder account `000000000000`, so its workspace is keyed
+  under that account although the deployment used real credentials. The environment-agnostic two-stack app resolved
+  to the real account.
+
