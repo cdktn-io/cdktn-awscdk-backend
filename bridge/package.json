@@ -45,7 +45,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --import tsx --test test/*.test.ts",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   },
   "peerDependencies": {
     "@cdktn/awscc": ">=0.0.0",
@@ -61,10 +61,5 @@
     "constructs": "10.8.1",
     "tsx": "^4.19.0",
     "typescript": "~5.9.3"
-  },
-  "overrides": {
-    "@cdktn/awscc": {
-      "cdktn": "$cdktn"
-    }
   }
 }
