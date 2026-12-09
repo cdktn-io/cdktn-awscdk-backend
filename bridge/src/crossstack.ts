@@ -11,14 +11,13 @@ import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { TerraformBackend, TerraformRemoteState, TerraformStack, DataTerraformRemoteStateLocal } from 'cdktn';
 import { CARRIER, isCarrier } from './carrier';
+// aws-cdk's own id hashing (not exported, vendored): the bridge recomputes the names stock aws-cdk gives to the outputs
+// and exports it generates, so they do not depend on the bridge's internal reference rendering
+import { makeUniqueId } from './uniqueid';
 
 /** context key giving the value of an export no stack in the app produces: `{ "<export name>": "<value>" }` */
 export const IMPORT_VALUES_CONTEXT = '@cdktn/bridge:importValues';
 
-// aws-cdk's own id hashing (core/lib/private, not exported): the bridge recomputes the names stock aws-cdk gives
-// to the outputs and exports it generates, so they do not depend on the bridge's internal reference rendering
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { makeUniqueId } = require(path.join(path.dirname(require.resolve('aws-cdk-lib/package.json')), 'core', 'lib', 'private', 'uniqueid'));
 
 /**
  * The CloudFormation rendering of a reference carrier, as stock aws-cdk resolves the same reference: `{"Ref": lid}` or
