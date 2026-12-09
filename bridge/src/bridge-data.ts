@@ -1,5 +1,5 @@
 /**
- * Reader for the sidecar JSON from `pnpm bridge-data` (cdktn-awscc, format 1, cdktn-io/awscc 1.112.0), located by
+ * Reader for the sidecar JSON from `pnpm bridge-data` (cdktn-awscc, format 1, cdktn-io/awscc 1.112.1), located by
  * `awscc.ts`. Strict: a CFN property or attribute absent from the data is an error, never a snake_case guess.
  */
 import * as fs from 'fs';

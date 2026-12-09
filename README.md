@@ -66,9 +66,9 @@ the normal way, from npm tarballs in `local-packages/` that `scripts/local-deps.
 |---|---|---|
 | aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0); the v2.275.0 series stays at [`seam/synthesis-backend`](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend). Not released. The bridge cannot run without it | `local-packages/aws-cdk-lib.tgz` (`AWS_CDK_FORK=<fork>`) |
 | cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | `local-packages/cdktn.tgz` (`CDKTN_TARBALL=<tarball>`) |
-| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at `main` [`ed55c4a0`](https://github.com/cdktn-io/cdktn-awscc/commit/ed55c4a054393f0ef182d9c5751d12a04199f0c5): awscc 1.112.0 ([PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13)) and `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins ([PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | merged, not published as a package. Packaging the bridge data into `@cdktn/awscc` needs the cdktn-awscc change that adds `@cdktn/awscc/bridge-data` (branch `feat/bridge-data-export`) | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
+| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at branch `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)): awscc 1.112.1, on `main` [`a4c8724c`](https://github.com/cdktn-io/cdktn-awscc/commit/a4c8724cb09e982d51d49397b6fbf6a58fbacfe8) (the `@cdktn/awscc/bridge-data` export, [PR #15](https://github.com/cdktn-io/cdktn-awscc/pull/15); awscc 1.112.0, [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13); `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins, [PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | the 1.112.1 bump is not merged yet; not published as a package | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
 | cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
-| awscc provider `cdktn-io/awscc` 1.112.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
+| awscc provider `cdktn-io/awscc` 1.112.1 (the classes use attributes that 1.112.0 lacks, for example `accelerator_config` on `awscc_lambda_function`) | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions) | |
 
 Setup, from the repository root:
@@ -82,11 +82,11 @@ Setup, from the repository root:
    `settings.tofu.json` (`required_version = ">= 1.8.0"`, from the `targetVersions` context that `run.ts` and the
    coverage shim set; cdk-terrain [#555](https://github.com/open-constructs/cdk-terrain/pull/555)), and the manifest a
    warning that `settings.tf.json` is not written.
-3. **awscc classes and bridge data.** In cdktn-awscc at `main` (`ed55c4a0`) plus the `@cdktn/awscc/bridge-data` export, run
-   `pnpm install`, `pnpm schema:fetch` (`cdktn-io/awscc` 1.112.0 schema, from the Terraform registry) and
+3. **awscc classes and bridge data.** In cdktn-awscc at `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)), run
+   `pnpm install`, `pnpm schema:fetch` (`cdktn-io/awscc` 1.112.1 schema, from the Terraform registry) and
    `pnpm package --targets js` (about 2 minutes, 16 GB heap): `dist/js/awscc@0.0.0.jsii.tgz` holds the classes, the
-   `fromCfn` runtime and the bridge data. Without that change, or to try generator output without packaging, point the
-   bridge at directories instead (`CDKTN_AWSCC_BRIDGE_DATA`, `CDKTN_AWSCC_GENERATED`; [bridge/README.md](bridge/README.md)).
+   `fromCfn` runtime and the bridge data. To try generator output without packaging, point the bridge at directories
+   instead (`CDKTN_AWSCC_BRIDGE_DATA`, `CDKTN_AWSCC_GENERATED`; [bridge/README.md](bridge/README.md)).
 4. **Providers.** Both tools install `cdktn-io/awscc` from their own registry. Only cfncompat comes
    from `plugins/`, in the `-plugin-dir` layout: `bridge/providers.sh`, `coverage/harness.js` and `emulator/run.js`
    write a CLI config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest. Take the binary from
@@ -176,11 +176,10 @@ The cfncompat design documents cited there are in that repository's
   Read-only plans in us-east-1 gave 0 errors.
 - **Probes:** every probe set gives its recorded outcome (`bridge/evidence/probes/`); console evaluation on both tools
   matches CloudFormation semantics for 33/33 Conditions/Mappings cases and is exact for 22/22 escaping cases.
-- **Coverage, upstream aws-cdk integ apps (v2.278.0), with the integ runner's feature flags and context:** **1,384 of
-  1,517** (91.2%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.0 (1,358 with default flags); the stock
-  CloudFormation synth succeeds for 1,510 (`coverage/results-spec234/`, 2026-12-09). On the 1,493 apps that v2.275.0
-  also has, every app gives the same outcome as on v2.275.0. `validate` is schema-only: no integ app was planned or
-  applied.
+- **Coverage, upstream aws-cdk integ apps (v2.278.0), with the integ runner's feature flags and context:** **1,386 of
+  1,517** (91.4%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.1 (1,360 with default flags); the stock
+  CloudFormation synth succeeds for 1,510 (`coverage/results-awscc1121/`, 2026-12-09). No app gives a worse outcome
+  than on v2.275.0 or on awscc 1.112.0. `validate` is schema-only: no integ app was planned or applied.
 
 - **CDK CLI path:** with the CLI fork and `engine/`, `cdk ls / deploy / destroy` of the Vpc showcase pass end to end
   against the local emulator on both tools, including approval, a no-op redeploy and Ctrl-C during apply
