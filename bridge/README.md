@@ -35,6 +35,9 @@ that installs the patched core needs an npm override (`$cdktn` is the root proje
 "overrides": { "@cdktn/awscc": { "cdktn": "$cdktn" } }
 ```
 
+With pnpm, accept the version instead (`pnpm-workspace.yaml`, as this repository does):
+`peerDependencyRules: { allowedVersions: { "@cdktn/awscc>cdktn": 0.26.0-awscdkbridge.3 } }`.
+
 ### awscc classes and bridge data
 
 `src/awscc.ts` is the one place that locates them. By default:
@@ -59,17 +62,18 @@ The declarations import `@cdktn/awscc/bridge` types through its `exports` map: u
 ## Development
 
 From the repository root, pack the local builds of the three unpublished dependencies into `local-packages/`
-(`scripts/local-deps.sh`, README "Prerequisites"), then in this directory:
+(`scripts/local-deps.sh`, README "Prerequisites"), then `pnpm install` at the root (the workspace), and in this
+directory:
 
 ```sh
-npm install --no-package-lock   # the local tarballs are rebuilt in place; a lock file would pin stale contents
-npm run build                   # tsc -> lib/
-npm test                        # unit tests (resolver, vendored id hashing)
-npm run typecheck               # src, apps and the runners
+pnpm build                      # tsc -> lib/
+pnpm test                       # unit tests (resolver, vendored id hashing)
+pnpm typecheck                  # src, apps and the runners
 ```
 
-The showcase runners, probes and the coverage harness load the built `lib/` (`npm run build` first). `npm pack`
-builds and packs `lib/`, this README and the licence.
+This package's `pnpm-lock.yaml` is not committed: it records the local tarballs' integrity, which changes with every
+rebuild. The showcase runners, probes and the coverage harness load the built `lib/` (`pnpm build` first).
+`pnpm pack` builds and packs `lib/`, this README and the licence.
 
 ## Licence
 

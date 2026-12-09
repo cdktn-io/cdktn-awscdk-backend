@@ -103,27 +103,27 @@ Setup, from the repository root:
    The bridge emits `source = "cdktn-io/awscc"` with `version = ">= 1.112.1, < 2.0.0"`: at least the version the awscc
    classes were generated from, whose attributes an older patch release may lack (synthesizer option `awsccVersion`
    overrides it). cfncompat is pinned exactly.
-5. **Node deps.** Pack the three builds into `local-packages/`, then install and build the backend:
+5. **Node deps.** A pnpm workspace (pnpm 11, as `packageManager` pins): pack the three builds, then from the root:
 
    ```sh
    AWS_CDK_FORK=<aws-cdk fork> CDKTN_TARBALL=<cdktn tarball> CDKTN_AWSCC=<cdktn-awscc> scripts/local-deps.sh
-   cd bridge && npm install --no-package-lock && npm run build
+   pnpm install && pnpm build    # also: pnpm test, pnpm typecheck
    ```
 
-   `scripts/local-deps.sh [aws-cdk-lib|cdktn|awscc]` repacks one of them after a rebuild; run `npm install
-   --no-package-lock` again afterwards. There is no lock file: it would pin the tarballs' old contents by integrity, and
-   npm installs those from its cache without a word. The packed aws-cdk-lib gets the fork's base version (`2.278.0`,
-   from `version.v2.json`, as aws-cdk's own packaging does; `AWS_CDK_LIB_VERSION` overrides it). Its non-bundled
-   dependencies come from npm, so `@aws-cdk/cloud-assembly-schema` can be newer than in the fork's own tree; that only
-   changes `minimumCliVersion` in `manifest.json`.
+   `scripts/local-deps.sh [aws-cdk-lib|cdktn|awscc]` repacks one of them after a rebuild; `pnpm install` picks it up.
+   Each package has its own lock file, and the bridge's is not committed: it holds the tarballs' integrity, which
+   changes with every rebuild, so a committed one would fail every `--frozen-lockfile` install. The packed
+   aws-cdk-lib gets the fork's base version (`2.278.0`, from `version.v2.json`; `AWS_CDK_LIB_VERSION` overrides it).
+   Its non-bundled dependencies come from npm, so `@aws-cdk/cloud-assembly-schema` can be newer than in the fork's
+   own tree; that only changes `minimumCliVersion` in `manifest.json`.
 
 ## Running
 
-All commands run from `bridge/`, against the built package: run `npm run build` after changing `src/`. The apps
+All commands run from `bridge/`, against the built package: run `pnpm build` after changing `src/`. The apps
 import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the runners and probes load `lib/`.
 
 - **Showcase synth:** `./run-fromcfn.sh out out3` synthesizes all eight variants. For one app:
-  `npx tsx run.ts <a..g> tf <outdir> [agnostic|concrete|flag|unpinned|ifs-only|prod|dev]` (`cfn` instead of `tf` gives the CloudFormation baseline).
+  `pnpm exec tsx run.ts <a..g> tf <outdir> [agnostic|concrete|flag|unpinned|ifs-only|prod|dev]` (`cfn` instead of `tf` gives the CloudFormation baseline).
 - **Validate (offline):** `./validate.sh out/b b` (apps A to C) and `./validate3.sh out3/e e` (apps D to F, with assets).
 - **Plan (read-only, needs AWS credentials in the environment, `AWS_REGION` defaults to `us-east-1`):**
   `./plan.sh out/b b [terraform|tofu]`. App D's imported bucket name comes from `BRIDGE3_IMPORTED_BUCKET`, and app E's

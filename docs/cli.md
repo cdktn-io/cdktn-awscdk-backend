@@ -65,7 +65,7 @@ broadening` behaves as for CloudFormation stacks (`broadening` is the default):
 
 ## Using it
 
-Build the CLI fork (its `packages/aws-cdk/bin/cdk` runs from source) and the backend (`npm run build` in `bridge/`),
+Build the CLI fork (its `packages/aws-cdk/bin/cdk` runs from source) and the backend (`pnpm build`),
 then in the project's `cdk.json`:
 
 ```json
@@ -78,7 +78,7 @@ then in the project's `cdk.json`:
 
 `bridge/cli-app.ts <app> [variant]` runs a showcase app the way the CLI runs apps (the CLI chooses the outdir);
 context `cliAppLookups=true` leaves its pre-filled lookup values out so that the CLI performs the lookups. The plugin
-can also be given with `--plugin <repo>/engine/index.js`. Installed from its tarball (`npm pack engine/`, package
+can also be given with `--plugin <repo>/engine/index.js`. Installed from its tarball (`pnpm pack` in `engine/`, package
 `@cdktn/awscdk-engine`), give the absolute path of the installed package: the CLI resolves plugins from its own
 location, not the project's ([engine/README.md](../engine/README.md) lists the layouts that work).
 
