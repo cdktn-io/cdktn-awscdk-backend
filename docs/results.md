@@ -155,12 +155,18 @@ terraform 1.17.0, OpenTofu 1.13.2. No AWS.
     `aws-servicecatalog` product apps under default flags now fails with `ProductStackBucketNameError` instead of a
     `TypeError`.
   - Of the 24 new apps, 21 pass in both modes, `core/integ.metadata-context` among them: the bridge drops its
-    `Metadata.com.aws.cloudformation.Context` and records the drop as a loss. 3 fail on awscc 1.112.0:
-    - `aws-lambda/integ.runtime-config`: `AWS::Lambda::Runtime` is not in awscc;
+    `Metadata.com.aws.cloudformation.Context` and records the drop as a loss. 3 fail:
+    - `aws-lambda/integ.runtime-config`: `AWS::Lambda::Runtime` is absent from the bridge data;
     - `aws-lambda/integ.function.accelerator`: `AWS::Lambda::Function` has no `AcceleratorConfig`;
     - `aws-bedrockagentcore/integ.runtime-build-hooks`: `AWS::BedrockAgentCore::Runtime` has no `HooksConfiguration`.
-  - With integ flags, CloudFormation types absent from awscc are the first error of 70 apps over 15 types: the 14
-    before and `AWS::Lambda::Runtime`.
+  - With integ flags, CloudFormation types absent from the bridge data are the first error of 70 apps over 15 types:
+    the 14 before and `AWS::Lambda::Runtime`.
+  - *Correction (2026-12-09):* this section first said all 3 fail on awscc 1.112.0 provider gaps. Two of them did not:
+    awscc 1.112.0 has `awscc_lambda_runtime` (with `_version` and `_alias`) and `hooks_configuration` on
+    `awscc_bedrockagentcore_runtime`. The bindings and bridge data were generated from `@aws-cdk/aws-service-spec`
+    0.1.222, older than v2.278.0's 0.1.234, so they lacked those CloudFormation types and properties. The provider
+    gaps are the `AWS::Lambda::Function` properties `AcceleratorConfig` and `RuntimeConfig`. See the 2026-12-09
+    section.
 
 ## 2026-12-09: the CDK CLI path
 
@@ -247,3 +253,36 @@ the inventory before them; every run cleaned up through `cdk destroy`.
   under that account although the deployment used real credentials. The environment-agnostic two-stack app resolved
   to the real account.
 
+
+## 2026-12-09: bindings from aws-service-spec 0.1.234
+
+The awscc bindings and bridge data now come from cdktn-awscc `main` at
+[`ed55c4a0`](https://github.com/cdktn-io/cdktn-awscc/commit/ed55c4a054393f0ef182d9c5751d12a04199f0c5) (PR #14:
+`@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins; it was 0.1.222). The awscc 1.112.0 schema
+is the same. The bridge data now matches 1,753 of 1,794 awscc resources to a CloudFormation type. Same fork build
+(`seam/synthesis-backend-v2.278.0` at `6e86701a26`), cdktn tarball, cfncompat 0.4.0 and terraform 1.17.0. No AWS.
+
+- **Coverage, full sweep** (`coverage/run-spec234.sh`, `coverage/results-spec234/<mode>/`, compared per app with
+  `results-aws278/`), 8 workers: 21 minutes with integ flags, 15 with default flags.
+  - integ-runner flags and context: **1,384 of 1,517** (91.2%; 1,510 baseline-OK), against 1,383. That is 1 fixed and
+    0 regressed. Outcomes: synth-fail 122, validate-fail 4, baseline failure 7.
+  - default flags (`--context legacy`): **1,358** (1,467 baseline-OK), against 1,357. Again 1 fixed and 0 regressed.
+  - Fixed in both modes: `aws-bedrockagentcore/integ.runtime-build-hooks`. `HooksConfiguration` is in the
+    0.1.234 spec, and awscc 1.112.0 has `hooks_configuration`.
+  - Three apps changed only their first error, in both modes:
+    - `aws-lambda/integ.runtime-config` now fails on its explicit `CliCredentialsStackSynthesizer`. The seam refuses a
+      synthesizer that writes a CloudFormation template (`TemplateRequiresCloudFormationBackend`). Before, the
+      missing `AWS::Lambda::Runtime` failed first. `AWS::Lambda::Runtime`, `RuntimeVersion` and `RuntimeAlias` are
+      now in the bridge data. The app's two functions also set `RuntimeConfig`, which the binding marks as having no
+      settable awscc attribute. That is the next error, read from the binding: the sweep stops at the synthesizer.
+    - `aws-lambda/integ.function.accelerator` still fails on `AcceleratorConfig`. The message changed from
+      "unknown property" to "a CloudFormation property that awscc has no settable attribute for". Upstream awscc
+      has stopped updating the `awscc_lambda_function` schema
+      ([hashicorp/terraform-provider-awscc#3229](https://github.com/hashicorp/terraform-provider-awscc/issues/3229)),
+      so neither `AcceleratorConfig` nor `RuntimeConfig` is in it.
+    - `aws-ssm/integ.import-parameter`: only the token number in the message changed.
+  - CloudFormation types absent from the bridge data are now the first error of 69 apps over 14 types (integ flags),
+    the 14 of v2.275.0. In the tables, the count of absent types with any occurrence went from 23 to 20 (integ) and
+    from 22 to 19 (default flags).
+  - On the 1,493 apps that v2.275.0 also has, every outcome is still the same as on v2.275.0.
+- **Not re-run:** showcase, probes and the emulator tier.
