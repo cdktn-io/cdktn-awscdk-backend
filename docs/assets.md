@@ -1,6 +1,7 @@
 # Assets
 
-Uploading is the asset pipeline's job, never a Terraform resource (`bridge/src/assets.ts`, the synthesizer's
+Uploading is the asset pipeline's job (`cdk deploy` through the CLI fork, [cli.md](cli.md#assets), or standalone
+`cdk-assets`), never a Terraform resource (`bridge/src/assets.ts`, the synthesizer's
 `addFileAsset` / `addDockerImageAsset`). The bound synthesizer records each asset in a standard asset manifest
 (`<artifactId>.assets.json`, aws-cdk's `AssetManifestBuilder`) and returns the location stock gives the construct:
 

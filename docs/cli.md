@@ -28,7 +28,9 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
    lookups and runs the app again, as for CloudFormation stacks.
 2. **Select.** The CLI lists and selects deployables with CloudFormation stacks (patterns, `--exclusively`, Stages)
    and orders them by `dependencies`.
-3. **Deploy.** For each stack the engine:
+3. **Publish assets.** The CLI builds and publishes the stack's file and Docker image assets from its
+   `<id>.assets.json` before the engine starts on that stack, as for a CloudFormation stack ([Assets](#assets)).
+4. **Deploy.** For each stack the engine:
    - checks the binary (`version`) against `requiredVersions`;
    - copies the stack directory into its **workspace**, `.cdk-engine/terraform/<account>/<region>/<stackName>/` under
      the project directory (never inside `cdk.out`);
@@ -37,7 +39,7 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
    - after approval, runs `apply -json cdk-deploy.tfplan`: exactly the plan you approved. Resource events are shown as
      progress lines;
    - reads `output -json` and hands the outputs to the CLI, which prints them and writes `--outputs-file`.
-4. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
+5. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
    of that plan. A stack with no state, or with nothing in it, reports nothing to destroy.
 
 ### Approval
@@ -192,6 +194,21 @@ approval: the queue, the topic and the parameter have attributes named like a po
 engine counts an unknown policy-named attribute as a permission change. Run the deploy at a terminal, or
 pass `--require-approval never`. The empty state files stay in the `tfstate` bucket after the destroy.
 
+### Assets
+
+A stack with file or Docker image assets (`lambda.Code.fromAsset`, `DockerImageAsset`, ...) depends on its
+`<id>.assets.json`, a standard asset manifest ([assets.md](assets.md)). `cdk deploy` builds and publishes those
+assets with the CLI's own asset code (cdk-assets), then hands the stack to the engine; a failed build or publish
+stops that stack and its dependants before any `plan`. Assets already in place are skipped; `--force` publishes them
+again. `cdk publish-assets` (unstable) publishes without deploying.
+
+- **Destinations:** the CDK bootstrap bucket `cdk-<qualifier>-assets-<account>-<region>` and ECR repository
+  `cdk-<qualifier>-container-assets-<account>-<region>`. They must exist: `cdk bootstrap` creates them, or create a
+  bucket and a repository of those names yourself. Without them the deploy fails with `No bucket named ...`.
+- **Credentials:** the caller's, from the process environment, the same the engine uses. The manifest carries no
+  publishing role and no bootstrap version requirement, so no role is assumed and no SSM parameter is read; the CLI
+  reads the `CDKToolkit` stack only for its cross-account check, and treats a missing stack as allowed.
+
 ### Workspace and state
 
 - The workspace holds the copied configuration, `.terraform/`, the lock file, the saved plan while a deployment is
@@ -221,6 +238,10 @@ the CLI exits on its own handler; the tool still gets its one SIGINT and finishe
   concrete) against a fresh local emulator (`aws-emulator-cdktn` image, see `emulator/README.md`): `ls`, `synth`,
   approval without a terminal, an approved deploy at a terminal, a no-op deploy, an empty direct re-plan, destroy,
   then Ctrl-C during apply, lock and state checks, a deploy that finishes the rest, and destroy.
+- `engine/e2e/assets.sh <outdir> [port] [terraform|tofu] [file|image]`: a Lambda from a file asset
+  (`emulator/apps/lambda-asset.ts`) against a fresh emulator: a deploy before the bootstrap bucket exists fails before
+  the engine runs; the deploy publishes the asset, applies, and an invoke of the function returns the asset's code; a
+  second deploy publishes nothing; destroy. `image` adds a Docker image asset, whose push the emulator cannot take.
 
 Results: [results.md](results.md#2026-12-09-the-cdk-cli-path).
 
@@ -234,8 +255,10 @@ Results: [results.md](results.md#2026-12-09-the-cdk-cli-path).
   stack parameters (`--parameters`; a `CfnParameter` without a default becomes a Terraform variable that the engine
   does not set) and `--tags` (stack tags are already on the resources). Mixed CloudFormation and Terraform apps are not
   tested.
-- **Assets** are refused: a stack with file or Docker image assets depends on its asset manifest, and the CLI fork does
-  not publish assets for deployables yet. Publish with `cdk-assets` and apply by hand ([assets.md](assets.md)).
+- **Assets:** Docker image assets are built, logged in and pushed by the same code as for CloudFormation stacks, but
+  no push has completed here: the emulator's repository URI has no port. Publishing roles are not used (none in the
+  manifest). Nothing removes old assets, and `cdk gc` must not run in an account with these stacks: it counts an asset
+  as in use only when a CloudFormation template mentions it, so it would tag and later delete their assets.
 - **Destroy shows no plan before its confirmation:** the CLI asks once, for all stacks, before the engine computes the
   destroy plans.
 - **Cross-stack references with the local backend** read the producer's state at a path relative to the consumer's

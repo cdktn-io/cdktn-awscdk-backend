@@ -286,3 +286,23 @@ is the same. The bridge data now matches 1,753 of 1,794 awscc resources to a Clo
     from 22 to 19 (default flags).
   - On the 1,493 apps that v2.275.0 also has, every outcome is still the same as on v2.275.0.
 - **Not re-run:** showcase, probes and the emulator tier.
+
+## 2026-12-09: assets on the CDK CLI path
+
+The CLI fork of the sections above plus `feat/deployable-assets` (toolkit-lib builds and publishes a deployable's
+assets before its engine runs). No AWS: each run on a fresh local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`)
+through `engine/e2e/assets.sh`, app `emulator/apps/lambda-asset.ts` (a python3.13 Lambda from `Code.fromAsset`, its
+role created by the stack).
+
+- **Terraform 1.17.0 and OpenTofu 1.13.2, file asset:** every step with its expected exit code. Deploy before the
+  bootstrap bucket exists 1 (`No bucket named 'cdk-hnb659fds-assets-000000000000-us-east-1'`), no engine workspace and
+  no function; with the bucket, deploy 0: the asset is built, published as `<hash>.zip`, then the role and the
+  function are applied (about 30 s); invoking the function returns the handler's marker, so the code that runs is the
+  object the CLI uploaded; a second deploy 0 with no build or publish line and no changes; destroy 0, no function left.
+- **Docker image asset (Terraform):** the CLI builds the image, logs in to the emulator's ECR endpoint (into the run's
+  own `DOCKER_CONFIG`), tags and pushes; the push fails because the emulator's repository URI
+  (`000000000000.dkr.ecr.us-east-1.localhost`) has no port. The deploy exits 1 before the engine runs (no function),
+  which shows a failed publish stopping the stack. No image push has completed on this path.
+- **CLI fork unit tests:** toolkit-lib 2,366 passed, 1 skipped (9 new); aws-cdk 1,116 passed, 12 failed, 3 skipped (1 new
+  test, passing): the 11 .NET init/migrate failures of the base, and one TypeScript init test that timed out under
+  load and passes alone.
