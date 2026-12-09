@@ -16,6 +16,7 @@ import { StackBridge, bridges } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
+import { requestedSynthesizerOf } from './requested-synthesizer';
 
 /** numeric MAJOR.MINOR.PATCH comparison */
 function compareVersions(a: string, b: string): number {
@@ -262,7 +263,9 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
     super();
     this.bind(stack);
-    this.dest = assetDestinationsFor(stack, parent.options);
+    // an explicit `synthesizer` prop of the stack: its asset destinations win over the backend's (requested-synthesizer.ts)
+    const requested = requestedSynthesizerOf(stack);
+    this.dest = assetDestinationsFor(stack, { ...parent.options, ...requested?.assetOptions });
     if (stack.nested) {
       // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
       const pb = bridges.get(stack.nestedStackParent!);
@@ -282,6 +285,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       return tf;
     };
     const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
+    b.report.warnings.push(...requested?.notes ?? []);
     if (concreteRegion && parent.options.region && parent.options.region !== concreteRegion) {
       b.report.warnings.push(`synthesizer region option ${parent.options.region} ignored: ${stack.node.path} has a concrete env region ${concreteRegion}, which wins as in CloudFormation`);
     }
