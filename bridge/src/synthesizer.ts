@@ -146,7 +146,7 @@ function emitDeployables(all: StackBridge[], session: cdk.ISynthesisSession) {
     const config = readJson(path.join(dir, 'cdk.tf.json')) ?? {};
     const requiredVersion = (file: string) => readJson(path.join(dir, file))?.terraform?.required_version as string | undefined;
     const dependencies = x.tfStack.dependencies.map(d => byTf.get(d)?.cdkStack.artifactId).filter((d): d is string => !!d);
-    // the asset manifest is a dependency, so a deploy publishes the stack's assets first (or refuses them)
+    // the asset manifest is a dependency, so the CDK CLI publishes the stack's assets before the engine applies it
     if (x.report.assetManifest) { dependencies.push(x.report.assetManifest); }
     const properties = {
       engine: DEPLOYMENT_ENGINE_ID,
