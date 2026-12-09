@@ -220,3 +220,30 @@ against the local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`), each on a fr
   `deploy --all` at a terminal deploys Producer then Consumer (0); `destroy --all --force` removes Consumer then
   Producer (0); the queue, topic and parameter are gone. Under the default `broadening` both stacks asked for
   approval, because policy-named attributes that awscc computes are unknown in the plan.
+
+## 2026-12-09: the CDK CLI path on AWS
+
+The same builds as the section above, against AWS in us-east-1 with providers from the public registries
+(cdktn-io/awscc 1.112.0, cfncompat 0.4.0). Local state except where noted. The account inventory after the runs equals
+the inventory before them; every run cleaned up through `cdk destroy`.
+
+- **Terraform 1.17.0, Vpc showcase** (40 resources, one NAT gateway): `ls`, `ls --long` 0; deploy without a terminal 1
+  with no saved plan left; approved deploy at a terminal 0 (232 s, the NAT gateway alone 139 s); no-op deploy 0;
+  direct re-plan 0; destroy at a terminal 0 (136 s). The outputs match the VPC and subnets described in AWS.
+- **Ctrl-C, Terraform, two interrupt points:** right after the VPC was created, and while the NAT gateway was being
+  created. Both: exit 1 with one `EnginePartialApply` report, no lock file, no tool process left. Nothing existed in
+  AWS that was missing from state, at the interrupt and three minutes later. The resources in flight (Elastic IP and
+  internet gateway; NAT gateway, a route table and its association) were in state as tainted with their real ids.
+  Their Cloud Control requests ran on to SUCCESS; the provider made no cancel call. The next deploy replaced the
+  tainted resources (0, no "already exists"), and `destroy --force` left nothing. So the leftovers seen on the
+  emulator did not occur here. Not tried: a Ctrl-C in the first seconds of a create, and a second Ctrl-C.
+- **OpenTofu 1.13.2, Vpc showcase:** `ls` 0; deploy under the default `broadening` 0 (263 s, no prompt); direct
+  re-plan 0; `destroy --force` 0 (121 s).
+- **Two stacks, S3 state:** a copy of `emulator/apps/crossstack.ts` with the bucket and names taken from the
+  environment, since that app hard-codes the emulator's bucket and endpoints. `ls --show-dependencies` 0;
+  `deploy --all` at a terminal 0 (183 s), both stacks asking for approval under `broadening`; the queue, the topic
+  and the parameter holding the queue ARN exist in AWS; `destroy --all --force` 0 (240 s), Consumer then Producer.
+- **Workspace key:** the Vpc showcase declares the placeholder account `000000000000`, so its workspace is keyed
+  under that account although the deployment used real credentials. The environment-agnostic two-stack app resolved
+  to the real account.
+

@@ -242,11 +242,13 @@ Results: [results.md](results.md#2026-12-09-the-cdk-cli-path).
   stack directory (`../<producer id>/terraform.tfstate`). In engine workspaces that resolves only when the producer's
   stack name equals its artifact id and both stacks share account and region. Not tested; use the `s3` backend
   option for apps with cross-stack references.
-- **Interrupts and in-flight resources:** on the graceful stop the awscc provider cancels its Cloud Control requests
-  in flight. A resource whose create was cancelled can exist without being in state. Which resources are left
-  outside state depends on what was in flight at the moment of the Ctrl-C, not on terraform versus OpenTofu: in the
-  emulator runs, an Elastic IP or an internet gateway whose create was pending at the interrupt was left behind after
-  the final destroy. The state itself is saved and unlocked; removing such leftovers is manual.
+- **Interrupts and in-flight resources:** on the graceful stop the awscc provider stops waiting for its Cloud Control
+  requests in flight; the requests themselves run on to completion. On AWS, Cloud Control reports the new
+  resource's identifier within a few seconds of the create call, so the provider returns it and the resource is saved
+  in state as tainted. The next `cdk deploy` replaces it. In two live runs (Terraform 1.17.0) nothing was left
+  outside state. A Ctrl-C in the first seconds of a create, before the identifier is reported, was not tried and
+  could still leave a resource outside state. On the local emulator an Elastic IP or an internet gateway whose create
+  was pending at the interrupt was left behind after the final destroy; removing such leftovers is manual.
 - **No provider lock file management:** each workspace keeps the `.terraform.lock.hcl` its first `init` wrote; there is
   no project-level lock file and no `-lockfile=readonly` mode for CI.
 - **No credential hand-off:** the CLI resolves the stack's environment but gives no credentials to the engine; the
