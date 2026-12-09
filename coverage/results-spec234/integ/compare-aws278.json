@@ -1,0 +1,34 @@
+{
+ "compared": 1517,
+ "fixed": [
+  {
+   "id": "aws-bedrockagentcore__test__agentcore__runtime__integ.runtime-build-hooks",
+   "was": "bridge: [cdktn-bridge] <path> (TestRuntime65042BB5): AWS::BedrockAgentCore::Runtime (CcRuntime) property HooksConfigur"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-lambda__test__integ.function.accelerator",
+   "was": "bridge: [cdktn-bridge] <path> (Function76856677): AWS::Lambda::Function (CcFunction) property AcceleratorConfig: unkno",
+   "now": "bridge: [cdktn-bridge] <path> (Function76856677): AWS::Lambda::Function (CcFunction) property AcceleratorConfig: a Clo",
+   "outcome": "synth-fail",
+   "msg": "[cdktn-bridge] FunctionAcceleratorConfigStack/Function/Resource (Function76856677): AWS::Lambda::Function (CcFunction) property AcceleratorConfig: a CloudFormat"
+  },
+  {
+   "id": "aws-lambda__test__integ.runtime-config",
+   "was": "type:AWS::Lambda::Runtime",
+   "now": "Relates to construct:",
+   "outcome": "synth-fail",
+   "msg": "Relates to construct:"
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.14]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.14]}: no such e"
+  }
+ ],
+ "missing": []
+}
