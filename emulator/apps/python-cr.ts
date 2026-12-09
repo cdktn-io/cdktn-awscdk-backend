@@ -10,7 +10,7 @@ import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
-import { CdktnSynthesisBackend } from '../../bridge/src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const [outdir, value = 'v1'] = process.argv.slice(2);
 const app = new cdk.App({

@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")"
 SRC=$1; O=$PWD/conditions/probes-$SRC; PLUG=${PLUGIN_DIR:-$PWD/../plugins}
 mkdir -p "$PWD/conditions"  # gitignored: absent in a fresh checkout
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 mise x node@22 -- node_modules/.bin/tsx probes-conditions.ts "$SRC" "$O" > "$O.txt" 2>&1; grep -v "^provider::\|escape sequences" "$O.txt"
 for spec in "terraform@1.17.0 terraform" "opentofu@1.13.2 tofu"; do
   set -- $spec

@@ -102,7 +102,7 @@ function synthEnv(outdir, mode, reportFile, integ) {
     ...baseEnv(),
     ...(integ ? integ.env : {}),
     COV_BRIDGE2: BRIDGE2, COV_FORK: FORK, COV_MODE: mode, COV_REPORT: reportFile,
-    CDK_OUTDIR: outdir, TSX_TSCONFIG_PATH: path.join(BRIDGE2, 'tsconfig.json'), // @cdktn/awscc/bridge path mapping
+    CDK_OUTDIR: outdir,
     // the CLI's context channel (integ runner: its context store); no Docker bundling either way
     CDK_CONTEXT_JSON: JSON.stringify({ ...(integ ? integ.context : {}), 'aws:cdk:bundling-stacks': [] }),
     CDKTN_BRIDGE_STRICT_CONTEXT: '1', // missing context lookups throw (with the keys) instead of deferring silently
@@ -149,7 +149,7 @@ async function synthPass(file, dir, mode, integ) {
   const outdir = path.join(dir, mode === 'cfn' ? 'cfn.out' : 'cdk.out');
   const log = path.join(dir, `${mode}.log`); const report = path.join(dir, `${mode}.report.json`);
   rm(outdir); fs.mkdirSync(outdir, { recursive: true });
-  const r = await run(NODE, ['--stack-trace-limit=40', '--preserve-symlinks', '-r', TSX_CJS, '-r', PRELOAD, file], {
+  const r = await run(NODE, ['--stack-trace-limit=40', '-r', TSX_CJS, '-r', PRELOAD, file], {
     cwd: INTEG_PKG, // like integ-runner: NodejsFunction derives its project root from cwd
     env: synthEnv(outdir, mode, report, integ), timeout: TIMEOUT, logFile: log,
   });

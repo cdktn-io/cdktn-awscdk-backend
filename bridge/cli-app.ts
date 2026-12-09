@@ -5,7 +5,7 @@
  * Context `cliAppLookups=true` leaves out the app's pre-filled lookup context, so the CLI performs the lookups.
  */
 import * as cdk from 'aws-cdk-lib';
-import { CdktnSynthesisBackend } from './src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const [appName, variant = 'agnostic'] = process.argv.slice(2);
 const mod = require(`./apps/${{ a: 'a-vpc', b: 'b-grant', c: 'c-sfn', d: 'd-notifications', e: 'e-zone-delegation', f: 'f-asset-provider', g: 'g-nested-conditions' }[appName as 'a']}`);

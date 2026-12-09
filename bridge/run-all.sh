@@ -3,7 +3,7 @@
 # Usage: run-all.sh [plan]  (plan = also run the read-only terraform plan per app; needs AWS credentials in the environment)
 set -u; MODE=${1:-}
 cd "$(dirname "$0")"
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 TSX="mise x node@22 -- node_modules/.bin/tsx"
 for spec in "a agnostic a-agnostic" "a concrete a-concrete" "b agnostic b" "c agnostic c"; do
   set -- $spec

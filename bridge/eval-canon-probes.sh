@@ -5,7 +5,7 @@ set -u
 . "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 SRC=$1; O=$PWD/canon-diff/probes-$SRC; PLUG=${PLUGIN_DIR:-$PWD/../plugins}
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 mise x node@22 -- node_modules/.bin/tsx probes-canon.ts "$SRC" "$O/out" 2>&1 | grep -v "^provider::\|escape sequences" | tail -n 3
 for spec in "terraform@1.17.0 terraform" "opentofu@1.13.2 tofu"; do
   set -- $spec

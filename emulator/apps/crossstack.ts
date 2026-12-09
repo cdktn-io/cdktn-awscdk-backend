@@ -9,7 +9,7 @@ import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { S3Backend } from 'cdktn';
-import { CdktnSynthesisBackend } from '../../bridge/src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const [outdir, suffix = 'v1'] = process.argv.slice(2);
 const EMU = process.env.EMU!;

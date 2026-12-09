@@ -14,7 +14,7 @@ let nodeBin;
 const node = () => nodeBin ??= execFileSync('mise', ['x', 'node@22', '--', 'which', 'node'], { encoding: 'utf8' }).trim();
 
 function synthEnv(extra = {}) {
-  const env = { ...process.env, ...extra, TSX_TSCONFIG_PATH: path.join(BRIDGE, 'tsconfig.json'), NODE_OPTIONS: '--use-system-ca --max-old-space-size=8192' };
+  const env = { ...process.env, ...extra, NODE_OPTIONS: '--use-system-ca --max-old-space-size=8192' };
   // synth never needs AWS: strip whatever points at the emulator so nothing can be looked up
   for (const k of Object.keys(env)) if (/^AWS_/.test(k)) delete env[k];
   return env;
@@ -26,7 +26,7 @@ function check(r, what, logFile) {
 
 function showcase(app, variant, outDir, logFile) {
   const tsx = require.resolve('tsx/cjs', { paths: [BRIDGE] });
-  const r = run(node(), ['--preserve-symlinks', '-r', tsx, 'run.ts', app, 'tf', outDir, variant], { cwd: BRIDGE, env: synthEnv(), logFile });
+  const r = run(node(), ['-r', tsx, 'run.ts', app, 'tf', outDir, variant], { cwd: BRIDGE, env: synthEnv(), logFile });
   check(r, `showcase ${app}`, logFile);
   return outDir;
 }
@@ -34,7 +34,7 @@ function showcase(app, variant, outDir, logFile) {
 function tierApp(file, args, outDir, logFile, env = {}) {
   const tsx = require.resolve('tsx/cjs', { paths: [BRIDGE] });
   fs.rmSync(outDir, { recursive: true, force: true });
-  const r = run(node(), ['--preserve-symlinks', '-r', tsx, '-r', path.join(__dirname, 'preload.js'), path.resolve(__dirname, '..', 'apps', file), outDir, ...args],
+  const r = run(node(), ['-r', tsx, '-r', path.join(__dirname, 'preload.js'), path.resolve(__dirname, '..', 'apps', file), outDir, ...args],
     { cwd: BRIDGE, env: synthEnv(env), logFile });
   check(r, file, logFile);
   return outDir;

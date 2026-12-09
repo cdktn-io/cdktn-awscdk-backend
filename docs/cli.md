@@ -65,11 +65,12 @@ broadening` behaves as for CloudFormation stacks (`broadening` is the default):
 
 ## Using it
 
-Build the CLI fork (its `packages/aws-cdk/bin/cdk` runs from source), then in the project's `cdk.json`:
+Build the CLI fork (its `packages/aws-cdk/bin/cdk` runs from source) and the backend (`npm run build` in `bridge/`),
+then in the project's `cdk.json`:
 
 ```json
 {
-  "app": "NODE_OPTIONS=--preserve-symlinks TSX_TSCONFIG_PATH=<repo>/bridge/tsconfig.json <repo>/bridge/node_modules/.bin/tsx <repo>/bridge/cli-app.ts a concrete",
+  "app": "<repo>/bridge/node_modules/.bin/tsx <repo>/bridge/cli-app.ts a concrete",
   "plugin": ["<repo>/engine/index.js"],
   "engines": { "terraform": { "binary": "tofu", "cliConfigFile": "cli.tfrc" } }
 }
@@ -77,7 +78,9 @@ Build the CLI fork (its `packages/aws-cdk/bin/cdk` runs from source), then in th
 
 `bridge/cli-app.ts <app> [variant]` runs a showcase app the way the CLI runs apps (the CLI chooses the outdir);
 context `cliAppLookups=true` leaves its pre-filled lookup values out so that the CLI performs the lookups. The plugin
-can also be given with `--plugin <repo>/engine/index.js`.
+can also be given with `--plugin <repo>/engine/index.js`. Installed from its tarball (`npm pack engine/`, package
+`@cdktn/awscdk-engine`), give the absolute path of the installed package: the CLI resolves plugins from its own
+location, not the project's ([engine/README.md](../engine/README.md) lists the layouts that work).
 
 On a machine where `terraform` or `tofu` is managed by mise, give `binary` as an absolute path (for example
 `$(mise where terraform@1.17.0)/terraform`): the `terraform`/`tofu` shims fail when no global version is set.
@@ -138,7 +141,7 @@ call on `https://127.0.0.1:<port>`.
 
    ```json
    {
-     "app": "NODE_OPTIONS=--preserve-symlinks TSX_TSCONFIG_PATH=<repo>/bridge/tsconfig.json <repo>/bridge/node_modules/.bin/tsx <repo>/bridge/cli-app.ts a concrete",
+     "app": "<repo>/bridge/node_modules/.bin/tsx <repo>/bridge/cli-app.ts a concrete",
      "plugin": ["<repo>/engine/index.js"],
      "engines": {
        "terraform": {
@@ -180,7 +183,7 @@ aws s3api create-bucket --bucket tfstate             # once per emulator (state 
 
 ```json
 {
-  "app": "EMU=https://127.0.0.1:47812 NODE_OPTIONS=--preserve-symlinks TSX_TSCONFIG_PATH=<repo>/bridge/tsconfig.json node -r <repo>/bridge/node_modules/tsx/dist/cjs/index.cjs -r <repo>/emulator/lib/preload.js <repo>/emulator/apps/crossstack.ts cdk.out v1",
+  "app": "EMU=https://127.0.0.1:47812 node -r <repo>/bridge/node_modules/tsx/dist/cjs/index.cjs -r <repo>/emulator/lib/preload.js <repo>/emulator/apps/crossstack.ts cdk.out v1",
   "plugin": ["<repo>/engine/index.js"],
   "engines": { "terraform": { "binary": "...", "cliConfigFile": "cli.tfrc", "providerOverrides": { "...": "as above" } } }
 }

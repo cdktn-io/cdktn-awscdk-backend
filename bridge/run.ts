@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 const t0 = performance.now();
 import * as cdk from 'aws-cdk-lib';
-import { CdktnSynthesisBackend, reportFor } from './src';
-import { interopStats } from './src/interop';
+import { CdktnSynthesisBackend, reportFor } from '@cdktn/awscdk-backend';
+import { interopStats } from './lib/interop';
 const tImport = performance.now();
 
 const [appName, mode, outdir, variant = 'agnostic'] = process.argv.slice(2);

@@ -11,7 +11,7 @@ import * as ddb from 'aws-cdk-lib/aws-dynamodb';
 import * as sfn from 'aws-cdk-lib/aws-stepfunctions';
 import * as tasks from 'aws-cdk-lib/aws-stepfunctions-tasks';
 import { DataResource, TerraformOutput } from 'cdktn';
-import { terraformStackFor, toCdk } from '../src';
+import { terraformStackFor, toCdk } from '@cdktn/awscdk-backend';
 
 export function build(app: cdk.App, _variant: string, tf: boolean) {
   const stack = new cdk.Stack(app, 'SfnApp', { tags: { Project: 'bridge2' } });

@@ -41,28 +41,32 @@ engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 
 | Path | What |
 |---|---|
-| `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `crossstack`, `carrier`, `interop`, `assets`, `bridge-data`, `index` |
+| `bridge/` | the npm package `@cdktn/awscdk-backend` ([bridge/README.md](bridge/README.md)); `src/` is built to `lib/` |
+| `bridge/src/` | the bridge: `backend`, `synthesizer`, `materialize`, `conditions`, `crossstack`, `carrier`, `interop`, `assets`, `bridge-data`, `awscc` (where the awscc classes and bridge data come from), `uniqueid` (aws-cdk's id hashing, vendored), `index` |
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
 | `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
-| `bridge/gen/.gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in |
+| `bridge/src/gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in, compiled and shipped with the package |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
 | `coverage/` | harness that runs the upstream aws-cdk integ apps through the bridge, plus result summaries (`results*/`) |
-| `engine/` | CDK CLI plugin: the `terraform` deployment engine that deploys the `cdk:deployable` artifacts the backend writes ([docs/cli.md](docs/cli.md)) |
+| `engine/` | the npm package `@cdktn/awscdk-engine`, a CDK CLI plugin: the `terraform` deployment engine that deploys the `cdk:deployable` artifacts the backend writes ([engine/README.md](engine/README.md), [docs/cli.md](docs/cli.md)) |
+| `scripts/local-deps.sh` | packs the locally built dependencies into `local-packages/` (Prerequisites) |
 | `emulator/` | T1 tier: apply, re-plan, update and destroy against a local AWS emulator, with a guard that fails runs on emulated-but-empty resource types (`emulator/README.md`) |
 | `docs/` | how each CloudFormation feature is mapped, current results, known limits (index below) |
 
 ## Prerequisites
 
-All of these must be built locally; none of the code dependencies is released.
+All of these must be built locally; none of the code dependencies is released. The three Node dependencies are installed
+the normal way, from npm tarballs in `local-packages/` that `scripts/local-deps.sh` packs from wherever you built them
+(no symlinks into source trees, no `--preserve-symlinks`).
 
 | Dependency | State | Where it goes |
 |---|---|---|
-| aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0); the v2.275.0 series stays at [`seam/synthesis-backend`](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend). Not released. The bridge cannot run without it | build `aws-cdk-lib`, then `ln -s <fork>/packages/aws-cdk-lib bridge/node_modules/aws-cdk-lib` |
-| cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | tarball at `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz` |
-| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at `main` [`ed55c4a0`](https://github.com/cdktn-io/cdktn-awscc/commit/ed55c4a054393f0ef182d9c5751d12a04199f0c5): awscc 1.112.0 ([PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13)) and `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins ([PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | merged, not published as a package | its `generated/` at `bridge/awscc-generated`, its bridge data at `bridge/bridge-data/` |
+| aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0); the v2.275.0 series stays at [`seam/synthesis-backend`](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend). Not released. The bridge cannot run without it | `local-packages/aws-cdk-lib.tgz` (`AWS_CDK_FORK=<fork>`) |
+| cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | `local-packages/cdktn.tgz` (`CDKTN_TARBALL=<tarball>`) |
+| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at `main` [`ed55c4a0`](https://github.com/cdktn-io/cdktn-awscc/commit/ed55c4a054393f0ef182d9c5751d12a04199f0c5): awscc 1.112.0 ([PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13)) and `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins ([PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | merged, not published as a package. Packaging the bridge data into `@cdktn/awscc` needs the cdktn-awscc change that adds `@cdktn/awscc/bridge-data` (branch `feat/bridge-data-export`) | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
 | cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
 | awscc provider `cdktn-io/awscc` 1.112.0 | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions) | |
@@ -73,15 +77,16 @@ Setup, from the repository root:
    aws-cdk's `CONTRIBUTING.md`, e.g. `npx lerna run build --scope=aws-cdk-lib --include-dependencies`.
 2. **cdktn.** Check out cdk-terrain `main` at `504473757` and apply the commits listed above. Set
    `packages/cdktn/package.json` to version `0.26.0-awscdkbridge.3`, run `pnpm install`, then `pnpm build` and
-   `pnpm package:js` in `packages/cdktn`. Copy `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz` to
-   `local-packages/cdktn-0.26.0-awscdkbridge.3.tgz`. The name without `@` matters: macOS `tar` cannot open the original
-   name. The version string only shows up in the `//` metadata of `cdk.tf.json`. Each stack directory also gets
+   `pnpm package:js` in `packages/cdktn`; the tarball is `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz`
+   (`CDKTN_TARBALL` in step 5). The version string only shows up in the `//` metadata of `cdk.tf.json`. Each stack directory also gets
    `settings.tofu.json` (`required_version = ">= 1.8.0"`, from the `targetVersions` context that `run.ts` and the
    coverage shim set; cdk-terrain [#555](https://github.com/open-constructs/cdk-terrain/pull/555)), and the manifest a
    warning that `settings.tf.json` is not written.
-3. **awscc classes and bridge data.** In cdktn-awscc at `main` (`ed55c4a0`), run
-   `ln -s <cdktn-awscc>/generated bridge/awscc-generated` (or copy it). Then run `pnpm install`, `pnpm schema:fetch`
-   (`cdktn-io/awscc` 1.112.0 schema, from the Terraform registry) and `pnpm bridge-data <this repo>/bridge/bridge-data`.
+3. **awscc classes and bridge data.** In cdktn-awscc at `main` (`ed55c4a0`) plus the `@cdktn/awscc/bridge-data` export, run
+   `pnpm install`, `pnpm schema:fetch` (`cdktn-io/awscc` 1.112.0 schema, from the Terraform registry) and
+   `pnpm package --targets js` (about 2 minutes, 16 GB heap): `dist/js/awscc@0.0.0.jsii.tgz` holds the classes, the
+   `fromCfn` runtime and the bridge data. Without that change, or to try generator output without packaging, point the
+   bridge at directories instead (`CDKTN_AWSCC_BRIDGE_DATA`, `CDKTN_AWSCC_GENERATED`; [bridge/README.md](bridge/README.md)).
 4. **Providers.** Both tools install `cdktn-io/awscc` from their own registry. Only cfncompat comes
    from `plugins/`, in the `-plugin-dir` layout: `bridge/providers.sh`, `coverage/harness.js` and `emulator/run.js`
    write a CLI config with a `filesystem_mirror` for `cdktn-io/cfncompat` and `direct` for the rest. Take the binary from
@@ -97,26 +102,38 @@ Setup, from the repository root:
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
    The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.112"` (the `MAJOR.MINOR` of the bridge data;
    synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
-5. **Node deps.** In `bridge/`, run `npm install` (not `npm ci`: your tarball's integrity differs from the lock file),
-   **then** create the `aws-cdk-lib` symlink. A later `npm install` can remove it.
+5. **Node deps.** Pack the three builds into `local-packages/`, then install and build the backend:
+
+   ```sh
+   AWS_CDK_FORK=<aws-cdk fork> CDKTN_TARBALL=<cdktn tarball> CDKTN_AWSCC=<cdktn-awscc> scripts/local-deps.sh
+   cd bridge && npm install --no-package-lock && npm run build
+   ```
+
+   `scripts/local-deps.sh [aws-cdk-lib|cdktn|awscc]` repacks one of them after a rebuild; run `npm install
+   --no-package-lock` again afterwards. There is no lock file: it would pin the tarballs' old contents by integrity, and
+   npm installs those from its cache without a word. The packed aws-cdk-lib gets the fork's base version (`2.278.0`,
+   from `version.v2.json`, as aws-cdk's own packaging does; `AWS_CDK_LIB_VERSION` overrides it). Its non-bundled
+   dependencies come from npm, so `@aws-cdk/cloud-assembly-schema` can be newer than in the fork's own tree; that only
+   changes `minimumCliVersion` in `manifest.json`.
 
 ## Running
 
-All commands run from `bridge/`. The scripts set `NODE_OPTIONS=--preserve-symlinks` so there is one copy each of
-aws-cdk-lib, constructs and cdktn.
+All commands run from `bridge/`, against the built package: run `npm run build` after changing `src/`. The apps
+import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the runners and probes load `lib/`.
 
 - **Showcase synth:** `./run-fromcfn.sh out out3` synthesizes all eight variants. For one app:
-  `NODE_OPTIONS=--preserve-symlinks npx tsx run.ts <a..g> tf <outdir> [agnostic|concrete|flag|unpinned|ifs-only|prod|dev]` (`cfn` instead of `tf` gives the CloudFormation baseline).
+  `npx tsx run.ts <a..g> tf <outdir> [agnostic|concrete|flag|unpinned|ifs-only|prod|dev]` (`cfn` instead of `tf` gives the CloudFormation baseline).
 - **Validate (offline):** `./validate.sh out/b b` (apps A to C) and `./validate3.sh out3/e e` (apps D to F, with assets).
 - **Plan (read-only, needs AWS credentials in the environment, `AWS_REGION` defaults to `us-east-1`):**
   `./plan.sh out/b b [terraform|tofu]`. App D's imported bucket name comes from `BRIDGE3_IMPORTED_BUCKET`, and app E's
   zone name from `BRIDGE3_PARENT_ZONE`. Both have placeholders.
 - **Probes:** `./run-probes.sh` runs every probe set and diffs it against `evidence/probes/`; the `validate-*.sh`
-  scripts then validate the probe outputs with both tools. `./eval-conditions.sh src` and `./eval-canon-probes.sh src`
+  scripts then validate the probe outputs with both tools. `./eval-conditions.sh lib` and `./eval-canon-probes.sh lib`
   evaluate the renderings in `terraform console` and `tofu console`.
 - **Emulator apply tier (T1):** `node emulator/run.js --tool both all` after `emulator/setup.sh`; see `emulator/README.md`.
 - **CDK CLI (`cdk ls/synth/deploy/destroy`):** with the CLI fork and the engine plugin; see [docs/cli.md](docs/cli.md).
-  `engine/e2e/run.sh <outdir> [port] [terraform|tofu]` runs it end to end against the local emulator.
+  `CDK_CLI=<fork>/packages/aws-cdk/bin/cdk engine/e2e/run.sh <outdir> [port] [terraform|tofu]` runs it end to end
+  against the local emulator, with the engine packed and installed into a scratch project.
 - **Coverage harness:** set `COV_FORK=<aws-cdk fork>` and run `bash ../coverage/run-all.sh` (8 workers, 120 s per app,
   about 20 minutes). Both the stock and the bridge synth get the context and environment aws-cdk's integ runner uses
   for its snapshots (`coverage/integ-context.js`: the repository's `integ.context.json` feature flags, `set-context`

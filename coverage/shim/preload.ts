@@ -1,10 +1,11 @@
 /**
  * Coverage-harness preload: makes an UNMODIFIED aws-cdk integ app synthesize through the cdktn bridge.
- * Loaded with `node --preserve-symlinks -r tsx/cjs -r preload.ts app.ts` (cwd = the integ package).
+ * Loaded with `node -r tsx/cjs -r preload.ts app.ts` (cwd = the integ package). The bridge is the built package in
+ * bridge/lib (`npm run build` there first).
  *
  * 1. Module resolution: the fork's integ apps would resolve aws-cdk-lib/constructs/cdktn through the fork's
- *    own node_modules (a second module copy under --preserve-symlinks). Redirect those to bridge's copy so the
- *    bridge and the app share one instance.
+ *    own node_modules (a second module copy). Redirect those to bridge's copy so the bridge and the app share one
+ *    instance.
  * 2. Backend injection: the seam only accepts the backend as `new App({synthesisBackendBeta1})` (the context key
  *    is private and randomised per process; there is no env var). So replace the `App` export of core/lib/app.js
  *    with a subclass that adds the prop. `import { App } from 'aws-cdk-lib'` is a live re-export getter chain.
@@ -34,7 +35,7 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
     class BridgedApp extends Orig {
       constructor(props: any = {}) {
         injected.n++;
-        const { CdktnSynthesisBackend } = require(path.join(B2, 'src'));
+        const { CdktnSynthesisBackend } = require(path.join(B2, 'lib'));
         installMultiError();
         backend ??= new CdktnSynthesisBackend({ region: 'us-east-1' });
         super({
@@ -64,8 +65,8 @@ let installed = false;
 function installMultiError() {
   if (installed || process.env.COV_MULTI === '0') { return; }
   installed = true;
-  const { StackBridge } = require(path.join(B2, 'src', 'materialize'));
-  const { HostedSynthesis } = require(path.join(B2, 'node_modules', 'cdktn'));
+  const { StackBridge } = require(path.join(B2, 'lib', 'materialize'));
+  const { HostedSynthesis } = require(require.resolve('cdktn', { paths: [B2] }));
   const origMat = StackBridge.prototype.materialize;
   StackBridge.prototype.materialize = function () {
     try { return origMat.call(this); } catch (e: any) {
@@ -90,7 +91,7 @@ process.on('exit', () => {
   const out = process.env.COV_REPORT;
   if (!out) { return; }
   try {
-    const { bridges } = require(path.join(B2, 'src', 'materialize'));
+    const { bridges } = require(path.join(B2, 'lib', 'materialize'));
     const stacks: any = {};
     for (const [stack, b] of bridges as Map<any, any>) {
       stacks[stack.artifactId] = { assertion: isAssertionStack(stack), failed: (b.hasTfStack ?? true) && failedTf.has(b.tfStack), cfnResources: Object.keys(b.report.mapping).length, losses: b.report.losses, warnings: b.report.warnings, assets: b.report.assets?.length ?? 0, ...(b.report.userDataBytes ? { userDataBytes: b.report.userDataBytes, userDataUnknown: b.report.userDataUnknown ?? {} } : {}) };

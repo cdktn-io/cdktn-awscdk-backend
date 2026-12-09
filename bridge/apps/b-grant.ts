@@ -9,8 +9,8 @@ import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import { DataResource, TerraformOutput } from 'cdktn';
-import { terraformStackFor, toCdk, resourceFor } from '../src';
-import type { CcBucket } from '../awscc-generated/aws-s3/bucket';
+import { terraformStackFor, toCdk, resourceFor } from '@cdktn/awscdk-backend';
+import type { CcBucket } from '@cdktn/awscc/aws-s3';
 
 export function build(app: cdk.App, _variant: string, tf: boolean) {
   const stack = new cdk.Stack(app, 'GrantApp', { tags: { Project: 'bridge2' } });

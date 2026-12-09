@@ -2,7 +2,7 @@
 # Usage: run-fromcfn.sh <outA> <outB> — tf synth of apps A-C into <outA>/ and D-F into <outB>/ (same names as out/, out3/)
 set -u
 cd "$(dirname "$0")"
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 TSX="mise x node@22 -- node_modules/.bin/tsx"
 OA=$1; OB=$2; mkdir -p "$OA" "$OB"
 for spec in "a agnostic $OA/a-agnostic" "a concrete $OA/a-concrete" "b agnostic $OA/b" "c agnostic $OA/c" \

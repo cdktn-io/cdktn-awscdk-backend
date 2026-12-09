@@ -3,7 +3,7 @@
 # CloudFormation baseline, and print per condition how the bridge decided it. Outputs: out/g-<variant>/, out/g-cfn/.
 set -u
 cd "$(dirname "$0")"
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 TSX="mise x node@22 -- node_modules/.bin/tsx"
 $TSX run.ts g cfn out/g-cfn unpinned > out/g-cfn.log 2>&1; echo "g cfn synth exit $?"
 for v in unpinned ifs-only prod dev; do
