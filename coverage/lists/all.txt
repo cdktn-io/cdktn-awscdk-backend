@@ -17,6 +17,7 @@ aws-apigateway/test/integ.lambda-api.ts
 aws-apigateway/test/integ.lambda-permission-consolidation.ts
 aws-apigateway/test/integ.method-grant-execute.ts
 aws-apigateway/test/integ.model-schema-additional-items.ts
+aws-apigateway/test/integ.proxy-auto-configure.ts
 aws-apigateway/test/integ.restapi-cloudwatch-removal-policy.ts
 aws-apigateway/test/integ.restapi-default-apikey.ts
 aws-apigateway/test/integ.restapi-import.lit.ts
@@ -168,6 +169,7 @@ aws-bedrockagentcore/test/agentcore/gateway/integ.api-gateway-target.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-auto-generated-name.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-iam-credential-provider.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-identity-outbound.ts
+aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-mcp-protocol-versions.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-no-auth.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway-with-runtime-m2m.ts
 aws-bedrockagentcore/test/agentcore/gateway/integ.gateway.ts
@@ -182,6 +184,7 @@ aws-bedrockagentcore/test/agentcore/policy/integ.policy-minimal.ts
 aws-bedrockagentcore/test/agentcore/policy/integ.policy.ts
 aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-application-log-group.ts
 aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-auto-generated-name.ts
+aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-build-hooks.ts
 aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-code-asset.ts
 aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-cognito.ts
 aws-bedrockagentcore/test/agentcore/runtime/integ.runtime-endpoint.ts
@@ -301,9 +304,11 @@ aws-cloudwatch/test/integ.dashboard.ts
 aws-cloudwatch/test/integ.gauge-alarm.ts
 aws-cloudwatch/test/integ.gauge-widget.ts
 aws-cloudwatch/test/integ.math-alarm-and-dashboard.ts
+aws-cloudwatch/test/integ.math-expression-visible.ts
 aws-cloudwatch/test/integ.metric-with-dimensions.ts
 aws-cloudwatch/test/integ.period-singlevaluewidget-and-dashboard.ts
 aws-cloudwatch/test/integ.promql-alarm.ts
+aws-cloudwatch/test/integ.search-expression-visible.ts
 aws-cloudwatch/test/integ.search-expression.ts
 aws-cloudwatch/test/integ.sparkline-singlevaluewidget-and-dashboard.ts
 aws-cloudwatch/test/integ.table-widget.ts
@@ -531,6 +536,7 @@ aws-ec2/test/integ.regional-nat-gateway.ts
 aws-ec2/test/integ.reserved-private-subnet.ts
 aws-ec2/test/integ.reserved-public-subnet.ts
 aws-ec2/test/integ.share-vpcs.lit.ts
+aws-ec2/test/integ.subnet-ipam.ts
 aws-ec2/test/integ.userdata.ts
 aws-ec2/test/integ.volume-initialization-rate.ts
 aws-ec2/test/integ.volume.ts
@@ -728,6 +734,7 @@ aws-eks/test/integ.alb-controller.ts
 aws-eks/test/integ.custom-addons.ts
 aws-eks/test/integ.eks-addon.ts
 aws-eks/test/integ.eks-al2023-nodegroup.ts
+aws-eks/test/integ.eks-asg-graviton.ts
 aws-eks/test/integ.eks-bottlerocket-ng.ts
 aws-eks/test/integ.eks-cluster-deletion-protection.ts
 aws-eks/test/integ.eks-cluster-handlers-vpc.ts
@@ -771,6 +778,7 @@ aws-elasticloadbalancingv2/test/integ.alb.dualstack-without-public-ipv4.ts
 aws-elasticloadbalancingv2/test/integ.alb.dualstack.ts
 aws-elasticloadbalancingv2/test/integ.alb.extended.log.ts
 aws-elasticloadbalancingv2/test/integ.alb.jwt.ts
+aws-elasticloadbalancingv2/test/integ.alb.listener-conditions.ts
 aws-elasticloadbalancingv2/test/integ.alb.log.imported-bucket.ts
 aws-elasticloadbalancingv2/test/integ.alb.log.ts
 aws-elasticloadbalancingv2/test/integ.alb.minimum-capacity-unit.ts
@@ -870,8 +878,10 @@ aws-iam/test/integ.custom-permissions-boundary-aspect.ts
 aws-iam/test/integ.customize-role.ts
 aws-iam/test/integ.customize-roles-restapi.ts
 aws-iam/test/integ.emr-service-principal-cn-partition.ts
+aws-iam/test/integ.grant-resource-policy-conditions.ts
 aws-iam/test/integ.group.ts
 aws-iam/test/integ.imported-role.ts
+aws-iam/test/integ.imported-user-and-group.ts
 aws-iam/test/integ.instance-profile.ts
 aws-iam/test/integ.managed-policy.ts
 aws-iam/test/integ.oidc-provider-native.ts
@@ -925,6 +935,7 @@ aws-lambda-event-sources/test/integ.dynamodb.ts
 aws-lambda-event-sources/test/integ.kafka-dlq.ts
 aws-lambda-event-sources/test/integ.kafka-observability.ts
 aws-lambda-event-sources/test/integ.kafka-poller-group-name.ts
+aws-lambda-event-sources/test/integ.kafka-queue.ts
 aws-lambda-event-sources/test/integ.kafka-schema-registry.ts
 aws-lambda-event-sources/test/integ.kafka-selfmanaged-error-handling.ts
 aws-lambda-event-sources/test/integ.kafka-selfmanaged.ts
@@ -972,6 +983,7 @@ aws-lambda/test/integ.durable-config.ts
 aws-lambda/test/integ.function-capacity-provider-all-fields.ts
 aws-lambda/test/integ.function-capacity-provider-minimal.ts
 aws-lambda/test/integ.function-url.ts
+aws-lambda/test/integ.function.accelerator.ts
 aws-lambda/test/integ.lambda-adot.ts
 aws-lambda/test/integ.lambda-allow-all-ipv6-outbound.ts
 aws-lambda/test/integ.lambda-circular-test.ts
@@ -996,15 +1008,23 @@ aws-lambda/test/integ.layer-version.lit.ts
 aws-lambda/test/integ.log-retention.ts
 aws-lambda/test/integ.logging-config.ts
 aws-lambda/test/integ.multi-tenancy.ts
+aws-lambda/test/integ.network-connector.ts
 aws-lambda/test/integ.params-and-secrets.ts
 aws-lambda/test/integ.permissions.ts
 aws-lambda/test/integ.ruby.file.ts
+aws-lambda/test/integ.runtime-config.ts
 aws-lambda/test/integ.runtime-management.ts
 aws-lambda/test/integ.runtime.fromasset.ts
 aws-lambda/test/integ.runtime.inlinecode.ts
 aws-lambda/test/integ.runtimes.ts
 aws-lambda/test/integ.version-scaling-config-all-fields.ts
 aws-lambda/test/integ.vpc-lambda.ts
+aws-lambda/test/integ.webfunction-all-fields.ts
+aws-lambda/test/integ.webfunction-copy-log-redaction.ts
+aws-lambda/test/integ.webfunction-endpoints.ts
+aws-lambda/test/integ.webfunction-minimal.ts
+aws-lambda/test/integ.webfunction-network-connector.ts
+aws-lambda/test/integ.webfunction-staged-asset.ts
 aws-logs-destinations/test/integ.firehose.ts
 aws-logs-destinations/test/integ.kinesis.ts
 aws-logs-destinations/test/integ.lambda.ts
@@ -1016,6 +1036,7 @@ aws-logs/test/integ.log-resource-policy-any-principal.ts
 aws-logs/test/integ.log-retention-retries.ts
 aws-logs/test/integ.log-retention.ts
 aws-logs/test/integ.loggroup-deletionprotection.ts
+aws-logs/test/integ.loggroup-grant.ts
 aws-logs/test/integ.loggroup-grantread.ts
 aws-logs/test/integ.loggroup-transformer.ts
 aws-logs/test/integ.loggroupclass.ts
@@ -1093,6 +1114,7 @@ aws-rds/test/integ.instance-kerberos-without-domainRole.ts
 aws-rds/test/integ.instance-kerberos.ts
 aws-rds/test/integ.instance-lookup.ts
 aws-rds/test/integ.instance-manage-master-password.ts
+aws-rds/test/integ.instance-metrics.ts
 aws-rds/test/integ.instance-s3-postgres.ts
 aws-rds/test/integ.instance-s3.ts
 aws-rds/test/integ.instance-with-metric.ts
@@ -1435,6 +1457,7 @@ core/test/integ.cross-region-references-weak.ts
 core/test/integ.cross-region-references.ts
 core/test/integ.default-rego-rules.ts
 core/test/integ.logical-id.ts
+core/test/integ.metadata-context.ts
 core/test/integ.nested-stack-references.ts
 core/test/integ.nested-stack-suppress-template-indentation.ts
 core/test/integ.prop-injectors.ts
@@ -1443,6 +1466,7 @@ core/test/integ.same-region-references-both.ts
 core/test/integ.same-region-references-strong.ts
 core/test/integ.same-region-references-weak-string-list.ts
 core/test/integ.same-region-references-weak.ts
+core/test/integ.size-rounding.ts
 core/test/integ.stack-with-mixin.ts
 core/test/integ.stack.ts
 core/test/integ.token-aware-stringify-logical-ids.ts

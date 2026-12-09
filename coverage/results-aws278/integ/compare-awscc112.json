@@ -1,0 +1,57 @@
+{
+ "compared": 1493,
+ "fixed": [],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources-node-18",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources-service-timeout",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-cloudformation__test__integ.core-custom-resources",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-clo",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ec2__test__integ.client-vpn-endpoint",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-ec2",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-auto-delete-objects-mixin",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-s3/",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-s3__test__integ.bucket-auto-delete-objects",
+   "was": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/aws-cdk-seam/packages/@aws-cdk-testing/framework-integ/test/aws-s3/",
+   "now": "app fails with the stock CFN backend too: «CannotFind» cannot find ~/cdktn/wt-aws-cdk-seam-278/packages/@aws-cdk-testing/framework-integ/test/",
+   "outcome": "baseline-failure",
+   "msg": ""
+  },
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.13]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.15]}: no such e"
+  }
+ ],
+ "missing": []
+}

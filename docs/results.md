@@ -117,3 +117,47 @@ type). Every stack pins the released cfncompat 0.4.0 instead of the `0.4.0-dev*`
   - cfncompat 0.4.0 against the dev builds: the 89 Auto Scaling and policy apps (`lists/updatepolicy-rfc009.txt`,
     integ flags) give 86 passes with 0.4.0 pinned in all 308 stacks. Each app's outcome is the same as in the full sweep.
     The full sweep itself ran with the dev builds.
+
+## 2026-12-08/09: the seam rebased onto aws-cdk v2.278.0
+
+The 18 seam commits rebased from v2.275.0 onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`, not published).
+One conflict: import lines in `core/lib/app.ts`, where v2.278.0 also imports `clearKnownDockerImages` and `STACK_TYPE`.
+The seam diff against v2.278.0 is the same size as before: 24 files, +1,638 −55. The cloud-assembly schema stays at
+major 55 (55.0.0 to 55.6.0). The bridge needed no change. Same awscc 1.112.0 bindings and bridge data, cfncompat 0.4.0,
+terraform 1.17.0, OpenTofu 1.13.2. No AWS.
+
+- **Seam fork:** the seam's 9 test suites (124 tests) and the core unit tests pass. The byte-identical gate was recorded
+  from pristine v2.278.0 and checked against the rebased build. Its 110 apps (core, IAM, KMS, CloudWatch, Events, SQS,
+  SNS, SSM; 6 more than on v2.275.0) pass, as before with only stack-trace line drift in two `metadata.json` files. A
+  wider run over the top-level integ apps of all 90 modules (1,202 apps, 17 of them fail offline on pristine too and
+  fail the same way on the fork) gives:
+  - 820 apps byte-identical;
+  - 362 apps that differ only in stack-trace frame lines (`stack.js` line numbers);
+  - 3 apps whose asset contents also differ between two runs of the same build (`aws-lambda-nodejs/integ.function`,
+    `aws-s3-deployment/integ.bucket-deployment-large-file`, `integ.bucket-deployment-cross-stack-ssm-source`).
+- **Showcase:** all 8 variants synthesize; 16/16 validate runs pass. The Terraform output is byte-equal to the v2.275.0
+  build's, except for E and F: their custom-resource handler asset hashes changed upstream, and they match the stock
+  v2.278.0 template's.
+- **Probes:** every probe set gives its recorded outcome. All `validate-*.sh` runs pass (nested 46, cross-stack 132,
+  update policy 80, signals 66, Docker assets 22, round 2 18, round 3 48). Console evaluation, both tools: 33/33
+  Conditions/Mappings, 22/22 escaping, 6/6 nested, equal to the evidence files. App G's condition table is unchanged.
+  `e2e-remote-state.sh`, `e2e-replace-trigger.sh` and `e2e-replace-identity.sh` pass. The trigger run lists
+  `hook` and `capacity_provider`, which both depend only on the new group, in the other order.
+- **Emulator tier (T1):** 22/22 guard unit tests pass. `run.js --tool both all` gives 50/84, as recorded, with 0 new
+  failures.
+- **Coverage, full sweep** (`coverage/run-aws278.sh`, `coverage/results-aws278/<mode>/`): v2.278.0 has 1,517 integ
+  apps, the 1,493 of v2.275.0 plus 24 new ones; none was removed.
+  - integ-runner flags and context: **1,383 of 1,517** (91.2%; 1,510 baseline-OK). Outcomes: synth-fail 123,
+    validate-fail 4, baseline failure 7.
+  - default flags (`--context legacy`): **1,357** (1,467 baseline-OK).
+  - On the 1,493 apps of v2.275.0 every outcome is unchanged in both modes: 1,362 and 1,336 pass, 0 fixed, 0 regressed.
+    The first errors that changed name another fork path or token number. One is a stock change: the stock synth of 4
+    `aws-servicecatalog` product apps under default flags now fails with `ProductStackBucketNameError` instead of a
+    `TypeError`.
+  - Of the 24 new apps, 21 pass in both modes, `core/integ.metadata-context` among them: the bridge drops its
+    `Metadata.com.aws.cloudformation.Context` and records the drop as a loss. 3 fail on awscc 1.112.0:
+    - `aws-lambda/integ.runtime-config`: `AWS::Lambda::Runtime` is not in awscc;
+    - `aws-lambda/integ.function.accelerator`: `AWS::Lambda::Function` has no `AcceleratorConfig`;
+    - `aws-bedrockagentcore/integ.runtime-build-hooks`: `AWS::BedrockAgentCore::Runtime` has no `HooksConfiguration`.
+  - With integ flags, CloudFormation types absent from awscc are the first error of 70 apps over 15 types: the 14
+    before and `AWS::Lambda::Runtime`.
