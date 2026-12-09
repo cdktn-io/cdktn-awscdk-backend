@@ -1,7 +1,7 @@
 /**
  * Coverage-harness preload: makes an UNMODIFIED aws-cdk integ app synthesize through the cdktn bridge.
  * Loaded with `node -r tsx/cjs -r preload.ts app.ts` (cwd = the integ package). The bridge is the built package in
- * bridge/lib (`npm run build` there first).
+ * bridge/lib (`pnpm build` first).
  *
  * 1. Module resolution: the fork's integ apps would resolve aws-cdk-lib/constructs/cdktn through the fork's
  *    own node_modules (a second module copy). Redirect those to bridge's copy so the bridge and the app share one

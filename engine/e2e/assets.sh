@@ -2,7 +2,7 @@
 # End to end: `cdk deploy` through the CLI fork publishes a stack's assets before the engine applies it
 # (emulator/apps/lambda-asset.ts: a Lambda from a file asset) against a fresh local emulator. No AWS account.
 # The plugin is the packed engine installed into the project, as in run.sh; the app runs on the built backend
-# (bridge/lib: `npm run build` in bridge/ first).
+# (bridge/lib: `pnpm build` first).
 #
 # Usage: engine/e2e/assets.sh <outdir> [port=47812] [terraform|tofu] [file|image]
 #   CDK_CLI          the CLI fork's packages/aws-cdk/bin/cdk, a build with asset publishing (required)
@@ -39,9 +39,9 @@ unset TF_CLI_CONFIG_FILE
 export CDK_DISABLE_CLI_TELEMETRY=true CDK_DISABLE_VERSION_CHECK=1 DOCKER_CONFIG="$OUT/docker-config"
 case "$AWS_ENDPOINT_URL" in https://127.0.0.1:*) ;; *) echo "refusing: not the local emulator" >&2; exit 2 ;; esac
 
-# the engine as a consumer installs it: its tarball in the project's node_modules, given to the CLI by absolute path
-(cd "$OUT" && npm pack "$REPO/engine" --silent > engine-pack.txt) && (cd "$PROJECT" && echo '{"private":true}' > package.json \
-  && npm install --no-audit --no-fund --silent "$OUT/$(tail -1 "$OUT/engine-pack.txt")") \
+# the engine as a consumer installs it: its tarball, npm-installed in the project's node_modules, given to the CLI by absolute path
+(cd "$REPO/engine" && pnpm pack --pack-destination "$OUT" > "$OUT/engine-pack.txt") && (cd "$PROJECT" && echo '{"private":true}' > package.json \
+  && npm install --no-audit --no-fund --silent "$(tail -1 "$OUT/engine-pack.txt")") \
   || { echo "engine pack/install failed" >&2; exit 2; }
 cat > "$PROJECT/cli.tfrc" <<EOF
 disable_checkpoint = true

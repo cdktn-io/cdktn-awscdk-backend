@@ -31,19 +31,22 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           package-manager-cache: false
+      # the engine's own lock file (engine/pnpm-lock.yaml); the backend's tarballs are not needed
       - name: Install
-        run: npm ci --no-audit --no-fund
+        run: pnpm install --frozen-lockfile --filter @cdktn/awscdk-engine
       - name: Unit tests
-        run: npm test
+        run: pnpm test
       - name: Type check
-        run: npm run typecheck
+        run: pnpm typecheck
       - name: Pack (contents only)
-        run: npm pack --dry-run
+        run: pnpm pack --dry-run
 
   backend-unit:
     name: "@cdktn/awscdk-backend: unit tests on stock dependencies"
@@ -55,16 +58,18 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           package-manager-cache: false
       # bridge/package.json installs the forks from local tarballs, so the tests get stock packages from their own
-      # lock file instead (bridge/test/stock): the vendored id hashing is checked against stock aws-cdk-lib, and the
-      # resolver without @cdktn/awscc installed (its error path)
+      # workspace and lock file instead (bridge/test/stock): the vendored id hashing is checked against stock
+      # aws-cdk-lib, and the resolver without @cdktn/awscc installed (its error path)
       - name: Install stock test dependencies
-        run: npm ci --prefix bridge/test/stock --no-audit --no-fund
+        run: pnpm --dir bridge/test/stock install --frozen-lockfile
       - name: Unit tests (src through tsx)
         run: NODE_PATH="$PWD/bridge/test/stock/node_modules" node --require "$PWD/bridge/test/stock/node_modules/tsx/dist/cjs/index.cjs" --test bridge/test/*.test.ts
 
