@@ -10,11 +10,11 @@ import * as cdk from 'aws-cdk-lib';
 import * as crypto from 'crypto';
 import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, DataResource, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
-import { CfncompatProviderFunctions } from '../gen/.gen/providers/cfncompat/provider-functions';
-import { DataCfncompatPseudoParameters } from '../gen/.gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
-import { DataCfncompatAvailabilityZones } from '../gen/.gen/providers/cfncompat/data-cfncompat-availability-zones';
-import { DataCfncompatSsmParameterValue } from '../gen/.gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
-import { CustomResource as CfncompatCustomResource } from '../gen/.gen/providers/cfncompat/custom-resource';
+import { CfncompatProviderFunctions } from './gen/providers/cfncompat/provider-functions';
+import { DataCfncompatPseudoParameters } from './gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
+import { DataCfncompatAvailabilityZones } from './gen/providers/cfncompat/data-cfncompat-availability-zones';
+import { DataCfncompatSsmParameterValue } from './gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
+import { CustomResource as CfncompatCustomResource } from './gen/providers/cfncompat/custom-resource';
 import { responseBucketFor, signalBucketFor } from './assets';
 // the TypeScript-only runtime entry point (published subpath; tsconfig `paths` maps it to awscc-generated/_from-cfn.ts)
 import { CfnShape, CfnShapeError, cfnShapeOf, hydrateFromCfn, cfnText, cfnDocument } from '@cdktn/awscc/bridge';

@@ -1,0 +1,1 @@
+{"language":"typescript","app":"echo noop","codeMakerOutput":".","terraformProviders":["cdktn-io/cfncompat@~> 0.1"]}

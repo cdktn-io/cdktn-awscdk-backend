@@ -11,7 +11,7 @@ import * as cdk from 'aws-cdk-lib';
 import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
 import { writeImports } from './crossstack';
 import { Construct, IConstruct } from 'constructs';
-import { CfncompatProvider } from '../gen/.gen/providers/cfncompat/provider';
+import { CfncompatProvider } from './gen/providers/cfncompat/provider';
 import { StackBridge, bridges } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
