@@ -1,14 +1,70 @@
 {
-  "name": "cdktn-awscdk-backend",
-  "private": true,
+  "name": "@cdktn/awscdk-backend",
   "version": "0.0.0",
-  "dependencies": {
-    "cdktn": "file:../local-packages/cdktn-0.26.0-awscdkbridge.3.tgz",
-    "constructs": "10.8.1"
+  "description": "aws-cdk synthesis backend that synthesizes aws-cdk-lib constructs to Terraform/OpenTofu JSON through cdktn and the awscc provider",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "cdktn",
+    "organization": true
+  },
+  "homepage": "https://github.com/cdktn-io/cdktn-awscdk-backend#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdktn-io/cdktn-awscdk-backend.git",
+    "directory": "bridge"
+  },
+  "bugs": {
+    "url": "https://github.com/cdktn-io/cdktn-awscdk-backend/issues"
+  },
+  "keywords": [
+    "aws-cdk",
+    "cdktn",
+    "terraform",
+    "opentofu",
+    "awscc"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@cdktn/awscc": ">=0.0.0",
+    "aws-cdk-lib": "^2.278.0",
+    "cdktn": "^0.26.0-awscdkbridge.3",
+    "constructs": "^10.5.0"
   },
   "devDependencies": {
+    "@cdktn/awscc": "file:../local-packages/cdktn-awscc.tgz",
+    "@types/node": "^22.0.0",
+    "aws-cdk-lib": "file:../local-packages/aws-cdk-lib.tgz",
+    "cdktn": "file:../local-packages/cdktn.tgz",
+    "constructs": "10.8.1",
     "tsx": "^4.19.0",
-    "typescript": "~5.9.3",
-    "@types/node": "^22.0.0"
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@cdktn/awscc": {
+      "cdktn": "$cdktn"
+    }
   }
 }
