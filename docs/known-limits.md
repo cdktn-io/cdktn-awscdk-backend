@@ -20,7 +20,7 @@
   earlier pre-release builds); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
-- Assets: no stack artifact the aws-cdk CLI can select exists yet. Publish with standalone `cdk-assets` before apply
+- Assets: the CDK CLI path does not publish them ([cli.md](cli.md)). Publish with standalone `cdk-assets` before apply
   (Terraform has no dependency edge on the object or image); the default destinations are the CDK bootstrap bucket and
   ECR repository. Image builds and pushes, and a service pulling the image, are not shown against AWS.
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.

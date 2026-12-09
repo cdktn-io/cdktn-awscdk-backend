@@ -5,6 +5,7 @@
  * child during construction. synthesize(session) materializes the stack and writes it with HostedSynthesis
  * into <outdir>/terraform once every bound stack of that outdir is done, then detaches the bridge's constructs.
  */
+import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
@@ -88,6 +89,7 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
       } finally { restore(); }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
         Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
+      emitDeployables(all, session);
       // out of the aws-cdk tree again: tree.json (written after the stacks) shows only the user's constructs
       for (const x of all) { x.detach(); }
     }
@@ -125,6 +127,51 @@ function linkDependencies(all: StackBridge[]) {
       }
     }
   }
+}
+
+/** The engine id the CDK CLI dispatches `cdk:deployable` artifacts of this backend to (engine/ in this repository) */
+export const DEPLOYMENT_ENGINE_ID = 'terraform';
+
+/**
+ * One `cdk:deployable` artifact per top-level stack, so the CDK CLI lists, orders and deploys it through a deployment
+ * engine. aws-cdk-lib's bundled schema predates the type: it is written as a plain string, which aws-cdk-lib only
+ * rejects when it validates the manifest it writes (TESTING_CDK=1). Written only once the Terraform output exists.
+ */
+function emitDeployables(all: StackBridge[], session: cdk.ISynthesisSession) {
+  const byTf = new Map(all.map(x => [x.tfStack, x]));
+  for (const x of all) {
+    const st = x.cdkStack;
+    const entry = ['terraform', 'stacks', x.tfStack.node.id].join('/');
+    const dir = path.join(session.outdir, entry);
+    const config = readJson(path.join(dir, 'cdk.tf.json')) ?? {};
+    const requiredVersion = (file: string) => readJson(path.join(dir, file))?.terraform?.required_version as string | undefined;
+    const dependencies = x.tfStack.dependencies.map(d => byTf.get(d)?.cdkStack.artifactId).filter((d): d is string => !!d);
+    // the asset manifest is a dependency, so a deploy publishes the stack's assets first (or refuses them)
+    if (x.report.assetManifest) { dependencies.push(x.report.assetManifest); }
+    const properties = {
+      engine: DEPLOYMENT_ENGINE_ID,
+      entry,
+      stackName: st.stackName,
+      tags: st.tags.tagValues(),
+      engineProperties: {
+        requiredVersions: { terraform: requiredVersion('settings.tf.json'), opentofu: requiredVersion('settings.tofu.json') },
+        backend: Object.keys(config.terraform?.backend ?? { local: {} })[0],
+        outputs: Object.keys(config.output ?? {}),
+      },
+    };
+    session.assembly.addArtifact(st.artifactId, {
+      type: 'cdk:deployable' as any,
+      // the provider region: an env-agnostic stack still deploys where its provider configuration points
+      environment: `aws://${cdk.Token.isUnresolved(st.account) ? 'unknown-account' : st.account}/${x.region}`,
+      displayName: st.node.path,
+      dependencies,
+      properties: properties as any,
+    });
+  }
+}
+
+function readJson(file: string): any {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined;
 }
 
 /**
