@@ -12,7 +12,7 @@
 set -u
 cd "$(dirname "$0")"
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null TF_IN_AUTOMATION=1
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 TSX="mise x node@22 -- node_modules/.bin/tsx"; NODE="mise x node@22 -- node"
 acts() { $T show -json "$1" | $NODE -e '
   const p = JSON.parse(require("fs").readFileSync(0, "utf8"));

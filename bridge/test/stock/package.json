@@ -1,0 +1,10 @@
+{
+  "name": "backend-unit-stock-deps",
+  "private": true,
+  "description": "CI: the stock packages bridge/test runs against where the forks are unavailable (.github/workflows/ci.yml)",
+  "dependencies": {
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1",
+    "tsx": "4.23.15"
+  }
+}

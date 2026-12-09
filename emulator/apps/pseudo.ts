@@ -4,7 +4,7 @@
  * Usage: tsx pseudo.ts <outdir>
  */
 import * as cdk from 'aws-cdk-lib';
-import { CdktnSynthesisBackend } from '../../bridge/src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const [outdir] = process.argv.slice(2);
 const app = new cdk.App({

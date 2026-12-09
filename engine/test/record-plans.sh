@@ -53,7 +53,7 @@ plan iam-delete
 
 # the Vpc showcase (app A, concrete) as synthesized by the bridge: 40 resources, none permission-related
 rm -rf "$W"/* "$W/.terraform" "$W/.terraform.lock.hcl"
-(cd "$HERE/../../bridge" && NODE_OPTIONS=--preserve-symlinks mise x node@22 -- node_modules/.bin/tsx run.ts a tf "$W/asm" concrete >/dev/null)
+(cd "$HERE/../../bridge" && mise x node@22 -- node_modules/.bin/tsx run.ts a tf "$W/asm" concrete >/dev/null)
 cp "$W"/asm/terraform/stacks/VpcApp/*.json "$W/"; rm -rf "$W/asm"
 U=$AWS_ENDPOINT_URL
 printf '%s\n' "{\"provider\":{\"awscc\":[{\"endpoints\":{\"cloudcontrolapi\":\"$U\",\"iam\":\"$U\",\"sts\":\"$U\"}}],\"cfncompat\":[{\"endpoints\":{\"ec2\":\"$U\",\"sts\":\"$U\"}}]}}" > "$W/emulator_override.tf.json"

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # End to end: `cdk deploy` through the CLI fork publishes a stack's assets before the engine applies it
 # (emulator/apps/lambda-asset.ts: a Lambda from a file asset) against a fresh local emulator. No AWS account.
+# The plugin is the packed engine installed into the project, as in run.sh; the app runs on the built backend
+# (bridge/lib: `npm run build` in bridge/ first).
 #
 # Usage: engine/e2e/assets.sh <outdir> [port=47812] [terraform|tofu] [file|image]
-#   CDK_CLI          the fork's packages/aws-cdk/bin/cdk (default: ~/cdktn/aws-cdk-cli-seam/packages/aws-cdk/bin/cdk)
+#   CDK_CLI          the CLI fork's packages/aws-cdk/bin/cdk, a build with asset publishing (required)
 #   EMULATOR_IMAGE   default aws-emulator-cdktn:1.0.1029-cdktn.2 (creates the function's IAM role for real)
 #   docker login (the `image` variant) goes to <outdir>/docker-config, never ~/.docker
 # Steps [expected exit]: deploy before the bootstrap bucket exists [1, nothing applied]; deploy [0] (`image`: [1], the
@@ -13,7 +15,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT=${1:?outdir}; PORT=${2:-47812}; TOOL=${3:-terraform}; VARIANT=${4:-file}
-CDK_CLI=${CDK_CLI:-$HOME/cdktn/aws-cdk-cli-seam/packages/aws-cdk/bin/cdk}
+CDK_CLI=${CDK_CLI:?set CDK_CLI to packages/aws-cdk/bin/cdk of the CLI fork}
 export EMULATOR_IMAGE=${EMULATOR_IMAGE:-aws-emulator-cdktn:1.0.1029-cdktn.2}
 EMU="$REPO/emulator/emu.sh"
 rm -rf "$OUT"; mkdir -p "$OUT/logs" "$OUT/project" "$OUT/plugin-cache" "$OUT/docker-config"; OUT="$(cd "$OUT" && pwd)"
@@ -37,6 +39,10 @@ unset TF_CLI_CONFIG_FILE
 export CDK_DISABLE_CLI_TELEMETRY=true CDK_DISABLE_VERSION_CHECK=1 DOCKER_CONFIG="$OUT/docker-config"
 case "$AWS_ENDPOINT_URL" in https://127.0.0.1:*) ;; *) echo "refusing: not the local emulator" >&2; exit 2 ;; esac
 
+# the engine as a consumer installs it: its tarball in the project's node_modules, given to the CLI by absolute path
+(cd "$OUT" && npm pack "$REPO/engine" --silent > engine-pack.txt) && (cd "$PROJECT" && echo '{"private":true}' > package.json \
+  && npm install --no-audit --no-fund --silent "$OUT/$(tail -1 "$OUT/engine-pack.txt")") \
+  || { echo "engine pack/install failed" >&2; exit 2; }
 cat > "$PROJECT/cli.tfrc" <<EOF
 disable_checkpoint = true
 plugin_cache_dir = "$OUT/plugin-cache"
@@ -54,8 +60,8 @@ EOF
 const [project, repo, bin, url, variant] = process.argv.slice(1);
 const ep = (services) => ({ endpoints: Object.fromEntries(services.map(s => [s, url])) });
 require("fs").writeFileSync(project + "/cdk.json", JSON.stringify({
-  app: `NODE_OPTIONS=--preserve-symlinks TSX_TSCONFIG_PATH=${repo}/bridge/tsconfig.json node -r ${repo}/bridge/node_modules/tsx/dist/cjs/index.cjs -r ${repo}/emulator/lib/preload.js ${repo}/emulator/apps/lambda-asset.ts cdk.out ${variant}`,
-  plugin: [`${repo}/engine/index.js`],
+  app: `node -r ${repo}/bridge/node_modules/tsx/dist/cjs/index.cjs -r ${repo}/emulator/lib/preload.js ${repo}/emulator/apps/lambda-asset.ts cdk.out ${variant}`,
+  plugin: [`${project}/node_modules/@cdktn/awscdk-engine`],
   engines: { terraform: {
     binary: bin,
     cliConfigFile: "cli.tfrc",

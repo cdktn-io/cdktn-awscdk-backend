@@ -1,12 +1,13 @@
 /**
- * Reader for the sidecar JSON from `pnpm bridge-data` (cdktn-awscc, format 1, cdktn-io/awscc 1.112.0).
- * Strict: a CFN property or attribute absent from the data is an error, never a snake_case guess.
+ * Reader for the sidecar JSON from `pnpm bridge-data` (cdktn-awscc, format 1, cdktn-io/awscc 1.112.0), located by
+ * `awscc.ts`. Strict: a CFN property or attribute absent from the data is an error, never a snake_case guess.
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { bridgeDataDir, readBridgeDataIndex } from './awscc';
 
-const DIR = path.join(__dirname, '..', 'bridge-data');
-const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
+const DIR = bridgeDataDir();
+const index = readBridgeDataIndex(DIR);
 const modules = new Map<string, any>();
 
 export const awsccProviderVersion: string = index.awsccProviderVersion;

@@ -6,7 +6,7 @@ set -u
 . "$(dirname "$0")/providers.sh"
 cd "$(dirname "$0")"
 O=$PWD/conditions/nested; PLUG=${PLUGIN_DIR:-$PWD/../plugins}; mkdir -p "$O"
-export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192 --preserve-symlinks"
+export NODE_OPTIONS="--use-system-ca --max-old-space-size=8192"
 mise x node@22 -- node_modules/.bin/tsx run.ts g tf "$O/g" ifs-only > "$O/g.log" 2>&1 || { echo "synth failed"; exit 1; }
 mise x node@22 -- node -e '
 const fs = require("fs");

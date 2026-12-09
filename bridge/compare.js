@@ -5,8 +5,9 @@ const cfn = JSON.parse(fs.readFileSync(`out/${name}-cfn/${stackId}.template.json
 const tf = JSON.parse(fs.readFileSync(`out/${name}/terraform/stacks/${stackId}/cdk.tf.json`, 'utf8'));
 const log = fs.readFileSync(`out/${name}.log`, 'utf8');
 const report = JSON.parse(log.slice(log.indexOf('{'))).report;
-const idx = require('./bridge-data/index.json');
-const mod = m => JSON.parse(fs.readFileSync(`bridge-data/${idx.modules[m]}`, 'utf8'));
+const { bridgeDataDir, readBridgeDataIndex } = require('./lib/awscc');
+const idx = readBridgeDataIndex();
+const mod = m => JSON.parse(fs.readFileSync(require('path').join(bridgeDataDir(), idx.modules[m]), 'utf8'));
 
 const byType = {};
 const missing = [];

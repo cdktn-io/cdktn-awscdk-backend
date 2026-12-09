@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
-const BRIDGE_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bridge', 'bridge-data', 'index.json'), 'utf8')).types;
+const BRIDGE_INDEX = require('../bridge/lib/awscc').readBridgeDataIndex().types; // the bridge data the bridge reads (bridge/src/awscc.ts)
 
 /** reason regexes over the first error text; order matters */
 const RULES = [
@@ -43,7 +43,7 @@ const RULES = [
 function classifyFailure(tfErr, frames) {
   const m = tfErr.message;
   for (const [re, group, key] of RULES) if (re.test(m)) return { group, key: key(m) };
-  if (frames.some(f => /bridge\/src\//.test(f))) return { group: 'bridge-defect', key: 'exception in bridge code: ' + m.split('\n')[0].slice(0, 110) };
+  if (frames.some(f => /bridge\/(src|lib)\//.test(f))) return { group: 'bridge-defect', key: 'exception in bridge code: ' + m.split('\n')[0].slice(0, 110) };
   return { group: 'other', key: m.split('\n')[0].replace(/\(at [^)]*\)/g, '').slice(0, 110) };
 }
 

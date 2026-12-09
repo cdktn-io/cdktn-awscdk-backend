@@ -2,12 +2,12 @@
 /**
  * node summarize-all.js <all.json> <missing-types.json-out>   -> markdown tables on stdout, results/summary.json on disk
  * Inputs: classify.js output over lists/all.txt; lists/awscc-1.109.0-resources.txt (names of every awscc resource, from
- * `terraform providers schema -json`); bridge/bridge-data/index.json.
+ * `terraform providers schema -json`); the bridge data's index.json (located by bridge/src/awscc.ts).
  */
 const fs = require('fs');
 const path = require('path');
 const { apps } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bridge', 'bridge-data', 'index.json'), 'utf8'));
+const INDEX = require('../bridge/lib/awscc').readBridgeDataIndex();
 const AWSCC = fs.readFileSync(path.join(__dirname, 'lists', 'awscc-1.109.0-resources.txt'), 'utf8').split('\n').filter(Boolean);
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const usedTf = new Set(Object.values(INDEX.types).map(t => t.tfType));

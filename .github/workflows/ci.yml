@@ -1,0 +1,78 @@
+name: ci
+
+# What runs without the unpublished forks. The backend's build, the showcase synth, the probes, the coverage sweep and
+# the engine end-to-end run need a build of the aws-cdk fork, the patched cdktn core and an @cdktn/awscc package with
+# the bridge data, none of which is on a registry: they run locally (README "Prerequisites"); the last job only
+# reports that, so the gap stays visible on every run.
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  engine:
+    name: "@cdktn/awscdk-engine: unit tests, type check, pack"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Type check
+        run: npm run typecheck
+      - name: Pack (contents only)
+        run: npm pack --dry-run
+
+  backend-unit:
+    name: "@cdktn/awscdk-backend: unit tests on stock dependencies"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # bridge/package.json installs the forks from local tarballs, so the tests get stock packages from their own
+      # lock file instead (bridge/test/stock): the vendored id hashing is checked against stock aws-cdk-lib, and the
+      # resolver without @cdktn/awscc installed (its error path)
+      - name: Install stock test dependencies
+        run: npm ci --prefix bridge/test/stock --no-audit --no-fund
+      - name: Unit tests (src through tsx)
+        run: NODE_PATH="$PWD/bridge/test/stock/node_modules" node --require "$PWD/bridge/test/stock/node_modules/tsx/dist/cjs/index.cjs" --test bridge/test/*.test.ts
+
+  backend-needs-forks:
+    name: "@cdktn/awscdk-backend: build, showcase, probes, coverage, engine e2e (NOT RUN: unpublished forks)"
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report what CI does not run
+        run: |
+          echo "::notice title=Not run in CI::The backend's tsc build, the showcase synth, the probes, the coverage sweep and the engine e2e need the aws-cdk fork build, the patched cdktn core and @cdktn/awscc with bridge data, none of them published. Run them locally (README Prerequisites, Running)."

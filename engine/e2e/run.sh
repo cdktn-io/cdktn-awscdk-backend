@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # End to end: the CDK CLI (the fork with deployment engines) and this engine plugin deploy the Vpc showcase (app A,
 # concrete: 3 AZs, 1 NAT, 40 Terraform resources) against a fresh local emulator. No AWS account, no credentials.
+# The plugin is the packed engine (`npm pack engine/`), installed into the project; the app runs on the built backend
+# (bridge/lib: `npm run build` in bridge/ first).
 #
 # Usage: engine/e2e/run.sh <outdir> [port=47812] [terraform|tofu]
-#   CDK_CLI            the fork's packages/aws-cdk/bin/cdk (default: ~/cdktn/aws-cdk-cli-seam/packages/aws-cdk/bin/cdk)
+#   CDK_CLI            the CLI fork's packages/aws-cdk/bin/cdk (required)
 #   EMULATOR_IMAGE     default aws-emulator-cdktn:1.0.1029-cdktn.2: EC2/VPC types are empty records on the stock pin
 #   PLUGIN_CACHE_DIR   provider plugin cache (default <outdir>/plugin-cache)
 # Steps (expected exit code in brackets): ls [0], ls --long [0], synth [0]; deploy with approval and no terminal [1];
@@ -13,7 +15,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT=${1:?outdir}; PORT=${2:-47812}; TOOL=${3:-terraform}
-CDK_CLI=${CDK_CLI:-$HOME/cdktn/aws-cdk-cli-seam/packages/aws-cdk/bin/cdk}
+CDK_CLI=${CDK_CLI:?set CDK_CLI to packages/aws-cdk/bin/cdk of the CLI fork}
 export EMULATOR_IMAGE=${EMULATOR_IMAGE:-aws-emulator-cdktn:1.0.1029-cdktn.2}
 EMU="$REPO/emulator/emu.sh"
 rm -rf "$OUT"; mkdir -p "$OUT/logs"; OUT="$(cd "$OUT" && pwd)"
@@ -35,6 +37,11 @@ trap '"$EMU" stop "$PORT"' EXIT
 eval "$("$EMU" env "$PORT")"
 export CDK_DISABLE_CLI_TELEMETRY=true CDK_DISABLE_VERSION_CHECK=1
 
+# the engine as a consumer installs it: its tarball in the project's node_modules, given to the CLI by absolute path
+# (the CLI resolves plugins from its own location, engine/README.md)
+(cd "$OUT" && npm pack "$REPO/engine" --silent > engine-pack.txt) && (cd "$PROJECT" && echo '{"private":true}' > package.json \
+  && npm install --no-audit --no-fund --silent "$OUT/$(tail -1 "$OUT/engine-pack.txt")") \
+  || { echo "engine pack/install failed" >&2; exit 2; }
 # the project: cdk.json with the app, the plugin and the engine configuration (provider endpoints at the emulator)
 cat > "$PROJECT/cli.tfrc" <<EOF
 disable_checkpoint = true
@@ -53,8 +60,8 @@ EOF
 const [project, repo, bin, url] = process.argv.slice(1);
 const ep = (services) => ({ endpoints: Object.fromEntries(services.map(s => [s, url])) });
 require("fs").writeFileSync(project + "/cdk.json", JSON.stringify({
-  app: `NODE_OPTIONS=--preserve-symlinks TSX_TSCONFIG_PATH=${repo}/bridge/tsconfig.json ${repo}/bridge/node_modules/.bin/tsx ${repo}/bridge/cli-app.ts a concrete`,
-  plugin: [`${repo}/engine/index.js`],
+  app: `${repo}/bridge/node_modules/.bin/tsx ${repo}/bridge/cli-app.ts a concrete`,
+  plugin: [`${project}/node_modules/@cdktn/awscdk-engine`],
   engines: { terraform: {
     binary: bin,
     cliConfigFile: "cli.tfrc",

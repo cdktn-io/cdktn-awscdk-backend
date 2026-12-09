@@ -43,6 +43,10 @@ export class CdktnSynthesisBackend implements cdk.ISynthesisBackendBeta1 {
   public readonly stackSynthesizer: cdk.IReusableStackSynthesizer;
 
   constructor(options: CdktnStackSynthesizerOptions = {}) {
+    // stock aws-cdk-lib ignores `synthesisBackendBeta1` and would quietly synthesize CloudFormation
+    if (typeof (cdk as any).SynthesisBackendSupportBeta1 !== 'function') {
+      throw new Error('[cdktn-bridge] this aws-cdk-lib has no synthesis-backend seam (SynthesisBackendSupportBeta1): install a build of the aws-cdk fork (README "Dependencies")');
+    }
     this.stackSynthesizer = new CdktnStackSynthesizer(options);
   }
 

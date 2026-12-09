@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
-import { CdktnSynthesisBackend, resourceFor } from './src';
+import { CdktnSynthesisBackend, resourceFor } from '@cdktn/awscdk-backend';
 
 let lastStack: cdk.Stack;
 function run(name: string, f: (s: cdk.Stack) => void, show?: (tf: any) => any) {
@@ -25,7 +25,7 @@ run('condition', s => { const c = new cdk.CfnCondition(s, 'C', { expression: cdk
 run('raw-intrinsic', s => { (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).addPropertyOverride('QueueName', { 'Fn::Sub': '${AWS::StackName}-q' }); });
 run('escaping', s => { new sqs.Queue(s, 'Q', { queueName: 'lit-${notatoken}-%{ if true }x%{ endif }' }); }, tf => q(tf).queue_name);
 run('fn-sub', s => { const b = new sqs.Queue(s, 'B'); const bl = s.resolve((b.node.defaultChild as cdk.CfnResource).logicalId); new sqs.Queue(s, 'Q', { queueName: cdk.Fn.sub('${AWS::StackName}-${Name}-${' + bl + '.QueueName}-${!Literal}', { Name: 'n' }) }); }, tf => q(tf).queue_name ?? Object.values<any>(tf.resource.awscc_sqs_queue).map(x => x.queue_name));
-run('retain', s => { new sqs.Queue(s, 'Q', { removalPolicy: cdk.RemovalPolicy.RETAIN }); }, tf => require('./src').reportFor(lastStack).losses);
+run('retain', s => { new sqs.Queue(s, 'Q', { removalPolicy: cdk.RemovalPolicy.RETAIN }); }, tf => require('@cdktn/awscdk-backend').reportFor(lastStack).losses);
 run('early-handle', s => { const qq = new sqs.Queue(s, 'Q'); const cc: any = resourceFor(qq.node.defaultChild as cdk.CfnResource); cc.addOverride('lifecycle.create_before_destroy', true); (qq.node.defaultChild as cdk.CfnResource).overrideLogicalId('Renamed'); }, tf => tf.resource.awscc_sqs_queue);
 // the typed-class audit: a Cc that renders less than the fragment asks for must fail the synth
 run('typed-drop-audit', s => {

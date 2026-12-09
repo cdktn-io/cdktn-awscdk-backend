@@ -7,7 +7,7 @@ import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
-import { CdktnSynthesisBackend } from '../../bridge/src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const [outdir, variant = 'file'] = process.argv.slice(2);
 const app = new cdk.App({

@@ -1,1 +1,1 @@
-{"compilerOptions":{"target":"ES2022","module":"commonjs","allowJs":true,"checkJs":true,"noEmit":true,"strict":false,"noImplicitAny":false,"skipLibCheck":true,"types":["node"],"typeRoots":["../bridge/node_modules/@types"]},"include":["index.js","lib/**/*"]}
+{"compilerOptions":{"target":"ES2022","module":"commonjs","allowJs":true,"checkJs":true,"noEmit":true,"strict":false,"noImplicitAny":false,"skipLibCheck":true,"types":["node"]},"include":["index.js","lib/**/*"]}

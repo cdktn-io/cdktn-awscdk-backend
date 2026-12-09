@@ -1,4 +1,4 @@
-/** Public helper API of the bridge (what a `@cdktn/aws-cdk-bridge` package would export). */
+/** Public helper API of the bridge (`@cdktn/awscdk-backend`). */
 import * as cdk from 'aws-cdk-lib';
 import type { TerraformStack, TerraformResource } from 'cdktn';
 import { bridges, Decomposed, StackBridge } from './materialize';

@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets';
-import { CdktnSynthesisBackend } from './src';
+import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 
 const dir = process.argv[2];
 function probe(name: string, fn: (s: cdk.Stack) => void) {

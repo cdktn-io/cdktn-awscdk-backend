@@ -8,7 +8,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { DataResource, TerraformOutput } from 'cdktn';
-import { terraformStackFor, toCdk } from '../src';
+import { terraformStackFor, toCdk } from '@cdktn/awscdk-backend';
 
 export const PLACEHOLDER_ACCOUNT = '000000000000';
 export function appContext(variant: string): Record<string, any> {

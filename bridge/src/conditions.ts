@@ -6,7 +6,10 @@
  * cdktn re-escapes strings of objects nested inside expressions, so it never sees one.
  */
 import { Token, Tokenization, IResolvable, IResolveContext, Lazy } from 'cdktn';
-import { CfnShape, cfnToConfig, cfnText, cfnDocument } from '@cdktn/awscc/bridge';
+import type { CfnShape } from '@cdktn/awscc/bridge';
+import { loadFromCfn } from './awscc';
+
+const { cfnToConfig, cfnText, cfnDocument } = loadFromCfn();
 
 /** a deploy-time `Fn::If`, after val(): `cond` is a bool token, `undefined` branch = AWS::NoValue */
 export class IfValue {

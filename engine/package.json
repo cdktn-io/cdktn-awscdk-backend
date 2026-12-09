@@ -1,11 +1,49 @@
 {
-  "name": "cdktn-terraform-engine",
-  "private": true,
+  "name": "@cdktn/awscdk-engine",
   "version": "0.0.0",
-  "description": "CDK CLI deployment engine plugin for cdk:deployable artifacts synthesized to Terraform/OpenTofu",
+  "description": "CDK CLI plugin: a terraform/tofu deployment engine for the cdk:deployable artifacts @cdktn/awscdk-backend synthesizes",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "cdktn",
+    "organization": true
+  },
+  "homepage": "https://github.com/cdktn-io/cdktn-awscdk-backend/tree/main/engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdktn-io/cdktn-awscdk-backend.git",
+    "directory": "engine"
+  },
+  "bugs": {
+    "url": "https://github.com/cdktn-io/cdktn-awscdk-backend/issues"
+  },
+  "keywords": [
+    "aws-cdk",
+    "cdk-plugin",
+    "terraform",
+    "opentofu",
+    "cdktn"
+  ],
   "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "lib/contract.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "typecheck": "../bridge/node_modules/.bin/tsc -p ."
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
   }
 }
