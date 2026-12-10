@@ -94,14 +94,15 @@ Setup, from the repository root:
    `plugins/<host>/cdktn-io/cfncompat/0.4.0/<os_arch>/terraform-provider-cfncompat_v0.4.0`, for both hosts
    `registry.terraform.io` and `registry.opentofu.org` (copies or file symlinks; terraform does not follow a symlinked
    provider directory). The emulator tier still runs tofu with `-plugin-dir`, so for it also put the awscc binary from
-   the `<os_arch>` zip of the [v1.112.0 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.112.0)
+   the `<os_arch>` zip of the [v1.112.1 release](https://github.com/cdktn-io/terraform-provider-awscc/releases/tag/v1.112.1)
    (checked against its `SHA256SUMS`) at
-   `plugins/registry.opentofu.org/cdktn-io/awscc/1.112.0/<os_arch>/terraform-provider-awscc_v1.112.0`.
+   `plugins/registry.opentofu.org/cdktn-io/awscc/1.112.1/<os_arch>/terraform-provider-awscc_v1.112.1`.
 
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
-   The bridge emits `source = "cdktn-io/awscc"` with `version = "~> 1.112"` (the `MAJOR.MINOR` of the bridge data;
-   synthesizer option `awsccVersion` overrides it) and cfncompat pinned exactly.
+   The bridge emits `source = "cdktn-io/awscc"` with `version = ">= 1.112.1, < 2.0.0"`: at least the version the awscc
+   classes were generated from, whose attributes an older patch release may lack (synthesizer option `awsccVersion`
+   overrides it). cfncompat is pinned exactly.
 5. **Node deps.** Pack the three builds into `local-packages/`, then install and build the backend:
 
    ```sh
