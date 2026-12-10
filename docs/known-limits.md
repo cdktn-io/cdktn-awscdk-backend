@@ -45,14 +45,23 @@ aws-cdk picks the property (`Tags`, `UserPoolTags`, `HostedZoneTags`, `FileSyste
 key. A nested stack's resources get the chain of [nested-stacks.md](nested-stacks.md). Tags are in the tag manager's
 order (by key, `localeCompare`), the order of the CloudFormation template.
 
+- **Raw `CfnResource`** (no tag manager, for example the role and handler of aws-cdk's core `CustomResourceProvider`):
+  the bridge builds a `TagManager` itself over the resolved property its awscc binding names. That is the one
+  top-level property ending in `Tags` that is a string map or free-form JSON (`TagType.MAP`), a list of
+  `Key`/`Value`/`PropagateAtLaunch` objects (`AUTOSCALING_GROUP`) or a list of `Key`/`Value` objects (`STANDARD`).
+  The resource's own tags are its initial tags, so they win. A type with no such property gets nothing (no loss); one
+  with more than one gets no stack tags and a loss naming them. A generated L1 without a tag manager (for example
+  `glue.CfnCustomEntityType`) is a type CloudFormation does not tag either: no tags, no loss.
 - **Differences from CloudFormation:** a tag removed on the resource (`Tags.of(r).remove(key)`) stays removed, where
   CloudFormation would still copy the stack tag. The `aws:cloudformation:*` system tags are not emulated, and stack tags
   with an `aws:` key are skipped. CloudFormation documents that propagation "varies by resource type"; the bridge tags
-  every L1 that has a tag manager. `cdk deploy --tags` (stack tags given at deploy time) is not supported.
-- **No stack tags, recorded as a loss:** a raw `CfnResource` (no tag manager) whose awscc type has a tag property (a
-  top-level property ending in `Tags` that is a string map, a list of `Key`/`Value` objects or free-form JSON). This
-  includes the role and handler of aws-cdk's core `CustomResourceProvider`. Also an L1 whose tag property is replaced
-  by `addPropertyOverride`. A generated L1 without a tag manager (for example `glue.CfnCustomEntityType`) is a type
-  CloudFormation does not tag either: no loss.
+  every resource that has a tag manager or a tag property. `cdk deploy --tags` (stack tags given at deploy time) is not
+  supported.
+- **No stack tags, recorded as a loss:** an L1 whose tag property is replaced by `addPropertyOverride`, a raw resource
+  whose map-shaped tags are JSON text, and the raw resource with several tag properties above.
 - **Synth errors:** tags given as one token or one `Fn::If` (aws-cdk cannot add literal tags to it), and a list item
   that is a deploy-time `Fn::If` whose branches can set the key of a stack tag (the key would appear twice).
+- **Order:** a tag list in the tag manager's order differs from the code-point order earlier bridge builds wrote
+  (`aws-cdk:*` keys now come before upper-case ones). Lists whose CloudFormation schema has no
+  `insertionOrder: false` (for example `awscc_ec2_subnet`'s `tags`) are ordered in awscc (no `Multiset` plan modifier), so a
+  stack applied with an earlier build would see an in-place tag update (read from the provider source, not planned).

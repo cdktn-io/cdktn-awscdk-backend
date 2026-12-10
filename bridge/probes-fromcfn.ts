@@ -75,12 +75,23 @@ run('stack-tags-removed-overridden', s => {
   cdk.Tags.of(new sqs.Queue(s, 'Removed')).remove('Team');
   cfn(new sqs.Queue(s, 'Overridden')).addPropertyOverride('Tags', [{ Key: 'Own', Value: 'o' }]);
 }, (tf, s) => [attr(tf, 'awscc_sqs_queue', 'tags'), reportFor(s).losses]);
-// a raw CfnResource has no tag manager: a loss when the awscc binding takes tags (SQS), none when it does not (IAM managed policy)
+// a raw CfnResource has no tag manager: the bridge builds one over the tag property its awscc binding names, so
+// aws-cdk still merges and formats (list, Auto Scaling group, map); a reference value passes through; none on a type
+// without a tag property (IAM managed policy)
 run('stack-tags-raw', s => {
   stackTags(s);
-  new cdk.CfnResource(s, 'Raw', { type: 'AWS::SQS::Queue', properties: { DelaySeconds: 1 } });
+  const d = new sqs.CfnQueue(s, 'D');
+  new cdk.CfnResource(s, 'Raw', { type: 'AWS::SQS::Queue', properties: { DelaySeconds: 1, Tags: [{ Key: 'Team', Value: 'res' }, { Key: 'Ref', Value: d.attrQueueName }] } });
+  new cdk.CfnResource(s, 'RawAsg', { type: 'AWS::AutoScaling::AutoScalingGroup', properties: { MinSize: '0', MaxSize: '1', AvailabilityZones: ['us-east-1a'], Tags: [{ Key: 'Team', Value: 'res', PropagateAtLaunch: false }] } });
+  new cdk.CfnResource(s, 'RawMap', { type: 'AWS::SSM::Parameter', properties: { Type: 'String', Value: 'v', Tags: { Team: 'res' } } });
   new cdk.CfnResource(s, 'RawPolicy', { type: 'AWS::IAM::ManagedPolicy', properties: { PolicyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 's3:GetObject', Resource: '*' }] } } });
-}, (tf, s) => [attr(tf, 'awscc_sqs_queue', 'tags'), reportFor(s).losses]);
+}, (tf, s) => [attr(tf, 'awscc_sqs_queue', 'tags'), attr(tf, 'awscc_autoscaling_auto_scaling_group', 'tags'), attr(tf, 'awscc_ssm_parameter', 'tags'), reportFor(s).losses]);
+// a raw resource's tags as one deploy-time Fn::If: the same bridge error as on an L1
+run('stack-tags-raw-token', s => {
+  stackTags(s);
+  const c = new cdk.CfnCondition(s, 'C', { expression: cdk.Fn.conditionEquals(new cdk.CfnParameter(s, 'Env').valueAsString, 'prod') });
+  new cdk.CfnResource(s, 'Raw', { type: 'AWS::SQS::Queue', properties: { Tags: cdk.Fn.conditionIf(c.logicalId, [{ Key: 'Env', Value: 'prod' }], cdk.Aws.NO_VALUE) } });
+}, tf => attr(tf, 'awscc_sqs_queue', 'tags'));
 // tags as one deploy-time Fn::If: aws-cdk cannot add literal tags to it (a bridge error naming the resource)
 run('stack-tags-token-whole', s => {
   stackTags(s);

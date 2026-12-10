@@ -7,7 +7,8 @@ stack-tags-asg OK [{"NoLaunch":[{"key":"Project","propagate_at_launch":true,"val
 stack-tags-named-props OK [{"Pool":{"Project":"p","Team":"res"}},{"Zone":[{"key":"Project","value":"p"},{"key":"Team","value":"res"}]},{"Fs":[{"key":"Project","value":"p"},{"key":"Team","value":"stack"}]},[]]
 stack-tags-json OK [["{\"Project\":\"p\",\"Team\":\"stack\"}","{\"Project\":\"p\",\"Team\":\"res\"}","{\"Team\":\"res\"}"],null,["P/Text (Text): stack tags Project, Team not applied (Tags is overridden)"]]
 stack-tags-removed-overridden OK [{"Overridden252EC2AC":[{"key":"Own","value":"o"}],"Removed9AB3801D":[{"key":"Project","value":"p"}]},["P/Overridden/Resource (Overridden252EC2AC): stack tags Project, Team not applied (Tags is overridden)"]]
-stack-tags-raw OK [{"Raw":null},["P/Raw (Raw): stack tags not applied (no aws-cdk tag manager; awscc takes Tags)"]]
+stack-tags-raw OK [{"D":[{"key":"Project","value":"p"},{"key":"Team","value":"stack"}],"Raw":[{"key":"Project","value":"p"},{"key":"Ref","value":"${awscc_sqs_queue.D.queue_name}"},{"key":"Team","value":"res"}]},{"RawAsg":[{"key":"Project","propagate_at_launch":true,"value":"p"},{"key":"Team","propagate_at_launch":false,"value":"res"}]},{"RawMap":{"Project":"p","Team":"res"}},[]]
+stack-tags-raw-token ERROR [cdktn-bridge] P/Raw (Raw): its tags are a single token or Fn::If, cannot add the stack tags Project, Team
 stack-tags-token-whole ERROR [cdktn-bridge] P/Q: its tags are a single token or Fn::If, cannot add the stack tags Project, Team
 stack-tags-token-item OK {"Q":"${[for x in [{\"key\" = \"Own\", \"value\" = \"o\"}, {\"key\" = \"Project\", \"value\" = \"p\"}, {\"key\" = \"Team\", \"value\" = \"stack\"}, (local.condition_C ? {\"key\" = \"Env\", \"value\" = \"prod\"} : null)] : x if x != null]}"}
 stack-tags-token-item-clash ERROR [cdktn-bridge] P/Q (Q): a deploy-time tag item can set the stack tag key Team, which would then appear twice

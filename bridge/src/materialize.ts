@@ -818,7 +818,6 @@ export class StackBridge {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where);
-      this.untaggedLoss(l1, res.constructor, where);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       const sig = this.signalWaits.get(lid);
       if (sig) { extra.push(sig.handle, sig.res); }
@@ -1808,8 +1807,10 @@ export class StackBridge {
    * tag of the resource's own and are taken off again after the render, so the construct tree is left as it was.
    */
   private withStackTags(el: cdk.CfnElement, tags: Record<string, string>, render: () => any): any {
-    const tm = cdk.CfnResource.isCfnResource(el) && !this.children.some(c => c.cdkStack.nestedStackResource === el) ? cdk.TagManager.of(el) : undefined;
-    if (!tm || !Object.keys(tags).length) { return render(); }
+    if (!cdk.CfnResource.isCfnResource(el) || this.children.some(c => c.cdkStack.nestedStackResource === el) || !Object.keys(tags).length) { return render(); }
+    const tm = cdk.TagManager.of(el);
+    // a generated L1 without a tag manager is a type aws-cdk's spec marks untaggable, which CloudFormation does not tag either
+    if (!tm) { return (el.constructor as any).CFN_RESOURCE_TYPE_NAME === undefined ? this.rawWithStackTags(el, tags, render()) : render(); }
     const had = tm.tagValues();
     const added = Object.keys(tags).filter(k => !(k in had));
     for (const k of added) { tm.setTag(k, tags[k], STACK_TAG_PRIORITY, true); }
@@ -1824,9 +1825,7 @@ export class StackBridge {
         const lost = applied.filter(k => !keys.has(k));
         // an addPropertyOverride on the tag property replaces what the tag manager rendered
         if (lost.length) { this.report.losses.push(`${el.node.path} (${lid}): stack tags ${lost.join(', ')} not applied (${prop} is overridden)`); }
-        // the tag manager keeps deploy-time items (Fn::If) after the literal tags: one that can carry a stack tag's key would duplicate it
-        const clash = Array.isArray(v) ? applied.filter(k => tagKeysIn(v.filter((t: any) => typeof t?.Key !== 'string')).has(k)) : [];
-        if (clash.length) { throw new Error(`[cdktn-bridge] ${el.node.path} (${lid}): a deploy-time tag item can set the stack tag key ${clash.join(', ')}, which would then appear twice`); }
+        assertNoDynamicClash(`${el.node.path} (${lid})`, v, applied);
       }
       return frag;
     } catch (err: any) {
@@ -1840,19 +1839,45 @@ export class StackBridge {
   }
 
   /**
-   * A raw CfnResource has no tag manager: a loss when its awscc binding takes tags. A generated L1 without one is a
-   * type aws-cdk's spec marks untaggable, which CloudFormation does not tag either (no loss).
+   * A raw CfnResource has no tag manager: the bridge builds one over the resolved tag property its awscc binding names
+   * (one property ending in Tags), so aws-cdk still merges and formats. Values that are not literal text (references)
+   * pass through as placeholders; items that are not literal stay dynamic, as on an L1.
    */
-  private untaggedLoss(l1: cdk.CfnResource, K: any, where: string) {
-    if (cdk.TagManager.of(l1) || (l1.constructor as any).CFN_RESOURCE_TYPE_NAME !== undefined || !Object.keys(this.resourceStackTags()).length) { return; }
-    const shape: CfnShape = cfnShapeOf(K);
-    const tagProps = Object.entries(shape.l[0]).filter(([name, entry]) => {
-      if (!name.endsWith('Tags')) { return false; }
-      const code = typeof entry === 'string' ? entry : Array.isArray(entry) ? entry[0] : '';
-      const level = /^[[(]@(\d+)[\])]$/.exec(code);
-      return code === '<s>' || code === 'j' || (level !== null && 'Key' in shape.l[Number(level[1])] && 'Value' in shape.l[Number(level[1])]);
-    });
-    if (tagProps.length) { this.report.losses.push(`${where}: stack tags not applied (no aws-cdk tag manager; awscc takes ${tagProps.map(([n]) => n).join(', ')})`); }
+  private rawWithStackTags(el: cdk.CfnResource, tags: Record<string, string>, frag: any): any {
+    const cands = rawTagProperties(el.cfnResourceType);
+    if (!cands.length) { return frag; }
+    for (const [lid, def] of Object.entries<any>(frag.Resources ?? {})) {
+      const where = `${el.node.path} (${lid})`;
+      if (cands.length > 1) { this.report.losses.push(`${where}: stack tags not applied (no aws-cdk tag manager; awscc takes ${cands.map(c => c.name).join(', ')})`); continue; }
+      const { name, type } = cands[0];
+      const props = def.Properties ?? {};
+      const cur = props[name];
+      const list = type !== cdk.TagType.MAP;
+      if (cur !== undefined && (isCarrier(cur) || (list ? !Array.isArray(cur) : typeof cur !== 'object' || Array.isArray(cur)))) {
+        if (typeof cur === 'string' && !list) { this.report.losses.push(`${where}: stack tags not applied (${name} is JSON text)`); continue; }
+        throw new Error(`[cdktn-bridge] ${where}: its tags are a single token or Fn::If, cannot add the stack tags ${Object.keys(tags).join(', ')}`);
+      }
+      const held: any[] = [];
+      const hold = (v: any) => (typeof v === 'string' ? v : `\u0000cdktn-tag-${held.push(v) - 1}\u0000`);
+      const unhold = (v: any) => { const m = /^\u0000cdktn-tag-(\d+)\u0000$/.exec(v); return m ? held[Number(m[1])] : v; };
+      const asg = type === cdk.TagType.AUTOSCALING_GROUP;
+      const literal = (t: any) => t !== null && typeof t === 'object' && !isCarrier(t) && typeof t.Key === 'string' && t.Value !== undefined
+        && (!asg || [true, false, 'true', 'false'].includes(t.PropagateAtLaunch));
+      // the formatters read and write aws-cdk casing (key/value/propagateAtLaunch); CloudFormation's is Key/Value/PropagateAtLaunch
+      const initial = cur === undefined ? undefined : list
+        ? cur.map((t: any) => (literal(t) ? { key: t.Key, value: hold(t.Value), ...(asg ? { propagateAtLaunch: cfnTrue(t.PropagateAtLaunch) } : {}) } : t))
+        : Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, hold(v)]));
+      const tm = new cdk.TagManager(type, el.cfnResourceType, initial, { tagPropertyName: name });
+      for (const [k, v] of Object.entries(tags)) { tm.setTag(k, v, STACK_TAG_PRIORITY, true); }
+      const out = tm.renderTags() ?? (list ? [] : {});
+      props[name] = list
+        ? out.map((t: any) => (typeof t?.key === 'string' ? { Key: t.key, Value: unhold(t.value), ...(asg ? { PropagateAtLaunch: t.propagateAtLaunch } : {}) } : t))
+        : Object.fromEntries(Object.entries(out).map(([k, v]) => [k, unhold(v)]));
+      def.Properties = props;
+      const own = new Set(cur === undefined ? [] : list ? cur.filter(literal).map((t: any) => t.Key) : Object.keys(cur));
+      assertNoDynamicClash(where, props[name], Object.keys(tags).filter(k => !own.has(k)));
+    }
+    return frag;
   }
 
   /** IAM::Policy-style decomposition: one for_each resource per target type, static keys = principal labels */
@@ -2437,6 +2462,34 @@ function mixedSpecs(mip: any): any[] {
 function stringsIn(v: any, out: string[] = []): string[] {
   if (typeof v === 'string') { out.push(v); } else if (v && typeof v === 'object') { Object.values(v).forEach(x => stringsIn(x, out)); }
   return out;
+}
+
+/**
+ * The awscc binding's tag property candidates of a CloudFormation type: top-level, named `...Tags`, a string map or
+ * free-form JSON (MAP), or a list of Key/Value objects (STANDARD; with PropagateAtLaunch, AUTOSCALING_GROUP).
+ */
+function rawTagProperties(cfnType: string): Array<{ name: string; type: cdk.TagType }> {
+  if (isCustomType(cfnType)) { return []; }
+  let e: any;
+  try { e = entryOf(cfnType); } catch { return []; } // unsupported: raised where the resource is materialized
+  if (e.state !== 'generated') { return []; }
+  const shape: CfnShape = cfnShapeOf(ccClass(e));
+  const out: Array<{ name: string; type: cdk.TagType }> = [];
+  for (const [name, entry] of Object.entries(shape.l[0])) {
+    if (!name.endsWith('Tags')) { continue; }
+    const code = typeof entry === 'string' ? entry : Array.isArray(entry) ? entry[0] : '';
+    const level = /^[[(]@(\d+)[\])]$/.exec(code);
+    const item = level ? shape.l[Number(level[1])] : undefined;
+    if (code === '<s>' || code === 'j') { out.push({ name, type: cdk.TagType.MAP }); }
+    else if (item && 'Key' in item && 'Value' in item) { out.push({ name, type: 'PropagateAtLaunch' in item ? cdk.TagType.AUTOSCALING_GROUP : cdk.TagType.STANDARD }); }
+  }
+  return out;
+}
+
+/** the tag manager keeps deploy-time items (Fn::If) after the literal tags: one that can carry a stack tag's key would duplicate it */
+function assertNoDynamicClash(where: string, v: any, keys: string[]) {
+  const clash = Array.isArray(v) ? keys.filter(k => tagKeysIn(v.filter((t: any) => typeof t?.Key !== 'string' || isCarrier(t))).has(k)) : [];
+  if (clash.length) { throw new Error(`[cdktn-bridge] ${where}: a deploy-time tag item can set the stack tag key ${clash.join(', ')}, which would then appear twice`); }
 }
 
 /** literal `Key`s of tag objects at any depth (inside Fn::If branches too) */
