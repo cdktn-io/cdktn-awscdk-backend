@@ -34,3 +34,25 @@
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
   cdktn re-runs aws-cdk validations in hosted mode (masked). awscc's unique-list validator rejected distinct unknown
   values (`evidence/awscc-dup-list-repro/`) until `cdktn-io/awscc` 1.112.0, which carries a fix (upstream: unmerged).
+
+## Stack tags
+
+CloudFormation copies a stack's tags (`new Stack(app, id, { tags })`, `stack.tags`) onto the resources it creates;
+aws-cdk only writes them to the cloud assembly. The bridge sets them at synth on each L1's own aws-cdk tag manager
+(`TagManager.of(l1).setTag`, priority 0) before it reads the L1's properties, and takes them off again afterwards. So
+aws-cdk picks the property (`Tags`, `UserPoolTags`, `HostedZoneTags`, `FileSystemTags`, ...) and the format (list, map,
+`PropagateAtLaunch: true` on an Auto Scaling group), and a tag of the resource's own (props, `Tags.of`) wins on the same
+key. A nested stack's resources get the chain of [nested-stacks.md](nested-stacks.md). Tags are in the tag manager's
+order (by key, `localeCompare`), the order of the CloudFormation template.
+
+- **Differences from CloudFormation:** a tag removed on the resource (`Tags.of(r).remove(key)`) stays removed, where
+  CloudFormation would still copy the stack tag. The `aws:cloudformation:*` system tags are not emulated, and stack tags
+  with an `aws:` key are skipped. CloudFormation documents that propagation "varies by resource type"; the bridge tags
+  every L1 that has a tag manager. `cdk deploy --tags` (stack tags given at deploy time) is not supported.
+- **No stack tags, recorded as a loss:** a raw `CfnResource` (no tag manager) whose awscc type has a tag property (a
+  top-level property ending in `Tags` that is a string map, a list of `Key`/`Value` objects or free-form JSON). This
+  includes the role and handler of aws-cdk's core `CustomResourceProvider`. Also an L1 whose tag property is replaced
+  by `addPropertyOverride`. A generated L1 without a tag manager (for example `glue.CfnCustomEntityType`) is a type
+  CloudFormation does not tag either: no loss.
+- **Synth errors:** tags given as one token or one `Fn::If` (aws-cdk cannot add literal tags to it), and a list item
+  that is a deploy-time `Fn::If` whose branches can set the key of a stack tag (the key would appear twice).
