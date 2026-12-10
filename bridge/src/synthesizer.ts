@@ -8,57 +8,19 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
-import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
 import { writeImports } from './crossstack';
-import { Construct, IConstruct } from 'constructs';
+import { IConstruct } from 'constructs';
 import { CfncompatProvider } from './gen/providers/cfncompat/provider';
 import { StackBridge, bridges } from './materialize';
 import { foreignResolver } from './interop';
-import { awsccProviderVersion } from './bridge-data';
+import { loadAwsccModule } from './awscc';
+import type { AwsccProvider } from '@cdktn/awscc/provider';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
 
-/** numeric MAJOR.MINOR.PATCH comparison */
-function compareVersions(a: string, b: string): number {
-  const x = a.split('.').map(Number), y = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) { if ((x[i] ?? 0) !== (y[i] ?? 0)) { return (x[i] ?? 0) - (y[i] ?? 0); } }
-  return 0;
-}
-
-/**
- * The awscc version the classes rendered into `tf` were generated from (the highest `providerVersion` of their generator
- * metadata), or the bridge data's when `tf` holds none. They live under the aws-cdk stack `host`, not under `tf`.
- */
-function awsccBindingsVersion(host: IConstruct, tf: TerraformStack): string {
-  let found: string | undefined;
-  for (const c of host.node.findAll()) {
-    if (!TerraformElement.isTerraformElement(c) || c.cdktfStack !== tf) { continue; }
-    const meta = (c as any).terraformGeneratorMetadata;
-    if (meta?.providerName === 'awscc' && meta.providerVersion && (!found || compareVersions(meta.providerVersion, found) > 0)) { found = meta.providerVersion; }
-  }
-  return found ?? awsccProviderVersion;
-}
-
-/** at least the version the classes were generated from (newer patches add attributes), any release of that MAJOR */
-function awsccConstraint(version: string): string {
-  return `>= ${version}, < ${Number(version.split('.')[0]) + 1}.0.0`;
-}
-
-/** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
-class AwsccProvider extends TerraformProvider {
-  constructor(scope: Construct, id: string, private readonly region: string, private readonly version: () => string) {
-    super(scope, id, {
-      terraformResourceType: 'awscc',
-      terraformGeneratorMetadata: { providerName: 'awscc' },
-      terraformProviderSource: 'cdktn-io/awscc',
-    });
-  }
-  protected synthesizeAttributes() { return { region: this.region }; }
-  /** the constraint is read at render time, once every awscc resource of the stack exists */
-  public toTerraform(): any {
-    const out = super.toTerraform();
-    out.terraform.required_providers.awscc.version = this.version();
-    return out;
-  }
+/** the provider class of the @cdktn/awscc build the resource classes come from (awscc.ts) */
+function awsccProviderClass(): typeof AwsccProvider {
+  return loadAwsccModule('provider').AwsccProvider;
 }
 
 export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
@@ -68,7 +30,7 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
    * always its own env.account.
    */
   readonly region?: string;
-  /** awscc version constraint in required_providers; default ">= X.Y.Z, < (X+1).0.0", X.Y.Z the version the awscc classes were generated from */
+  /** awscc version constraint in required_providers; default @cdktn/awscc's: ">= X.Y.Z, < (X+1).0.0", X.Y.Z the version its classes were generated from */
   readonly awsccVersion?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
@@ -276,7 +238,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     const createTf = () => {
       const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
       if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
-      new AwsccProvider(tf, 'awscc', region, () => parent.options.awsccVersion ?? awsccConstraint(awsccBindingsVersion(stack, tf)));
+      new (awsccProviderClass())(tf, 'awscc', { region, versionConstraint: parent.options.awsccVersion });
       new CfncompatProvider(tf, 'cfncompat', { region });
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
