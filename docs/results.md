@@ -196,7 +196,7 @@ above. No AWS: every deployment ran against the local emulator (`aws-emulator-cd
     resources that completed and a `plan -lock-timeout=0s` works (exit 2). The next deploy creates the rest; destroy
     removes everything in state.
   - Not shown clean: the resources being created at the Ctrl-C (an internet gateway; with OpenTofu also an Elastic
-    IP) stayed in the emulator outside state, because the provider cancels in-flight requests on the graceful stop.
+    IP) stayed in the emulator outside state, because the provider cancels in-flight requests on the graceful stop. *(Correction, 2026-12-09: these leftovers came from our patch of the emulator, not the emulator or the tool; see [emulator 1.0.1163](#2026-12-09-emulator-101163).)*
   - No state file inside `cdk.out`.
 - **Not re-run:** the coverage sweep, the emulator tier's `run.js`, and the read-only plans. Their inputs
   (`cdk.tf.json`, `terraform/manifest.json`) are unchanged.
@@ -217,7 +217,7 @@ against the local emulator (`aws-emulator-cdktn:1.0.1029-cdktn.2`), each on a fr
   created: exit 1, no lock file, no tool process, the VPC, internet gateway and name seed in state, `plan
   -lock-timeout=0s` 2; the next deploy 0, destroy 0. One Elastic IP, in flight at the Ctrl-C, stayed in the emulator
   outside state (on v2.275.0 it was the internet gateway: it depends on what is in flight, not on the tool). The
-  interrupted deploy now prints its `EnginePartialApply` report once.
+  interrupted deploy now prints its `EnginePartialApply` report once. *(Correction, 2026-12-09: these leftovers came from our patch of the emulator, not the emulator or the tool; see [emulator 1.0.1163](#2026-12-09-emulator-101163).)*
 - **OpenTofu 1.13.2** (by hand, following [cli.md](cli.md#against-the-local-emulator)): `ls` 0; deploy without a
   terminal 1, with no `cdk-deploy.tfplan` left in the workspace; deploy at a terminal under the default `broadening`
   0, with no prompt and no plan text; destroy at a terminal 0 (40 destroyed, empty state, EC2 inventory equal to the
@@ -242,7 +242,7 @@ the inventory before them; every run cleaned up through `cdk destroy`.
   internet gateway; NAT gateway, a route table and its association) were in state as tainted with their real ids.
   Their Cloud Control requests ran on to SUCCESS; the provider made no cancel call. The next deploy replaced the
   tainted resources (0, no "already exists"), and `destroy --force` left nothing. So the leftovers seen on the
-  emulator did not occur here. Not tried: a Ctrl-C in the first seconds of a create, and a second Ctrl-C.
+  emulator did not occur here. Not tried: a Ctrl-C in the first seconds of a create, and a second Ctrl-C. *(Correction, 2026-12-09: these leftovers came from our patch of the emulator, not the emulator or the tool; see [emulator 1.0.1163](#2026-12-09-emulator-101163).)*
 - **OpenTofu 1.13.2, Vpc showcase:** `ls` 0; deploy under the default `broadening` 0 (263 s, no prompt); direct
   re-plan 0; `destroy --force` 0 (121 s).
 - **Two stacks, S3 state:** a copy of `emulator/apps/crossstack.ts` with the bucket and names taken from the
@@ -371,3 +371,46 @@ generated from, any 1.x release above it. Same inputs as the 1.112.1 section abo
   on OpenTofu has the expected exit code at all 13 steps, and the tier's 5 named tests pass on OpenTofu on the cdktn
   image (`aws-emulator-cdktn:1.0.1029-cdktn.2`). The corpus tier and the terraform side (awscc from the registry, as
   before) were not re-run.
+
+## 2026-12-09: emulator 1.0.1163
+
+The T1 tier moves to upstream aws-emulator 1.0.1163 (release 2026.12.09, commit `4d7027ab`), the signed LTS RPM. The
+opt-in cdktn image is `aws-emulator-cdktn:1.0.1163-cdktn.1`: our Cloud Control-to-CloudFormation patch rebased onto
+1.0.1163, plus a fix that reports a stack-provisioned resource's identifier while its create is still in progress.
+The tier ran on the bridge as it was before the 1.112.1 bindings and the version floor of the two sections above
+(bindings and bridge data from awscc 1.112.0, constraint `~> 1.112`), with cfncompat 0.4.0, on terraform 1.17.0 and OpenTofu 1.13.2. The lock files show which awscc each
+tool used: terraform installed 1.112.1 from its registry, and OpenTofu used 1.112.0 from the tier's plugin directory.
+The corpus apps were synthesized with the v2.278.0 fork. No AWS.
+
+- **Types:** the stock image implements the same 15 Cloud Control types as 1.0.1029. The type registry in the source
+  is unchanged, and a per-type probe of the image matches the 1.0.1029 probe on every row. On the cdktn image all 15
+  types of `real-types-cdktn.json` are created, seen through their own service API and deleted.
+- **Stock tier** (`node emulator/run.js --tool both all`): 50/84, the same as on 1.0.1029. The 5 named tests pass,
+  and 20/37 corpus apps pass on each tool. Every failure is a known gap with the same first error; no gap passes.
+- **cdktn tier** (`T1_EMULATOR=cdktn`): 204/292, the same as on `1.0.1029-cdktn.2`. That is 5/5 named tests and
+  97/141 corpus apps on each tool. The failing apps are the same 44, all known gaps. Six `aws-lambda-nodejs` apps fail
+  for the same harness reason as before: their asset is the whole fork checkout. Their first error changed, though.
+  The v2.278.0 checkout is smaller (3.8 GB), so the zip now finishes within `cdk-assets`' 900 s and its upload fails.
+  The emulator refuses a GB-sized `UploadPart` with `ServiceUnavailable`, and `1.0.1029-cdktn.2` refuses a 1.5 GB
+  upload the same way. `known-gaps.json` now matches either outcome.
+- **Stricter IAM trust policies in 1.0.1163** (non-STS actions or a `Resource` in a trust statement are refused):
+  no run hit them.
+- **Interrupts** (`engine/e2e/run.sh`, Vpc showcase): every step has its expected exit code on terraform and OpenTofu.
+  The Ctrl-C leftovers of the sections above came from our patch. On AWS nothing was left, and the stock emulator has
+  no EC2 types to leave behind.
+  - Up to `1.0.1029-cdktn.2`, a type the patch provisions through a CloudFormation stack (Elastic IP, internet
+    gateway, VPC, ...) reported no identifier until SUCCESS. awscc saves the identifier of the last status it polled,
+    so an interrupted create left the resource outside state.
+  - `1.0.1163-cdktn.1` names the resource as soon as it exists. Polled every 1.5 s, a VPC is named by the first poll
+    after it appears; an Elastic IP and an internet gateway are named while still `IN_PROGRESS`, where before they
+    were null until SUCCESS.
+  - Resources can still be left behind. The shadow stack creates the resource 3 to 5 s after the request. awscc
+    polls at once, then after at least 5 s with growing jittered delays. A Ctrl-C after the resource exists but before
+    the next poll still leaves it outside state.
+  - Four runs: with Ctrl-C at the VPC's completion (terraform), nothing was in flight and nothing was left. With Ctrl-C
+    at the EIP's `Creating...`, nothing existed yet and nothing was left. With Ctrl-C 10 s into the internet gateway,
+    a VPC and an Elastic IP were left. OpenTofu with Ctrl-C at the VPC's completion left an internet gateway.
+  - On AWS the same race is limited to the first seconds of a create ([cli.md](cli.md)).
+- **Emulator crate tests on Linux** (aarch64, the rebased patch): Cloud Control 48 unit and 217 integration tests,
+  CloudFormation 637 unit and 2,043 integration tests, none failing. The CloudFormation custom-resource tests that fail
+  on macOS (Lambda-backed providers) pass on Linux, so their macOS failures come from the macOS Lambda runtime.

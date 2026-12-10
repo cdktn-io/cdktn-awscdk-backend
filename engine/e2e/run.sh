@@ -6,7 +6,8 @@
 #
 # Usage: engine/e2e/run.sh <outdir> [port=47812] [terraform|tofu]
 #   CDK_CLI            the CLI fork's packages/aws-cdk/bin/cdk (required)
-#   EMULATOR_IMAGE     default aws-emulator-cdktn:1.0.1029-cdktn.2: EC2/VPC types are empty records on the stock pin
+#   EMULATOR_IMAGE     default: the pin's EMULATOR_IMAGE_CDKTN (emulator/emulator-image.env); EC2/VPC types are
+#                      empty records on the stock pin
 #   PLUGIN_CACHE_DIR   provider plugin cache (default <outdir>/plugin-cache)
 # Steps (expected exit code in brackets): ls [0], ls --long [0], synth [0]; deploy with approval and no terminal [1];
 # deploy at a terminal, approved [0]; deploy again (no changes) [0]; destroy at a terminal, approved [0]; then deploy
@@ -16,7 +17,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT=${1:?outdir}; PORT=${2:-47812}; TOOL=${3:-terraform}
 CDK_CLI=${CDK_CLI:?set CDK_CLI to packages/aws-cdk/bin/cdk of the CLI fork}
-export EMULATOR_IMAGE=${EMULATOR_IMAGE:-aws-emulator-cdktn:1.0.1029-cdktn.2}
+export EMULATOR_IMAGE=${EMULATOR_IMAGE:-$(sed -n 's/^EMULATOR_IMAGE_CDKTN=//p' "$REPO/emulator/emulator-image.env")}
 EMU="$REPO/emulator/emu.sh"
 rm -rf "$OUT"; mkdir -p "$OUT/logs"; OUT="$(cd "$OUT" && pwd)"
 PROJECT="$OUT/project"; mkdir -p "$PROJECT"

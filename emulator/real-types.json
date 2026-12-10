@@ -1,11 +1,11 @@
 {
   "//": [
     "Cloud Control types the pinned emulator really implements: a create/update/delete reaches the owning service and read-only attributes come back. Every other TypeName is stored as an opaque record and reports SUCCESS with nothing created ('blob').",
-    "Source: aws-emulator tag v1.0.1029 (commit 438ffdaa), services/service-com-amazonaws-cloudcontrol-cloudapiservice/src/state/native.rs NativeResources::built() (12 native store providers) and owning_api/{stacks,apis,functions}.rs TYPE_NAME (3 owning-API providers).",
-    "Measured with a per-type probe (create, read, update, delete of each candidate type against the pinned image, 2026-12-03). Re-derive on every emulator bump and re-run the probe.",
+    "Source: aws-emulator tag v1.0.1163 (commit 4d7027ab; unchanged from v1.0.1029, commit 438ffdaa), services/service-com-amazonaws-cloudcontrol-cloudapiservice/src/state/native.rs NativeResources::built() (12 native store providers) and owning_api/{stacks,apis,functions}.rs TYPE_NAME (3 owning-API providers).",
+    "Measured with a per-type probe (create, read, update, delete of each candidate type against the pinned image, 2026-12-03; repeated on 1.0.1163 on 2026-12-09 with identical results). Re-derive on every emulator bump and re-run the probe.",
     "inventory: the service API call (aws CLI, text output) that lists what exists in the owning service; run.js diffs it before/after apply and after destroy. null = covered by another type's inventory."
   ],
-  "emulatorVersion": "1.0.1029",
+  "emulatorVersion": "1.0.1163",
   "types": {
     "AWS::Logs::LogGroup":            { "tf": "awscc_logs_log_group",              "kind": "native",     "inventory": ["logs", "describe-log-groups", "--query", "logGroups[].logGroupName"] },
     "AWS::Logs::LogStream":           { "tf": "awscc_logs_log_stream",             "kind": "native",     "inventory": null },

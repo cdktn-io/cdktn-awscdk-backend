@@ -6,7 +6,7 @@
 #
 # Usage: engine/e2e/assets.sh <outdir> [port=47812] [terraform|tofu] [file|image]
 #   CDK_CLI          the CLI fork's packages/aws-cdk/bin/cdk, a build with asset publishing (required)
-#   EMULATOR_IMAGE   default aws-emulator-cdktn:1.0.1029-cdktn.2 (creates the function's IAM role for real)
+#   EMULATOR_IMAGE   default: the pin's EMULATOR_IMAGE_CDKTN (creates the function's IAM role for real)
 #   docker login (the `image` variant) goes to <outdir>/docker-config, never ~/.docker
 # Steps [expected exit]: deploy before the bootstrap bucket exists [1, nothing applied]; deploy [0] (`image`: [1], the
 # emulator's repository URI has no port, so the push fails and nothing is applied); invoke the function; deploy again
@@ -16,7 +16,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT=${1:?outdir}; PORT=${2:-47812}; TOOL=${3:-terraform}; VARIANT=${4:-file}
 CDK_CLI=${CDK_CLI:?set CDK_CLI to packages/aws-cdk/bin/cdk of the CLI fork}
-export EMULATOR_IMAGE=${EMULATOR_IMAGE:-aws-emulator-cdktn:1.0.1029-cdktn.2}
+export EMULATOR_IMAGE=${EMULATOR_IMAGE:-$(sed -n 's/^EMULATOR_IMAGE_CDKTN=//p' "$REPO/emulator/emulator-image.env")}
 EMU="$REPO/emulator/emu.sh"
 rm -rf "$OUT"; mkdir -p "$OUT/logs" "$OUT/project" "$OUT/plugin-cache" "$OUT/docker-config"; OUT="$(cd "$OUT" && pwd)"
 PROJECT="$OUT/project"
