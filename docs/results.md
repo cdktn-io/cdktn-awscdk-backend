@@ -365,3 +365,9 @@ generated from, any 1.x release above it. Same inputs as the 1.112.1 section abo
   `locked provider ... 1.112.0 does not match configured version constraint >= 1.112.1, < 2.0.0`.
 - **Lambda apps** (coverage harness, both modes): `integ.function.accelerator` and `integ.lambda.s3files-filesystem`
   pass; `integ.runtime-config` still fails on `TemplateRequiresCloudFormationBackend`. The full sweep was not re-run.
+- **Emulator tier and CLI end-to-end, OpenTofu:** both take awscc from the local plugin directory, which held 1.112.0;
+  against it the new output fails `init` (`no available releases match the given constraints >= 1.112.1, < 2.0.0`).
+  `emulator/setup.sh` and the README now name the 1.112.1 release. With that binary in `plugins/`, `engine/e2e/run.sh`
+  on OpenTofu has the expected exit code at all 13 steps, and the tier's 5 named tests pass on OpenTofu on the cdktn
+  image (`aws-emulator-cdktn:1.0.1029-cdktn.2`). The corpus tier and the terraform side (awscc from the registry, as
+  before) were not re-run.

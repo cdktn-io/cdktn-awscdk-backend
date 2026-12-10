@@ -1,7 +1,7 @@
 # T1: emulator apply tier
 
 Apply bridge output against a local [AWS Emulator](https://github.com/aws/aws-emulator) with the real providers
-(cdktn-io/awscc 1.112.0, cfncompat 0.4.0), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
+(cdktn-io/awscc 1.112.1, cfncompat 0.4.0), on `terraform` 1.17.0 and OpenTofu 1.13.2. It needs no AWS account and no
 credentials: every call goes to `https://127.0.0.1:<port>` with the emulator's dummy credentials.
 
 The type list and the measurements behind it date from a per-type probe of the pinned image (2026-12-03).
