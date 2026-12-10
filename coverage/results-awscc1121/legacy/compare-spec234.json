@@ -1,0 +1,24 @@
+{
+ "compared": 1517,
+ "fixed": [
+  {
+   "id": "aws-lambda__test__integ.function.accelerator",
+   "was": "bridge: [cdktn-bridge] <path> (Function76856677): AWS::Lambda::Function (CcFunction) property AcceleratorConfig: a Clo"
+  },
+  {
+   "id": "aws-lambda__test__integ.lambda.s3files-filesystem",
+   "was": "bridge: [cdktn-bridge] <path> (MyLambdaDirectS3ReadAD1E22A6): AWS::Lambda::Function (CcFunction) property FileSystemCo"
+  }
+ ],
+ "regressed": [],
+ "changedKey": [
+  {
+   "id": "aws-ssm__test__integ.import-parameter",
+   "was": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.13]}: no such ",
+   "now": "bridge: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such ",
+   "outcome": "synth-fail",
+   "msg": "BridgeError: Resolution error: Resolution error: [cdktn-bridge] cdktn:awscc: Ref ${Token[Import-SSM-Parameter.StringParameter.Resource.LogicalID.11]}: no such e"
+  }
+ ],
+ "missing": []
+}

@@ -306,3 +306,49 @@ role created by the stack).
 - **CLI fork unit tests:** toolkit-lib 2,366 passed, 1 skipped (9 new); aws-cdk 1,116 passed, 12 failed, 3 skipped (1 new
   test, passing): the 11 .NET init/migrate failures of the base, and one TypeScript init test that timed out under
   load and passes alone.
+
+## 2026-12-09: cdktn-io/awscc 1.112.1
+
+`cdktn-io/awscc` 1.112.1 lifts the schema freeze on `awscc_lambda_function` and adds `accelerator_config`,
+`runtime_config`, `durable_config.kms_key_arn` and `file_system_configs[].s3_files_config`. Its other change, to
+Cognito UserPool behaviour, does not change the schema. The bindings and bridge data come from the cdktn-awscc bump
+on branch `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16),
+not merged yet), installed as its `pnpm package --targets js` tarball (`local-packages/cdktn-awscc.tgz`, bridge data
+inside). Only `CcFunction` changed. The bridge data still matches 1,753 of 1,794 awscc resources, with the same Ref
+counts, and has 8 more property entries. Top-level `KmsKeyArn` and `DurableConfig.KMSKeyArn` both map to
+`kms_key_arn`, each at its own level. Same fork build (`seam/synthesis-backend-v2.278.0` at `6e86701a26`, packed by
+`scripts/local-deps.sh`), cdktn tarball, cfncompat 0.4.0, terraform 1.17.0 and OpenTofu 1.13.2. Both tools installed
+awscc 1.112.1 from their registry, as each `.terraform.lock.hcl` shows. No AWS.
+
+- **Showcase:** all 8 variants synthesize. Every `cdk.tf.json` and `terraform/manifest.json` is byte-identical to a
+  synth with the 1.112.0 bindings and bridge data; `manifest.json` differs only in `minimumCliVersion` (the packed
+  aws-cdk-lib takes `@aws-cdk/cloud-assembly-schema` from npm). 16/16 validate runs pass on both tools.
+- **Probes:** `run-probes.sh` matches the evidence for all 13 probe sets.
+- **Consumer smoke test:** the backend, engine and the three dependency tarballs in a fresh project, plain
+  `npm install`: app B synthesizes with tsx and with node, the same output as the showcase, and `terraform validate`
+  passes on awscc 1.112.1.
+- **Coverage, full sweep** (`coverage/run-awscc1121.sh`, `coverage/results-awscc1121/<mode>/`, compared per app with
+  `results-spec234/`), 8 workers: 21 minutes with integ flags, 20 with default flags.
+  - integ-runner flags and context: **1,386 of 1,517** (91.4%; 1,510 baseline-OK), against 1,384. That is 2 fixed and
+    0 regressed. Outcomes: synth-fail 120, validate-fail 4, baseline failure 7.
+  - default flags (`--context legacy`): **1,360** (1,467 baseline-OK), against 1,358. Again 2 fixed and 0 regressed.
+  - Fixed in both modes:
+    - `aws-lambda/integ.function.accelerator`. Its function now renders `accelerator_config` with
+      `accelerator_memory_size = 24`.
+    - `aws-lambda/integ.lambda.s3files-filesystem`, which failed on `FileSystemConfigs[].S3FilesConfig`.
+    The first error of both had been "a CloudFormation property that awscc has no settable attribute for". `tofu
+    validate` also passes on both apps' stacks.
+  - `aws-lambda/integ.runtime-config` still fails, in both modes, on its explicit `CliCredentialsStackSynthesizer`
+    (`TemplateRequiresCloudFormationBackend`, from the seam). `RuntimeConfig`, which the binding could not set
+    before, is now in the binding. The sweep stops at the synthesizer, so no run reaches it.
+  - Only the token number in the first error of `aws-ssm/integ.import-parameter` changed, in both modes.
+  - The same sweep run first on the source layout (the cdktn-awscc `generated/` tree and a `pnpm bridge-data` directory,
+    loaded through symlinks) gives the same outcome for every app in both modes; only token numbers in two first
+    errors differ. Of the `cdk.tf.json` files both runs emit (2,748 stacks with integ flags, 2,675 with default flags),
+    all are byte-identical except 321 and 316 stacks that differ only in the integ-tests assertion `salt`, a timestamp,
+    and 4 per mode whose stock CloudFormation template also differs between runs (assertion hashes, asset hashes).
+- **Not re-run:** the emulator tier (its plugin dir still holds awscc 1.112.0) and the read-only plans.
+- **Constraint:** the bridge still emits `version = "~> 1.112"`, so a lock file pinned to awscc 1.112.0 still
+  satisfies it. A configuration that sets one of the new attributes then fails `validate`. Checked with OpenTofu on
+  awscc 1.112.0 and the accelerator app: `Extraneous JSON object property`, `No argument or block type is named
+  "accelerator_config"`. Ruling that out needs a floor at the patch level, for example `>= 1.112.1, < 2.0.0`.
