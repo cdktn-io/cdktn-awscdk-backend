@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # End to end: the CDK CLI (the fork with deployment engines) and this engine plugin deploy the Vpc showcase (app A,
 # concrete: 3 AZs, 1 NAT, 40 Terraform resources) against a fresh local emulator. No AWS account, no credentials.
-# The plugin is the packed engine (`npm pack engine/`), installed into the project; the app runs on the built backend
-# (bridge/lib: `npm run build` in bridge/ first).
+# The plugin is the packed engine (`pnpm pack` in engine/), installed into the project; the app runs on the built backend
+# (bridge/lib: `pnpm build` first).
 #
 # Usage: engine/e2e/run.sh <outdir> [port=47812] [terraform|tofu]
 #   CDK_CLI            the CLI fork's packages/aws-cdk/bin/cdk (required)
@@ -37,10 +37,10 @@ trap '"$EMU" stop "$PORT"' EXIT
 eval "$("$EMU" env "$PORT")"
 export CDK_DISABLE_CLI_TELEMETRY=true CDK_DISABLE_VERSION_CHECK=1
 
-# the engine as a consumer installs it: its tarball in the project's node_modules, given to the CLI by absolute path
+# the engine as a consumer installs it: its tarball, npm-installed in the project's node_modules, given to the CLI by absolute path
 # (the CLI resolves plugins from its own location, engine/README.md)
-(cd "$OUT" && npm pack "$REPO/engine" --silent > engine-pack.txt) && (cd "$PROJECT" && echo '{"private":true}' > package.json \
-  && npm install --no-audit --no-fund --silent "$OUT/$(tail -1 "$OUT/engine-pack.txt")") \
+(cd "$REPO/engine" && pnpm pack --pack-destination "$OUT" > "$OUT/engine-pack.txt") && (cd "$PROJECT" && echo '{"private":true}' > package.json \
+  && npm install --no-audit --no-fund --silent "$(tail -1 "$OUT/engine-pack.txt")") \
   || { echo "engine pack/install failed" >&2; exit 2; }
 # the project: cdk.json with the app, the plugin and the engine configuration (provider endpoints at the emulator)
 cat > "$PROJECT/cli.tfrc" <<EOF

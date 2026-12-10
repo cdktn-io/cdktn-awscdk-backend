@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of the tier's ignored scratch area (emulator/.scratch) and cdk-assets. Plugin dir: cfncompat 0.4.0
+# One-time setup of the tier's ignored scratch area (emulator/.scratch) and cdk-assets (a workspace package). Plugin dir: cfncompat 0.4.0
 # for both hosts, cdktn-io/awscc 1.112.1 for registry.opentofu.org only (tofu runs of this tier use -plugin-dir); terraform installs awscc
 # from the Terraform registry (run.js). PLUGIN_SRC: a -plugin-dir layout holding those (default: the repository's plugins/,
 # README "Prerequisites"). Never writes outside the worktree; never touches ~/.terraformrc or the plugin cache.
@@ -18,4 +18,4 @@ for hp in "registry.terraform.io cdktn-io/cfncompat/0.4.0/terraform-provider-cfn
   cp -L "$f" "$d/"
 done
 find "$DST" -type f | sed "s|$DST/||"
-[ -x "$HERE/node_modules/.bin/cdk-assets" ] || (cd "$HERE" && npm install --no-audit --no-fund)
+[ -x "$HERE/node_modules/.bin/cdk-assets" ] || pnpm --dir "$HERE/.." install --filter bridge-emulator-tier

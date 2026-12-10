@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs the locally built, unpublished dependencies into local-packages/, where bridge/package.json installs them
-# from (`file:` tarballs, a plain `npm install`). Run it again after rebuilding any of them, then `npm install` in bridge/.
+# from (`file:` tarballs). Run it again after rebuilding any of them, then `pnpm install` at the repository root.
 #
 #   scripts/local-deps.sh [aws-cdk-lib] [cdktn] [awscc]     (default: all three)
 #
@@ -28,7 +28,7 @@ if want aws-cdk-lib; then
   LIB="$FORK/packages/aws-cdk-lib"
   [ -f "$LIB/index.js" ] || { echo "$LIB has no build (index.js): build aws-cdk-lib first" >&2; exit 2; }
   VERSION="${AWS_CDK_LIB_VERSION:-$($NODE node -p "require('$FORK/version.v2.json').version")}"
-  # --ignore-scripts: aws-cdk-lib's lifecycle scripts belong to the monorepo build
+  # npm pack: the fork is a yarn/lerna monorepo, not ours; --ignore-scripts: its lifecycle scripts belong to its build
   (cd "$WORK" && $NODE npm pack "$LIB" --ignore-scripts --silent > pack.out)
   mkdir "$WORK/x" && tar -xzf "$WORK/$(tail -1 "$WORK/pack.out")" -C "$WORK/x"
   $NODE node -e 'const f=process.argv[1],p=require(f);p.version=process.argv[2];require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")' "$WORK/x/package/package.json" "$VERSION"

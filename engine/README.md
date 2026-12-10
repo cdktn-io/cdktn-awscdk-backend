@@ -7,7 +7,7 @@ or `tofu` on each synthesized stack. CloudFormation stacks keep the CLI's own co
 It needs a CDK CLI with deployment engines (`registerDeploymentEngineAlpha`), which only the unreleased fork
 [cdktn-io/aws-cdk-cli](https://github.com/cdktn-io/aws-cdk-cli/tree/seam/deployment-engine) has. A stock CLI fails
 to load it with `this CDK CLI has no deployment engine support`. Plain CommonJS on Node built-ins: no dependencies,
-no build. Not published; `npm pack` this directory to install it.
+no build. Not published; `pnpm pack` this directory and install the tarball (with npm or any other client).
 
 What the engine does (workspaces, approval, outputs, interrupts) and its settings (`engines.terraform` in `cdk.json`)
 are in [docs/cli.md](../docs/cli.md).
@@ -39,9 +39,10 @@ A `cdk.json` for the first layout:
 
 ## Development
 
-`npm install` (TypeScript and Node types, for the type check only), then `npm test` (unit tests on recorded plans)
-and `npm run typecheck`. `e2e/run.sh` packs this directory, installs the tarball into a scratch project and deploys
-a showcase app through the CLI fork against the local emulator ([docs/cli.md](../docs/cli.md)).
+`pnpm install` at the repository root (TypeScript and Node types, for the type check only; this package's lock file
+is `pnpm-lock.yaml`), then `pnpm test` (unit tests on recorded plans) and `pnpm typecheck` here. `e2e/run.sh` packs
+this directory, installs the tarball with npm into a scratch project, as a consumer would, and deploys a showcase
+app through the CLI fork against the local emulator ([docs/cli.md](../docs/cli.md)).
 
 ## Licence
 

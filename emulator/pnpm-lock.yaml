@@ -1,0 +1,24 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      cdk-assets:
+        specifier: 4.8.0
+        version: 4.8.0
+
+packages:
+
+  cdk-assets@4.8.0:
+    resolution: {integrity: sha512-2LkNgSXBhrOVAY5KnMQVuSsXUoqSeNAb0epatmkd0ZsHlGXinAWX8XLNX1P96tezqrNs5tSZtDiwP4cgIJQPmg==}
+    engines: {node: '>= 18.0.0'}
+    hasBin: true
+
+snapshots:
+
+  cdk-assets@4.8.0: {}

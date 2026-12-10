@@ -1,0 +1,16 @@
+packages:
+  - bridge
+  - engine
+  - emulator
+
+# One lock file per package. bridge/pnpm-lock.yaml records the integrity of the local-packages/ tarballs, which
+# changes with every rebuild, so it is ignored; engine/ and emulator/ commit theirs (README "Prerequisites").
+sharedWorkspaceLockfile: false
+
+allowBuilds:
+  esbuild: true
+
+# @cdktn/awscc 0.0.0 declares `cdktn ^0.25.1`; pnpm links the bridge's own cdktn as the peer, this accepts its version
+peerDependencyRules:
+  allowedVersions:
+    "@cdktn/awscc>cdktn": 0.26.0-awscdkbridge.3
