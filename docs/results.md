@@ -414,3 +414,37 @@ The corpus apps were synthesized with the v2.278.0 fork. No AWS.
 - **Emulator crate tests on Linux** (aarch64, the rebased patch): Cloud Control 48 unit and 217 integration tests,
   CloudFormation 637 unit and 2,043 integration tests, none failing. The CloudFormation custom-resource tests that fail
   on macOS (Lambda-backed providers) pass on Linux, so their macOS failures come from the macOS Lambda runtime.
+
+## 2026-12-10: stack tags through aws-cdk's tag managers
+
+Stack tags are now set on each L1's own aws-cdk tag manager before the bridge resolves the L1, instead of being merged
+by the bridge into a property named `Tags`. For a raw `CfnResource` the bridge builds a tag manager over the tag
+property its awscc binding names ([known-limits.md](known-limits.md#stack-tags)). Inputs as in the 1.112.1 section
+(`local-packages/` of that run), with the version floor of the section after it.
+
+- **Probes:** 12 of 13 probe sets unchanged. `probes-fromcfn` gains 10 cases and `probes-nested` gains
+  `stack-tags-chain`; every earlier line is unchanged, including `stack-tags` and `retain-tags-asset`. Against the
+  bridge before this change the new cases show what moved:
+  - Auto Scaling groups (L1 and raw): stack tags now carry `propagate_at_launch = true` (they had none); own tags keep
+    their flag.
+  - `UserPoolTags`, `HostedZoneTags`, `FileSystemTags` and the JSON tag map of an ApiGatewayV2 stage now get the stack
+    tags. Before, they got none and no loss was recorded, apart from a "tags shape j" loss on the stage.
+  - Raw `CfnResource`s (SQS list with a reference value, Auto Scaling group, SSM map) get the stack tags with their own
+    tags winning, as before; a raw IAM managed policy (no tag property) gets nothing.
+  - A tag removed on the resource stays removed, and a `Tags` replaced by `addPropertyOverride` gets no stack tags
+    and a loss (both got them before).
+  - A list of literal tags plus a deploy-time `Fn::If` item now synthesizes (it was an error). An item whose branches can
+    set a stack tag's key, and tags given as one `Fn::If` (L1 or raw), are errors as before, with new messages.
+  - `glue.CfnCustomEntityType` (untaggable) no longer records a loss.
+  The probe outputs with tags (9 cases, including the four types above, the raw resources and the nested chain) pass
+  `terraform validate` 1.17.0 and `tofu validate` 1.13.2.
+- **Showcase:** all 8 variants and app G's `ifs-only`, `prod`, `dev` synthesize. C, D, D-flag, F and G are
+  byte-identical. A (both variants) and B differ only in the order of the subnets' tag lists: now the tag manager's
+  order, which is the CloudFormation template's (checked on B: all 16 tagged resources). E differs only in its two
+  hosted zones, which get `hosted_zone_tags` (they had no stack tags). A, A-concrete, B and E pass both `validate`s.
+- **Coverage** (`coverage/run-tagmanager.sh integ`, `coverage/results-tagmanager/`, run before the raw-resource tag
+  manager, which no swept stack reaches): **1,386 of 1,517**, the same apps as the 1.112.1 sweep (no fixed or
+  regressed app). One error message changed only in a token number. Of the 2,748 emitted stacks, 2,744 are
+  byte-identical apart from the awscc version constraint and the integ assertions' time `salt`. The other 4 differ in
+  asset hashes and assertion ids that also differ in the stock CloudFormation output of the same two runs
+  (nondeterministic apps). No integ app has stack tags in its stock manifest, so the sweep does not exercise this change.
