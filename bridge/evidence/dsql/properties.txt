@@ -1,0 +1,16 @@
+# AWS::DSQL::Cluster (aws-cdk-lib v2.278.0 CfnCluster) against CcCluster / awscc_dsql_cluster (cdktn-io/awscc 1.112.1),
+# from aws-cdk-lib's cfnProperties/attr* and @cdktn/awscc bridge-data/aws-dsql.json; probes-dsql.ts sets every property.
+property  DeletionProtectionEnabled  -> deletion_protection_enabled
+property  KmsEncryptionKey           -> kms_encryption_key
+property  MetricGroups               -> metric_groups (set; MetricGroup -> metric_group, enum STATEMENT_STATISTICS)
+property  MultiRegionProperties      -> multi_region_properties (Clusters -> clusters (set), WitnessRegion -> witness_region)
+property  PolicyDocument             -> policy_document (string)
+property  Tags                       -> tags (list of key/value)
+Ref                                  -> identifier (primaryIdentifier; CloudFormation: "Ref returns the cluster identifier")
+attribute CreationTime -> creation_time, EncryptionDetails -> encryption_details, Endpoint -> endpoint,
+          Identifier -> identifier, PolicyVersion -> policy_version, ResourceArn -> resource_arn, Status -> status,
+          VpcEndpoint -> vpc_endpoint, VpcEndpointServiceName -> vpc_endpoint_service_name
+not mapped: GetAtt EncryptionDetails.KmsKeyArn (and the other EncryptionDetails sub-fields): the bridge data lists only
+          the object attribute, so the synth fails loudly (case getatt-nested); aws-cdk-lib exposes only attrEncryptionDetails.
+newer than both: the CloudFormation reference now documents RecoveryPeriodInDays and Source, which neither
+          aws-cdk-lib v2.278.0's CfnCluster nor awscc 1.112.1 has (a spec/schema refresh, not a bridge gap).

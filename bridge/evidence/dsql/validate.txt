@@ -1,0 +1,4 @@
+all-props/P terraform init 0 validate 0
+all-props/P tofu init 0 validate 0
+app/P terraform init 0 validate 0
+app/P tofu init 0 validate 0
