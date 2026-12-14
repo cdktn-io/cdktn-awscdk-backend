@@ -75,6 +75,9 @@ branches each sweep ran on; those branches are not published.
   `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
   local backend, terraform and tofu: the consumer reads the producer's value through the emitted path, and a changed
   producer value shows in the consumer's next plan (`evidence/crossstack/e2e-remote-state.txt`). No AWS.
+- **List-valued SSM parameter probes:** `bridge/probes-ssm-lists.ts` (6 cases); 12/12 `terraform validate` and `tofu
+  validate` (`evidence/ssm-lists/`), where the bridge before the fix failed 8 of 10 runs and
+  did not synthesize the pinned case. `aws-ssm/integ.list-parameter` now passes.
 
 ## 2026-12-08: cdktn-io/awscc 1.112.0 and cfncompat 0.4.0
 

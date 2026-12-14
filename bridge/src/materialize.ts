@@ -12,6 +12,7 @@ import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from './gen/providers/cfncompat/provider-functions';
 import { DataCfncompatPseudoParameters } from './gen/providers/cfncompat/data-cfncompat-pseudo-parameters';
 import { DataCfncompatAvailabilityZones } from './gen/providers/cfncompat/data-cfncompat-availability-zones';
+import { DataCfncompatSsmParameterListValue } from './gen/providers/cfncompat/data-cfncompat-ssm-parameter-list-value';
 import { DataCfncompatSsmParameterValue } from './gen/providers/cfncompat/data-cfncompat-ssm-parameter-value';
 import { CustomResource as CfncompatCustomResource } from './gen/providers/cfncompat/custom-resource';
 import { responseBucketFor, signalBucketFor } from './assets';
@@ -121,7 +122,7 @@ const PSEUDO_ATTR: Record<string, string> = {
   'AWS::StackName': 'stackName', 'AWS::StackId': 'stackId', 'AWS::NotificationARNs': 'notificationArns',
 };
 const SSM_PARAM = /^AWS::SSM::Parameter::Value<(.+)>$/;
-/** a list-typed parameter (CommaDelimitedList, List<Number>, List<AWS::EC2::Subnet::Id>, ...): Ref gives a list; SSM types are handled before */
+/** a list-typed parameter (CommaDelimitedList, List<Number>, List<AWS::EC2::Subnet::Id>, ...): Ref gives a list; for an SSM type, test its inner type */
 const isListParam = (type: any) => type === 'CommaDelimitedList' || (typeof type === 'string' && /^List<.+>$/.test(type));
 /** a list parameter's value as CloudFormation delivers it: the text "a,b" split; a list (pin) kept */
 const asParamList = (type: any, v: any) => (isListParam(type) && typeof v === 'string' ? v.split(',') : v);
@@ -769,8 +770,8 @@ export class StackBridge {
     const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
     if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
       // the escape hatch for conditions on parameters: the value is a synth-time constant everywhere (no variable)
-      // a list-typed parameter pinned as CFN text "a,b" is the list, as CloudFormation delivers it
-      const pin = m ? pins[lid] : asParamList(def.Type, pins[lid]);
+      // a list-typed parameter (SSM list types too) pinned as CFN text "a,b" is the list, as CloudFormation delivers it
+      const pin = asParamList(m ? m[1] : def.Type, pins[lid]);
       this.pinned.set(lid, pin);
       this.params.set(lid, pin);
       this.report.parameters[lid] = `fixed at synth by context ${PARAMETER_VALUES_CONTEXT}: ${JSON.stringify(pin)}`;
@@ -778,11 +779,13 @@ export class StackBridge {
     }
     if (m) {
       if (def.Default === undefined) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} without Default: no value source`); }
-      // CFN resolves the SSM value at deploy; cfncompat resolves it at plan/refresh (latest version each plan)
-      const d = this.own(new DataCfncompatSsmParameterValue(this.l1ByLid.get(lid)!, 'Tf', { name: def.Default, valueType: m[1] }));
+      // CFN resolves the SSM value at deploy; cfncompat resolves it at plan/refresh (latest version each plan).
+      // A list inner type (List<...>, CommaDelimitedList) reads a StringList: Ref gives its split, trimmed `values`
+      const D = isListParam(m[1]) ? DataCfncompatSsmParameterListValue : DataCfncompatSsmParameterValue;
+      const d = this.own(new D(this.l1ByLid.get(lid)!, 'Tf', { name: def.Default, valueType: m[1] }));
       d.overrideLogicalId(tfName(lid));
-      this.params.set(lid, d.value);
-      this.report.parameters[lid] = `data.cfncompat_ssm_parameter_value.${tfName(lid)} (${def.Type}, name ${def.Default})`;
+      this.params.set(lid, d instanceof DataCfncompatSsmParameterListValue ? d.values : d.value);
+      this.report.parameters[lid] = `data.${d.terraformResourceType}.${tfName(lid)} (${def.Type}, name ${def.Default})`;
       return;
     }
     const type = def.Type === 'Number' ? 'number' : isListParam(def.Type) ? 'list(string)' : 'string';

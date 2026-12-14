@@ -1,0 +1,12 @@
+cfnparam-commadelimited/P terraform init 0 validate 0
+cfnparam-commadelimited/P tofu init 0 validate 0
+cfnparam-subnet-list/P terraform init 0 validate 0
+cfnparam-subnet-list/P tofu init 0 validate 0
+pinned-list/P terraform init 0 validate 0
+pinned-list/P tofu init 0 validate 0
+scalar-image-id/P terraform init 0 validate 0
+scalar-image-id/P tofu init 0 validate 0
+typed-list-string/P terraform init 0 validate 0
+typed-list-string/P tofu init 0 validate 0
+typed-list-subnets/P terraform init 0 validate 0
+typed-list-subnets/P tofu init 0 validate 0

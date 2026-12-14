@@ -5,8 +5,8 @@
   signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, signal
   shapes the user-data rewrite refuses ([signals.md](signals.md); context `@cdktn/bridge:dropUnsupportedPolicies` drops them), user data
   over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
-  `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
-  `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0 has no list `value_type`).
+  `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, and `Ref`
+  on a `CfnJson`.
 - awscc's `AWS::Logs::LogGroup` schema (1.109.0 to 1.112.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`

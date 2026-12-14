@@ -1,0 +1,10 @@
+# aws-ssm/integ.list-parameter through coverage/harness.js (--context integ, -j 1; COV_FORK at aws-cdk seam v2.278.0),
+# then classify.js. Terraform 1.17.0 validate only, as the harness runs it.
+
+before (cdktn/main 4d5b16a): validate-fail at validate
+  Invalid `value_type`: "List<String>" is not a CloudFormation-supplied parameter type valid here.
+
+after: pass (3 stacks emitted, 3 validate ok, 0 losses)
+  list-param data sources: cfncompat_ssm_parameter_list_value 2, terraform_remote_state 1
+  data "cfncompat_ssm_parameter_list_value" "FromAttrsParameter" { name = "integ-list-param", value_type = "List<String>" }
+  awscc_ssm_parameter.attrstest.value = "${provider::cfncompat::join(\",\", data.cfncompat_ssm_parameter_list_value.FromAttrsParameter.values)}"
