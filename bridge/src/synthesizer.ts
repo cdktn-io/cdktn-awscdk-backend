@@ -30,7 +30,7 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
    * always its own env.account.
    */
   readonly region?: string;
-  /** awscc version constraint in required_providers; default @cdktn/awscc's: ">= X.Y.Z, < (X+1).0.0", X.Y.Z the version its classes were generated from */
+  /** awscc version in required_providers: any Terraform version constraint string; default the exact version @cdktn/awscc was generated from */
   readonly awsccVersion?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
@@ -238,7 +238,8 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     const createTf = () => {
       const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
       if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
-      new (awsccProviderClass())(tf, 'awscc', { region, versionConstraint: parent.options.awsccVersion });
+      new (awsccProviderClass())(tf, 'awscc', { region });
+      if (parent.options.awsccVersion) { tf.addOverride('terraform.required_providers.awscc.version', parent.options.awsccVersion); }
       new CfncompatProvider(tf, 'cfncompat', { region });
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;

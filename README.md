@@ -101,9 +101,10 @@ Setup, from the repository root:
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
    The bridge configures awscc with `@cdktn/awscc`'s own provider class (`AwsccProvider`, from the same build as the
-   resource classes), which emits `source = "cdktn-io/awscc"` with `version = ">= 1.112.1, < 2.0.0"`: at least the
-   version the awscc classes were generated from, whose attributes an older patch release may lack (synthesizer option
-   `awsccVersion` overrides it). cfncompat is pinned exactly.
+   resource classes), which emits `source = "cdktn-io/awscc"` pinned to the exact version the awscc classes were
+   generated from (`version = "1.112.1"`), like every generated cdktn provider binding. The synthesizer option
+   `awsccVersion` takes any Terraform version constraint string (for example `">= 1.112.1, < 2.0.0"`) and replaces
+   the pin through an override, as `cfncompatVersion` does for cfncompat. cfncompat is pinned exactly.
 5. **Node deps.** A pnpm workspace (pnpm 11, as `packageManager` pins): pack the three builds, then from the root:
 
    ```sh
