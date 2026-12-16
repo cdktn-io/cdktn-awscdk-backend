@@ -17,7 +17,7 @@ const KNOWN_ACTIONS = new Set(['no-op', 'create', 'read', 'update', 'delete', 'f
 /**
  * @param {any} plan the parsed `show -json` output of a saved plan
  * @returns {{ noOp: boolean, destructiveChanges: import('./contract').EngineDestructiveChange[],
- *   permissionChange: import('./contract').EnginePermissionChange, text: string, summary: { add: number, change: number, destroy: number } }}
+ *   permissionChange: import('./contract').EnginePermissionChange, text: string, summary: { add: number, change: number, destroy: number, forget: number } }}
  */
 function interpretPlan(plan) {
   if (!plan || typeof plan !== 'object' || (plan.resource_changes !== undefined && !Array.isArray(plan.resource_changes))) {
@@ -26,9 +26,10 @@ function interpretPlan(plan) {
   if (plan.errored) {
     throw new Error('the plan errored; it cannot be applied');
   }
+  /** @type {import('./contract').EngineDestructiveChange[]} */
   const destructiveChanges = [];
   const lines = [];
-  const summary = { add: 0, change: 0, destroy: 0 };
+  const summary = { add: 0, change: 0, destroy: 0, forget: 0 };
   let broadening = false;
   let narrowing = false;
   let unclassified = false;
@@ -42,12 +43,16 @@ function interpretPlan(plan) {
     if (isNoOp(actions) && !moved && !importing) { continue; }
 
     const kind = actionKind(actions);
-    if (kind === 'replace' || kind === 'delete' || kind === 'forget') {
+    // a forget (lifecycle destroy = false, removed blocks) leaves the object in place: destructive for management only
+    if (kind === 'replace' || kind === 'delete') {
       destructiveChanges.push({ address: rc.address, action: kind, resourceType: rc.type });
+    } else if (kind === 'forget' || kind === 'forget-replace') {
+      destructiveChanges.push({ address: rc.address, action: 'forget', resourceType: rc.type });
     }
-    if (kind === 'create' || kind === 'replace') { summary.add++; }
+    if (kind === 'create' || kind === 'replace' || kind === 'forget-replace') { summary.add++; }
     if (kind === 'update') { summary.change++; }
     if (kind === 'delete' || kind === 'replace') { summary.destroy++; }
+    if (kind === 'forget' || kind === 'forget-replace') { summary.forget++; }
 
     if (touchesPermissions(rc)) {
       if (kind === 'delete' || kind === 'forget') { narrowing = true; } else { broadening = true; }
@@ -68,7 +73,7 @@ function interpretPlan(plan) {
   const text = scrub([
     ...lines,
     ...(outputLines.length ? ['Outputs:', ...outputLines] : []),
-    noOp ? 'No changes.' : `Plan: ${summary.add} to add, ${summary.change} to change, ${summary.destroy} to destroy.`,
+    noOp ? 'No changes.' : `Plan: ${summary.add} to add, ${summary.change} to change, ${summary.destroy} to destroy${summary.forget ? `, ${summary.forget} to forget` : ''}.`,
   ].join('\n'), sensitiveStrings(plan));
 
   // unknown actions cannot be classified: fail safe to broadening
@@ -81,11 +86,14 @@ function isNoOp(actions) {
   return actions.every(a => a === 'no-op' || a === 'read');
 }
 
-const SYMBOL = { create: '+', update: '~', replace: '-/+', delete: '-', forget: '.', 'no-op': ' ', read: '<=' };
+const SYMBOL = { create: '+', update: '~', replace: '-/+', delete: '-', forget: '.', 'forget-replace': './+', 'no-op': ' ', read: '<=' };
 
-/** @param {string[]} actions @returns {'create'|'update'|'replace'|'delete'|'forget'|'no-op'} */
+/**
+ * `forget-replace`: a replacement whose old object is forgotten, not destroyed (forget+create, lifecycle destroy = false)
+ * @param {string[]} actions @returns {'create'|'update'|'replace'|'delete'|'forget'|'forget-replace'|'no-op'}
+ */
 function actionKind(actions) {
-  if (actions.includes('forget')) { return 'forget'; }
+  if (actions.includes('forget')) { return actions.includes('create') ? 'forget-replace' : 'forget'; }
   if (actions.includes('delete') && actions.includes('create')) { return 'replace'; }
   if (actions.includes('delete')) { return 'delete'; }
   if (actions.includes('create')) { return 'create'; }
@@ -127,8 +135,10 @@ function renderResource(rc, kind, moved, importing) {
   if (moved) { notes.push(`moved from ${rc.previous_address}`); }
   if (importing) { notes.push('import'); }
   const forced = (rc.change?.replace_paths ?? []).map(p => p.join('.'));
-  if (kind === 'replace' && forced.length) { notes.push(`forces replacement: ${forced.join(', ')}`); }
-  const lines = [`  ${SYMBOL[kind]} ${rc.address} (${kind}${notes.length ? `; ${notes.join('; ')}` : ''})`];
+  if (kind === 'forget' || kind === 'forget-replace') { notes.push(kind === 'forget' ? 'removed from state, the object is kept' : 'the old object is forgotten, not destroyed'); }
+  if ((kind === 'replace' || kind === 'forget-replace') && forced.length) { notes.push(`forces replacement: ${forced.join(', ')}`); }
+  const label = kind === 'forget-replace' ? 'replace' : kind;
+  const lines = [`  ${SYMBOL[kind]} ${rc.address} (${label}${notes.length ? `; ${notes.join('; ')}` : ''})`];
   if (kind !== 'update') { return lines; }
   const c = rc.change;
   const keys = new Set([...Object.keys(c.before ?? {}), ...Object.keys(c.after ?? {})]);

@@ -12,7 +12,7 @@ import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, 
 import { writeImports } from './crossstack';
 import { Construct, IConstruct } from 'constructs';
 import { CfncompatProvider } from './gen/providers/cfncompat/provider';
-import { StackBridge, bridges } from './materialize';
+import { StackBridge, bridges, RetainPolicy } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
@@ -72,8 +72,12 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
   readonly awsccVersion?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
-  /** DeletionPolicy/UpdateReplacePolicy Retain|Snapshot: record as loss (default) or map to prevent_destroy */
-  readonly retainPolicy?: 'record' | 'prevent_destroy';
+  /**
+   * DeletionPolicy Retain|RetainExceptOnCreate|Snapshot: `forget` (default) writes lifecycle.destroy = false (destroy forgets
+   * the object; required_version raised to FORGET_FLOOR), `record` drops it (destroy deletes), `prevent_destroy` writes
+   * lifecycle.prevent_destroy. Every case is listed in the report's losses.
+   */
+  readonly retainPolicy?: RetainPolicy;
   /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
   readonly strictMissingContext?: boolean;
   /**
@@ -116,6 +120,7 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
       try {
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
       } finally { restore(); }
+      for (const x of all) { if (x.usesForget) { raiseForgetFloor(x, path.join(session.outdir, 'terraform', 'stacks', x.tfStack.node.id)); } }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
         Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
       emitDeployables(all, session);
@@ -155,6 +160,39 @@ function linkDependencies(all: StackBridge[]) {
           + 'Neither stack can be deployed first (CloudFormation could not deploy them either: an export must exist before its import)');
       }
     }
+  }
+}
+
+/**
+ * The first releases that accept lifecycle.destroy = false on a resource: Terraform 1.16.0 and OpenTofu 1.12.0, where
+ * `plan -out` fails on the replacement of such a resource until 1.12.4 (opentofu#4324); the engine always saves plans.
+ */
+export const FORGET_FLOOR = { terraform: '1.16.0', opentofu: '1.12.4' } as const;
+const SETTINGS_FILES = { terraform: 'settings.tf.json', opentofu: 'settings.tofu.json' } as const;
+
+/** whether a Terraform version constraint admits a version below `floor`: no lower bound (`>=`, `>`, `=`, `~>`) at or above it */
+function admitsBelow(constraint: string, floor: string): boolean {
+  const lows = constraint.split(',').map(c => /^\s*(>=|>|=|~>)?\s*v?(\d+(?:\.\d+){0,2})/.exec(c)).filter(m => m !== null);
+  return !lows.some(m => compareVersions(m![2], floor) >= 0);
+}
+
+/**
+ * Adds FORGET_FLOOR to each settings file's required_version, with a warning; a targeted product without a file (cdktn
+ * skips settings.tf.json when OpenTofu < 1.8 is targeted, which cannot read destroy = false either) gets the floor alone.
+ * In an OpenTofu-only project settings.tf.json carries the OpenTofu constraint, so it gets the OpenTofu floor.
+ */
+function raiseForgetFloor(x: StackBridge, dir: string) {
+  const targets = x.tfStack.node.tryGetContext('targetVersions');
+  for (const product of ['terraform', 'opentofu'] as const) {
+    const file = path.join(dir, SETTINGS_FILES[product]);
+    if (!fs.existsSync(file) && targets !== undefined && targets[product] === undefined) { continue; }
+    const floor = product === 'terraform' && targets && targets.terraform === undefined ? FORGET_FLOOR.opentofu : FORGET_FLOOR[product];
+    const current: string | undefined = readJson(file)?.terraform?.required_version;
+    if (current && !admitsBelow(current, floor)) { continue; }
+    const raised = current ? `${current}, >= ${floor}` : `>= ${floor}`;
+    fs.writeFileSync(file, JSON.stringify({ terraform: { required_version: raised } }, null, 2));
+    x.report.warnings.push(`lifecycle.destroy = false (retainPolicy forget) needs terraform >= ${FORGET_FLOOR.terraform} or OpenTofu >= ${FORGET_FLOOR.opentofu}: `
+      + `${SETTINGS_FILES[product]} required_version ${current ? `"${current}" raised to` : 'set to'} "${raised}"`);
   }
 }
 
@@ -267,7 +305,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
       const pb = bridges.get(stack.nestedStackParent!);
       if (!pb) { throw new Error(`[cdktn-bridge] nested stack ${stack.node.path}: its parent ${stack.nestedStackParent!.node.path} is not on the cdktn backend`); }
-      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' }, pb);
+      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' }, pb);
       return;
     }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
@@ -281,7 +319,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
     };
-    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
+    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' });
     if (concreteRegion && parent.options.region && parent.options.region !== concreteRegion) {
       b.report.warnings.push(`synthesizer region option ${parent.options.region} ignored: ${stack.node.path} has a concrete env region ${concreteRegion}, which wins as in CloudFormation`);
     }

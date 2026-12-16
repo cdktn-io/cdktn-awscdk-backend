@@ -1,0 +1,45 @@
+# DeletionPolicy and UpdateReplacePolicy (`retainPolicy`)
+
+aws-cdk's `RemovalPolicy.RETAIN` writes `DeletionPolicy: Retain` and `UpdateReplacePolicy: Retain`;
+`RETAIN_ON_UPDATE_OR_DELETE` writes `RetainExceptOnCreate` and `Retain`; `SNAPSHOT` writes `Snapshot` twice. Many L2s
+(buckets, tables, log groups, user pools) retain by default. The synthesizer option `retainPolicy` decides what a
+retaining `DeletionPolicy` becomes:
+
+| `retainPolicy` | Retaining `DeletionPolicy` becomes | `destroy` | Version floor |
+|---|---|---|---|
+| `'forget'` (default) | `lifecycle { destroy = false }` | forgets the object: removed from state, left in AWS | terraform 1.16.0, OpenTofu 1.12.4 |
+| `'record'` | nothing | deletes it | none |
+| `'prevent_destroy'` | `lifecycle { prevent_destroy = true }` (also for `UpdateReplacePolicy` alone) | refuses to plan | none |
+
+```ts
+new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: 'record' })
+```
+
+Each case is a loss in the stack's report (`reportFor(stack).losses`), one per resource, so every retained resource
+is listed with what differs from CloudFormation. Under `forget`:
+
+- **Retaining values:** `Retain`, `RetainExceptOnCreate`, and `Snapshot` on the types that support it
+  (`SNAPSHOT_TYPES`: RDS, DocDB, Neptune, Redshift, ElastiCache, EC2 volumes). `Snapshot` keeps the resource itself;
+  no snapshot is taken. `Snapshot` on another type is ignored by CloudFormation, which deletes it: so does `destroy`.
+- **Replacement:** with `destroy = false` both tools forget the old object and create the new one
+  (`forget+create`, terraform 1.17.0 and OpenTofu 1.12.4/1.13.2): this matches `UpdateReplacePolicy: Retain`, except
+  that the old object is forgotten before the new one is created. With `UpdateReplacePolicy: Delete` the old object is
+  still kept (a loss); `UpdateReplacePolicy: Retain` without a retaining `DeletionPolicy` is dropped (a loss).
+- **Removal from the app:** Terraform keeps `lifecycle` only in the configuration, so a resource removed from the app is
+  deleted at the next apply; OpenTofu records `destroy = false` in state and forgets it.
+- **Version floor:** `destroy` in a resource's `lifecycle` exists from Terraform 1.16.0
+  ([changelog](https://github.com/hashicorp/terraform/blob/v1.16/CHANGELOG.md), #38784) and OpenTofu 1.12.0
+  ([changelog](https://github.com/opentofu/opentofu/blob/v1.12/CHANGELOG.md), #3409); before OpenTofu 1.12.4,
+  `plan -out` fails on the replacement of such a resource (`invalid change action ForgetThenCreate`, #4324), and the
+  engine always saves plans. A stack that uses it gets the floor added to the `required_version` of its
+  `settings.tf.json` / `settings.tofu.json` (written from `targetVersions`; both files when none is declared), with a
+  warning in the report. Older tools then stop at `init`, and the engine at its version check.
+- **Destroy exit code:** `tofu destroy`, and `tofu apply` of a destroy plan, exit 1 after forgetting ("Destroy was
+  successful but left behind forgotten instances") unless given `-suppress-forget-errors` (OpenTofu 1.12.0+, on both
+  commands); Terraform exits 0 with a warning. See [cli.md](cli.md) for what the engine does.
+- **Nested stacks:** a retaining `DeletionPolicy` on the `AWS::CloudFormation::Stack` of a flattened nested stack applies
+  to its resources ([nested-stacks.md](nested-stacks.md)).
+
+Evidence: `bridge/probes-retain.ts` (`evidence/probes/probes-retain.txt`; every case passes both tools' `validate`,
+`evidence/retain/validate.txt`) and `bridge/e2e-retain-forget.sh` (local `terraform_data` on both tools, by release:
+`evidence/retain/e2e-retain-forget.txt`).

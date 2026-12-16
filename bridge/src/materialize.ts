@@ -41,6 +41,9 @@ export function ccClass(e: Generated): any {
 
 export const bridges = new Map<cdk.Stack, StackBridge>();
 
+/** what a retaining DeletionPolicy becomes (synthesizer option retainPolicy, docs/removal-policy.md) */
+export type RetainPolicy = 'forget' | 'record' | 'prevent_destroy';
+
 export interface BridgeReport {
   /** CFN logical id → [CFN type, Terraform addresses] */
   mapping: Record<string, { type: string; tf: string[]; path: string }>;
@@ -216,6 +219,8 @@ export class StackBridge {
   private readonly inlinedInit = new Map<string, string[]>();
   /** the cfncompat version this (top-level) stack pins for a policy or signal resource, when above the default */
   private cfncompatPin?: string;
+  /** a resource of this (top-level) stack or its nested stacks has lifecycle.destroy = false (raiseForgetFloor) */
+  public usesForget = false;
 
   // ---- cross-stack references (crossstack.ts)
   private outIndex?: OutputEntry[];
@@ -232,7 +237,7 @@ export class StackBridge {
     public readonly synthesizer: CdktnStackSynthesizer,
     public readonly cdkStack: cdk.Stack,
     private readonly createTf: () => TerraformStack,
-    private readonly opts: { region: string; concreteRegion?: string; retainPolicy: 'record' | 'prevent_destroy' },
+    private readonly opts: { region: string; concreteRegion?: string; retainPolicy: RetainPolicy },
     parentBridge?: StackBridge,
   ) {
     bridges.set(cdkStack, this);
@@ -842,10 +847,12 @@ export class StackBridge {
       inherited = undefined;
     }
     const policies: Record<string, any> = { DeletionPolicy: ownPolicy('DeletionPolicy') ?? inherited, UpdateReplacePolicy: ownPolicy('UpdateReplacePolicy') };
+    const forget = this.opts.retainPolicy === 'forget' ? this.forgetPolicies(lid, def.Type, policies) : undefined;
     for (const r of made) {
+      if (forget) { r.addOverride('lifecycle.destroy', false); }
       for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
         const v = policies[p];
-        if (v === undefined) { continue; }
+        if (v === undefined || this.opts.retainPolicy === 'forget') { continue; }
         if (this.opts.retainPolicy === 'prevent_destroy') {
           r.addOverride('lifecycle.prevent_destroy', true);
           this.report.losses.push(`${lid} ${p}=${v} approximated as lifecycle.prevent_destroy`);
@@ -863,6 +870,32 @@ export class StackBridge {
       }
     }
     this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+  }
+
+  /**
+   * retainPolicy 'forget': true when the resource gets lifecycle.destroy = false (DeletionPolicy Retain,
+   * RetainExceptOnCreate, or Snapshot on a type that supports it), with the differences from CloudFormation as losses.
+   * With destroy = false, both tools forget the old object on replacement as well (docs/removal-policy.md).
+   */
+  private forgetPolicies(lid: string, type: string, policies: Record<string, any>): boolean {
+    const del = policies.DeletionPolicy, rep = policies.UpdateReplacePolicy;
+    const show = (v: any) => (typeof v === 'string' ? v : JSON.stringify(v));
+    const keeps = del === 'Retain' || del === 'RetainExceptOnCreate' || (del === 'Snapshot' && SNAPSHOT_TYPES.has(type));
+    if (!keeps) {
+      if (del === 'Snapshot') { this.report.losses.push(`${lid} DeletionPolicy=Snapshot: ${type} does not support Snapshot (CloudFormation deletes it): destroy deletes`); }
+      else if (del !== undefined) { this.report.losses.push(`${lid} DeletionPolicy=${show(del)} has no Terraform equivalent: dropped (destroy deletes)`); }
+      if (rep !== undefined) { this.report.losses.push(`${lid} UpdateReplacePolicy=${show(rep)} without a retaining DeletionPolicy has no Terraform equivalent: dropped (replacement deletes the old object)`); }
+      return false;
+    }
+    this.root.usesForget = true;
+    const replacement = rep === 'Retain' ? '' : rep === undefined
+      ? '; replacement also forgets the old object, which CloudFormation deletes (UpdateReplacePolicy Delete)'
+      : `; replacement forgets the old object where CloudFormation applies UpdateReplacePolicy=${show(rep)}`;
+    const snapshot = del === 'Snapshot' ? '; no snapshot is taken: the resource itself is kept' : '';
+    this.report.losses.push(`${lid} DeletionPolicy=${del}${rep === undefined ? '' : `, UpdateReplacePolicy=${show(rep)}`} `
+      + `mapped to lifecycle.destroy = false: destroy forgets the object (kept in AWS, no longer managed)${snapshot}${replacement}; `
+      + 'removing the resource from the app deletes it on Terraform (OpenTofu forgets it)');
+    return true;
   }
 
   /** CFN_KEY_ALIASES applied (a warning per renamed key): the schema's key names for keys an aws-cdk L2 writes in another case */

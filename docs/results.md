@@ -54,6 +54,11 @@ branches each sweep ran on; those branches are not published.
 - **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
   `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
+- **Retain probes:** `bridge/probes-retain.ts` (13 cases: eight removal-policy shapes, among them a bucket, a table, a
+  custom resource and a retained nested stack, under each `retainPolicy`, and the `required_version` floor against
+  seven `targetVersions` shapes; `evidence/probes/probes-retain.txt`); 26/26 `terraform validate` (1.17.0) and `tofu
+  validate` (1.13.2) with the settings files (`evidence/retain/validate.txt`); `destroy = false` on `terraform_data` by
+  release, through saved plans as the engine runs them (`evidence/retain/e2e-retain-forget.txt`).
 - **Docker image asset probes:** `bridge/probes-dockerassets.ts` (10 cases, each compared with a stock synth:
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and

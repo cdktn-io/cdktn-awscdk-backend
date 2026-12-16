@@ -40,7 +40,9 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
      progress lines;
    - reads `output -json` and hands the outputs to the CLI, which prints them and writes `--outputs-file`.
 5. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
-   of that plan. A stack with no state, or with nothing in it, reports nothing to destroy.
+   of that plan. A stack with no state, or with nothing in it, reports nothing to destroy. Retained resources
+   (`lifecycle { destroy = false }`) are forgotten, not deleted: Terraform exits 0, but OpenTofu exits 1 ("Destroy was
+   successful but left behind forgotten instances"), so on OpenTofu the destroy is reported as failed after it completed.
 
 ### Approval
 
@@ -53,7 +55,10 @@ broadening` behaves as for CloudFormation stacks (`broadening` is the default):
 - `never` applies without asking and shows no plan text, only the progress lines of the apply.
 
 - **No-op:** no resource or output change (data source reads do not count). Nothing is asked, nothing is applied.
-- **Destructive:** deletes, replacements and `forget`s, by address.
+- **Destructive:** deletes, replacements and `forget`s, by address. A forget (`lifecycle { destroy = false }`,
+  [removal-policy.md](removal-policy.md)) is listed as `. <address> (forget; removed from state, the object is kept)`,
+  a replacement that forgets the old object as `./+ <address> (replace; the old object is forgotten, not destroyed)`
+  (action `forget`), and the summary ends `, N to forget`.
 - **Permissions:** `broadening` when a created, updated or replaced resource is an IAM-like type (`*_iam_*`, policies,
   permissions, grants, security groups, KMS keys, ...) or changes an attribute named like a policy, principal,
   permission, grant or `assume_role*`. Deleting such resources alone is `non-broadening`. Unknown plan actions are
