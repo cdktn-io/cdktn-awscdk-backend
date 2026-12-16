@@ -92,7 +92,14 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
   private readonly pending = new Map<string, Set<StackBridge>>();
   /** outdirs with at least one stack that reported missing context: no Terraform output in that pass */
   private readonly deferred = new Set<string>();
-  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) { super(); }
+  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) {
+    super();
+    // an unknown value would otherwise act as 'record' and delete what the app retains (callers without type checks)
+    const rp = options.retainPolicy;
+    if (rp !== undefined && !(['forget', 'record', 'prevent_destroy'] as unknown[]).includes(rp)) {
+      throw new Error(`[cdktn-bridge] retainPolicy ${JSON.stringify(rp)}: expected 'forget', 'record' or 'prevent_destroy'`);
+    }
+  }
 
   public reusableBind(stack: cdk.Stack): cdk.IBoundStackSynthesizer {
     return new BoundCdktnStackSynthesizer(this, stack);

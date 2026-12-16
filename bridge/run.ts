@@ -13,7 +13,7 @@ const tf = mode === 'tf';
 fs.rmSync(outdir, { recursive: true, force: true });
 const app = new cdk.App({
   outdir,
-  synthesisBackendBeta1: tf ? new CdktnSynthesisBackend({ region: 'us-east-1' }) : undefined,
+  synthesisBackendBeta1: tf ? new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: (process.env.BRIDGE_RETAIN_POLICY || undefined) as any }) : undefined,
   context: {
     ...(mod.appContext?.(variant) ?? {}),
     // provider-defined functions (cfncompat) need terraform >= 1.8 / opentofu >= 1.7; cdktn validates this.

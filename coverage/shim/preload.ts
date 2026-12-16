@@ -37,7 +37,8 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
         injected.n++;
         const { CdktnSynthesisBackend } = require(path.join(B2, 'lib'));
         installMultiError();
-        backend ??= new CdktnSynthesisBackend({ region: 'us-east-1' });
+        // BRIDGE_RETAIN_POLICY: the emulator tier synthesizes with 'record' so destroy deletes what it created
+        backend ??= new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: process.env.BRIDGE_RETAIN_POLICY || undefined });
         super({
           ...props,
           synthesisBackendBeta1: props.synthesisBackendBeta1 ?? backend,

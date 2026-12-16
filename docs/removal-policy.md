@@ -15,6 +15,8 @@ retaining `DeletionPolicy` becomes:
 new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: 'record' })
 ```
 
+Any other value is refused when the backend is constructed.
+
 Each case is a loss in the stack's report (`reportFor(stack).losses`), one per resource, so every retained resource
 is listed with what differs from CloudFormation. Under `forget`:
 
@@ -43,4 +45,7 @@ is listed with what differs from CloudFormation. Under `forget`:
 
 Evidence: `bridge/probes-retain.ts` (`evidence/probes/probes-retain.txt`; every case passes both tools' `validate`,
 `evidence/retain/validate.txt`) and `bridge/e2e-retain-forget.sh` (local `terraform_data` on both tools, by release:
-`evidence/retain/e2e-retain-forget.txt`).
+`evidence/retain/e2e-retain-forget.txt`). On the local emulator, T1 test `retain-forget-default` (DynamoDB table and
+SQS queue, both tools) shows a rename forgetting the old table and destroy leaving the table with empty state; the
+rest of the emulator tier synthesizes with `'record'` so that its leftover check still covers every resource
+([emulator/README.md](../emulator/README.md)).

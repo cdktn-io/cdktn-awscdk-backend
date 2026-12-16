@@ -59,6 +59,11 @@ branches each sweep ran on; those branches are not published.
   seven `targetVersions` shapes; `evidence/probes/probes-retain.txt`); 26/26 `terraform validate` (1.17.0) and `tofu
   validate` (1.13.2) with the settings files (`evidence/retain/validate.txt`); `destroy = false` on `terraform_data` by
   release, through saved plans as the engine runs them (`evidence/retain/e2e-retain-forget.txt`).
+- **Retain on the emulator (T1, 2026-12-17):** the tier synthesizes with `retainPolicy: 'record'`; under `forget`
+  `corpus:aws-s3__test__integ.bucket-block-access` (cdktn image) fails its leftover check with 5 forgotten buckets on
+  both tools. With the fix: the six named tests 12/12 (`retain-forget-default` also 2/2 on the cdktn image), the 11
+  cdktn-image corpus apps with retained resources 22/22, 6 stock corpus apps 8/12 (the 4 failures known gaps). The
+  whole tier was not re-run.
 - **Docker image asset probes:** `bridge/probes-dockerassets.ts` (10 cases, each compared with a stock synth:
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
