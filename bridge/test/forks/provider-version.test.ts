@@ -1,4 +1,6 @@
-/** required_providers.awscc as synthesized: @cdktn/awscc's exact pin by default, the awsccVersion option when set. */
+/**
+ * Needs the fork builds from local-packages (a full synth), so CI's stock-dependency job does not run this folder.
+ * required_providers.awscc as synthesized: @cdktn/awscc's exact pin by default, the awsccVersion option when set. */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
@@ -6,8 +8,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
-import { CdktnSynthesisBackend } from '../src';
-import { readBridgeDataIndex } from '../src/awscc';
+import { CdktnSynthesisBackend } from '../../src';
+import { readBridgeDataIndex } from '../../src/awscc';
 
 function requiredProviders(options: { awsccVersion?: string }): any {
   const outdir = fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-provider-version-'));
