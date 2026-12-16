@@ -41,8 +41,10 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
    - reads `output -json` and hands the outputs to the CLI, which prints them and writes `--outputs-file`.
 5. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
    of that plan. A stack with no state, or with nothing in it, reports nothing to destroy. Retained resources
-   (`lifecycle { destroy = false }`) are forgotten, not deleted: Terraform exits 0, but OpenTofu exits 1 ("Destroy was
-   successful but left behind forgotten instances"), so on OpenTofu the destroy is reported as failed after it completed.
+   (`lifecycle { destroy = false }`) are forgotten, not deleted. OpenTofu would exit 1 for that ("Destroy was successful
+   but left behind forgotten instances"); the engine passes `-suppress-forget-errors` to every OpenTofu >= 1.12.0
+   `apply`, so a destroy succeeds on both tools, as for CloudFormation. After any successful apply the engine lists the
+   forgotten addresses (`forgotten, not deleted (...): <addresses>`).
 
 ### Approval
 

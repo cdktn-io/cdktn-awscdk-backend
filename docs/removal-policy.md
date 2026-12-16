@@ -36,7 +36,8 @@ is listed with what differs from CloudFormation. Under `forget`:
   warning in the report. Older tools then stop at `init`, and the engine at its version check.
 - **Destroy exit code:** `tofu destroy`, and `tofu apply` of a destroy plan, exit 1 after forgetting ("Destroy was
   successful but left behind forgotten instances") unless given `-suppress-forget-errors` (OpenTofu 1.12.0+, on both
-  commands); Terraform exits 0 with a warning. See [cli.md](cli.md) for what the engine does.
+  commands); Terraform exits 0 with a warning. The engine passes the flag to OpenTofu and lists the forgotten
+  addresses after each apply ([cli.md](cli.md)).
 - **Nested stacks:** a retaining `DeletionPolicy` on the `AWS::CloudFormation::Stack` of a flattened nested stack applies
   to its resources ([nested-stacks.md](nested-stacks.md)).
 
