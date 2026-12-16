@@ -33,9 +33,14 @@ is listed with what differs from CloudFormation. Under `forget`:
   ([changelog](https://github.com/hashicorp/terraform/blob/v1.16/CHANGELOG.md), #38784) and OpenTofu 1.12.0
   ([changelog](https://github.com/opentofu/opentofu/blob/v1.12/CHANGELOG.md), #3409); before OpenTofu 1.12.4,
   `plan -out` fails on the replacement of such a resource (`invalid change action ForgetThenCreate`, #4324), and the
-  engine always saves plans. A stack that uses it gets the floor added to the `required_version` of its
-  `settings.tf.json` / `settings.tofu.json` (written from `targetVersions`; both files when none is declared), with a
-  warning in the report. Older tools then stop at `init`, and the engine at its version check.
+  engine always saves plans. The bridge sets the typed `lifecycle.destroy` of cdktn core
+  ([cdk-terrain#673](https://github.com/open-constructs/cdk-terrain/pull/673)), which checks it against `targetVersions`
+  at synth: below terraform 1.16.0 or OpenTofu 1.12.0 the synth fails (the bridge adds `retainPolicy: 'record'` as the
+  way out to the message), and an OpenTofu range that includes 1.12.0 to 1.12.3 gets a warning. A stack under `forget`
+  that declares no `targetVersions` gets terraform `>=1.16.0` and OpenTofu `>=1.12.4` from the bridge, whether or not it
+  retains anything: context can only be set when the stack is constructed. Core writes the targets into the
+  `required_version` of `settings.tf.json` / `settings.tofu.json`; older tools then stop at `init`, and the engine at its
+  version check.
 - **Destroy exit code:** `tofu destroy`, and `tofu apply` of a destroy plan, exit 1 after forgetting ("Destroy was
   successful but left behind forgotten instances") unless given `-suppress-forget-errors` (OpenTofu 1.12.0+, on both
   commands); Terraform exits 0 with a warning. The engine passes the flag to OpenTofu and lists the forgotten

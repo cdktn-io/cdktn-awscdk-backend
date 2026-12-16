@@ -1,8 +1,9 @@
 /**
  * Retain probes (synthesizer option retainPolicy). Usage: tsx probes-retain.ts <src|copy-of-src> <outdir>
  * Each case synthesizes a small app with the bridge and prints OK/ERROR plus the lifecycle of every resource that has
- * one, the policy losses (root and nested), the floor warnings and the required_version of both settings files.
- * The `kinds` cases run once per policy value; the `targets-*` cases vary targetVersions under the default (forget).
+ * one, the policy losses (root and nested), cdktn's lifecycle destroy warnings and the required_version of both
+ * settings files. The `kinds` cases run once per policy value; the `targets-*` cases vary targetVersions under the
+ * default (forget): core rejects lifecycle destroy = false below terraform 1.16.0 / OpenTofu 1.12.0.
  * `validate-retain.sh` runs terraform/tofu validate on every case, with its settings files.
  */
 import * as fs from 'fs';
@@ -19,7 +20,7 @@ const bridge = require(`./${srcDir}`);
 fs.mkdirSync(outRoot, { recursive: true });
 
 const PROBE_TARGETS = { terraform: '>=1.8.0', opentofu: '>=1.7.0' };
-const POLICY = /Policy|lifecycle\.destroy/;
+const POLICY = /Policy|lifecycle\.destroy|lifecycle destroy/;
 
 function run(name: string, build: (s: cdk.Stack) => void, opts: { retainPolicy?: string; targets?: any } = {}) {
   const outdir = path.join(outRoot, name);
@@ -42,9 +43,11 @@ function run(name: string, build: (s: cdk.Stack) => void, opts: { retainPolicy?:
       lifecycles,
       losses: [s, ...nested].flatMap(x => bridge.reportFor(x).losses.filter((l: string) => POLICY.test(l))),
       warnings: bridge.reportFor(s).warnings.filter((w: string) => POLICY.test(w)),
+      cdktnWarnings: (JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'manifest.json'), 'utf8')).stacks.P.annotations ?? [])
+        .filter((a: any) => a.level === '@cdktf/warn' && POLICY.test(a.message)).map((a: any) => a.message),
       requiredVersion: { 'settings.tf.json': settings('settings.tf.json'), 'settings.tofu.json': settings('settings.tofu.json') },
     }));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 400)); }
+  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('Validation failed') && !l.startsWith('If you wish')).join(' | ').slice(0, 1200)); }
 }
 
 /** a bucket and a table (L2 defaults: RETAIN), a custom resource, RETAIN_ON_UPDATE_OR_DELETE, Snapshot (supported and not),
@@ -66,17 +69,22 @@ function kinds(s: cdk.Stack) {
   new sqs.CfnQueue(n, 'Inner');
   n.nestedStackResource!.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN, { applyToUpdateReplacePolicy: false });
 }
-for (const policy of ['forget', 'record', 'prevent_destroy']) { run(`kinds-${policy}`, kinds, { retainPolicy: policy }); }
-run('kinds-default', kinds, {});
+// forget without declared targets: the bridge declares FORGET_TARGETS (terraform >=1.16.0, OpenTofu >=1.12.4)
+for (const policy of ['forget', 'record', 'prevent_destroy']) { run(`kinds-${policy}`, kinds, { retainPolicy: policy, targets: policy === 'forget' ? null : undefined }); }
+run('kinds-default', kinds, { targets: null });
 
-// the required_version floor (terraform 1.16.0, OpenTofu 1.12.4) against the declared targetVersions
+// lifecycle destroy = false against the declared targetVersions: kept as declared, checked by cdktn
 const bucket = (s: cdk.Stack) => { new s3.Bucket(s, 'Bucket'); };
 run('targets-probe-default', bucket);
 run('targets-both-1.8', bucket, { targets: { terraform: '>=1.8.0', opentofu: '>=1.8.0' } });
 run('targets-upper-bound', bucket, { targets: { terraform: '>=1.8.0 <2.0.0', opentofu: '>=1.8.0' } });
 run('targets-above-floor', bucket, { targets: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } });
+run('targets-tofu-1.12.0', bucket, { targets: { terraform: '>=1.16.0', opentofu: '>=1.12.0' } });
 run('targets-tofu-only', bucket, { targets: { opentofu: '>=1.8.0' } });
 run('targets-terraform-only', bucket, { targets: { terraform: '>=1.8.0' } });
 run('targets-undeclared', bucket, { targets: null });
 run('targets-record', bucket, { retainPolicy: 'record' });
 run('targets-no-retain', s => { new s3.Bucket(s, 'Bucket', { removalPolicy: cdk.RemovalPolicy.DESTROY }); });
+// the default targets apply to every stack under forget, retained resources or not (set when the stack is constructed)
+run('targets-undeclared-no-retain', s => { new s3.Bucket(s, 'Bucket', { removalPolicy: cdk.RemovalPolicy.DESTROY }); }, { targets: null });
+run('targets-undeclared-record', bucket, { retainPolicy: 'record', targets: null });

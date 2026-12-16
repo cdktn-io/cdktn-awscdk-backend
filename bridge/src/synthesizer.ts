@@ -74,8 +74,8 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
   readonly cfncompatVersion?: string;
   /**
    * DeletionPolicy Retain|RetainExceptOnCreate|Snapshot: `forget` (default) writes lifecycle.destroy = false (destroy forgets
-   * the object; required_version raised to FORGET_FLOOR), `record` drops it (destroy deletes), `prevent_destroy` writes
-   * lifecycle.prevent_destroy. Every case is listed in the report's losses.
+   * the object; without declared targetVersions the stack targets FORGET_TARGETS), `record` drops it (destroy deletes),
+   * `prevent_destroy` writes lifecycle.prevent_destroy. Every case is listed in the report's losses.
    */
   readonly retainPolicy?: RetainPolicy;
   /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
@@ -126,8 +126,14 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
       const restore = maskForeignValidations(all.map(x => x.cdkStack));
       try {
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
+      } catch (e: any) {
+        // core's message names lifecycle destroy, which the user did not write: say where it comes from
+        if (e instanceof Error && e.message.includes('The lifecycle destroy argument')) {
+          e.message += `\n[cdktn-bridge] lifecycle destroy = false is how retainPolicy 'forget' (the default) maps a retaining DeletionPolicy: declare targetVersions `
+            + `terraform "${FORGET_TARGETS.terraform}" and opentofu "${FORGET_TARGETS.opentofu}" (or narrower), or pass retainPolicy 'record' or 'prevent_destroy' to the backend`;
+        }
+        throw e;
       } finally { restore(); }
-      for (const x of all) { if (x.usesForget) { raiseForgetFloor(x, path.join(session.outdir, 'terraform', 'stacks', x.tfStack.node.id)); } }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
         Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
       emitDeployables(all, session);
@@ -171,37 +177,11 @@ function linkDependencies(all: StackBridge[]) {
 }
 
 /**
- * The first releases that accept lifecycle.destroy = false on a resource: Terraform 1.16.0 and OpenTofu 1.12.0, where
- * `plan -out` fails on the replacement of such a resource until 1.12.4 (opentofu#4324); the engine always saves plans.
+ * The targetVersions of a stack under retainPolicy 'forget' that declares none: core rejects lifecycle.destroy = false
+ * under its default targets, and writes these into the settings files. OpenTofu 1.12.0 to 1.12.3 fail `plan -out` on
+ * the replacement of such a resource (opentofu#4324); the engine always saves plans.
  */
-export const FORGET_FLOOR = { terraform: '1.16.0', opentofu: '1.12.4' } as const;
-const SETTINGS_FILES = { terraform: 'settings.tf.json', opentofu: 'settings.tofu.json' } as const;
-
-/** whether a Terraform version constraint admits a version below `floor`: no lower bound (`>=`, `>`, `=`, `~>`) at or above it */
-function admitsBelow(constraint: string, floor: string): boolean {
-  const lows = constraint.split(',').map(c => /^\s*(>=|>|=|~>)?\s*v?(\d+(?:\.\d+){0,2})/.exec(c)).filter(m => m !== null);
-  return !lows.some(m => compareVersions(m![2], floor) >= 0);
-}
-
-/**
- * Adds FORGET_FLOOR to each settings file's required_version, with a warning; a targeted product without a file (cdktn
- * skips settings.tf.json when OpenTofu < 1.8 is targeted, which cannot read destroy = false either) gets the floor alone.
- * In an OpenTofu-only project settings.tf.json carries the OpenTofu constraint, so it gets the OpenTofu floor.
- */
-function raiseForgetFloor(x: StackBridge, dir: string) {
-  const targets = x.tfStack.node.tryGetContext('targetVersions');
-  for (const product of ['terraform', 'opentofu'] as const) {
-    const file = path.join(dir, SETTINGS_FILES[product]);
-    if (!fs.existsSync(file) && targets !== undefined && targets[product] === undefined) { continue; }
-    const floor = product === 'terraform' && targets && targets.terraform === undefined ? FORGET_FLOOR.opentofu : FORGET_FLOOR[product];
-    const current: string | undefined = readJson(file)?.terraform?.required_version;
-    if (current && !admitsBelow(current, floor)) { continue; }
-    const raised = current ? `${current}, >= ${floor}` : `>= ${floor}`;
-    fs.writeFileSync(file, JSON.stringify({ terraform: { required_version: raised } }, null, 2));
-    x.report.warnings.push(`lifecycle.destroy = false (retainPolicy forget) needs terraform >= ${FORGET_FLOOR.terraform} or OpenTofu >= ${FORGET_FLOOR.opentofu}: `
-      + `${SETTINGS_FILES[product]} required_version ${current ? `"${current}" raised to` : 'set to'} "${raised}"`);
-  }
-}
+export const FORGET_TARGETS = { terraform: '>=1.16.0', opentofu: '>=1.12.4' } as const;
 
 /** The engine id the CDK CLI dispatches `cdk:deployable` artifacts of this backend to (engine/ in this repository) */
 export const DEPLOYMENT_ENGINE_ID = 'terraform';
@@ -314,6 +294,10 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       if (!pb) { throw new Error(`[cdktn-bridge] nested stack ${stack.node.path}: its parent ${stack.nestedStackParent!.node.path} is not on the cdktn backend`); }
       new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' }, pb);
       return;
+    }
+    // set here, in the Stack constructor, because construct context cannot be set once the stack has children
+    if ((parent.options.retainPolicy ?? 'forget') === 'forget' && stack.node.tryGetContext('targetVersions') === undefined) {
+      stack.node.setContext('targetVersions', FORGET_TARGETS);
     }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
     const region = concreteRegion ?? parent.options.region;

@@ -21,7 +21,7 @@ const cases: Array<{ name: string; expr: string; tf: any; assigns: Assign[] }> =
 function run(name: string, build: (s: cdk.Stack) => void, check: (tf: any, s: cdk.Stack) => any, opts: { env?: cdk.Environment; context?: any } = {}) {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, ...opts.context } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' }, ...opts.context } });
   try {
     const s = new cdk.Stack(app, 'P', { env: opts.env });
     build(s);

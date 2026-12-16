@@ -219,8 +219,6 @@ export class StackBridge {
   private readonly inlinedInit = new Map<string, string[]>();
   /** the cfncompat version this (top-level) stack pins for a policy or signal resource, when above the default */
   private cfncompatPin?: string;
-  /** a resource of this (top-level) stack or its nested stacks has lifecycle.destroy = false (raiseForgetFloor) */
-  public usesForget = false;
 
   // ---- cross-stack references (crossstack.ts)
   private outIndex?: OutputEntry[];
@@ -849,7 +847,7 @@ export class StackBridge {
     const policies: Record<string, any> = { DeletionPolicy: ownPolicy('DeletionPolicy') ?? inherited, UpdateReplacePolicy: ownPolicy('UpdateReplacePolicy') };
     const forget = this.opts.retainPolicy === 'forget' ? this.forgetPolicies(lid, def.Type, policies) : undefined;
     for (const r of made) {
-      if (forget) { r.addOverride('lifecycle.destroy', false); }
+      if (forget) { r.lifecycle = { ...(r.lifecycle ?? {}), destroy: false }; }
       for (const p of ['DeletionPolicy', 'UpdateReplacePolicy']) {
         const v = policies[p];
         if (v === undefined || this.opts.retainPolicy === 'forget') { continue; }
@@ -887,7 +885,6 @@ export class StackBridge {
       if (rep !== undefined) { this.report.losses.push(`${lid} UpdateReplacePolicy=${show(rep)} without a retaining DeletionPolicy has no Terraform equivalent: dropped (replacement deletes the old object)`); }
       return false;
     }
-    this.root.usesForget = true;
     const replacement = rep === 'Retain' ? '' : rep === undefined
       ? '; replacement also forgets the old object, which CloudFormation deletes (UpdateReplacePolicy Delete)'
       : `; replacement forgets the old object where CloudFormation applies UpdateReplacePolicy=${show(rep)}`;

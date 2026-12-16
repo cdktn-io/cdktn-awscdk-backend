@@ -20,7 +20,7 @@ const [srcDir, outRoot] = process.argv.slice(2);
 const bridge = require(`./${srcDir}`);
 fs.mkdirSync(outRoot, { recursive: true });
 
-const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
+const CTX = { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } };
 const PIN = '@cdktn/bridge:parameterValues';
 
 /** the paths and construct types of a tree.json, without the DefaultStackSynthesizer's bootstrap-version constructs (absent under every bridge stack) */
