@@ -302,7 +302,8 @@ role created by the stack).
 - **Docker image asset (Terraform):** the CLI builds the image, logs in to the emulator's ECR endpoint (into the run's
   own `DOCKER_CONFIG`), tags and pushes; the push fails because the emulator's repository URI
   (`000000000000.dkr.ecr.us-east-1.localhost`) has no port. The deploy exits 1 before the engine runs (no function),
-  which shows a failed publish stopping the stack. No image push has completed on this path.
+  which shows a failed publish stopping the stack. No image push has completed on the emulator. *(2026-12-16: it passes
+  on AWS, see [Docker image asset on AWS](#2026-12-16-docker-image-asset-on-aws).)*
 - **CLI fork unit tests:** toolkit-lib 2,366 passed, 1 skipped (9 new); aws-cdk 1,116 passed, 12 failed, 3 skipped (1 new
   test, passing): the 11 .NET init/migrate failures of the base, and one TypeScript init test that timed out under
   load and passes alone.
@@ -414,3 +415,19 @@ The corpus apps were synthesized with the v2.278.0 fork. No AWS.
 - **Emulator crate tests on Linux** (aarch64, the rebased patch): Cloud Control 48 unit and 217 integration tests,
   CloudFormation 637 unit and 2,043 integration tests, none failing. The CloudFormation custom-resource tests that fail
   on macOS (Lambda-backed providers) pass on Linux, so their macOS failures come from the macOS Lambda runtime.
+
+## 2026-12-16: Docker image asset on AWS
+
+The CLI fork at `seam/deployment-engine` 58eec105 with the engine and bridge of main (4d5b16a), us-east-1, local state,
+caller credentials, an account that was already bootstrapped. App: a `DockerImageFunction` from
+`DockerImageCode.fromImageAsset` (arm64 build and function, `public.ecr.aws/lambda/python:3.13`).
+
+- **OpenTofu 1.13.2, awscc 1.112.1:** deploy 0 in 116 s: the CLI builds the image and pushes it to the bootstrap
+  repository, then the engine creates the role and the function; invoking returns the handler's marker; a second deploy
+  0 in 11 s with no build or push line and no changes; destroy 0 in 37 s. After deleting the pushed image and the log
+  group Lambda created on the invoke, the inventory (functions, roles, repository images, bucket objects, log groups)
+  equals the one taken before (`bridge/evidence/assets-live/tofu-image.txt`).
+- **Terraform 1.17.0, awscc 1.112.0 (2026-12-09):** the same flow passed (deploy with the first push 384 s, invoke,
+  second deploy without a push, destroy clean). Its logs were not kept; this line is the only record.
+- **Not shown:** a second image version (update in place), a service other than Lambda pulling the image, publishing
+  roles. Nothing removes the pushed image on destroy, as with CloudFormation.
