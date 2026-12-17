@@ -12,8 +12,6 @@ targets-no-retain/P terraform init 0 validate 0
 targets-no-retain/P tofu init 0 validate 0
 targets-record/P terraform init 0 validate 0
 targets-record/P tofu init 0 validate 0
-targets-tofu-1.12.0/P terraform init 0 validate 0
-targets-tofu-1.12.0/P tofu init 0 validate 0
 targets-undeclared-no-retain/P terraform init 0 validate 0
 targets-undeclared-no-retain/P tofu init 0 validate 0
 targets-undeclared-record/P terraform init 0 validate 0

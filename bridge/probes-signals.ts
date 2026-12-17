@@ -24,7 +24,7 @@ const SIGNAL_TEXT = /Signal|signal|Metadata|WaitCondition|cfncompat_signals|user
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}, backend: Record<string, any> = {}): any {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' }, ...context } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...context } });
   let line: string;
   let got: string;
   let report: any;

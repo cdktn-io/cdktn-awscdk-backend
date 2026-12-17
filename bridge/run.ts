@@ -17,8 +17,8 @@ const app = new cdk.App({
   context: {
     ...(mod.appContext?.(variant) ?? {}),
     // cdktn validates features against these: provider-defined functions (cfncompat) need terraform >= 1.8 / opentofu
-    // >= 1.7, lifecycle destroy (retainPolicy 'forget', the default) terraform >= 1.16.0 / opentofu >= 1.12.4.
-    targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' },
+    // >= 1.7, lifecycle destroy (retainPolicy 'forget', the default) terraform >= 1.16.3 / opentofu >= 1.12.4.
+    targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' },
   },
 });
 const t1 = performance.now();

@@ -21,7 +21,7 @@
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
 - `DeletionPolicy: Retain` becomes `lifecycle { destroy = false }` (`retainPolicy`, [removal-policy.md](removal-policy.md)):
   destroy and replacement forget the object, but on Terraform a resource removed from the app is deleted (OpenTofu
-  forgets it). Under `forget` a stack needs `targetVersions` terraform >= 1.16.0 and OpenTofu >= 1.12.4 (the bridge's
+  forgets it). Under `forget` a stack needs `targetVersions` terraform >= 1.16.3 and OpenTofu >= 1.12.4 (the bridge's
   default when none are declared). `Snapshot` keeps the resource and
   takes no snapshot; `UpdateReplacePolicy: Retain` alone is dropped. SSM parameters resolve at every plan, not at deploy.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack

@@ -12,7 +12,7 @@ const mod = require(`./apps/${{ a: 'a-vpc', b: 'b-grant', c: 'c-sfn', d: 'd-noti
 const app = new cdk.App({
   synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }),
   context: {
-    targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' },
+    targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' },
   },
 });
 if (app.node.tryGetContext('cliAppLookups') !== 'true' && app.node.tryGetContext('cliAppLookups') !== true) {

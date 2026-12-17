@@ -24,7 +24,7 @@ const bridge = require(`./${srcDir}`);
 function run(name: string, f: (s: cdk.Stack, app: cdk.App) => any, show: (outdir: string, s: cdk.Stack) => any) {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
   try {
     const s = new cdk.Stack(app, 'P');
     f(s, app);

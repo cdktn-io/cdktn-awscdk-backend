@@ -43,7 +43,7 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
           ...props,
           synthesisBackendBeta1: props.synthesisBackendBeta1 ?? backend,
           // COV_CONTEXT: extra context as JSON (run-updatepolicy.sh --drop: the opt-in policy drop)
-          context: { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' }, ...(process.env.COV_CONTEXT ? JSON.parse(process.env.COV_CONTEXT) : {}), ...(props.context ?? {}) },
+          context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...(process.env.COV_CONTEXT ? JSON.parse(process.env.COV_CONTEXT) : {}), ...(props.context ?? {}) },
         });
       }
     }

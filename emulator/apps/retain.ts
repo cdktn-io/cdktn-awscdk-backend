@@ -12,7 +12,7 @@ const [outdir, suffix = 'v1'] = process.argv.slice(2);
 const app = new cdk.App({
   outdir,
   synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }),
-  context: { targetVersions: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } },
+  context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } },
 });
 const s = new cdk.Stack(app, 'Retain');
 new ddb.Table(s, 'Kept', { tableName: `t1-retain-${suffix}`, partitionKey: { name: 'pk', type: ddb.AttributeType.STRING } });

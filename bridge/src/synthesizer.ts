@@ -178,10 +178,10 @@ function linkDependencies(all: StackBridge[]) {
 
 /**
  * The targetVersions of a stack under retainPolicy 'forget' that declares none: core rejects lifecycle.destroy = false
- * under its default targets, and writes these into the settings files. OpenTofu 1.12.0 to 1.12.3 fail `plan -out` on
- * the replacement of such a resource (opentofu#4324); the engine always saves plans.
+ * under its default targets, and writes these into the settings files. They are core's floors: the first releases that
+ * plan the replacement of such a resource (terraform#39088, opentofu#4324).
  */
-export const FORGET_TARGETS = { terraform: '>=1.16.0', opentofu: '>=1.12.4' } as const;
+export const FORGET_TARGETS = { terraform: '>=1.16.3', opentofu: '>=1.12.4' } as const;
 
 /** The engine id the CDK CLI dispatches `cdk:deployable` artifacts of this backend to (engine/ in this repository) */
 export const DEPLOYMENT_ENGINE_ID = 'terraform';

@@ -7,7 +7,7 @@ retaining `DeletionPolicy` becomes:
 
 | `retainPolicy` | Retaining `DeletionPolicy` becomes | `destroy` | Version floor |
 |---|---|---|---|
-| `'forget'` (default) | `lifecycle { destroy = false }` | forgets the object: removed from state, left in AWS | terraform 1.16.0, OpenTofu 1.12.4 |
+| `'forget'` (default) | `lifecycle { destroy = false }` | forgets the object: removed from state, left in AWS | terraform 1.16.3, OpenTofu 1.12.4 |
 | `'record'` | nothing | deletes it | none |
 | `'prevent_destroy'` | `lifecycle { prevent_destroy = true }` (also for `UpdateReplacePolicy` alone) | refuses to plan | none |
 
@@ -31,13 +31,14 @@ is listed with what differs from CloudFormation. Under `forget`:
   deleted at the next apply; OpenTofu records `destroy = false` in state and forgets it.
 - **Version floor:** `destroy` in a resource's `lifecycle` exists from Terraform 1.16.0
   ([changelog](https://github.com/hashicorp/terraform/blob/v1.16/CHANGELOG.md), #38784) and OpenTofu 1.12.0
-  ([changelog](https://github.com/opentofu/opentofu/blob/v1.12/CHANGELOG.md), #3409); before OpenTofu 1.12.4,
-  `plan -out` fails on the replacement of such a resource (`invalid change action ForgetThenCreate`, #4324), and the
-  engine always saves plans. The bridge sets the typed `lifecycle.destroy` of cdktn core
+  ([changelog](https://github.com/opentofu/opentofu/blob/v1.12/CHANGELOG.md), #3409), but the first releases fail to
+  plan the replacement of such a resource: Terraform before 1.16.3 with `create_before_destroy` (hashicorp/terraform#39088),
+  OpenTofu before 1.12.4 with a saved plan (`invalid change action ForgetThenCreate`, opentofu/opentofu#4324; the
+  engine always saves plans). The bridge sets the typed `lifecycle.destroy` of cdktn core
   ([cdk-terrain#673](https://github.com/open-constructs/cdk-terrain/pull/673)), which checks it against `targetVersions`
-  at synth: below terraform 1.16.0 or OpenTofu 1.12.0 the synth fails (the bridge adds `retainPolicy: 'record'` as the
-  way out to the message), and an OpenTofu range that includes 1.12.0 to 1.12.3 gets a warning. A stack under `forget`
-  that declares no `targetVersions` gets terraform `>=1.16.0` and OpenTofu `>=1.12.4` from the bridge, whether or not it
+  at synth: a range that admits terraform below 1.16.3 or OpenTofu below 1.12.4 fails the synth (the bridge adds
+  `retainPolicy: 'record'` as the way out to the message). A stack under `forget`
+  that declares no `targetVersions` gets terraform `>=1.16.3` and OpenTofu `>=1.12.4` from the bridge, whether or not it
   retains anything: context can only be set when the stack is constructed. Core writes the targets into the
   `required_version` of `settings.tf.json` / `settings.tofu.json`; older tools then stop at `init`, and the engine at its
   version check.

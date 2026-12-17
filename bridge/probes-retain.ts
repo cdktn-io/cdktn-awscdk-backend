@@ -3,7 +3,7 @@
  * Each case synthesizes a small app with the bridge and prints OK/ERROR plus the lifecycle of every resource that has
  * one, the policy losses (root and nested), cdktn's lifecycle destroy warnings and the required_version of both
  * settings files. The `kinds` cases run once per policy value; the `targets-*` cases vary targetVersions under the
- * default (forget): core rejects lifecycle destroy = false below terraform 1.16.0 / OpenTofu 1.12.0.
+ * default (forget): core rejects lifecycle destroy = false below terraform 1.16.3 / OpenTofu 1.12.4.
  * `validate-retain.sh` runs terraform/tofu validate on every case, with its settings files.
  */
 import * as fs from 'fs';
@@ -69,7 +69,7 @@ function kinds(s: cdk.Stack) {
   new sqs.CfnQueue(n, 'Inner');
   n.nestedStackResource!.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN, { applyToUpdateReplacePolicy: false });
 }
-// forget without declared targets: the bridge declares FORGET_TARGETS (terraform >=1.16.0, OpenTofu >=1.12.4)
+// forget without declared targets: the bridge declares FORGET_TARGETS (terraform >=1.16.3, OpenTofu >=1.12.4)
 for (const policy of ['forget', 'record', 'prevent_destroy']) { run(`kinds-${policy}`, kinds, { retainPolicy: policy, targets: policy === 'forget' ? null : undefined }); }
 run('kinds-default', kinds, { targets: null });
 
@@ -78,8 +78,10 @@ const bucket = (s: cdk.Stack) => { new s3.Bucket(s, 'Bucket'); };
 run('targets-probe-default', bucket);
 run('targets-both-1.8', bucket, { targets: { terraform: '>=1.8.0', opentofu: '>=1.8.0' } });
 run('targets-upper-bound', bucket, { targets: { terraform: '>=1.8.0 <2.0.0', opentofu: '>=1.8.0' } });
-run('targets-above-floor', bucket, { targets: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } });
-run('targets-tofu-1.12.0', bucket, { targets: { terraform: '>=1.16.0', opentofu: '>=1.12.0' } });
+run('targets-above-floor', bucket, { targets: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } });
+// first releases with the argument, before its replacement fixes: rejected by core
+run('targets-terraform-1.16.0', bucket, { targets: { terraform: '>=1.16.0', opentofu: '>=1.12.4' } });
+run('targets-tofu-1.12.0', bucket, { targets: { terraform: '>=1.16.3', opentofu: '>=1.12.0' } });
 run('targets-tofu-only', bucket, { targets: { opentofu: '>=1.8.0' } });
 run('targets-terraform-only', bucket, { targets: { terraform: '>=1.8.0' } });
 run('targets-undeclared', bucket, { targets: null });
