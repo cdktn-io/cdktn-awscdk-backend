@@ -1,0 +1,6 @@
+# CDK CLI fork (cdktn-io/aws-cdk-cli seam/deployment-engine, built checkout 58eec105) on app H's cloud assembly (tsx apps/h-pipeline.ts out/h):
+# the selections TerraformDeployStep passes to 'cdk -a . deploy', listed with 'cdk -a . ls' and the engine plugin. No AWS. 2026-12-17
+$ cdk -a . ls 'Prod/*' --plugin <repo>/engine/index.js
+Prod/Service (Prod-Service)
+$ cdk -a . ls 'PipelineStack' --plugin <repo>/engine/index.js
+PipelineStack

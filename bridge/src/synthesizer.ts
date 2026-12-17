@@ -88,7 +88,10 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
   private readonly pending = new Map<string, Set<StackBridge>>();
   /** outdirs with at least one stack that reported missing context: no Terraform output in that pass */
   private readonly deferred = new Set<string>();
-  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) { super(); }
+  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) {
+    super();
+    guardStageDeployments();
+  }
 
   public reusableBind(stack: cdk.Stack): cdk.IBoundStackSynthesizer {
     return new BoundCdktnStackSynthesizer(this, stack);
@@ -172,6 +175,7 @@ function emitDeployables(all: StackBridge[], session: cdk.ISynthesisSession) {
     const st = x.cdkStack;
     const entry = ['terraform', 'stacks', x.tfStack.node.id].join('/');
     const dir = path.join(session.outdir, entry);
+    refuseLocalState(x, dir);
     const config = readJson(path.join(dir, 'cdk.tf.json')) ?? {};
     const requiredVersion = (file: string) => readJson(path.join(dir, file))?.terraform?.required_version as string | undefined;
     const dependencies = x.tfStack.dependencies.map(d => byTf.get(d)?.cdkStack.artifactId).filter((d): d is string => !!d);
@@ -240,19 +244,53 @@ const isPipeline = (c: IConstruct) => {
   return false;
 };
 
+const GUARDED = Symbol.for('@cdktn/awscdk-backend.stageDeploymentGuard');
+
 /**
- * aws-cdk-lib/pipelines synthesizes each Stage it is given (addStage) and deploys the CloudFormation stack artifacts
- * it finds there with CloudFormation actions. This backend writes no stack artifact, so pipelines would fail with
- * "should contain at least one Stack": refused by name when a stack of a Stage synthesizes while a pipeline exists.
- * A pipeline without stage deployments (waves of steps only) stays supported.
+ * `addStage` (pipeline or wave) runs StageDeployment.fromStage, which synthesizes the Stage and turns its CloudFormation
+ * stack artifacts into CloudFormation deploy actions. This backend writes none, so fromStage of a Stage holding bridged
+ * stacks is refused before it synthesizes. Patched on the aws-cdk-lib this package resolves, which the app must share.
  */
-function refusePipelines(stack: cdk.Stack) {
-  if (cdk.Stage.of(stack) === stack.node.root) { return; }
-  const p = stack.node.root.node.findAll().find(isPipeline);
-  if (!p) { return; }
-  throw new Error(`[cdktn-bridge] ${p.node.path} is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's `
-    + 'stacks through CloudFormation (change-set actions on the CloudFormation stack artifacts of the Stage\'s assembly), and the cdktn backend '
-    + 'writes Terraform configurations, not CloudFormation templates. Deploy cdk.out/terraform/stacks/<stack> with terraform/tofu apply from your own pipeline');
+function guardStageDeployments() {
+  const { StageDeployment } = require('aws-cdk-lib/pipelines') as typeof import('aws-cdk-lib/pipelines');
+  if ((StageDeployment as any)[GUARDED]) { return; }
+  const original = StageDeployment.fromStage;
+  Object.defineProperty(StageDeployment, GUARDED, { value: true });
+  StageDeployment.fromStage = function (stage, props) {
+    const bridged = stage.node.findAll().find(c => cdk.Stack.isStack(c) && bridges.has(c));
+    if (bridged) {
+      throw new Error(`[cdktn-bridge] ${stage.node.path} is passed to a pipeline's addStage, which deploys its stacks with CloudFormation actions; `
+        + `its stacks (${bridged.node.path}, ...) synthesize to Terraform. Do not pass the Stage to addStage: deploy it from a wave step with `
+        + `new TerraformDeployStep('Deploy', { pipeline, deploy: stage, ... }) from '@cdktn/awscdk-backend/pipelines' (docs/pipelines.md)`);
+    }
+    return original.call(this, stage, props);
+  };
+}
+
+/**
+ * The generated SelfMutate step runs the stock CDK CLI (`npm install -g aws-cdk`, `cdk deploy`), which cannot deploy
+ * a stack of this backend: refused, with the replacement named.
+ */
+function refuseSelfMutation(b: StackBridge) {
+  const own = new Set(b.group.map(x => x.cdkStack as IConstruct));
+  for (const p of b.cdkStack.node.findAll()) {
+    if (!isPipeline(p) || !own.has(cdk.Stack.of(p)) || (p as any).selfMutationEnabled !== true) { continue; }
+    throw new Error(`[cdktn-bridge] ${p.node.path} has selfMutation on: its SelfMutate step runs the stock CDK CLI, which cannot deploy `
+      + `${b.cdkStack.node.path} (a Terraform configuration). Set selfMutation: false and add TerraformDeployStep.addSelfUpdateWave(pipeline, { ... }) `
+      + `from '@cdktn/awscdk-backend/pipelines' before the other waves (docs/pipelines.md)`);
+  }
+}
+
+/** Stages and stacks a pipeline step deploys (TerraformDeployStep), with the step id: their state must outlive the build container */
+export const remoteStateRequired = new WeakMap<IConstruct, string>();
+
+function refuseLocalState(b: StackBridge, dir: string) {
+  const by = b.cdkStack.node.scopes.map(s => remoteStateRequired.get(s)).find(x => x);
+  if (!by) { return; }
+  const backend = Object.keys(readJson(path.join(dir, 'cdk.tf.json'))?.terraform?.backend ?? { local: {} })[0];
+  if (backend !== 'local') { return; }
+  throw new Error(`[cdktn-bridge] ${b.cdkStack.node.path} is deployed by the pipeline step ${by} but has the local backend: its state would `
+    + 'be lost with the CodeBuild container. Give the synthesizer a remote backend (option `backend`, e.g. cdktn S3Backend)');
 }
 
 class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
@@ -348,10 +386,10 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   }
 
   public synthesize(session: cdk.ISynthesisSession): void {
-    refusePipelines(this.boundStack);
     const b = bridges.get(this.boundStack)!;
     // a nested stack is materialized and written by its root, which synthesizes after it (post-order)
     if (b.parentBridge) { return; }
+    refuseSelfMutation(b);
     const strict = this.parent.options.strictMissingContext ?? process.env.CDKTN_BRIDGE_STRICT_CONTEXT === '1';
     const missing = b.group.flatMap(x => cdk.SynthesisBackendSupportBeta1.missingContext(x.cdkStack));
     if (missing.length && !strict) {

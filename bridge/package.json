@@ -30,6 +30,10 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./pipelines": {
+      "types": "./lib/pipelines.d.ts",
+      "default": "./lib/pipelines.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -44,7 +48,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "node --import tsx --test test/*.test.ts test/forks/*.test.ts",
     "prepack": "pnpm run build"
   },
   "peerDependencies": {

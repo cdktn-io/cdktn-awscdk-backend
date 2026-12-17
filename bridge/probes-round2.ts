@@ -3,7 +3,7 @@
  * Each case builds a tiny app, synthesizes it with the bridge and prints OK/ERROR plus what it checks:
  *  - token object keys (CfnJson, as EKS service accounts and IAM conditions build them; a BuildSpec keyed by an ARN);
  *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus);
- *  - aws-cdk-lib/pipelines refused by name;
+ *  - a Stage passed to aws-cdk-lib/pipelines addStage refused by name;
  *  - ec2.FlowLog DestinationOptions written in camelCase by the L2.
  * `validate-round2.sh` runs terraform/tofu validate on every case that synthesizes.
  */
@@ -88,7 +88,7 @@ run('events-rule-default-bus', s => ruleNameOut(s), o => tf(o).output.RuleRef.va
 run('events-rule-custom-bus', s => ruleNameOut(s, new events.EventBus(s, 'Bus')), o => tf(o).output.RuleRef.value);
 run('events-rule-imported-bus', s => ruleNameOut(s, events.EventBus.fromEventBusName(s, 'Bus', 'my-bus')), o => tf(o).output.RuleRef.value);
 
-// 3. aws-cdk-lib/pipelines: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)
+// 3. aws-cdk-lib/pipelines addStage: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)
 run('pipelines-stage', (s, app) => {
   const p = new pipelines.CodePipeline(s, 'Pipeline', { synth: new pipelines.ShellStep('Synth', { input: pipelines.CodePipelineSource.gitHub('o/r', 'main'), commands: ['true'] }) });
   const stage = new cdk.Stage(app, 'Beta');
