@@ -414,3 +414,16 @@ The corpus apps were synthesized with the v2.278.0 fork. No AWS.
 - **Emulator crate tests on Linux** (aarch64, the rebased patch): Cloud Control 48 unit and 217 integration tests,
   CloudFormation 637 unit and 2,043 integration tests, none failing. The CloudFormation custom-resource tests that fail
   on macOS (Lambda-backed providers) pass on Linux, so their macOS failures come from the macOS Lambda runtime.
+
+## 2026-12-17: CDK Pipelines on Terraform
+
+`TerraformDeployStep` and the narrowed pipelines refusals ([pipelines.md](pipelines.md)), synthesized on the v2.278.0
+fork, validated on Terraform 1.17.0 and OpenTofu 1.13.2. Not run in CodePipeline or CodeBuild; no AWS.
+
+- **Probes** (`probes-pipelines.ts`): 8/8 as expected. Refused: a Stage given to `addStage` (pipeline or wave),
+  `selfMutation` on, a deployed Stage on the local backend, the self-update wave after another wave, no CLI install.
+  Synthesized: a Stage beside a pipeline (refused before), and the shape self-update, Stage on terraform, stack on tofu.
+  `probes-round2.txt` changes only in the `pipelines-stage` message; every other probe set is unchanged.
+- **Validate** (`validate-pipelines.sh`): init and validate pass for all 7 stack directories (the probe cases and app H) on both tools.
+- **Tool install:** the generated commands install terraform 1.17.0 and tofu 1.13.2 with checksum in `ubuntu:22.04`
+  on arm64 and amd64. **Selection:** the CLI fork lists `Prod/Service` for `'Prod/*'` on app H's assembly.

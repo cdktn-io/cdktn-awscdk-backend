@@ -12,7 +12,8 @@
 - **`Ref` on `AWS::Events::Rule`:** the rule name when `EventBusName` is absent (default bus), else
   `<event_bus_name>|<name>`. The pipe form follows the CloudFormation resource spec (`cfnRefIdentifier`); it is not
   checked against a live stack.
-- **`aws-cdk-lib/pipelines` is refused** with a bridge error naming the pipeline: it deploys a Stage's stacks with
-  CloudFormation change-set actions on the stack artifacts of the Stage's assembly, which this backend does not write.
+- **`aws-cdk-lib/pipelines`:** the pipeline stack synthesizes; a Stage passed to `addStage` (CloudFormation deploy
+  actions) and `selfMutation` left on (the stock CLI) are refused. Stages deploy through `TerraformDeployStep`
+  ([pipelines.md](pipelines.md)).
 - **`ec2.FlowLog` DestinationOptions:** the L2 writes the keys in camelCase into a JSON-typed L1 property; the bridge
   reads them as the schema's `FileFormat`, `HiveCompatiblePartitions`, `PerHourPartition` (a warning per key).

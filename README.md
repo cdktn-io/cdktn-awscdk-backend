@@ -46,7 +46,7 @@ engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`) and round-2 defect probes (`validate-round2.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), CDK Pipelines probes and app H (`validate-pipelines.sh`) and round-2 defect probes (`validate-round2.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/src/gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in, compiled and shipped with the package |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -165,6 +165,7 @@ import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the 
 | [docs/assets.md](docs/assets.md) | file and Docker image assets through an aws-cdk asset manifest |
 | [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref`, pipelines, FlowLog options |
 | [docs/cli.md](docs/cli.md) | the CDK CLI path: `cdk:deployable` artifacts and the terraform deployment engine |
+| [docs/pipelines.md](docs/pipelines.md) | CDK Pipelines on Terraform: `TerraformDeployStep`, the self-update wave, state and permissions |
 | [docs/results.md](docs/results.md) | showcase, probe and coverage results in detail |
 | [docs/known-limits.md](docs/known-limits.md) | what is not supported or not shown |
 

@@ -5,7 +5,8 @@
   signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, signal
   shapes the user-data rewrite refuses ([signals.md](signals.md); context `@cdktn/bridge:dropUnsupportedPolicies` drops them), user data
   over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
-  `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines`, `Ref` on a
+  `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines` stage deployments (`addStage`) and
+  self-mutation (use `TerraformDeployStep`, [pipelines.md](pipelines.md)), `Ref` on a
   `CfnJson`, and `AWS::SSM::Parameter::Value<List<...>>` parameters (cfncompat 0.4.0 has no list `value_type`).
 - awscc's `AWS::Logs::LogGroup` schema (1.109.0 to 1.112.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
@@ -34,3 +35,7 @@
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
   cdktn re-runs aws-cdk validations in hosted mode (masked). awscc's unique-list validator rejected distinct unknown
   values (`evidence/awscc-dup-list-repro/`) until `cdktn-io/awscc` 1.112.0, which carries a fix (upstream: unmerged).
+- CDK Pipelines ([pipelines.md](pipelines.md)): synthesized and validated only; no pipeline has run in CodePipeline or
+  CodeBuild. Whether the awscc pipeline update restarts the execution (`restart_execution_on_update`) is not shown.
+  The CLI fork and the engine must be installed in each build from tarballs you host. The `addStage` refusal patches
+  `StageDeployment.fromStage` of the aws-cdk-lib the backend resolves: an app on another copy gets aws-cdk's own error.
