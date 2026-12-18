@@ -31,6 +31,7 @@ export function build(app: cdk.App, tool: 'terraform' | 'tofu' = 'terraform') {
   const pipelineStack = new cdk.Stack(app, 'PipelineStack', { env });
   const source = pipelines.CodePipelineSource.connection('example-org/service', 'main', {
     connectionArn: `arn:aws:codeconnections:${env.region}:${env.account}:connection/00000000-0000-0000-0000-000000000000`,
+    triggerOnPush: true,
   });
   const pipeline = new pipelines.CodePipeline(pipelineStack, 'Pipeline', {
     selfMutation: false,

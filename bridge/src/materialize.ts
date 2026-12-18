@@ -19,7 +19,7 @@ import { responseBucketFor, signalBucketFor } from './assets';
 import type { CfnShape } from '@cdktn/awscc/bridge';
 import { loadAwsccModule, loadFromCfn } from './awscc';
 import { entryOf, generated, tfAttr, refParts, camel, Generated, Override } from './bridge-data';
-import { isCarrier, carrier, CARRIER, Node, Kind } from './carrier';
+import { isCarrier, carrier, concatOf, CARRIER, Node, Kind } from './carrier';
 import { IfValue, HclExpr, containsIf, mayBeNull, exprData, exprToken, typedIfs } from './conditions';
 import { tfValues } from './interop';
 import type { CdktnStackSynthesizer } from './synthesizer';
@@ -814,7 +814,7 @@ export class StackBridge {
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
-      this.hydrate(res, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {}), where, true);
+      this.hydrate(res, this.readBackForms(def.Type, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {})), where, true);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       const sig = this.signalWaits.get(lid);
       if (sig) { extra.push(sig.handle, sig.res); }
@@ -863,6 +863,26 @@ export class StackBridge {
       }
     }
     this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
+  }
+
+  /**
+   * Values Cloud Control reads back in another form than the template writes, written in the read-back form (the same
+   * value); otherwise every plan shows an update, and each update of a pipeline starts a new execution of it.
+   * CodeBuild EncryptionKey `alias/x` reads back as the alias ARN; CodePipeline action Configuration values as strings.
+   */
+  private readBackForms(type: string, props: any): any {
+    const isMap = (x: any) => x != null && typeof x === 'object' && !Array.isArray(x) && !isCarrier(x);
+    if (type === 'AWS::CodeBuild::Project' && typeof props.EncryptionKey === 'string' && props.EncryptionKey.startsWith('alias/')) {
+      const p = (name: string) => carrier({ t: 'pseudo', name });
+      return { ...props, EncryptionKey: concatOf(['arn:', p('AWS::Partition'), ':kms:', p('AWS::Region'), ':', p('AWS::AccountId'), `:${props.EncryptionKey}`]) };
+    }
+    if (type === 'AWS::CodePipeline::Pipeline' && Array.isArray(props.Stages)) {
+      const scalarText = (x: any) => (typeof x === 'boolean' || typeof x === 'number' ? String(x) : x);
+      const action = (a: any) => (isMap(a) && isMap(a.Configuration)
+        ? { ...a, Configuration: Object.fromEntries(Object.entries(a.Configuration).map(([k, x]) => [k, scalarText(x)])) } : a);
+      return { ...props, Stages: props.Stages.map((s: any) => (isMap(s) && Array.isArray(s.Actions) ? { ...s, Actions: s.Actions.map(action) } : s)) };
+    }
+    return props;
   }
 
   /** CFN_KEY_ALIASES applied (a warning per renamed key): the schema's key names for keys an aws-cdk L2 writes in another case */

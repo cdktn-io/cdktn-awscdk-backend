@@ -8,6 +8,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as actions from 'aws-cdk-lib/aws-codepipeline-actions';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as pipelines from 'aws-cdk-lib/pipelines';
 import { S3Backend } from 'cdktn';
@@ -21,7 +23,7 @@ const s3State = (tf: any, stack: cdk.Stack) => new S3Backend(tf, { bucket: 'tfst
 const cli = { installCommands: ['npm install -g ./tools/aws-cdk.tgz ./tools/cdktn-awscdk-engine.tgz'], plugin: '"$(npm root -g)/@cdktn/awscdk-engine"' };
 const access = [new iam.PolicyStatement({ actions: ['sqs:*'], resources: ['*'] })];
 
-function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, backend: Record<string, any> = { backend: s3State }) {
+function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, backend: Record<string, any> = { backend: s3State }, more?: (t: any) => any) {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
   const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.10.0', opentofu: '>=1.10.0' } } });
@@ -30,7 +32,7 @@ function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cd
     build(new cdk.Stack(app, 'P', { env }), app);
     app.synth();
     got = 'OK';
-    line = JSON.stringify(show(outdir));
+    line = JSON.stringify(show(outdir, more));
   } catch (e: any) {
     got = 'ERROR';
     line = String(e.message).split('\n')[0].slice(0, 700);
@@ -38,7 +40,7 @@ function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cd
   console.log(`${name} expect ${expect} ${got} ${line}${got === expect ? '' : ' !! UNEXPECTED'}`);
 }
 
-function show(outdir: string) {
+function show(outdir: string, more?: (t: any) => any) {
   const dirs = [path.join(outdir, 'terraform', 'stacks'), ...fs.readdirSync(outdir).filter(d => d.startsWith('assembly-')).map(d => path.join(outdir, d, 'terraform', 'stacks'))];
   const stacks = dirs.flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).map(s => path.relative(outdir, path.join(d, s))) : []);
   const t = JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'), 'utf8'));
@@ -47,7 +49,7 @@ function show(outdir: string) {
     const phases = JSON.parse(v.source.build_spec).phases;
     return [k.replace(/[0-9A-F]{8}$/, ''), phases.build.commands.filter((c: string) => /cdk /.test(c))];
   }));
-  return { stacks, backend: Object.keys(t.terraform.backend)[0], stages: p?.stages.map((s: any) => `${s.name}:${s.actions.map((a: any) => a.name).join(',')}`), commands };
+  return { stacks, backend: Object.keys(t.terraform.backend)[0], stages: p?.stages.map((s: any) => `${s.name}:${s.actions.map((a: any) => a.name).join(',')}`), commands, ...more?.(t) };
 }
 
 const synth = () => new pipelines.ShellStep('Synth', {
@@ -100,3 +102,13 @@ run('cli-required', 'ERROR', (s, app) => {
   const p = new pipelines.CodePipeline(s, 'Pipeline', { selfMutation: false, synth: synth() });
   p.addWave('Prod', { post: [new TerraformDeployStep('DeployProd', { pipeline: p, deploy: stage(app), cli: { installCommands: [], plugin: 'x' }, rolePolicyStatements: access })] });
 });
+// 8. the forms Cloud Control reads back (the live run's perpetual diff): an S3 source without polling (a boolean
+// PollForSourceChanges) and an unencrypted artifact bucket (CodeBuild EncryptionKey alias/aws/s3)
+run('read-back-forms', 'OK', s => {
+  const input = pipelines.CodePipelineSource.s3(s3.Bucket.fromBucketName(s, 'Src', 'src'), 'source.zip', { trigger: actions.S3Trigger.NONE });
+  const p = new pipelines.CodePipeline(s, 'Pipeline', { selfMutation: false, synth: new pipelines.ShellStep('Synth', { input, commands: ['cdk synth'] }) });
+  TerraformDeployStep.addSelfUpdateWave(p, { cli, rolePolicyStatements: access });
+}, undefined, t => ({
+  encryptionKeys: [...new Set(Object.values<any>(t.resource.awscc_codebuild_project).map(v => v.encryption_key))],
+  sourceConfiguration: (Object.values<any>(t.resource.awscc_codepipeline_pipeline)[0] as any).stages[0].actions[0].configuration,
+}));
