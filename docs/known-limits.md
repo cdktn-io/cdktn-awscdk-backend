@@ -19,6 +19,13 @@
 - `cfncompat_autoscaling_update_policy` is schema-validated only (terraform and tofu `validate`, cfncompat 0.4.0 and
   earlier pre-release builds); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
+- An `AWS::Events::Rule` without `Name` gets a fixed name, `<stack name>-<logical id>`
+  ([other-mappings.md](other-mappings.md)), where CloudFormation adds a random suffix. A change that replaces the rule
+  (a changed `EventBusName`, a `Name` given later) therefore deletes the old rule before creating the new one,
+  so the rule matches no events in between; CloudFormation creates the new one first. `create_before_destroy` on such
+  a rule fails on the name, unless the bus changes too. A rule whose `Name` is a deploy-time `Fn::If` that can give
+  `AWS::NoValue` gets no name and still fails at create. The generated name has not been deployed: the live run that
+  found the failure used a workaround name of the same shape.
 - `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack
   ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the

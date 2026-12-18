@@ -1,4 +1,4 @@
-# Token object keys, CfnJson, Events::Rule Ref, pipelines
+# Token object keys, CfnJson, Events::Rule Ref and Name, pipelines
 
 - **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
   CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
@@ -12,6 +12,16 @@
 - **`Ref` on `AWS::Events::Rule`:** the rule name when `EventBusName` is absent (default bus), else
   `<event_bus_name>|<name>`. The pipe form follows the CloudFormation resource spec (`cfnRefIdentifier`); it is not
   checked against a live stack.
+- **`Name` of `AWS::Events::Rule`.** CloudFormation generates a name for a rule without one; Cloud Control does not,
+  and its create fails with `InternalFailure` (`Cannot invoke "java.lang.CharSequence.length()" because "this.text" is
+  null`; live, awscc 1.112.1, 2026-12-18). The bridge writes `<stack name>-<logical id>`, the name CloudFormation
+  generates without its random suffix (the same rule as a nested stack's name). Over 64 characters it is cut and
+  ends in `-<8 hex>`, a hash of the whole name, so it stays deterministic and distinct. A nested stack's rules use the
+  nested stack's name (`<parent>-<CfnStack logical id>`). Examples: `P-Rule4C995B7F`;
+  `construct-hub-live-with-a-long-stack-name-ConstructHubO-0389eb91`. A `Name` in the template, literal or token, is
+  kept. A rule on a custom bus gets the same name: rule names are unique per bus, and the bus name stays as given. Each
+  generated name is a report loss (`evidence/probes/probes-round2.txt`, `events-rule-name-*`). The fixed name
+  changes replacement: see [known-limits.md](known-limits.md).
 - **`aws-cdk-lib/pipelines` is refused** with a bridge error naming the pipeline: it deploys a Stage's stacks with
   CloudFormation change-set actions on the stack artifacts of the Stage's assembly, which this backend does not write.
 - **`ec2.FlowLog` DestinationOptions:** the L2 writes the keys in camelCase into a JSON-typed L1 property; the bridge

@@ -6,7 +6,6 @@
  * Deliberate approximations are recorded in report.losses.
  */
 import * as cdk from 'aws-cdk-lib';
-import * as crypto from 'crypto';
 import { TerraformStack, TerraformElement, TerraformDataSource, TerraformResource, TerraformOutput, TerraformVariable, TerraformIterator, TerraformLocal, TerraformRemoteState, DataResource, Token, Fn, dependable, IResolvable, IResolveContext } from 'cdktn';
 import { RegionInfo } from 'aws-cdk-lib/region-info';
 import { CfncompatProviderFunctions } from './gen/providers/cfncompat/provider-functions';
@@ -22,6 +21,7 @@ import { entryOf, generated, tfAttr, refParts, camel, Generated, Override } from
 import { isCarrier, carrier, CARRIER, Node, Kind } from './carrier';
 import { IfValue, HclExpr, containsIf, mayBeNull, exprData, exprToken, typedIfs } from './conditions';
 import { tfValues } from './interop';
+import { cfnPhysicalName } from './physical-name';
 import type { CdktnStackSynthesizer } from './synthesizer';
 import { IMPORT_VALUES_CONTEXT, EnvScope, producerManifest, remoteStateFor, remoteStateName, sameEnv, stockNames } from './crossstack';
 import type { IConstruct } from 'constructs';
@@ -91,17 +91,17 @@ export interface OutputEntry {
 /** AWS::StackName is at most 128 characters */
 const MAX_STACK_NAME = 128;
 
+/** The name of a stack created inside another (a flattened nested stack, an app-built CfnStack) */
+const childStackName = (parent: string, lid: string) => cfnPhysicalName(parent, lid, MAX_STACK_NAME);
+
 /**
- * The name of a stack created inside another (a flattened nested stack, an app-built CfnStack): `<parent name>-<logical
- * id>`, CloudFormation's own name without its random suffix. Longer than 128 characters: cut, ending in a short hash of
- * the whole name, so two long names stay distinct and the name stays deterministic.
+ * Types whose Cloud Control handler fails without a name where CloudFormation generates one: the bridge writes the
+ * generated name (cfnPhysicalName) into the property when the template has none.
  */
-function childStackName(parent: string, lid: string): string {
-  const name = `${parent}-${lid}`;
-  if (name.length <= MAX_STACK_NAME) { return name; }
-  const hash = crypto.createHash('sha256').update(name).digest('hex').slice(0, 8);
-  return `${name.slice(0, MAX_STACK_NAME - hash.length - 1)}-${hash}`;
-}
+const GENERATED_NAMES: Record<string, { property: string; attribute: string; max: number }> = {
+  // the handler fails with InternalFailure ("this.text" is null): live run 2026-12-18, docs/results.md
+  'AWS::Events::Rule': { property: 'Name', attribute: 'name', max: 64 },
+};
 
 /** context key fixing CfnParameter values at synth: `{ "<ParameterLogicalId>": value }` (no Terraform variable) */
 export const PARAMETER_VALUES_CONTEXT = '@cdktn/bridge:parameterValues';
@@ -824,6 +824,15 @@ export class StackBridge {
         const stackName = childStackName(this.stackNameLiteral, lid);
         (res as any).stackName = stackName;
         this.report.losses.push(`${lid} stack_name set to ${stackName} (CloudFormation adds a random suffix to the name of a stack it creates)`);
+      }
+      const gen = GENERATED_NAMES[def.Type];
+      const given = gen && def.Properties?.[gen.property];
+      if (gen && (given === undefined || (isCarrier(given) && given[CARRIER].t === 'null'))) {
+        // a deploy-time Fn::If that may give AWS::NoValue is left as is (docs/known-limits.md)
+        const name = cfnPhysicalName(this.stackNameLiteral, lid, gen.max);
+        (res as any)[gen.attribute] = name;
+        this.report.losses.push(`${lid} ${gen.property} set to ${name}: Cloud Control generates no name for ${def.Type}. CloudFormation adds a random `
+          + 'suffix, so its replacement creates the new resource before deleting the old; with this fixed name Terraform deletes it first');
       }
       made.push(res);
     } else {

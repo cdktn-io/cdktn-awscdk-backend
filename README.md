@@ -163,7 +163,7 @@ import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the 
 | [docs/update-policy.md](docs/update-policy.md) | UpdatePolicy and CreationPolicy, the ReplacingUpdate trigger |
 | [docs/signals.md](docs/signals.md) | CreationPolicy signals and WaitConditions, user-data rewrite |
 | [docs/assets.md](docs/assets.md) | file and Docker image assets through an aws-cdk asset manifest |
-| [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref`, pipelines, FlowLog options |
+| [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref` and `Name`, pipelines, FlowLog options |
 | [docs/cli.md](docs/cli.md) | the CDK CLI path: `cdk:deployable` artifacts and the terraform deployment engine |
 | [docs/results.md](docs/results.md) | showcase, probe and coverage results in detail |
 | [docs/known-limits.md](docs/known-limits.md) | what is not supported or not shown |
