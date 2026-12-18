@@ -54,7 +54,7 @@
   "peerDependencies": {
     "@cdktn/awscc": ">=0.0.0",
     "aws-cdk-lib": "^2.278.0",
-    "cdktn": "^0.26.0-awscdkbridge.3",
+    "cdktn": "^0.26.0-awscdkbridge.6",
     "constructs": "^10.5.0"
   },
   "devDependencies": {

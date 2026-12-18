@@ -12,7 +12,7 @@ import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 const [outdir, variant = 'file'] = process.argv.slice(2);
 const app = new cdk.App({
   outdir,
-  synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }),
+  synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: (process.env.BRIDGE_RETAIN_POLICY || undefined) as any }),
   context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.8.0' } },
 });
 const stack = new cdk.Stack(app, 'LambdaAsset');

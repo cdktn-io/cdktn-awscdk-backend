@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Records the plan JSON fixtures of plan.test.js with real terraform runs (`show -json` of saved plans).
-#   record-plans.sh            terraform_data scenarios: create, no-op, update (sensitive), replace, delete. Offline.
+#   record-plans.sh            terraform_data scenarios: create, no-op, update (sensitive), replace, delete, and the
+#                              forget ones (lifecycle destroy = false) with terraform and tofu (*.tofu.plan.json). Offline.
 #   record-plans.sh <port>     also the awscc IAM role scenarios, planned against a fresh local emulator on <port>
 #                              (emulator/emu.sh); needs the awscc provider (registry, or TF_CLI_CONFIG_FILE's mirror).
 set -euo pipefail
@@ -31,6 +32,17 @@ res one t2 "$D"; plan replace
 res one t1 ""; plan delete
 # a permission-carrying attribute (a trust policy document) inside a type that is not an IAM type
 res one t1 "$D"',"r":{"input":{"assume_role_policy_document":"{\"Statement\":[]}"}}'; plan attribute-policy
+
+# lifecycle destroy = false (retainPolicy forget), with each tool: a replacement forgets the old object, destroy forgets it
+for T in terraform tofu; do
+  F="$W/forget-$T"; mkdir -p "$F"; S=""; X="$TF"
+  if [ $T = tofu ]; then S=.tofu; X="mise x opentofu@1.13.2 -- tofu"; fi
+  kept() { printf '%s\n' '{"resource":{"terraform_data":{"kept":{"triggers_replace":"'"$1"'","lifecycle":[{"destroy":false}]},"other":{"input":"x"}}}}' > "$F/main.tf.json"; }
+  fplan() { (cd "$F" && $X plan -input=false -out=p.tfplan "${@:2}" >/dev/null && $X show -json p.tfplan) > "$OUT/$1$S.plan.json"; echo "recorded $1$S"; }
+  kept t1; (cd "$F" && $X init -input=false >/dev/null && $X apply -input=false -auto-approve >/dev/null)
+  kept t2; fplan forget-replace
+  kept t1; fplan forget-destroy -destroy
+done
 
 [ -n "$PORT" ] || exit 0
 EMU="$HERE/../../emulator/emu.sh"

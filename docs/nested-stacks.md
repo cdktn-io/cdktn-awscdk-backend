@@ -19,7 +19,7 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   A pin names a top-level parameter; a pin on a nested parameter's name is ignored with a warning.
 - **The `AWS::CloudFormation::Stack` resource** is not emitted. Its `DependsOn` applies to every resource of the
   nested stack (and theirs); a `DependsOn` on it waits for all of them (none when it has no resources). Its
-  `DeletionPolicy` `Retain` is applied to its resources (`retainPolicy`), `Snapshot` only to types that support it
+  `DeletionPolicy` `Retain` is applied to its resources (`retainPolicy`, [removal-policy.md](removal-policy.md)), `Snapshot` only to types that support it
   (a loss for the others). Its `UpdateReplacePolicy` governs only the stack resource: a loss, not inherited.
   `TimeoutInMinutes` is a loss; literal `NotificationARNs` feed the child's
   `AWS::NotificationARNs`; a `Condition` on it removes the whole nested stack (decided at synth).

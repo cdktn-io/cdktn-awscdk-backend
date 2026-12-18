@@ -21,7 +21,9 @@ Per test and tool, `run.js` uses a **fresh emulator** (`emu.sh start <port>`, ab
 failed apply poisons a later destroy, so state is never reused), then:
 
 1. fixtures through the service APIs: `tfstate` (versioned), the CDK bootstrap asset bucket, `t1-cfncompat-responses`;
-2. synth through the bridge (showcase app, an app in `apps/`, or a corpus app through `coverage/harness.js`);
+2. synth through the bridge (showcase app, an app in `apps/`, or a corpus app through `coverage/harness.js`) with
+   `retainPolicy: 'record'` (env `BRIDGE_RETAIN_POLICY`, read by each entry point), so destroy deletes the resources
+   aws-cdk retains by default; a test can set its own `retainPolicy` (`retain-forget-default` keeps the default);
 3. `emulator_override.tf.json` next to each `cdk.tf.json`: an `endpoints` block per provider configuration (aliases
    kept, region untouched). No bridge change; S3 state comes from the bridge's own `backend` option;
 4. `cdk-assets publish` for each asset manifest with file assets (Docker image assets fail the run: not in T1);
@@ -31,7 +33,8 @@ failed apply poisons a later destroy, so state is never reused), then:
    own listing (SQS `ListQueues`, Lambda `ListFunctions`, ...), never Cloud Control;
 7. re-plan with `-detailed-exitcode` must be empty; the test's checks run against the service APIs;
 8. optional in-place update (edit or re-synth), then apply, guard, visibility, empty re-plan and checks again;
-9. `destroy` in reverse order, then **nothing left**: the service inventory must equal the pre-apply baseline
+9. `destroy` in reverse order (OpenTofu with `-suppress-forget-errors`, as the engine runs it), the test's
+   `afterDestroy` checks, then **nothing left**: the service inventory must equal the pre-apply baseline
    (except what a test allows, e.g. `/aws/lambda/*` log groups the Lambda runtime creates, as on AWS).
 
 Results: `emulator/.scratch/runs/<test>/<tool>/` (`result.json`, per-step logs, state JSON, guard JSON,
@@ -82,10 +85,14 @@ with AdministratorAccess, so its policy documents are untested). The emulator's 
 | `crossstack-s3-remote-state` | `apps/crossstack.ts`: S3 state in the emulator, `terraform_remote_state`; update renames the producer's queue and the consumer's topic is replaced |
 | `cfncompat-python-custom-resource` | `apps/python-cr.ts`: python3.13 handler from a file asset (cdk-assets), imported pre-created role, `customResourceResponseBucket` option; Create, Update (property change), Delete |
 | `cfncompat-pseudo-and-data-sources` | `apps/pseudo.ts`: account, region, partition, URL suffix, stack name/id, `Fn::GetAZs` (vs EC2), SSM-typed parameter, `sub`/`base64`/`cidr`; no resource |
+| `retain-forget-default` | `apps/retain.ts` on the bridge default `retainPolicy: 'forget'`: a DynamoDB table (retained by aws-cdk) and an SQS queue. The table has `destroy = false`; a rename forgets the old table and creates the new one; destroy deletes the queue and leaves both tables in DynamoDB with empty state; the test then deletes them |
 | `guard-rejects-blob` | negative test (above) |
 | `corpus:<id>` | coverage-corpus apps chosen by `corpus/select.js`: round-3 pass, every managed type real, no bucket, no custom resource (`corpus/selection.json`) |
 
 ## Results (2026-12-03, emulator 1.0.1029; same outcomes on 2026-12-06 with cdktn-io/awscc 1.111.0 and on 2026-12-09 with emulator 1.0.1163)
+
+2026-12-17, with `retainPolicy` (above): the six named tests, `retain-forget-default` among them, pass on both tools;
+the whole tier was not re-run.
 
 The five named tests pass on terraform and tofu. Corpus: 37 apps selected (1,332 pass → 54 real-types-only → 37
 without bucket or custom resource); **20 pass on both tools**, 17 fail on both with the same first error:

@@ -12,7 +12,7 @@ import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, 
 import { writeImports } from './crossstack';
 import { Construct, IConstruct } from 'constructs';
 import { CfncompatProvider } from './gen/providers/cfncompat/provider';
-import { StackBridge, bridges } from './materialize';
+import { StackBridge, bridges, RetainPolicy } from './materialize';
 import { foreignResolver } from './interop';
 import { awsccProviderVersion } from './bridge-data';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
@@ -72,8 +72,12 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
   readonly awsccVersion?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
-  /** DeletionPolicy/UpdateReplacePolicy Retain|Snapshot: record as loss (default) or map to prevent_destroy */
-  readonly retainPolicy?: 'record' | 'prevent_destroy';
+  /**
+   * DeletionPolicy Retain|RetainExceptOnCreate|Snapshot: `forget` (default) writes lifecycle.destroy = false (destroy forgets
+   * the object; without declared targetVersions the stack targets FORGET_TARGETS), `record` drops it (destroy deletes),
+   * `prevent_destroy` writes lifecycle.prevent_destroy. Every case is listed in the report's losses.
+   */
+  readonly retainPolicy?: RetainPolicy;
   /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
   readonly strictMissingContext?: boolean;
   /**
@@ -91,6 +95,11 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
   constructor(public readonly options: CdktnStackSynthesizerOptions = {}) {
     super();
     guardStageDeployments();
+    // an unknown value would otherwise act as 'record' and delete what the app retains (callers without type checks)
+    const rp = options.retainPolicy;
+    if (rp !== undefined && !(['forget', 'record', 'prevent_destroy'] as unknown[]).includes(rp)) {
+      throw new Error(`[cdktn-bridge] retainPolicy ${JSON.stringify(rp)}: expected 'forget', 'record' or 'prevent_destroy'`);
+    }
   }
 
   public reusableBind(stack: cdk.Stack): cdk.IBoundStackSynthesizer {
@@ -118,6 +127,13 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
       const restore = maskForeignValidations(all.map(x => x.cdkStack));
       try {
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
+      } catch (e: any) {
+        // core's message names lifecycle destroy, which the user did not write: say where it comes from
+        if (e instanceof Error && e.message.includes('The lifecycle destroy argument')) {
+          e.message += `\n[cdktn-bridge] lifecycle destroy = false is how retainPolicy 'forget' (the default) maps a retaining DeletionPolicy: declare targetVersions `
+            + `terraform "${FORGET_TARGETS.terraform}" and opentofu "${FORGET_TARGETS.opentofu}" (or narrower), or pass retainPolicy 'record' or 'prevent_destroy' to the backend`;
+        }
+        throw e;
       } finally { restore(); }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
         Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
@@ -160,6 +176,13 @@ function linkDependencies(all: StackBridge[]) {
     }
   }
 }
+
+/**
+ * The targetVersions of a stack under retainPolicy 'forget' that declares none: core rejects lifecycle.destroy = false
+ * under its default targets, and writes these into the settings files. They are core's floors: the first releases that
+ * plan the replacement of such a resource (terraform#39088, opentofu#4324).
+ */
+export const FORGET_TARGETS = { terraform: '>=1.16.3', opentofu: '>=1.12.4' } as const;
 
 /** The engine id the CDK CLI dispatches `cdk:deployable` artifacts of this backend to (engine/ in this repository) */
 export const DEPLOYMENT_ENGINE_ID = 'terraform';
@@ -305,8 +328,12 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
       const pb = bridges.get(stack.nestedStackParent!);
       if (!pb) { throw new Error(`[cdktn-bridge] nested stack ${stack.node.path}: its parent ${stack.nestedStackParent!.node.path} is not on the cdktn backend`); }
-      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' }, pb);
+      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' }, pb);
       return;
+    }
+    // set here, in the Stack constructor, because construct context cannot be set once the stack has children
+    if ((parent.options.retainPolicy ?? 'forget') === 'forget' && stack.node.tryGetContext('targetVersions') === undefined) {
+      stack.node.setContext('targetVersions', FORGET_TARGETS);
     }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
     const region = concreteRegion ?? parent.options.region;
@@ -319,7 +346,7 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
     };
-    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
+    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' });
     if (concreteRegion && parent.options.region && parent.options.region !== concreteRegion) {
       b.report.warnings.push(`synthesizer region option ${parent.options.region} ignored: ${stack.node.path} has a concrete env region ${concreteRegion}, which wins as in CloudFormation`);
     }

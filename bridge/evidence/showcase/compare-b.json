@@ -133,7 +133,6 @@
  "propertiesWithoutCounterpart": [],
  "mappedButNotInCfnTemplate": [],
  "losses": [
-  "Data666C94C7 DeletionPolicy=Retain has no Terraform equivalent: dropped (destroy deletes)",
-  "Data666C94C7 UpdateReplacePolicy=Retain has no Terraform equivalent: dropped (destroy deletes)"
+  "Data666C94C7 DeletionPolicy=Retain, UpdateReplacePolicy=Retain mapped to lifecycle.destroy = false: destroy forgets the object (kept in AWS, no longer managed); removing the resource from the app deletes it on Terraform (OpenTofu forgets it)"
  ]
 }

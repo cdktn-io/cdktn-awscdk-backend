@@ -41,7 +41,11 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
    - reads `output -json` and hands the outputs to the CLI, which prints them and writes `--outputs-file`.
 5. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
    of that plan. A stack with no state, or with nothing in it, reports nothing to destroy. A remote-backend stack
-   is always initialized and planned, also from a machine that never deployed it (a pipeline deployed it).
+   is always initialized and planned, also from a machine that never deployed it (a pipeline deployed it). Retained
+   resources (`lifecycle { destroy = false }`) are forgotten, not deleted. OpenTofu would exit 1 for that ("Destroy was
+   successful but left behind forgotten instances"); the engine passes `-suppress-forget-errors` to every OpenTofu
+   >= 1.12.0 `apply`, so a destroy succeeds on both tools, as for CloudFormation. After any successful apply the engine
+   lists the forgotten addresses (`forgotten, not deleted (...): <addresses>`).
 
 ### Approval
 
@@ -54,7 +58,10 @@ broadening` behaves as for CloudFormation stacks (`broadening` is the default):
 - `never` applies without asking and shows no plan text, only the progress lines of the apply.
 
 - **No-op:** no resource or output change (data source reads do not count). Nothing is asked, nothing is applied.
-- **Destructive:** deletes, replacements and `forget`s, by address.
+- **Destructive:** deletes, replacements and `forget`s, by address. A forget (`lifecycle { destroy = false }`,
+  [removal-policy.md](removal-policy.md)) is listed as `. <address> (forget; removed from state, the object is kept)`,
+  a replacement that forgets the old object as `./+ <address> (replace; the old object is forgotten, not destroyed)`
+  (action `forget`), and the summary ends `, N to forget`.
 - **Permissions:** `broadening` when a created, updated or replaced resource is an IAM-like type (`*_iam_*`, policies,
   permissions, grants, security groups, KMS keys, ...) or changes an attribute named like a policy, principal,
   permission, grant or `assume_role*`. Deleting such resources alone is `non-broadening`. Unknown plan actions are

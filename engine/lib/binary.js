@@ -81,4 +81,13 @@ function satisfies(version, constraint) {
   });
 }
 
-module.exports = { binaryName, probe, checkVersion, satisfies };
+/**
+ * OpenTofu exits 1 after a destroy that forgets objects (lifecycle destroy = false) unless given
+ * `-suppress-forget-errors` (OpenTofu 1.12.0+, apply and destroy); Terraform exits 0 and has no such flag.
+ * @param {Tool} tool @returns {string[]}
+ */
+function forgetArgs(tool) {
+  return tool.flavor === 'opentofu' && satisfies(tool.version, '>= 1.12.0') ? ['-suppress-forget-errors'] : [];
+}
+
+module.exports = { binaryName, probe, checkVersion, satisfies, forgetArgs };

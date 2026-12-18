@@ -46,7 +46,7 @@ engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), CDK Pipelines probes and app H (`validate-pipelines.sh`) and round-2 defect probes (`validate-round2.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), CDK Pipelines probes and app H (`validate-pipelines.sh`), round-2 defect probes (`validate-round2.sh`) and retain probes (`validate-retain.sh`, `e2e-retain-forget.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/src/gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in, compiled and shipped with the package |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -65,23 +65,23 @@ the normal way, from npm tarballs in `local-packages/` that `scripts/local-deps.
 | Dependency | State | Where it goes |
 |---|---|---|
 | aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0); the v2.275.0 series stays at [`seam/synthesis-backend`](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend). Not released. The bridge cannot run without it | `local-packages/aws-cdk-lib.tgz` (`AWS_CDK_FORK=<fork>`) |
-| cdktn core (cdk-terrain) at `main` `504473757` plus six commits | not published. Four of the six commits are in three open draft PRs: [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids), [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints) and [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver). The two hosted-stacks commits are in draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653), stacked on those three; its branch `bridge/hosted-stacks` holds all six. Tested at version string `0.26.0-awscdkbridge.3` | `local-packages/cdktn.tgz` (`CDKTN_TARBALL=<tarball>`) |
+| cdktn core (cdk-terrain) at `main` `04fa6ef6f` plus the commits of three open draft PRs | not published. The build is the branch `bridge/hosted-stacks` of draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653) (hosted stacks) with `main` at `04fa6ef6f` merged in. That branch carries copies of the commits of [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids) and [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints), then the four commits of #653. `main` already has [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver) and [#673](https://github.com/open-constructs/cdk-terrain/pull/673) (`lifecycle.destroy` and its version floors), so nothing is cherry-picked on top. Tested at version string `0.26.0-awscdkbridge.6` | `local-packages/cdktn.tgz` (`CDKTN_TARBALL=<tarball>`) |
 | `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at branch `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)): awscc 1.112.1, on `main` [`a4c8724c`](https://github.com/cdktn-io/cdktn-awscc/commit/a4c8724cb09e982d51d49397b6fbf6a58fbacfe8) (the `@cdktn/awscc/bridge-data` export, [PR #15](https://github.com/cdktn-io/cdktn-awscc/pull/15); awscc 1.112.0, [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13); `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins, [PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | the 1.112.1 bump is not merged yet; not published as a package | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
 | cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
 | awscc provider `cdktn-io/awscc` 1.112.1 (the classes use attributes that 1.112.0 lacks, for example `accelerator_config` on `awscc_lambda_function`) | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
-| Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions) | |
+| Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions); under the default `retainPolicy` a stack needs terraform >= 1.16.3 or OpenTofu >= 1.12.4 ([docs/removal-policy.md](docs/removal-policy.md)) | |
 
 Setup, from the repository root:
 
 1. **aws-cdk fork.** Build `aws-cdk-lib` (and `@aws-cdk/integ-tests-alpha` for the coverage harness) as described in
    aws-cdk's `CONTRIBUTING.md`, e.g. `npx lerna run build --scope=aws-cdk-lib --include-dependencies`.
-2. **cdktn.** Check out cdk-terrain `main` at `504473757` and apply the commits listed above. Set
-   `packages/cdktn/package.json` to version `0.26.0-awscdkbridge.3`, run `pnpm install`, then `pnpm build` and
+2. **cdktn.** Check out cdk-terrain `bridge/hosted-stacks` and merge `main` at `04fa6ef6f` into it. Set
+   `packages/cdktn/package.json` to version `0.26.0-awscdkbridge.6`, run `pnpm install`, then `pnpm build` and
    `pnpm package:js` in `packages/cdktn`; the tarball is `packages/cdktn/dist/js/cdktn@<version>.jsii.tgz`
    (`CDKTN_TARBALL` in step 5). The version string only shows up in the `//` metadata of `cdk.tf.json`. Each stack directory also gets
-   `settings.tofu.json` (`required_version = ">= 1.8.0"`, from the `targetVersions` context that `run.ts` and the
-   coverage shim set; cdk-terrain [#555](https://github.com/open-constructs/cdk-terrain/pull/555)), and the manifest a
-   warning that `settings.tf.json` is not written.
+   `settings.tf.json` and `settings.tofu.json` (`required_version` `>= 1.16.3` and `>= 1.12.4`, from the
+   `targetVersions` context that `run.ts` and the coverage shim set; cdk-terrain
+   [#555](https://github.com/open-constructs/cdk-terrain/pull/555)).
 3. **awscc classes and bridge data.** In cdktn-awscc at `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)), run
    `pnpm install`, `pnpm schema:fetch` (`cdktn-io/awscc` 1.112.1 schema, from the Terraform registry) and
    `pnpm package --targets js` (about 2 minutes, 16 GB heap): `dist/js/awscc@0.0.0.jsii.tgz` holds the classes, the
@@ -163,6 +163,7 @@ import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the 
 | [docs/update-policy.md](docs/update-policy.md) | UpdatePolicy and CreationPolicy, the ReplacingUpdate trigger |
 | [docs/signals.md](docs/signals.md) | CreationPolicy signals and WaitConditions, user-data rewrite |
 | [docs/assets.md](docs/assets.md) | file and Docker image assets through an aws-cdk asset manifest |
+| [docs/removal-policy.md](docs/removal-policy.md) | `DeletionPolicy`/`UpdateReplacePolicy` Retain and Snapshot: `lifecycle { destroy = false }` by default (`retainPolicy`) |
 | [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref`, pipelines, FlowLog options |
 | [docs/cli.md](docs/cli.md), [docs/cli-examples.md](docs/cli-examples.md) | the CDK CLI path: `cdk:deployable` artifacts and the terraform deployment engine; worked examples |
 | [docs/pipelines.md](docs/pipelines.md) | CDK Pipelines on Terraform: `TerraformDeployStep`, the self-update wave, state and permissions |

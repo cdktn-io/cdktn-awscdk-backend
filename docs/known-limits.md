@@ -20,7 +20,11 @@
 - `cfncompat_autoscaling_update_policy` is schema-validated only (terraform and tofu `validate`, cfncompat 0.4.0 and
   earlier pre-release builds); no plan or apply. Only resources of the same stack wait for the roll: a nested stack's or
   another stack's resource that reads the group does not. The emulator tier cannot run it (`emulator/README.md`).
-- `DeletionPolicy: Retain` is recorded as a loss, not enforced. SSM parameters resolve at every plan, not at deploy.
+- `DeletionPolicy: Retain` becomes `lifecycle { destroy = false }` (`retainPolicy`, [removal-policy.md](removal-policy.md)):
+  destroy and replacement forget the object, but on Terraform a resource removed from the app is deleted (OpenTofu
+  forgets it). Under `forget` a stack needs `targetVersions` terraform >= 1.16.3 and OpenTofu >= 1.12.4 (the bridge's
+  default when none are declared). `Snapshot` keeps the resource and
+  takes no snapshot; `UpdateReplacePolicy: Retain` alone is dropped. SSM parameters resolve at every plan, not at deploy.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack
   ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the
   Terraform output by hand still needs standalone `cdk-assets` first (Terraform has no dependency edge on the object

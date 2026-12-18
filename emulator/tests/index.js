@@ -1,7 +1,8 @@
 /**
  * The T1 tests. Each spec: name, synth(ctx) → cloud assembly dir, and optional beforeSynth/prepare/check/update/
- * checkUpdate hooks, `fakes` / ctx.fakes (resources the guard accepts although they are blobs, each with a reason),
- * `allowLeftovers` (service-side items destroy may leave, as on AWS) and `expectFailAt` (negative tests).
+ * checkUpdate/afterDestroy hooks, `fakes` / ctx.fakes (resources the guard accepts although they are blobs, each with a
+ * reason), `allowLeftovers` (service-side items destroy may leave, as on AWS), `retainPolicy` (synth option; the tier
+ * uses 'record' otherwise) and `expectFailAt` (negative tests).
  * Checks read the emulator's service APIs, not Terraform state, so a check passes only when the effect is real.
  */
 const fs = require('fs');
@@ -106,6 +107,34 @@ const named = [
     },
   },
   {
+    name: 'retain-forget-default',
+    about: "the bridge default retainPolicy 'forget': a rename forgets the old table and creates the new one; destroy deletes the queue and forgets both tables (still in DynamoDB, gone from state), which the test then deletes",
+    retainPolicy: 'forget',
+    synth: ctx => synth.tierApp('retain.ts', ['v1'], asm(ctx), ctx.log),
+    check: ctx => {
+      const r = JSON.parse(fs.readFileSync(path.join(ctx.stackDir('Retain'), 'cdk.tf.json'), 'utf8')).resource;
+      const life = t => Object.values(r[t]).map(v => v.lifecycle && v.lifecycle.destroy);
+      eq('table lifecycle.destroy', JSON.stringify(life('awscc_dynamodb_table')), '[false]');
+      eq('queue lifecycle.destroy', JSON.stringify(life('awscc_sqs_queue')), '[null]');
+      eq('tables', tables(ctx), 't1-retain-v1');
+      return 'table has destroy = false, queue has none; t1-retain-v1 in DynamoDB';
+    },
+    update: ctx => ctx.install(synth.tierApp('retain.ts', ['v2'], asm(ctx, 'asm-v2'), ctx.log), { keepState: true }),
+    checkUpdate: ctx => {
+      eq('tables', tables(ctx), 't1-retain-v1,t1-retain-v2');
+      eq('table in state', stateTables(ctx), 't1-retain-v2');
+      return 'the replacement forgot t1-retain-v1 (still in DynamoDB) and created t1-retain-v2';
+    },
+    afterDestroy: ctx => {
+      const left = ((ctx.state('Retain').values || {}).root_module || {}).resources || [];
+      eq('managed resources in state', left.filter(x => x.mode === 'managed').length, 0);
+      eq('tables', tables(ctx), 't1-retain-v1,t1-retain-v2');
+      if (!ctx.aws(['sqs', 'get-queue-url', '--queue-name', 't1-retain-deleted']).code) throw new Error('the queue survived destroy');
+      for (const t of ['t1-retain-v1', 't1-retain-v2']) ctx.awsJson(['dynamodb', 'delete-table', '--table-name', t]);
+      return 'state empty; both tables forgotten and still in DynamoDB (deleted by the test); queue deleted';
+    },
+  },
+  {
     name: 'guard-rejects-blob',
     about: 'negative test: a blob type (IAM role on the stock pin, Logs QueryDefinition on the cdktn image) applies "successfully" as an empty Cloud Control record; the guard must fail the run',
     synth: ctx => synth.tierApp('blob-role.ts', CDKTN ? ['cdktn'] : [], asm(ctx), ctx.log),
@@ -120,6 +149,10 @@ function topicAndParam(ctx, q) {
   const arn = ctx.awsJson(['sqs', 'get-queue-attributes', '--queue-url', url, '--attribute-names', 'QueueArn']).Attributes.QueueArn;
   return paramIs(ctx, '/xs/queue-arn', arn) + `; topic ${q}-topic`;
 }
+
+const tables = ctx => ctx.awsJson(['dynamodb', 'list-tables']).TableNames.sort().join(',');
+const stateTables = ctx => JSON.parse(fs.readFileSync(path.join(ctx.dir, 'Retain.state.json'), 'utf8')).values.root_module.resources
+  .filter(x => x.type === 'awscc_dynamodb_table').map(x => x.values.table_name).join(',');
 
 function paramIs(ctx, name, want) {
   eq(`SSM ${name}`, ctx.awsJson(['ssm', 'get-parameter', '--name', name]).Parameter.Value, want);
