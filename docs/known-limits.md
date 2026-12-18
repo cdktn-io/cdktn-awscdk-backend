@@ -24,6 +24,12 @@
   forgets it). Under `forget` a stack needs `targetVersions` terraform >= 1.16.3 and OpenTofu >= 1.12.4 (the bridge's
   default when none are declared). `Snapshot` keeps the resource and
   takes no snapshot; `UpdateReplacePolicy: Retain` alone is dropped. SSM parameters resolve at every plan, not at deploy.
+- A stack's explicit `synthesizer`: only `CliCredentialsStackSynthesizer` and `DefaultStackSynthesizer` without role
+  props, and only for their asset destinations ([assets.md](assets.md)). Refused: role props (assets are published and
+  Terraform deploys with the caller's credentials), `LegacyStackSynthesizer`, `BootstraplessSynthesizer`,
+  `AppStagingSynthesizer`, any other or subclassed synthesizer. Needs a seam with `requestedStackSynthesizer` (not yet
+  on `seam/synthesis-backend-v2.278.0`); without it every explicit synthesizer fails with
+  `TemplateRequiresCloudFormationBackend`.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack
   ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the
   Terraform output by hand still needs standalone `cdk-assets` first (Terraform has no dependency edge on the object

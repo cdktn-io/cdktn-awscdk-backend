@@ -46,7 +46,8 @@ type). Every stack pins the released cfncompat 0.4.0 instead of the `0.4.0-dev*`
 
 ## 2026-12-08/09: the seam rebased onto aws-cdk v2.278.0
 
-The 18 seam commits rebased from v2.275.0 onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`, not published).
+The 18 seam commits rebased from v2.275.0 onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`, public on
+[cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0)).
 One conflict: import lines in `core/lib/app.ts`, where v2.278.0 also imports `clearKnownDockerImages` and `STACK_TYPE`.
 The seam diff against v2.278.0 is the same size as before: 24 files, +1,638 −55. The cloud-assembly schema stays at
 major 55 (55.0.0 to 55.6.0). The bridge needed no change. Same awscc 1.112.0 bindings and bridge data, cfncompat 0.4.0,
