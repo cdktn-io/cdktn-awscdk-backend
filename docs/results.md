@@ -132,6 +132,21 @@ property its awscc binding names ([known-limits.md](known-limits.md#stack-tags))
   asset hashes and assertion ids that also differ in the stock CloudFormation output of the same two runs
   (nondeterministic apps). No integ app has stack tags in its stock manifest, so the sweep does not exercise this change.
 
+## 2026-12-10: the awscc provider class comes from @cdktn/awscc
+
+The bridge configures awscc with `AwsccProvider` from `@cdktn/awscc` (cdktn-awscc branch `feat/provider-class`,
+loaded through `awscc.ts` like the resource classes) instead of its own minimal provider class, and no longer derives the
+version constraint from the stack's awscc classes: the package's default `">= 1.112.1, < 2.0.0"` is the same, and
+`awsccVersion` still replaces it.
+
+- **Output unchanged.** The showcase (`run-fromcfn.sh`, 8 synths) and `run-probes.sh` were run before and after the
+  change with the same three tarballs: all 251 `cdk.tf.json` are byte-identical, every one with
+  `required_providers.awscc` = `source = "cdktn-io/awscc"`, `version = ">= 1.112.1, < 2.0.0"` and a `provider.awscc`
+  block holding only `region`. The 13 probe outcome lists match `evidence/probes/` before and after. Logs and
+  manifests differ only in timings and stack-trace line numbers.
+- `awsccVersion: '~> 1.112'` renders `version = "~> 1.112"`; `CDKTN_AWSCC_GENERATED` (a `generated/` tree) loads the
+  provider class from that tree too.
+
 ## 2026-12-16: Docker image asset on AWS
 
 The CLI fork at `seam/deployment-engine` 58eec105 with the engine and bridge of main (4d5b16a), us-east-1, local state,
@@ -147,6 +162,24 @@ caller credentials, an account that was already bootstrapped. App: a `DockerImag
   second deploy without a push, destroy clean). Its logs were not kept; this line is the only record.
 - **Not shown:** a second image version (update in place), a service other than Lambda pulling the image, publishing
   roles. Nothing removes the pushed image on destroy, as with CloudFormation.
+
+## 2026-12-16: awscc is pinned exactly, `awsccVersion` is an override
+
+`@cdktn/awscc` (cdktn-awscc PR #17, branch `feat/provider-class`) now generates `AwsccProvider` with CDK Terrain's own
+provider generator, so the class behaves like every generated provider binding: it renders the exact version its
+classes were generated from and has no `versionConstraint` config member. The bridge constructs it with `{ region }`
+only and, when `awsccVersion` is set, applies
+`addOverride('terraform.required_providers.awscc.version', awsccVersion)`, the same way as `cfncompatVersion`.
+
+- Default `required_providers.awscc`: `source = "cdktn-io/awscc"`, `version = "1.112.1"` (was
+  `">= 1.112.1, < 2.0.0"`). With `awsccVersion: '>= 1.112.1, < 2.0.0'` the earlier range is rendered again.
+- A lock file or plugin directory holding awscc 1.112.0 still fails `init`, as with the floor. A later 1.x release
+  no longer satisfies the default: using one needs `awsccVersion`.
+- **Checks** (no AWS): `pnpm typecheck`, `pnpm build`, `pnpm test` (bridge 8 tests, 2 new in
+  `test/provider-version.test.ts`; engine 25) pass. `run-probes.sh` matches the evidence for all 13 probe sets; the
+  probe outcome lists record no provider versions. The showcase (`run-fromcfn.sh`, 8 synths) renders
+  `version = "1.112.1"` in all 8 `cdk.tf.json`, and `validate.sh` passes 16/16 (terraform 1.17.0, OpenTofu 1.13.2);
+  each lock file records awscc 1.112.1 with constraint `1.112.1`.
 
 ## 2026-12-17: CDK Pipelines on Terraform
 

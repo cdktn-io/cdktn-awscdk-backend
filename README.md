@@ -66,7 +66,7 @@ the normal way, from npm tarballs in `local-packages/` that `scripts/local-deps.
 |---|---|---|
 | aws-cdk fork: the seam of branch `seam/synthesis-backend` rebased onto v2.278.0 (branch `seam/synthesis-backend-v2.278.0`) | public at [cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0); the v2.275.0 series stays at [`seam/synthesis-backend`](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend). Not released. The bridge cannot run without it | `local-packages/aws-cdk-lib.tgz` (`AWS_CDK_FORK=<fork>`) |
 | cdktn core (cdk-terrain) at `main` `04fa6ef6f` plus the commits of three open draft PRs | not published. The build is the branch `bridge/hosted-stacks` of draft PR [#653](https://github.com/open-constructs/cdk-terrain/pull/653) (hosted stacks) with `main` at `04fa6ef6f` merged in. That branch carries copies of the commits of [#646](https://github.com/open-constructs/cdk-terrain/pull/646) (lazy logical ids) and [#647](https://github.com/open-constructs/cdk-terrain/pull/647) (aspects before prepare, prepare/render fixpoints), then the four commits of #653. `main` already has [#648](https://github.com/open-constructs/cdk-terrain/pull/648) (foreign token resolver) and [#673](https://github.com/open-constructs/cdk-terrain/pull/673) (`lifecycle.destroy` and its version floors), so nothing is cherry-picked on top. Tested at version string `0.26.0-awscdkbridge.6` | `local-packages/cdktn.tgz` (`CDKTN_TARBALL=<tarball>`) |
-| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at branch `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)): awscc 1.112.1, on `main` [`a4c8724c`](https://github.com/cdktn-io/cdktn-awscc/commit/a4c8724cb09e982d51d49397b6fbf6a58fbacfe8) (the `@cdktn/awscc/bridge-data` export, [PR #15](https://github.com/cdktn-io/cdktn-awscc/pull/15); awscc 1.112.0, [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13); `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins, [PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | the 1.112.1 bump is not merged yet; not published as a package | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
+| `@cdktn/awscc` generator ([cdktn-io/cdktn-awscc](https://github.com/cdktn-io/cdktn-awscc)) at branch `feat/provider-class` (the `AwsccProvider` class the bridge uses; not merged yet) on `main` `6c0e18b0` (awscc 1.112.1, [PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)), before that [`a4c8724c`](https://github.com/cdktn-io/cdktn-awscc/commit/a4c8724cb09e982d51d49397b6fbf6a58fbacfe8) (the `@cdktn/awscc/bridge-data` export, [PR #15](https://github.com/cdktn-io/cdktn-awscc/pull/15); awscc 1.112.0, [PR #13](https://github.com/cdktn-io/cdktn-awscc/pull/13); `@aws-cdk/aws-service-spec` 0.1.234, the version aws-cdk-lib v2.278.0 pins, [PR #14](https://github.com/cdktn-io/cdktn-awscc/pull/14)) | `feat/provider-class` is not merged yet; not published as a package | `local-packages/cdktn-awscc.tgz` (`CDKTN_AWSCC=<checkout>`), its `pnpm package` build with the bridge data inside |
 | cfncompat provider 0.4.0 | released on the [Terraform registry](https://registry.terraform.io/providers/cdktn-io/cfncompat) (2026-12-08; RFCs 007 to 009). Every stack pins exactly `0.4.0` | plugin dir `plugins/`, the binaries of the [v0.4.0 release](https://github.com/cdktn-io/terraform-provider-cfncompat/releases/tag/v0.4.0) |
 | awscc provider `cdktn-io/awscc` 1.112.1 (the classes use attributes that 1.112.0 lacks, for example `accelerator_config` on `awscc_lambda_function`) | released on the [Terraform](https://registry.terraform.io/providers/cdktn-io/awscc) and [OpenTofu](https://search.opentofu.org/provider/cdktn-io/awscc/latest) registries | each tool's registry |
 | Node 22, terraform 1.17.0, OpenTofu 1.13.2 | the scripts call them through [mise](https://mise.jdx.dev). The emitted configuration needs terraform >= 1.8.0 or OpenTofu >= 1.8.0 (provider-defined functions); under the default `retainPolicy` a stack needs terraform >= 1.16.3 or OpenTofu >= 1.12.4 ([docs/removal-policy.md](docs/removal-policy.md)) | |
@@ -82,7 +82,7 @@ Setup, from the repository root:
    `settings.tf.json` and `settings.tofu.json` (`required_version` `>= 1.16.3` and `>= 1.12.4`, from the
    `targetVersions` context that `run.ts` and the coverage shim set; cdk-terrain
    [#555](https://github.com/open-constructs/cdk-terrain/pull/555)).
-3. **awscc classes and bridge data.** In cdktn-awscc at `chore/awscc-1.112.1` ([PR #16](https://github.com/cdktn-io/cdktn-awscc/pull/16)), run
+3. **awscc classes and bridge data.** In cdktn-awscc at `feat/provider-class`, run
    `pnpm install`, `pnpm schema:fetch` (`cdktn-io/awscc` 1.112.1 schema, from the Terraform registry) and
    `pnpm package --targets js` (about 2 minutes, 16 GB heap): `dist/js/awscc@0.0.0.jsii.tgz` holds the classes, the
    `fromCfn` runtime and the bridge data. To try generator output without packaging, point the bridge at directories
@@ -100,9 +100,11 @@ Setup, from the repository root:
 
    The scripts take another location from `PLUGIN_DIR` (an absolute path). Both tools download awscc on every `init`
    unless `TF_PLUGIN_CACHE_DIR` names a cache; warm it with one `init` per tool before a parallel sweep.
-   The bridge emits `source = "cdktn-io/awscc"` with `version = ">= 1.112.1, < 2.0.0"`: at least the version the awscc
-   classes were generated from, whose attributes an older patch release may lack (synthesizer option `awsccVersion`
-   overrides it). cfncompat is pinned exactly.
+   The bridge configures awscc with `@cdktn/awscc`'s own provider class (`AwsccProvider`, from the same build as the
+   resource classes), which emits `source = "cdktn-io/awscc"` pinned to the exact version the awscc classes were
+   generated from (`version = "1.112.1"`), like every generated cdktn provider binding. The synthesizer option
+   `awsccVersion` takes any Terraform version constraint string (for example `">= 1.112.1, < 2.0.0"`) and replaces
+   the pin through an override, as `cfncompatVersion` does for cfncompat. cfncompat is pinned exactly.
 5. **Node deps.** A pnpm workspace (pnpm 11, as `packageManager` pins): pack the three builds, then from the root:
 
    ```sh
