@@ -27,7 +27,7 @@ is not released (see Prerequisites).
     over the roles) and maps `Custom::*` resources to `cfncompat_custom_resource`.
   - maps intrinsics to Terraform expressions and cfncompat provider functions (`sub`, `base64`, `cidr`, `condition_*`,
     `find_in_map`, ...), pseudo parameters and AZs to cfncompat data sources, an SSM-typed `CfnParameter` to
-    `cfncompat_ssm_parameter_value` and other parameters to variables. Conditions and Mappings fold at synth when their
+    `cfncompat_ssm_parameter_value` (`cfncompat_ssm_parameter_list_value` for a list type) and other parameters to variables. Conditions and Mappings fold at synth when their
     inputs are known and become locals otherwise.
   - leaves file and Docker image assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
 - **Interop and loudness.** `toCdk`, foreign-token resolution, `terraformStackFor`, `resourceFor` and `reportFor`
@@ -46,7 +46,7 @@ engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), CDK Pipelines probes and app H (`validate-pipelines.sh`), round-2 defect probes (`validate-round2.sh`) and retain probes (`validate-retain.sh`, `e2e-retain-forget.sh`) |
+| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), CDK Pipelines probes and app H (`validate-pipelines.sh`), round-2 defect probes (`validate-round2.sh`), retain probes (`validate-retain.sh`, `e2e-retain-forget.sh`) and list-valued SSM parameter probes (`validate-ssm-lists.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/src/gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in, compiled and shipped with the package |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |

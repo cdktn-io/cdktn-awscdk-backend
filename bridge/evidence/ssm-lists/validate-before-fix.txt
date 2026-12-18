@@ -1,0 +1,10 @@
+cfnparam-commadelimited/P terraform init 0 validate 1 :: Error: Invalid `value_type`
+cfnparam-commadelimited/P tofu init 0 validate 1 :: Error: Invalid `value_type`
+cfnparam-subnet-list/P terraform init 0 validate 1 :: Error: Invalid `value_type`
+cfnparam-subnet-list/P tofu init 0 validate 1 :: Error: Invalid `value_type`
+scalar-image-id/P terraform init 0 validate 0
+scalar-image-id/P tofu init 0 validate 0
+typed-list-string/P terraform init 0 validate 1 :: Error: Invalid `value_type`
+typed-list-string/P tofu init 0 validate 1 :: Error: Invalid `value_type`
+typed-list-subnets/P terraform init 0 validate 1 :: Error: Invalid `value_type`
+typed-list-subnets/P tofu init 0 validate 1 :: Error: Invalid `value_type`
