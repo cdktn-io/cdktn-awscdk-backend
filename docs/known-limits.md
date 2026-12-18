@@ -29,8 +29,8 @@
   ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the
   Terraform output by hand still needs standalone `cdk-assets` first (Terraform has no dependency edge on the object
   or image). Either way the destinations are the CDK bootstrap bucket and ECR repository, which must exist, and the
-  caller's credentials publish (no publishing roles). Image pushes, and a service pulling the image, are not shown,
-  neither on the emulator nor against AWS. `cdk gc` would delete these assets (it sees only CloudFormation templates).
+  caller's credentials publish (no publishing roles). An image push and a Lambda function running the image pass on AWS with both tools
+  ([results.md](results.md#2026-12-16-docker-image-asset-on-aws)), not on the emulator; no other service pulling an image was tried. `cdk gc` would delete these assets (it sees only CloudFormation templates).
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
   Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
   option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).

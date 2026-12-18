@@ -90,6 +90,22 @@ Dated results before the pipelines work: [results-history-1.md](results-history-
 v2.278.0, the CDK CLI path and its AWS run) and [results-history-2.md](results-history-2.md) (bindings, assets, awscc
 1.112.1, the version floor, emulator 1.0.1163).
 
+## 2026-12-16: Docker image asset on AWS
+
+The CLI fork at `seam/deployment-engine` 58eec105 with the engine and bridge of main (4d5b16a), us-east-1, local state,
+caller credentials, an account that was already bootstrapped. App: a `DockerImageFunction` from
+`DockerImageCode.fromImageAsset` (arm64 build and function, `public.ecr.aws/lambda/python:3.13`).
+
+- **OpenTofu 1.13.2, awscc 1.112.1:** deploy 0 in 116 s: the CLI builds the image and pushes it to the bootstrap
+  repository, then the engine creates the role and the function; invoking returns the handler's marker; a second deploy
+  0 in 11 s with no build or push line and no changes; destroy 0 in 37 s. After deleting the pushed image and the log
+  group Lambda created on the invoke, the inventory (functions, roles, repository images, bucket objects, log groups)
+  equals the one taken before (`bridge/evidence/assets-live/tofu-image.txt`).
+- **Terraform 1.17.0, awscc 1.112.0 (2026-12-09):** the same flow passed (deploy with the first push 384 s, invoke,
+  second deploy without a push, destroy clean). Its logs were not kept; this line is the only record.
+- **Not shown:** a second image version (update in place), a service other than Lambda pulling the image, publishing
+  roles. Nothing removes the pushed image on destroy, as with CloudFormation.
+
 ## 2026-12-17: CDK Pipelines on Terraform
 
 `TerraformDeployStep` and the narrowed pipelines refusals ([pipelines.md](pipelines.md)), synthesized on the v2.278.0

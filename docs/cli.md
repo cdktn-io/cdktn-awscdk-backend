@@ -157,7 +157,8 @@ the CLI exits on its own handler; the tool still gets its one SIGINT and finishe
 - `engine/e2e/assets.sh <outdir> [port] [terraform|tofu] [file|image]`: a Lambda from a file asset
   (`emulator/apps/lambda-asset.ts`) against a fresh emulator: a deploy before the bootstrap bucket exists fails before
   the engine runs; the deploy publishes the asset, applies, and an invoke of the function returns the asset's code; a
-  second deploy publishes nothing; destroy. `image` adds a Docker image asset, whose push the emulator cannot take.
+  second deploy publishes nothing; destroy. `image` adds a Docker image asset, whose push the emulator cannot take (it passes on AWS, see
+  [results.md](results.md#2026-12-16-docker-image-asset-on-aws)).
 
 Results: [results-history-1.md](results-history-1.md#2026-12-09-the-cdk-cli-path).
 
@@ -171,8 +172,9 @@ Results: [results-history-1.md](results-history-1.md#2026-12-09-the-cdk-cli-path
   stack parameters (`--parameters`; a `CfnParameter` without a default becomes a Terraform variable that the engine
   does not set) and `--tags` (stack tags are already on the resources). Mixed CloudFormation and Terraform apps are not
   tested.
-- **Assets:** Docker image assets are built, logged in and pushed by the same code as for CloudFormation stacks, but
-  no push has completed here: the emulator's repository URI has no port. Publishing roles are not used (none in the
+- **Assets:** Docker image assets are built, logged in and pushed by the same code as for CloudFormation stacks, and
+  the push, the function created from the image and its invoke pass on AWS with Terraform and OpenTofu
+  ([results.md](results.md#2026-12-16-docker-image-asset-on-aws)); on the emulator the push fails, because its repository URI has no port. Publishing roles are not used (none in the
   manifest). Nothing removes old assets, and `cdk gc` must not run in an account with these stacks: it counts an asset
   as in use only when a CloudFormation template mentions it, so it would tag and later delete their assets.
 - **Destroy shows no plan before its confirmation:** the CLI asks once, for all stacks, before the engine computes the
