@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { run } = require('./process');
 const { binaryName, probe, checkVersion } = require('./binary');
-const { prepareWorkspace, recordBackend, hasLocalResources } = require('./workspace');
+const { prepareWorkspace, recordBackend, hasLocalResources, entryBackend, localStateFile } = require('./workspace');
 const { interpretPlan, outputsFromJson } = require('./plan');
 
 const DEPLOY_PLAN = 'cdk-deploy.tfplan';
@@ -74,7 +74,11 @@ class TerraformEngine {
 
   /** @param {EngineStack} stack @param {EngineContext} ctx @returns {Promise<EngineResult>} */
   async destroy(stack, ctx) {
-    if (!fs.existsSync(ctx.workspaceDirectory)) { return { type: 'success', existed: false }; }
+    // no workspace and no local state: never deployed from here. A remote backend's state may come from elsewhere
+    // (a pipeline's build container), so it is always planned.
+    const backend = entryBackend(stack);
+    const stateFile = localStateFile(ctx.workspaceDirectory, backend);
+    if (stateFile && !fs.existsSync(ctx.workspaceDirectory) && !fs.existsSync(stateFile)) { return { type: 'success', existed: false }; }
     const { tool, ws, env } = await this.init(stack, ctx);
     if (ws.stateFile && !hasLocalResources(ws)) { return { type: 'success', existed: false }; }
     const planFile = path.join(ws.dir, DESTROY_PLAN);

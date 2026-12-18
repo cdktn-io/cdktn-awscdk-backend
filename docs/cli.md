@@ -40,7 +40,8 @@ This is a spike: the CLI fork is not published, and the engine contract may chan
      progress lines;
    - reads `output -json` and hands the outputs to the CLI, which prints them and writes `--outputs-file`.
 5. **Destroy.** After the CLI's usual confirmation, in reverse dependency order: `plan -destroy -out=...`, then `apply`
-   of that plan. A stack with no state, or with nothing in it, reports nothing to destroy.
+   of that plan. A stack with no state, or with nothing in it, reports nothing to destroy. A remote-backend stack
+   is always initialized and planned, also from a machine that never deployed it (a pipeline deployed it).
 
 ### Approval
 
