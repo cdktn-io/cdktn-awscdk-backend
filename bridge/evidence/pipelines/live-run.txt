@@ -60,3 +60,15 @@ iam CreateRole, GetRole, GetRolePolicy, ListRolePolicies, ListAttachedRolePolici
 s3 GetBucket* on the artifact bucket (refresh); sts GetCallerIdentity
 DeployProd role, value change: Cloud Control GetResource, UpdateResource, GetResourceRequestStatus;
 ssm GetParameters, ListTagsForResource, PutParameter; sts GetCallerIdentity
+
+== second run, 2026-12-18, bridge 86d548f, Terraform 1.17.0, no workarounds for the two fixed defects
+workstation `cdk deploy PipelineStack`: exit 0, 138 s, 17 resources
+`terraform plan -detailed-exitcode` right after: exit 0, "No changes. Your infrastructure matches the configuration."
+execution 1 (on creation): Source 2 s, Synth 63 s, SelfUpdate 94 s "(no changes)", DeployProd 93 s (parameter created): Succeeded
+execution 2 (manual, no change): SelfUpdate 63 s "(no changes)", DeployProd 63 s "(no changes)": Succeeded
+4.5 min later: still two executions, none Cancelled
+SelfUpdate role with the listed actions instead of service wildcards: reads only in CloudTrail, no AccessDenied
+(its write actions were not exercised: nothing changed)
+workstation `cdk destroy 'Prod/*'`, no workspace directory present: exit 0, 38 s, init, "Plan: 0 to add, 0 to change,
+1 to destroy.", parameter gone afterwards
+`cdk destroy PipelineStack`: exit 0, 125 s, 17 destroyed; inventory after == inventory before

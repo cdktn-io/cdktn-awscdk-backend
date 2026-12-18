@@ -26,11 +26,13 @@ between steps; OpenTofu from the workstation.
   (`PollForSourceChanges: false` as `"false"`). Every `SelfUpdate` plan had 4 in-place updates, and each pipeline
   update started a new execution: a chain stopped by hand. The run continued with `addPropertyOverride` workarounds.
   Fixed in the bridge since: it writes the alias as `arn:${partition}:kms:${region}:${account}:alias/...` from the
-  pseudo parameters, and scalar `Configuration` values as strings (probe case `read-back-forms`). The workaround's
-  form gave "No changes" against the live state; the bridge's own output has not been run against AWS.
+  pseudo parameters, and scalar `Configuration` values as strings (probe case `read-back-forms`). A second run
+  the same day without the workarounds confirmed it: the plan after the first deploy had no changes, `SelfUpdate`
+  reported "(no changes)" in both executions and no further execution started.
 - **`cdk destroy` did nothing for a stack deployed only from CodeBuild.** The engine returned "destroyed" in 1 s when
   no local workspace existed, whatever the backend. Fixed since: only a local backend with no workspace and no
-  state file is skipped; a remote backend is always initialized and planned (`engine/test/engine.test.js`).
+  state file is skipped; a remote backend is always initialized and planned (`engine/test/engine.test.js`). The
+  second run destroyed the Stage stack from a workstation that had no workspace for it: 1 resource, 38 s.
 - **A failed create blocks later plans** (awscc, not fixed here): the failed parameter stayed in state as tainted,
   and its refresh failed with the same AccessDenied, so the next execution's plan failed. Recovery from a
   workstation with the step's backend: `terraform state rm <address>`, then run the pipeline again.
