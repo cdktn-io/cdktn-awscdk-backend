@@ -107,7 +107,7 @@ run('events-rule-name-two-stacks', (s, app) => {
   rule(s, 'Rule');
   longStack = new cdk.Stack(app, LONG_STACK);
   rule(longStack, 'ConstructHubOrchestrationRegenerateAllDocumentationRule');
-}, (o, s) => ({ P: ruleName(o, s), [LONG_STACK]: ruleName(o, longStack, LONG_STACK) }));
+}, (o, s) => ({ P: ruleName(o, s).names, [LONG_STACK]: ruleName(o, longStack, LONG_STACK).names }));
 run('events-rule-name-nested', s => { rule(new cdk.NestedStack(s, 'Child'), 'Rule'); }, o => ({ names: Object.values<any>(tf(o).resource.awscc_events_rule).map(r => r.name) }));
 
 // 3. aws-cdk-lib/pipelines: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)

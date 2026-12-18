@@ -436,6 +436,6 @@ replacement consequence of a fixed name is in [known-limits.md](known-limits.md)
   nested stack. Against the bridge before the fix the unnamed rules have no `name`. `run-probes.sh`: 12 sets the
   same, `probes-round2` regenerated with the 4 added lines (the 11 earlier lines unchanged).
 - **Validate:** `validate-round2.sh`, 28/28 on terraform 1.17.0 and OpenTofu 1.13.2, the 10 new runs included.
-- **Unit:** `bridge/test/physical-name.test.ts` (3 tests) on the forks and on stock dependencies.
+- **Unit:** `bridge/test/physical-name.test.ts` (2 tests: the cut and its distinctness) on the forks and on stock dependencies.
 - **Not shown:** a deploy with the bridge's own generated name. The live run used the workaround name, which has the
   same shape and characters but a different prefix.
