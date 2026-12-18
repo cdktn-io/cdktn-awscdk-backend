@@ -30,7 +30,8 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   `AWS::StackId` is cfncompat's deterministic ARN for that name, so `Ref <CfnStack>` and `nested.stackName` read from
   the parent agree with the child. A custom resource in a nested stack gets the nested stack id.
 - **Tags, assets.** A nested resource gets the stack tags of its ancestors, then the CfnStack's `Tags`, then its own
-  stack's tags. Nested file and image assets go to the root's asset manifest. `tree.json` has the same paths and construct types as stock.
+  stack's tags, rendered by its L1's tag manager like a top-level stack's ([known-limits.md](known-limits.md#stack-tags)).
+  Nested file and image assets go to the root's asset manifest. `tree.json` has the same paths and construct types as stock.
 - A `CfnStack` the app builds itself (with its own `templateUrl`) is not a nested stack: it stays an
   `awscc_cloudformation_stack`, and the bridge report warns that CloudFormation is in the deploy path for it. awscc
   requires `stack_name`, which the CloudFormation type lacks: the bridge sets it by the rule above (a loss in the report).

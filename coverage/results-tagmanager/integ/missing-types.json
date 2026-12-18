@@ -1,0 +1,347 @@
+[
+ {
+  "type": "AWS::AppSync::GraphQLSchema",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_appsync_api",
+   "awscc_appsync_api_cache",
+   "awscc_appsync_api_key",
+   "awscc_appsync_channel_namespace"
+  ],
+  "apps": 30,
+  "first": 30,
+  "sole": 30,
+  "soleMainStack": 30,
+  "examples": [
+   "aws-appsync__test__integ.api-import",
+   "aws-appsync__test__integ.appsync-disable-introspection"
+  ]
+ },
+ {
+  "type": "AWS::DocDB::DBCluster",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_docdb_db_cluster_parameter_group",
+   "awscc_docdb_db_subnet_group",
+   "awscc_docdb_event_subscription",
+   "awscc_docdb_global_cluster"
+  ],
+  "apps": 9,
+  "first": 9,
+  "sole": 8,
+  "soleMainStack": 8,
+  "examples": [
+   "aws-docdb__test__integ.cluster-copy-tags-to-snapshot",
+   "aws-docdb__test__integ.cluster-instance-ca-certificate"
+  ]
+ },
+ {
+  "type": "AWS::Elasticsearch::Domain",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_amplify_domain",
+   "awscc_apigateway_domain_name",
+   "awscc_apigateway_domain_name_access_association",
+   "awscc_apigateway_domain_name_v2"
+  ],
+  "apps": 6,
+  "first": 6,
+  "sole": 6,
+  "soleMainStack": 6,
+  "examples": [
+   "aws-elasticsearch__test__integ.elasticsearch-vpc",
+   "aws-elasticsearch__test__integ.elasticsearch.advancedsecurity"
+  ]
+ },
+ {
+  "type": "AWS::FSx::FileSystem",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_efs_file_system",
+   "awscc_fsx_data_repository_association",
+   "awscc_fsx_s3_access_point_attachment",
+   "awscc_fsx_snapshot"
+  ],
+  "apps": 6,
+  "first": 6,
+  "sole": 6,
+  "soleMainStack": 6,
+  "examples": [
+   "aws-fsx__test__integ.lustre-file-system-automatic-backup",
+   "aws-fsx__test__integ.lustre-file-system-file-system-type-version"
+  ]
+ },
+ {
+  "type": "AWS::IAM::AccessKey",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_iam_group",
+   "awscc_iam_group_policy",
+   "awscc_iam_instance_profile",
+   "awscc_iam_managed_policy"
+  ],
+  "apps": 4,
+  "first": 4,
+  "sole": 4,
+  "soleMainStack": 4,
+  "examples": [
+   "aws-apigatewayv2-authorizers__test__http__integ.iam",
+   "aws-apigatewayv2-authorizers__test__websocket__integ.iam"
+  ]
+ },
+ {
+  "type": "AWS::Serverless::Application",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_accountaccess_application",
+   "awscc_appconfig_application",
+   "awscc_appintegrations_application",
+   "awscc_applicationautoscaling_scalable_target"
+  ],
+  "apps": 3,
+  "first": 2,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-docdb__test__integ.cluster-rotation.lit",
+   "aws-rds__test__integ.cluster-rotation.lit"
+  ]
+ },
+ {
+  "type": "AWS::EC2::VPNGatewayRoutePropagation",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_ec2_application_status_check",
+   "awscc_ec2_capacity_manager_data_export",
+   "awscc_ec2_capacity_reservation",
+   "awscc_ec2_capacity_reservation_fleet"
+  ],
+  "apps": 3,
+  "first": 3,
+  "sole": 3,
+  "soleMainStack": 3,
+  "examples": [
+   "aws-ec2__test__integ.vpn-pre-shared-key-token",
+   "aws-ec2__test__integ.vpn-two-tunnels"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::Mesh",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 2,
+  "first": 2,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::VirtualRouter",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::Route",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_apigatewayv2_route",
+   "awscc_apigatewayv2_route_response",
+   "awscc_bedrock_intelligent_prompt_router",
+   "awscc_ec2_client_vpn_route"
+  ],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::VirtualNode",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::VirtualGateway",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::GatewayRoute",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_apigateway_gateway_response",
+   "awscc_apigateway_request_validator",
+   "awscc_apigateway_resource",
+   "awscc_apigateway_rest_api"
+  ],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::AppMesh::VirtualService",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 2,
+  "first": 0,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-appmesh__test__integ.mesh-port-match",
+   "aws-appmesh__test__integ.mesh"
+  ]
+ },
+ {
+  "type": "AWS::WAFv2::WebACL",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_wafv2_ip_set",
+   "awscc_wafv2_logging_configuration",
+   "awscc_wafv2_regex_pattern_set",
+   "awscc_wafv2_web_acl_association"
+  ],
+  "apps": 2,
+  "first": 2,
+  "sole": 2,
+  "soleMainStack": 2,
+  "examples": [
+   "aws-appsync__test__integ.appsync-event-api",
+   "aws-cloudfront__test__integ.cloudfront-with-webacl"
+  ]
+ },
+ {
+  "type": "AWS::Pinpoint::App",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_accountaccess_application",
+   "awscc_amplify_app",
+   "awscc_apigateway_base_path_mapping",
+   "awscc_apigateway_base_path_mapping_v2"
+  ],
+  "apps": 1,
+  "first": 1,
+  "sole": 1,
+  "soleMainStack": 1,
+  "examples": [
+   "aws-cognito__test__integ.user-pool-client-analytics"
+  ]
+ },
+ {
+  "type": "AWS::EC2::NetworkAclEntry",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_ec2_application_status_check",
+   "awscc_ec2_capacity_manager_data_export",
+   "awscc_ec2_capacity_reservation",
+   "awscc_ec2_capacity_reservation_fleet"
+  ],
+  "apps": 1,
+  "first": 1,
+  "sole": 1,
+  "soleMainStack": 1,
+  "examples": [
+   "aws-ec2__test__integ.vpc-networkacl"
+  ]
+ },
+ {
+  "type": "AWS::EMR::Cluster",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_cloudhsm_cluster",
+   "awscc_dax_cluster",
+   "awscc_docdb_db_cluster_parameter_group",
+   "awscc_docdb_global_cluster"
+  ],
+  "apps": 1,
+  "first": 1,
+  "sole": 1,
+  "soleMainStack": 1,
+  "examples": [
+   "aws-iam__test__integ.emr-service-principal-cn-partition"
+  ]
+ },
+ {
+  "type": "AWS::DataBrew::Recipe",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [
+   "awscc_databrew_dataset",
+   "awscc_databrew_job",
+   "awscc_databrew_project",
+   "awscc_databrew_ruleset"
+  ],
+  "apps": 1,
+  "first": 1,
+  "sole": 1,
+  "soleMainStack": 1,
+  "examples": [
+   "aws-stepfunctions-tasks__test__databrew__integ.start-job-run"
+  ]
+ },
+ {
+  "type": "AWS::EMRContainers::VirtualCluster",
+  "cls": "absent-from-awscc",
+  "awscc": null,
+  "near": [],
+  "apps": 1,
+  "first": 1,
+  "sole": 0,
+  "soleMainStack": 0,
+  "examples": [
+   "aws-stepfunctions-tasks__test__emrcontainers__integ.start-job-run"
+  ]
+ }
+]
