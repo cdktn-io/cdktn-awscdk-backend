@@ -92,3 +92,20 @@ fork, validated on Terraform 1.17.0 and OpenTofu 1.13.2. Not run in CodePipeline
 - **Validate** (`validate-pipelines.sh`): init and validate pass for all 7 stack directories (the probe cases and app H) on both tools.
 - **Tool install:** the generated commands install terraform 1.17.0 and tofu 1.13.2 with checksum in `ubuntu:22.04`
   on arm64 and amd64. **Selection:** the CLI fork lists `Prod/Service` for `'Prod/*'` on app H's assembly.
+
+## 2026-12-18: CDK Pipelines run in AWS, and the fixes after it
+
+One run in CodePipeline and CodeBuild, us-east-1, Terraform 1.17.0 (OpenTofu 1.13.2 for two executions), S3
+state: [pipelines-live-run.md](pipelines-live-run.md), `evidence/pipelines/live-run.txt`. Ten executions (seven started, three by restarts, one of those stopped by hand): the
+pipeline created, a Stage deployed and changed, a wave added, a failed apply on purpose, the steps switched to
+OpenTofu, everything destroyed; inventories before and after equal. It passed only with two workarounds, for
+defects fixed since (locally, not run against AWS):
+
+- **Perpetual diff** (endless restarts): the bridge writes a CodeBuild `EncryptionKey` alias as the alias ARN and
+  CodePipeline action `Configuration` scalars as strings, the forms Cloud Control reads back. Probe case
+  `read-back-forms` (`probes-pipelines.txt`, now 9 cases; every other probe set unchanged); `validate-pipelines.sh`
+  passes for all 8 stack directories on both tools. App H now sets `triggerOnPush` (a boolean `DetectChanges`).
+- **`cdk destroy` a no-op** for a stack deployed only from CodeBuild: the engine skips only a local-backend stack
+  with neither workspace nor state file (`engine/test/engine.test.js`).
+- Not fixed (awscc): a failed create leaves a tainted resource whose refresh fails; recovery is `terraform state rm`.
+

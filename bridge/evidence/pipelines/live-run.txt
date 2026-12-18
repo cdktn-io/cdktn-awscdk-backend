@@ -1,0 +1,62 @@
+# CDK Pipelines with everything on Terraform, run in CodePipeline/CodeBuild: one account, us-east-1, 2026-12-18
+# (00:14-01:20 UTC). Bridge at 4000bff (before the read-back fix and the engine destroy fix), the v2.278.0 fork,
+# cdktn 0.26.0-awscdkbridge.3, the CLI fork seam/deployment-engine 58eec105, providers from the public registries at
+# every init (cdktn-io/awscc 1.112.1, cdktn-io/cfncompat 0.4.0). Terraform 1.17.0; OpenTofu 1.13.2 in executions 6-7.
+# S3 backend with use_lockfile. Account, bucket, role and execution identifiers are left out.
+#
+# App: app H made runnable. S3 source (trigger NONE, versioned bucket, source.zip with the app and tools/*.tgz),
+# PipelineType V1, selfMutation false, an explicit artifact bucket (DESTROY), restart_execution_on_update = true.
+# Waves: TerraformDeployStep.addSelfUpdateWave first; Prod (one SSM String parameter); revision 3 adds Extra (one SQS queue).
+# CodeBuild aws/codebuild/standard:7.0, BUILD_GENERAL1_SMALL (Synth MEDIUM), runtime-versions nodejs 22.
+# Synth: npm ci --legacy-peer-deps; npm install -g ./tools/aws-cdk-0.0.0.tgz; cdk synth -q
+
+== workstation: cdk deploy PipelineStack --require-approval never (fork CLI + engine, terraform 1.17.0)
+exit 0, 149 s; 20 resources (6 roles, 6 role policies, 3 CodeBuild projects, artifact bucket, pipeline)
+
+== execution 1 (on creation): Source 3s, Synth 124s, SelfUpdate 94s Succeeded
+SelfUpdate on an unchanged source planned 4 in-place updates (perpetual diff):
+  awscc_codebuild_project (3x)  encryption_key = "arn:aws:kms:us-east-1:<account>:alias/aws/s3" -> "alias/aws/s3"
+  awscc_codepipeline_pipeline   stages[0].actions[0].configuration  PollForSourceChanges = "false" -> false
+the pipeline update started a new execution (StartPipelineExecution by the SelfUpdate role session, through the
+Cloud Control handler); execution 1 was Cancelled when its SelfUpdate action ended. The restarted execution applied
+the same 4 updates, deployed Prod (Succeeded) and started a third execution: stopped by hand (endless chain).
+workstation terraform plan with the workaround configuration (EncryptionKey as the alias ARN, PollForSourceChanges
+"false" via addPropertyOverride) against the live state: exit 0, "No changes."
+
+== execution 2 (workaround): Source 1s, Synth 63s, SelfUpdate 63s (no changes), DeployProd 94s (no changes) -> Succeeded; no restart
+== execution 3 (wave Extra added): SelfUpdate 155s created the DeployExtra role, policy and project, updated the
+pipeline; a new execution started during the SelfUpdate apply, right after the pipeline update; execution 3 was
+Cancelled when its SelfUpdate ended (its Prod stage never ran). The restarted execution ran the new structure
+(Source Build UpdatePipeline Prod Extra) from Source: SelfUpdate (no changes), DeployProd (no changes),
+DeployExtra 156s (queue created) -> Succeeded
+== execution 4 (Prod value v1 -> v2): DeployProd updated the parameter in place -> Succeeded
+== execution 5 (Prod adds a parameter under /aws, reserved): SelfUpdate 125s (no pipeline change, no restart);
+DeployProd Failed: Creation errored, EnginePartialApply ("failed after making changes, which were not rolled back"),
+AccessDenied "No access to reserved parameter name"; Extra not run -> execution Failed
+== execution 6 (every step on tofu 1.13.2, value v3, reserved parameter removed): SelfUpdate (terraform) changed the
+3 deploy CodeBuild projects only: no pipeline update, no restart. DeployProd (tofu) plan Failed: the tainted
+parameter left by execution 5 cannot be refreshed (Cloud Control GetResource: AccessDenied) -> execution Failed
+recovery from the workstation: terraform state rm <address of the tainted parameter>: exit 0
+== execution 7 (same source, tofu 1.13.2 in all three deploy steps, on state written by Terraform): Succeeded; v3
+
+== workstation: cdk destroy 'Extra/*' 'Prod/*' --force
+exit 0 in 1 s, "destroyed" printed for both stacks, nothing ran (no init, no plan); the parameter still existed:
+the engine skipped a stack with no local workspace although its backend is S3 (fixed after this run)
+workaround: create the two workspace directories; destroy again: exit 0, 171 s, "1 to destroy" each. Terraform
+1.17.0 read the OpenTofu-written state.
+empty the artifact bucket (20 objects); cdk destroy PipelineStack --force: exit 0, 138 s, "20 to destroy"
+inventory after == inventory before (pipelines, CodeBuild projects, roles, buckets, log groups, SSM parameters,
+SQS queues, connections, bootstrap-bucket objects)
+
+== timings (typical deploy action ~63 s): provisioning ~4 s; DOWNLOAD_SOURCE 35-45 s, of which ~38 s is the Node.js 22
+install of runtime-versions; INSTALL 4 s (tool download + checksum + CLI/engine install); BUILD 7-8 s for a no-op
+deploy, 13-26 s for small changes, 81-98 s when a queue or IAM roles are created
+
+== CloudTrail, SelfUpdate role, update adding a wave (management events; Cloud Control calls the services as the caller):
+cloudformation (Cloud Control) CreateResource, GetResource, UpdateResource, GetResourceRequestStatus;
+codepipeline GetPipeline, GetPipelineState, ListTagsForResource, UpdatePipeline, StartPipelineExecution;
+codebuild BatchGetProjects, CreateProject, UpdateProject, UpdateProjectVisibility;
+iam CreateRole, GetRole, GetRolePolicy, ListRolePolicies, ListAttachedRolePolicies, PutRolePolicy;
+s3 GetBucket* on the artifact bucket (refresh); sts GetCallerIdentity
+DeployProd role, value change: Cloud Control GetResource, UpdateResource, GetResourceRequestStatus;
+ssm GetParameters, ListTagsForResource, PutParameter; sts GetCallerIdentity

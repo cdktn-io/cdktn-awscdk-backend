@@ -35,7 +35,12 @@
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
   cdktn re-runs aws-cdk validations in hosted mode (masked). awscc's unique-list validator rejected distinct unknown
   values (`evidence/awscc-dup-list-repro/`) until `cdktn-io/awscc` 1.112.0, which carries a fix (upstream: unmerged).
-- CDK Pipelines ([pipelines.md](pipelines.md)): synthesized and validated only; no pipeline has run in CodePipeline or
-  CodeBuild. Whether the awscc pipeline update restarts the execution (`restart_execution_on_update`) is not shown.
+- CDK Pipelines ([pipelines.md](pipelines.md)): run once in CodePipeline/CodeBuild ([pipelines-live-run.md](pipelines-live-run.md));
+  not tried there: removing a wave, V2/`QUEUED`/`PARALLEL` pipelines, connection sources, assets, cross-account
+  Stages, narrowed IAM policies, lock contention. The read-back and destroy fixes made after that run are not run on
+  AWS. Every pipeline update restarts the execution, so a value Cloud Control reads back in another form than the
+  bridge writes (only CodeBuild `EncryptionKey` aliases and action `Configuration` scalars are handled) restarts it on
+  every run. A failed create can leave a tainted resource whose refresh fails (awscc): `terraform state rm` it.
+  `npm install` needs `--legacy-peer-deps` while `@cdktn/awscc` declares the peer `cdktn ^0.25.1`.
   The CLI fork and the engine must be installed in each build from tarballs you host. The `addStage` refusal patches
   `StageDeployment.fromStage` of the aws-cdk-lib the backend resolves: an app on another copy gets aws-cdk's own error.

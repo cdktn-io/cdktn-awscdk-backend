@@ -8,7 +8,9 @@ terraform engine ([cli.md](cli.md)). Nothing goes through CloudFormation. What t
 - the application Stages are **not** passed to `addStage`: a `TerraformDeployStep` in a wave deploys each one;
 - a remote backend for every stack, through the synthesizer option `backend` ([cross-stack.md](cross-stack.md)).
 
-The helpers are in `@cdktn/awscdk-backend/pipelines` (`bridge/src/pipelines.ts`).
+The helpers are in `@cdktn/awscdk-backend/pipelines` (`bridge/src/pipelines.ts`). It has run in CodePipeline and
+CodeBuild once (2026-12-18, us-east-1, Terraform 1.17.0 and OpenTofu 1.13.2): [pipelines-live-run.md](pipelines-live-run.md)
+has what was tried and not tried, the defects found and fixed since, restarts, permissions and packaging.
 
 ## Example
 
@@ -46,8 +48,10 @@ pipeline.addWave('Prod', {
 
 `deployAccess` is in the app: `s3BackendStatements(STATE_BUCKET, 'pipeline-demo/*')`, the six Cloud Control actions
 and the given services' actions (Permissions, below). The CLI fork and `@cdktn/awscdk-engine` are not on npm, so
-`cli.installCommands` and `cli.plugin` are required; here their tarballs (`npm pack` of each) are committed under
-`tools/` and reach the step as the additional input `src`. Any other source works (an S3 object, a private registry).
+`cli.installCommands` and `cli.plugin` are required; here their tarballs are committed under `tools/` and reach the
+step as the additional input `src`. Any other source works (an S3 object, a private registry). The engine is an
+`npm pack` of `engine/`; the CLI fork must be bundled with its own `package` task, as `npm pack` of it is not
+installable ([packaging](pipelines-live-run.md#packaging)).
 
 ## What is generated
 
@@ -118,20 +122,26 @@ credentials (the engine assumes no deploy role), so it needs:
 - assets, if any: writes to the bootstrap bucket and ECR repository ([cli.md](cli.md#assets)).
 
 The self-update step deploys IAM roles and the CodeBuild projects of the pipeline, so its role can grant itself
-more: treat it as an administrator of the pipeline's account, as CDK Pipelines' own self-mutation is.
+more: treat it as an administrator of the pipeline's account, as CDK Pipelines' own self-mutation is. It also needs
+`codepipeline:StartPipelineExecution` and `codepipeline:GetPipelineState` (the restart below) and `iam:PassRole`; the
+calls CloudTrail showed are listed in [pipelines-live-run.md](pipelines-live-run.md#permissions-of-the-selfupdate-role).
 
 ## Ordering and changes to the pipeline
 
 `addSelfUpdateWave` must be the first wave, so `SelfUpdate` runs after `Synth` and before every Stage deployment.
 It applies the pipeline stack synthesized from the same commit. `CodePipeline` sets `restartExecutionOnUpdate`, and
-the bridge emits `restart_execution_on_update = true` on `awscc_codepipeline_pipeline`. With CloudFormation, CDK
-Pipelines relies on that restart so that later stages run under the new definition. Whether an update through
-Cloud Control restarts the execution has not been run here. If it does not, a stage or step added in that commit
-may only run from the next execution on. Until this is shown, run the pipeline again after changing its structure.
+the bridge emits `restart_execution_on_update = true` on `awscc_codepipeline_pipeline`. Through Cloud Control this
+works as with CloudFormation: every update of the pipeline starts a new execution, and the running one is Cancelled
+when its `SelfUpdate` ends; the new one runs the new structure from `Source`. Changes to CodeBuild projects alone do
+not restart. So any value Cloud Control reads back differently from the configuration restarts the pipeline on
+every run; the bridge writes the known ones in their read-back form ([restarts](pipelines-live-run.md#restarts)).
 
 ## Limits
 
-- Synthesized and validated only. No pipeline has run in CodePipeline or CodeBuild, and nothing ran against AWS.
+- One run in AWS ([pipelines-live-run.md](pipelines-live-run.md)), with what it did not try. The read-back fix and
+  the engine destroy fix came after it and have not been run against AWS.
+- A failed create can leave a tainted resource whose refresh fails, blocking every later plan of that stack:
+  `terraform state rm <address>` from a workstation (awscc behaviour).
 - The synth step needs the forks too (aws-cdk-lib with the seam, cdktn, `@cdktn/awscc`, the backend; [README
   Prerequisites](../README.md#prerequisites)), vendored like the CLI. The stock CLI reports no stacks for this app (read
   from its code, not run; [cli.md](cli.md)): run the fork there as well.
@@ -147,6 +157,9 @@ may only run from the next execution on. Until this is shown, run the pipeline a
 - `bridge/probes-pipelines.ts` (in `run-probes.sh`; `evidence/probes/probes-pipelines.txt`): both `addStage` refusals,
   self-mutation, local state, the late self-update wave and a missing CLI install are refused; a Stage beside a
   pipeline and the full shape (self-update, a Stage on terraform, a stack on tofu) synthesize.
+- `read-back-forms` (same file): the CodeBuild `EncryptionKey` alias as an ARN expression and the S3 source's
+  `PollForSourceChanges` as `"false"`, the forms Cloud Control reads back.
+- `evidence/pipelines/live-run.txt`: the run in CodePipeline and CodeBuild, summarised.
 - `bridge/validate-pipelines.sh` (`evidence/pipelines/validate.txt`): those cases and app H pass `init -backend=false`
   and `validate` on Terraform 1.17.0 and OpenTofu 1.13.2.
 - `evidence/pipelines/tool-install.txt`: the generated install commands for terraform 1.17.0 and tofu 1.13.2, run in
