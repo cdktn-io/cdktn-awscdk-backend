@@ -73,7 +73,7 @@ export function backend() {
 
 if (require.main === module) {
   const [outdir, tool = 'terraform'] = process.argv.slice(2);
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: backend(), context: { targetVersions: { terraform: '>=1.10.0', opentofu: '>=1.10.0' } } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: backend(), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
   build(app, tool as 'terraform');
   app.synth();
 }

@@ -23,7 +23,8 @@ const app = new cdk.App({
     backend: (tf, stack) => new S3Backend(tf, { bucket: STATE_BUCKET, key: `pipeline-demo/${stack.stackName}.tfstate`,
       region: 'us-east-1', useLockfile: true }),
   }),
-  context: { targetVersions: { terraform: '>=1.10.0', opentofu: '>=1.10.0' } },
+  // the floors of retainPolicy 'forget' (docs/removal-policy.md): the pipeline's artifact bucket is retained
+  context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } },
 });
 const pipelineStack = new cdk.Stack(app, 'PipelineStack', { env });
 const source = pipelines.CodePipelineSource.connection('example-org/service', 'main', { connectionArn });

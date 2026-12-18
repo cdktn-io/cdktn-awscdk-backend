@@ -26,7 +26,7 @@ const access = [new iam.PolicyStatement({ actions: ['sqs:*'], resources: ['*'] }
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, backend: Record<string, any> = { backend: s3State }, more?: (t: any) => any) {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.10.0', opentofu: '>=1.10.0' } } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
   let got: string, line: string;
   try {
     build(new cdk.Stack(app, 'P', { env }), app);
