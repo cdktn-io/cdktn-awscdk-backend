@@ -40,7 +40,7 @@ emulator log) and `emulator/.scratch/summary-*.json`. Telemetry is off in every 
 
 ## An emulator for the CDK CLI path
 
-`cdk deploy` through the CLI fork and `engine/` ([docs/cli.md](../docs/cli.md#against-the-local-emulator)) uses an
+`cdk deploy` through the CLI fork and `engine/` ([docs/cli-examples.md](../docs/cli-examples.md#against-the-local-emulator)) uses an
 emulator started by hand, without `run.js`:
 
 ```sh
@@ -55,7 +55,7 @@ emulator/emu.sh stop 47812                                     # when done (stop
 "apply" without existing in EC2. The provider endpoints go into the project's `cdk.json` as
 `engines.terraform.providerOverrides`, with the services of `lib/override.js` for each provider (`awscc`:
 `cloudcontrolapi`, `iam`, `sts`; `cfncompat`: `ec2`, `lambda`, `s3`, `secretsmanager`, `sns`, `ssm`, `sts`);
-[docs/cli.md](../docs/cli.md#against-the-local-emulator) has a complete example. `engine/e2e/run.sh` starts, uses and
+[docs/cli-examples.md](../docs/cli-examples.md#against-the-local-emulator) has a complete example. `engine/e2e/run.sh` starts, uses and
 stops its own emulator.
 
 ## The honesty guard
