@@ -153,4 +153,5 @@ may only run from the next execution on. Until this is shown, run the pipeline a
   `ubuntu:22.04` on arm64 and amd64: download, checksum, install.
 - `evidence/pipelines/cli-ls.txt`: the CLI fork lists exactly `Prod/Service` for `'Prod/*'` and `PipelineStack` for
   the self-update selection on app H's assembly.
-- `bridge/test/forks/pipelines.test.ts`: the refusals, the step's commands and the self-update ordering.
+- `bridge/test/forks/pipelines.test.ts`: the step's input, install order, tool download, engine binary and selection;
+  the empty selection; `s3BackendStatements`. The refusals are owned by `probes-pipelines.ts`.
