@@ -103,12 +103,14 @@ run('cli-required', 'ERROR', (s, app) => {
   p.addWave('Prod', { post: [new TerraformDeployStep('DeployProd', { pipeline: p, deploy: stage(app), cli: { installCommands: [], plugin: 'x' }, rolePolicyStatements: access })] });
 });
 // 8. the forms Cloud Control reads back (the live run's perpetual diff): an S3 source without polling (a boolean
-// PollForSourceChanges) and an unencrypted artifact bucket (CodeBuild EncryptionKey alias/aws/s3)
+// PollForSourceChanges) and an unencrypted artifact bucket (CodeBuild EncryptionKey alias/aws/s3); the CodeBuild
+// actions' ProjectName references stay references
 run('read-back-forms', 'OK', s => {
   const input = pipelines.CodePipelineSource.s3(s3.Bucket.fromBucketName(s, 'Src', 'src'), 'source.zip', { trigger: actions.S3Trigger.NONE });
   const p = new pipelines.CodePipeline(s, 'Pipeline', { selfMutation: false, synth: new pipelines.ShellStep('Synth', { input, commands: ['cdk synth'] }) });
   TerraformDeployStep.addSelfUpdateWave(p, { cli, rolePolicyStatements: access });
 }, undefined, t => ({
   encryptionKeys: [...new Set(Object.values<any>(t.resource.awscc_codebuild_project).map(v => v.encryption_key))],
-  sourceConfiguration: (Object.values<any>(t.resource.awscc_codepipeline_pipeline)[0] as any).stages[0].actions[0].configuration,
+  configurations: Object.fromEntries((Object.values<any>(t.resource.awscc_codepipeline_pipeline)[0] as any).stages
+    .flatMap((s: any) => s.actions.map((a: any) => [a.name, a.configuration]))),
 }));

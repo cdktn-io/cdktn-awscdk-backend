@@ -53,3 +53,13 @@ test('destroy: a local backend with no workspace and no state file existed nowhe
   assert.deepEqual(f.calls(), []);
   assert.ok(!fs.existsSync(f.ctx.workspaceDirectory));
 });
+
+test('destroy: a local backend whose state file lies outside the missing workspace is planned and destroyed', async () => {
+  const state = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-engine-state-')), 'S.tfstate');
+  roots.push(path.dirname(state));
+  fs.writeFileSync(state, JSON.stringify({ version: 4, resources: [{ mode: 'managed', type: 'awscc_sqs_queue', name: 'Q', instances: [{}] }] }));
+  const f = neverDeployed({ local: { path: state } });
+  const r = await new TerraformEngine().destroy(f.stack, f.ctx);
+  assert.deepEqual(r, { type: 'success' });
+  assert.deepEqual(f.calls(), ['version', 'init', 'plan', 'show', 'apply']);
+});
