@@ -68,6 +68,11 @@ branches each sweep ran on; those branches are not published.
   manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
   lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
+- **Aurora DSQL probe:** `bridge/probes-dsql.ts` (3 cases): every `AWS::DSQL::Cluster` property maps, `Ref` is
+  `identifier`; 4/4 `terraform validate` and `tofu validate`. Sub-attributes of `EncryptionDetails` fail the synth (`evidence/dsql/`).
+  Live on AWS (2026-12-14, Terraform 1.17.0): create in 79 s, outputs and the IAM grant match `aws dsql get-cluster`, second
+  plan empty, destroy clean. The same on OpenTofu 1.13.2 (2026-12-16): create in 93 s, same checks, destroy clean
+  (`evidence/dsql/live.txt`).
 - **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (60 cases, each with its expected outcome;
   `evidence/probes/probes-updatepolicy.txt`); the 38 that synthesize pass `terraform validate` and `tofu validate`
   against the `0.4.0-dev.rfc009` build (76 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`

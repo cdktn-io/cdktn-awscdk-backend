@@ -1,0 +1,92 @@
+# Live run of an Aurora DSQL cluster, 2026-12-14, us-east-1, Terraform 1.17.0, cdktn-io/awscc 1.112.1, local state.
+# App: probes-dsql.ts case 'app' with deletion protection off and no RETAIN (so destroy can delete).
+## plan
+  # awscc_dsql_cluster.Cluster will be created
+  # awscc_iam_role.AppF1B96344 will be created
+  # awscc_iam_role_policy.AppDefaultPolicy9F9D1518_Roles["AppF1B96344"] will be created
+Plan: 3 to add, 0 to change, 0 to destroy.
+## apply (79 s)
+awscc_dsql_cluster.Cluster: Creation complete after 15s [id=njuj2dv5ka43zyknxyxuqxyobu]
+awscc_iam_role.AppF1B96344: Creation complete after 24s [id=IQ494ARGNvg6pMduaV07EryQX-qkuhsDnZrsWN]
+awscc_iam_role_policy.AppDefaultPolicy9F9D1518_Roles["AppF1B96344"]: Creation complete after 53s [id=AppDefaultPolicy9F9D1518|IQ494ARGNvg6pMduaV07EryQX-qkuhsDnZrsWN]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Outputs:
+
+Arn = "arn:aws:dsql:us-east-1:694710432912:cluster/njuj2dv5ka43zyknxyxuqxyobu"
+Endpoint = "njuj2dv5ka43zyknxyxuqxyobu.dsql.us-east-1.on.aws"
+Identifier = "njuj2dv5ka43zyknxyxuqxyobu"
+Ref = "njuj2dv5ka43zyknxyxuqxyobu"
+RoleName = "IQ494ARGNvg6pMduaV07EryQX-qkuhsDnZrsWN"
+Status = "ACTIVE"
+VpcEndpoint = "njuj2dv5ka43zyknxyxuqxyobu.dsql-fnh4.us-east-1.on.aws"
+VpcEndpointServiceName = "com.amazonaws.us-east-1.dsql-fnh4"
+## aws dsql get-cluster
+{
+    "identifier": "njuj2dv5ka43zyknxyxuqxyobu",
+    "arn": "arn:aws:dsql:us-east-1:694710432912:cluster/njuj2dv5ka43zyknxyxuqxyobu",
+    "status": "ACTIVE",
+    "creationTime": "2026-12-14T18:36:11.891000+07:00",
+    "deletionProtectionEnabled": false,
+    "tags": {
+        "purpose": "cdktn-bridge-live-check",
+        "team": "payments"
+    },
+    "encryptionDetails": {
+        "encryptionType": "AWS_OWNED_KMS_KEY",
+        "encryptionStatus": "ENABLED"
+    },
+    "endpoint": "njuj2dv5ka43zyknxyxuqxyobu.dsql.us-east-1.on.aws"
+}
+## inline policy on the role (aws iam get-role-policy)
+{"Action":"dsql:DbConnect","Resource":"arn:aws:dsql:us-east-1:694710432912:cluster/njuj2dv5ka43zyknxyxuqxyobu","Effect":"Allow"}
+## second plan
+No changes. Your infrastructure matches the configuration.
+## destroy (226 s)
+Destroy complete! Resources: 3 destroyed.
+get-cluster afterwards: ResourceNotFoundException; get-role: NoSuchEntity; state empty.
+
+# Same app on OpenTofu 1.13.2, 2026-12-16/17, us-east-1, cdktn-io/awscc 1.112.1, local state.
+## plan
+  # awscc_dsql_cluster.Cluster will be created
+  # awscc_iam_role.AppF1B96344 will be created
+  # awscc_iam_role_policy.AppDefaultPolicy9F9D1518_Roles["AppF1B96344"] will be created
+Plan: 3 to add, 0 to change, 0 to destroy.
+## apply (93 s)
+awscc_dsql_cluster.Cluster: Creation complete after 15s [id=xruj734m736qreyk5rnoiokmp4]
+awscc_iam_role.AppF1B96344: Creation complete after 31s [id=ncB4jFUQAlnqcF5Z58OHAqqrh-O6w7BmijYeZg]
+awscc_iam_role_policy.AppDefaultPolicy9F9D1518_Roles["AppF1B96344"]: Creation complete after 1m1s [id=AppDefaultPolicy9F9D1518|ncB4jFUQAlnqcF5Z58OHAqqrh-O6w7BmijYeZg]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Outputs:
+
+Arn = "arn:aws:dsql:us-east-1:694710432912:cluster/xruj734m736qreyk5rnoiokmp4"
+Endpoint = "xruj734m736qreyk5rnoiokmp4.dsql.us-east-1.on.aws"
+Identifier = "xruj734m736qreyk5rnoiokmp4"
+Ref = "xruj734m736qreyk5rnoiokmp4"
+RoleName = "ncB4jFUQAlnqcF5Z58OHAqqrh-O6w7BmijYeZg"
+Status = "ACTIVE"
+VpcEndpoint = "xruj734m736qreyk5rnoiokmp4.dsql-fnh4.us-east-1.on.aws"
+VpcEndpointServiceName = "com.amazonaws.us-east-1.dsql-fnh4"
+## aws dsql get-cluster
+{
+    "identifier": "xruj734m736qreyk5rnoiokmp4",
+    "arn": "arn:aws:dsql:us-east-1:694710432912:cluster/xruj734m736qreyk5rnoiokmp4",
+    "status": "ACTIVE",
+    "creationTime": "2026-12-16T23:59:59.007000+07:00",
+    "deletionProtectionEnabled": false,
+    "tags": {
+        "purpose": "cdktn-bridge-live-check",
+        "team": "payments"
+    },
+    "encryptionDetails": {
+        "encryptionType": "AWS_OWNED_KMS_KEY",
+        "encryptionStatus": "ENABLED"
+    },
+    "endpoint": "xruj734m736qreyk5rnoiokmp4.dsql.us-east-1.on.aws"
+}
+## inline policy on the role (aws iam get-role-policy)
+{"Action":"dsql:DbConnect","Resource":"arn:aws:dsql:us-east-1:694710432912:cluster/xruj734m736qreyk5rnoiokmp4","Effect":"Allow"}
+## second plan
+No changes. Your infrastructure matches the configuration.
+## destroy (273 s)
+Destroy complete! Resources: 3 destroyed.
+get-role afterwards: NoSuchEntity; aws dsql list-clusters: empty; state empty.
