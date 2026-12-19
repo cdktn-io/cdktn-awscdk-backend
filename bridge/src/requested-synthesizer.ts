@@ -1,9 +1,6 @@
 /**
- * A stack's explicit `synthesizer` prop. The seam binds the backend's synthesizer for every stack and hands the
- * explicit one over (SynthesisBackendSupportBeta1.requestedStackSynthesizer). CliCredentialsStackSynthesizer and
- * DefaultStackSynthesizer: their asset destination settings are honoured (the bridge's asset manifest is written as
- * CliCredentialsStackSynthesizer writes it), role settings are refused, CloudFormation-only settings are recorded.
- * Every other synthesizer is refused. docs/known-limits.md.
+ * A stack's explicit `synthesizer`, handed over by the seam (requestedStackSynthesizer). CliCredentials and Default: asset
+ * destinations honoured, role settings refused, CloudFormation-only settings recorded; others refused (known-limits.md).
  */
 import * as cdk from 'aws-cdk-lib';
 import type { BridgeAssetOptions } from './assets';

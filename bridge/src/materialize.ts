@@ -103,7 +103,7 @@ const childStackName = (parent: string, lid: string) => cfnPhysicalName(parent, 
  * generated name (cfnPhysicalName) into the property when the template has none.
  */
 const GENERATED_NAMES: Record<string, { property: string; attribute: string; max: number }> = {
-  // the handler fails with InternalFailure ("this.text" is null): live run 2026-12-18, docs/results.md
+  // Cloud Control's handler fails with InternalFailure ("this.text" is null) without a Name (docs/other-mappings.md)
   'AWS::Events::Rule': { property: 'Name', attribute: 'name', max: 64 },
 };
 
