@@ -331,6 +331,7 @@ export class StackBridge {
     for (const b of group) { b.collect(); }
     for (const b of group) { b.defineParameters(); }
     for (const b of group) { b.decidePresence(); }
+    this.attachManagedPolicies();
     for (const b of group) { if (!b.skipped) { b.rules(); } }
     for (const b of group) { if (!b.skipped) { b.prepareSignals(); } }
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
@@ -1486,6 +1487,186 @@ export class StackBridge {
         for (const r of rs) { r.dependsOn = [...new Set([...(r.dependsOn ?? []), dependable(roll.res)])]; }
       }
     }
+  }
+
+  // ---------------------------------------------------------------- managed policy attachments (docs/other-mappings.md)
+
+  /**
+   * ManagedPolicy Roles/Users/Groups → the principals' ManagedPolicyArns (Cloud Control's policy delete does not detach, a
+   * principal's does), plus create_before_destroy. A list stays (a loss) if an entry cannot move, if moving makes a cycle,
+   * or if a principal is also attached by a list that stays (its managed_policy_arns would read that one back every plan).
+   */
+  private attachManagedPolicies() {
+    const MANAGED_POLICY = 'AWS::IAM::ManagedPolicy';
+    const LISTS: Record<string, string> = { Roles: 'AWS::IAM::Role', Users: 'AWS::IAM::User', Groups: 'AWS::IAM::Group' };
+    type Item = { el: cdk.CfnElement; lid: string; def: any };
+    type Target = { b: StackBridge; it: Item };
+    type List = { b: StackBridge; it: Item; prop: string; entries: Array<Target | string> };
+    const group = this.group.filter(b => !b.skipped);
+    const key = (b: StackBridge, lid: string) => `${group.indexOf(b)}:${lid}`;
+    const lists: List[] = [];
+    for (const b of group) {
+      for (const it of b.items) {
+        if (it.section !== 'Resources' || it.def.Type !== MANAGED_POLICY || b.absent.has(it.lid)) { continue; }
+        for (const [prop, type] of Object.entries(LISTS)) {
+          const v = it.def.Properties?.[prop];
+          if (v === undefined) { continue; }
+          // an entry that a false Condition removed is a null carrier: nothing to attach
+          const live = Array.isArray(v) ? v.filter(e => !(isCarrier(e) && e[CARRIER].t === 'null')) : undefined;
+          lists.push({ b, it, prop, entries: live ? live.map(e => b.principalOf(e, type)) : ['the list is one token'] });
+        }
+      }
+    }
+    if (!lists.length) { return; }
+    const targets = (l: List) => l.entries.filter((e): e is Target => typeof e !== 'string');
+    // principals that a policy of another top-level stack lists through an export (that list stays): no moved policy
+    const foreign = new Set<IConstruct>();
+    const exported = group.flatMap(b => b.items.filter(i => i.section === 'Outputs' && typeof i.def.Export?.Name === 'string').map(i => ({ b, i })));
+    for (const c of exported.length ? this.appStacks().filter(x => x !== this).flatMap(o => o.cdkStack.node.findAll()) : []) {
+      if (!(c instanceof cdk.CfnResource) || c.cfnResourceType !== MANAGED_POLICY) { continue; }
+      const text = JSON.stringify(cdk.Stack.of(c).resolve([(c as any).roles, (c as any).users, (c as any).groups]));
+      for (const { b, i } of exported.filter(x => text.includes(JSON.stringify(x.i.def.Export.Name)))) {
+        for (const t of Object.values(LISTS).map(type => b.principalOf(b.fold(i.def.Value), type))) { if (typeof t !== 'string') { foreign.add(t.it.el); } }
+      }
+    }
+    const stays = new Map<List, string>();
+    for (const l of lists) {
+      const bad = l.entries.find(e => typeof e === 'string') as string | undefined;
+      const token = targets(l).find(t => !Array.isArray(t.it.def.Properties?.ManagedPolicyArns ?? []));
+      if (bad !== undefined || token) { stays.set(l, bad ?? `the ManagedPolicyArns of ${token!.it.lid} is one token`); }
+    }
+    // to a fixed point: principals of the lists that stay block other lists; then a cycle, with every other list moved
+    for (let changed = true; changed;) {
+      changed = false;
+      const held = new Set([...stays.keys()].flatMap(l => targets(l).map(t => key(t.b, t.it.lid))));
+      for (const l of lists.filter(x => !stays.has(x))) {
+        const t = targets(l).find(x => held.has(key(x.b, x.it.lid)) || foreign.has(x.it.el));
+        if (t) { stays.set(l, `${t.it.lid} is also attached by a policy list that stays${foreign.has(t.it.el) ? ' (in another stack)' : ''}`); changed = true; }
+      }
+      if (changed) { continue; }
+      const moving = lists.filter(x => !stays.has(x));
+      const reaches = this.policyReach(group, key, moving.map(l => ({ policy: key(l.b, l.it.lid), principals: targets(l).map(t => key(t.b, t.it.lid)), l })));
+      const l = moving.find(x => targets(x).some(t => reaches(key(x.b, x.it.lid), key(t.b, t.it.lid))));
+      if (l) { stays.set(l, `the policy refers to ${targets(l).find(t => reaches(key(l.b, l.it.lid), key(t.b, t.it.lid)))!.it.lid} (moving it would make a cycle)`); changed = true; }
+    }
+    const retained = (b: StackBridge, def: any) => this.opts.retainPolicy === 'forget'
+      && ['Retain', 'RetainExceptOnCreate'].includes(def.DeletionPolicy !== undefined && def.DeletionPolicy !== 'Delete' ? def.DeletionPolicy : b.inheritedPolicy('DeletionPolicy') ?? '');
+    const detach = (lid: string) => `destroying or replacing ${lid} fails with "Cannot delete a policy attached to entities" until it is detached by hand (CloudFormation detaches it)`;
+    const cbd = new Set<Item>();
+    for (const l of lists) {
+      const { b, it, prop } = l;
+      const report = b.report;
+      for (const t of targets(l)) {
+        if (retained(t.b, t.it.def) && !retained(b, it.def)) { report.losses.push(`${t.it.lid} is retained and ${it.lid} is not: destroy forgets ${t.it.lid} with ${it.lid} still attached, so ${detach(it.lid)}`); }
+      }
+      const reason = stays.get(l);
+      if (reason !== undefined) {
+        const bad = l.entries.some(e => typeof e === 'string');
+        l.entries.forEach((e, i) => {
+          if (typeof e === 'string') { report.losses.push(`${it.lid} ${prop}[${i}] stays on the policy: ${e}; ${detach(it.lid)}`); return; }
+          const own = e.it.def.Properties?.ManagedPolicyArns !== undefined
+            ? `; ${e.it.lid} lists ManagedPolicyArns, so every apply detaches ${it.lid} from it and the next attaches it again` : '';
+          report.losses.push(`${it.lid} ${prop}[${i}] (${e.it.lid}) stays on the policy: ${bad ? `another entry of ${prop} cannot move` : reason}${own}; ${detach(it.lid)}`);
+        });
+        continue;
+      }
+      delete it.def.Properties[prop];
+      for (const t of targets(l)) {
+        // another stack of the module: the policy's own token (a cdktn value); the same stack: a Ref, seen by every closure
+        const arn = t.b === b ? carrier({ t: 'ref', lid: it.lid, type: MANAGED_POLICY, attr: 'Ref' })
+          : carrier({ t: 'tf', id: tfValues.push(b.attrToken(it.lid, MANAGED_POLICY, 'Ref')) - 1, kind: 'string' });
+        const props = (t.it.def.Properties ??= {});
+        const have: any[] = props.ManagedPolicyArns ?? [];
+        if (!have.some(x => JSON.stringify(x) === JSON.stringify(arn))) { props.ManagedPolicyArns = [...have, arn]; }
+        // the principal's update attaches the policy: what waits for the policy (DependsOn) waits for the principal too
+        for (const x of b.items.filter(i => i.section === 'Resources' && (i.def.DependsOn ?? []).includes(it.lid))) {
+          if (t.b === b) { x.def.DependsOn = [...new Set([...x.def.DependsOn, t.it.lid])]; continue; }
+          t.b.pendingDeps.push({ lid: t.it.lid, made: () => b.handlesOf(x.lid), deps: [t.it.lid], where: `${x.el.node.path} (${x.lid})` });
+        }
+        report.warnings.push(`${it.lid} ${prop}: attached through the ManagedPolicyArns of ${t.it.lid} (Cloud Control's delete of a managed policy does not detach it, a ${LISTS[prop].slice(10).toLowerCase()}'s delete does)`);
+      }
+      if (!cbd.has(it) && it.def.Properties.ManagedPolicyName !== undefined) {
+        report.warnings.push(`${it.lid} has a fixed ManagedPolicyName: create_before_destroy, so a replacement that keeps the name fails at create with EntityAlreadyExists, as it does in CloudFormation`);
+      }
+      cbd.add(it);
+    }
+    for (const b of group) {
+      for (const it of b.items.filter(i => cbd.has(i))) {
+        const res = b.resourceFor(it.el as cdk.CfnResource) as TerraformResource;
+        res.lifecycle = { ...(res.lifecycle ?? {}), createBeforeDestroy: true };
+      }
+    }
+  }
+
+  /** a policy Roles/Users/Groups entry → the principal resource it names in this module, or why it is not one */
+  private principalOf(e: any, type: string): { b: StackBridge; it: { el: cdk.CfnElement; lid: string; def: any } } | string {
+    const n: any = isCarrier(e) ? e[CARRIER] : undefined;
+    if (!n) { return typeof e === 'string' ? `${JSON.stringify(e)} is a name, not a resource of this module` : 'not a reference'; }
+    if (n.t === 'param' && this.parentBridge && this.passedValue(n.lid) !== undefined) { return this.parentBridge.principalOf(this.parentBridge.fold(this.passedValue(n.lid)), type); }
+    const child = n.t === 'ref' ? this.nestedByLid.get(n.lid) : undefined;
+    if (child && n.attr.startsWith('Outputs.')) {
+      const out = child.skipped ? undefined : child.items.find(i => i.section === 'Outputs' && i.lid === n.attr.slice('Outputs.'.length));
+      return out ? child.principalOf(child.fold(out.def.Value), type) : `${n.lid}.${n.attr} is not emitted`;
+    }
+    if (n.t === 'ref' && n.attr === 'Ref' && !child) {
+      const it = this.items.find(i => i.section === 'Resources' && i.lid === n.lid);
+      if (!it || it.def.Type !== type) { return `a Ref to ${it?.def.Type ?? n.lid}`; }
+      return this.absent.has(n.lid) ? `${n.lid} is removed by Condition ${this.absent.get(n.lid)}` : { b: this, it };
+    }
+    const why: Record<string, string> = { if: 'a deploy-time Fn::If', import: 'Fn::ImportValue (a principal of another stack)', sgo: 'Fn::GetStackOutput (a principal of another stack)', param: 'a parameter' };
+    return why[n.t] ?? `a ${n.t} expression`;
+  }
+
+  /**
+   * Reachability over the group's resources with the given lists moved (principal → policy instead of the reverse),
+   * through references, DependsOn, nested parameters and outputs; a nested stack's Ref or DependsOn reaches all of it.
+   */
+  private policyReach(group: StackBridge[], key: (b: StackBridge, lid: string) => string, moved: Array<{ policy: string; principals: string[]; l: { b: StackBridge; it: any; prop: string } }>) {
+    const edges = new Map<string, Set<string>>();
+    const all = (c: StackBridge) => c.group.filter(x => !x.skipped).flatMap(x => x.items.filter(i => i.section === 'Resources').map(i => key(x, i.lid)));
+    const walk = (b: StackBridge, v: any, out: Set<string>) => {
+      if (Array.isArray(v)) { v.forEach(x => walk(b, x, out)); return; }
+      if (!v || typeof v !== 'object') { return; }
+      const n: any = isCarrier(v) ? v[CARRIER] : undefined;
+      const child = n?.t === 'ref' ? b.nestedByLid.get(n.lid) : undefined;
+      if (n?.t === 'ref' && !child) { out.add(key(b, n.lid)); }
+      if (child && !child.skipped && n.attr.startsWith('Outputs.')) { walk(child, child.items.find(i => i.section === 'Outputs' && i.lid === n.attr.slice('Outputs.'.length))?.def.Value, out); }
+      else if (child) { all(child).forEach(k => out.add(k)); }
+      if (n?.t === 'param' && b.parentBridge) { walk(b.parentBridge, b.passedValue(n.lid), out); }
+      Object.values(v).forEach(x => walk(b, x, out));
+    };
+    const asRefs = (deps: string[] | undefined) => (deps ?? []).map(d => carrier({ t: 'ref', lid: d, type: '', attr: 'Ref' }));
+    for (const b of group) {
+      for (const it of b.items.filter(i => i.section === 'Resources' && !b.absent.has(i.lid))) {
+        const props = { ...it.def.Properties };
+        for (const m of moved) { if (m.l.it === it) { delete props[m.l.prop]; } }
+        const out = new Set<string>();
+        walk(b, [props, asRefs(it.def.DependsOn)], out);
+        for (let c = b; c.parentBridge; c = c.parentBridge) { walk(c.parentBridge, asRefs(c.nestedDef?.def.DependsOn), out); }
+        edges.set(key(b, it.lid), out);
+      }
+    }
+    for (const m of moved) { for (const p of m.principals) { edges.get(p)?.add(m.policy); } }
+    return (from: string, to: string) => {
+      const seen = new Set<string>();
+      const queue = [...(edges.get(from) ?? [])];
+      while (queue.length) {
+        const k = queue.pop()!;
+        if (k === to) { return true; }
+        if (seen.has(k)) { continue; }
+        seen.add(k);
+        queue.push(...(edges.get(k) ?? []));
+      }
+      return false;
+    };
+  }
+
+  /** the Terraform resources of a resource item of this stack (every resource of a flattened nested stack's) */
+  private handlesOf(lid: string): TerraformResource[] {
+    const child = this.nestedByLid.get(lid);
+    if (child) { return child.allResources(); }
+    const h = this.cc.get(this.l1ByLid.get(lid)!);
+    return h instanceof TerraformResource ? [h] : h ? Object.values((h as Decomposed).children) : [];
   }
 
   // ---------------------------------------------------------------- signals (cfncompat RFC 008, signals.ts)

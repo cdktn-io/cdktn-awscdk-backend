@@ -1,4 +1,4 @@
-# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, pipelines
+# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, managed policy attachments, pipelines
 
 - **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
   CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
@@ -35,6 +35,17 @@
   stack's parameter, a deploy-time pseudo parameter) is a report loss. Rule-only intrinsics (`Fn::EachMemberEquals`,
   `EachMemberIn`, `RefAll`, `ValueOf`, `ValueOfAll`) are synth errors. A validation that reads a second variable needs
   terraform or OpenTofu >= 1.9 (1.8 rejects the reference); the default `retainPolicy` floors are above that.
+- **`AWS::IAM::ManagedPolicy` `Roles`/`Users`/`Groups`** (aws-cdk's Role `OverflowPolicy`, `ManagedPolicy({ roles })`)
+  move to the `managed_policy_arns` of the role, user or group: Cloud Control's delete of a managed policy does not
+  detach it (IAM answers `Cannot delete a policy attached to entities`, live on Construct Hub, 2026-12-18), the
+  principal's delete does. The policy gets `create_before_destroy`, so a replacement creates the new policy, updates
+  the principal and then deletes the old one. A resource with `DependsOn` the policy also depends on the principal.
+  Principals in a flattened nested stack move too. awscc reads the policy's `roles` back as Optional and Computed with
+  `UseStateForUnknown` (cdktn-io/awscc 1.112.1), so leaving them out plans no change. A list stays on the policy, with
+  a loss per entry, when one entry is not a principal of the module (a literal name, another top-level stack, a list
+  token, a deploy-time `Fn::If`), when moving it would make a cycle (the policy refers to the principal), or when the
+  principal is also attached by a list that stays, here or in another top-level stack (through an export). Each moved attachment is a report warning
+  (`evidence/probes/probes-iam.txt`); the limits are in [known-limits.md](known-limits.md).
 - **`aws-cdk-lib/pipelines`:** the pipeline stack synthesizes; a Stage passed to `addStage` (CloudFormation deploy
   actions) and `selfMutation` left on (the stock CLI) are refused. Stages deploy through `TerraformDeployStep`
   ([pipelines.md](pipelines.md)).

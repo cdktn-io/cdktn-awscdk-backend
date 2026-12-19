@@ -46,6 +46,17 @@
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
   Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
   option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).
+- Managed policy attachments ([other-mappings.md](other-mappings.md)): a `Roles`/`Users`/`Groups` list that stays on
+  an `AWS::IAM::ManagedPolicy` (see there why) still fails the policy's destroy or replacement with `Cannot delete a
+  policy attached to entities` until it is detached by hand; so does a retained principal (destroy forgets it) with a
+  policy that is not retained. A principal that lists `ManagedPolicyArns` and is attached by a list that stays never
+  converges: each apply detaches the policy and the next attaches it again (a loss says so). The same holds for a
+  principal with a moved policy that a policy outside the module names literally or from a nested stack of another
+  stack (the bridge only sees another top-level stack's own policies, through exports). A principal that gets a
+  moved policy now owns its attachments: one made outside the app shows in its plan and is detached at apply. A
+  replacement of a named policy that keeps the name fails at create, as in CloudFormation. Something with `DependsOn` a
+  nested stack waits for that stack's policies, not for a principal outside it. Not run on AWS yet:
+  `bridge/e2e-managed-policy-destroy.sh` (apply, replacement, destroy) is written, not run.
 - Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
   after apply is not shown here.
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);

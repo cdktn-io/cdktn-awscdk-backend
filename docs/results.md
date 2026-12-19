@@ -152,3 +152,27 @@ replacement consequence of a fixed name is in [known-limits.md](known-limits.md)
 - **Unit:** `bridge/test/physical-name.test.ts` (2 tests: the cut and its distinctness) on the forks and on stock dependencies.
 - **Not shown:** a deploy with the bridge's own generated name. The live run used the workaround name, which has the
   same shape and characters but a different prefix.
+
+## 2026-12-19: `AWS::IAM::ManagedPolicy` attachments
+
+**Live failure.** The destroy of the Construct Hub stack (awscc 1.112.1, terraform 1.17.0, us-east-1) failed on the
+three `TaskRoleOverflowPolicy` policies of the transliterator's task role: Cloud Control's `DeleteResource` returned
+`Cannot delete a policy attached to entities` (IAM, 409). Terraform deletes the policy before the role it lists, and
+the delete gets only the policy ARN. It passed after a manual `aws iam detach-role-policy` of the three.
+
+**Fix.** Each `Roles`/`Users`/`Groups` list moves to the principal's `managed_policy_arns`, with
+`create_before_destroy` on the policy ([other-mappings.md](other-mappings.md)); what stays is in
+[known-limits.md](known-limits.md). No AWS.
+
+- **Probes:** `bridge/probes-iam.ts`, 15 cases (role, overflow, cycle, imported role, `DependsOn`, user and group, a
+  principal removed by a false Condition, principal in the parent or in a nested stack, another top-level stack with
+  and without a policy of its own, named policy, retained role, list token, a partly movable list). All 15 give another
+  outcome on the bridge before the fix
+  (`evidence/iam/probes-iam-before-fix.txt`). `run-probes.sh`: the 18 earlier sets the same, `probes-iam` added.
+- **Validate:** `validate-iam.sh` 34/34 on terraform 1.17.0 and OpenTofu 1.13.2 (`evidence/iam/validate.txt`);
+  `validate-retain.sh` 20/20 and `validate-pipelines.sh` 16/16, both as recorded; showcase 16/16.
+- **Construct Hub, synth only:** of the 225 resources of the Hub stack, exactly 4 change: the three overflow policies
+  lose `roles` and get `create_before_destroy`, the task role lists their three ARNs (`evidence/iam/hub-resynth.txt`).
+  Both tools validate it.
+- **Not shown:** a deploy. `bridge/e2e-managed-policy-destroy.sh` (apply, empty re-plan, a Description change that
+  replaces the policy, destroy without a manual detach, `aws iam get-policy` failing for every policy) is not run.
