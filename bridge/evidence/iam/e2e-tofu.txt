@@ -1,0 +1,54 @@
+# ./e2e-managed-policy-destroy.sh tofu (live), 2026-12-19, us-east-1, OpenTofu 1.13.2, cdktn-io/awscc 1.112.1 from the registry, local state.
+# App: e2e-managed-policy-app.ts (role + ManagedPolicy listing it; role with 3 OverflowPolicy managed policies). Step times in [].
+# get-policy exit 254 is NoSuchEntity. After all runs, aws iam list-roles and list-policies --scope Local list the same names as before.
+## summary
+apply v1: exit 0 (want 0) [153s]
+  managed_policy_arns of the roles: Overflow8C2F862D=3 Role1ABCC5F0=1
+re-plan v1: exit 0 (want 0) [5s]
+plan v2: exit 0 (want 0) [5s]
+  awscc_iam_managed_policy.Policy23B91518 create,delete (replace_because_cannot_update)
+  awscc_iam_role.Role1ABCC5F0 update
+v2 replaces the policy create_before_destroy: exit 0 (want 0) [0s]
+apply v2 (replacement): exit 0 (want 0) [61s]
+  order: awscc_iam_managed_policy.Policy23B91518 Creation
+  order: awscc_iam_role.Role1ABCC5F0 Modifications
+  order: awscc_iam_managed_policy.Policy23B91518 Destruction
+re-plan v2: exit 0 (want 0) [4s]
+plan -destroy: exit 0 (want 0) [5s]
+destroy: exit 0 (want 0) [71s]
+  order: awscc_iam_role.Role1ABCC5F0 Destruction
+  order: awscc_iam_managed_policy.Policy23B91518 Destruction
+  order: awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"] Destruction
+  order: awscc_iam_role.Overflow8C2F862D Destruction
+  order: awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32 Destruction
+  order: awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5 Destruction
+  order: awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB Destruction
+get-policy 4JyH1oc4VAxpCfT5uLA3PvJLF-w792fgvUPIrZ: exit 254 (want non-zero)
+get-policy E2eWLXGYzbt0AIsSAzUs9xMGU-iBp9ewgiqBGE: exit 254 (want non-zero)
+get-policy NxGJuCPrOB6uqAjIrlxOuHOcD-lJPra2aPnW9L: exit 254 (want non-zero)
+get-policy UdbFI6PmKrQ4cRwLUUTOqPsQl-1rMiadn3ggAD: exit 254 (want non-zero)
+get-policy VybZPNICbkpVGX1UxVk1O7lAH-t8p60sPfaMec: exit 254 (want non-zero)
+## apply v2 (Description v1 -> v2 replaces Policy create_before_destroy)
+  awscc_iam_managed_policy.Policy23B91518: Creating...
+  awscc_iam_managed_policy.Policy23B91518: Creation complete after 23s [id=arn:aws:iam::694710432912:policy/4JyH1oc4VAxpCfT5uLA3PvJLF-w792fgvUPIrZ]
+  awscc_iam_role.Role1ABCC5F0: Modifying... [id=ldMs5rOC9bYo0sfjcbPgRGWGx-g8H2FVi4Zf4p]
+  awscc_iam_role.Role1ABCC5F0: Modifications complete after 30s [id=ldMs5rOC9bYo0sfjcbPgRGWGx-g8H2FVi4Zf4p]
+  awscc_iam_managed_policy.Policy23B91518 (deposed object bec02f79): Destroying... [id=arn:aws:iam::694710432912:policy/VybZPNICbkpVGX1UxVk1O7lAH-t8p60sPfaMec]
+  awscc_iam_managed_policy.Policy23B91518: Destruction complete after 6s
+  Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+## destroy (plan -destroy -out, apply)
+  awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"]: Destroying... [id=OverflowDefaultPolicy8688AB6B|RAxCICYMlwOgsRkDZSaMWBxT6-Stl5ulEpGS82]
+  awscc_iam_role.Role1ABCC5F0: Destroying... [id=ldMs5rOC9bYo0sfjcbPgRGWGx-g8H2FVi4Zf4p]
+  awscc_iam_role.Role1ABCC5F0: Destruction complete after 16s
+  awscc_iam_managed_policy.Policy23B91518: Destroying... [id=arn:aws:iam::694710432912:policy/4JyH1oc4VAxpCfT5uLA3PvJLF-w792fgvUPIrZ]
+  awscc_iam_managed_policy.Policy23B91518: Destruction complete after 6s
+  awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"]: Destruction complete after 41s
+  awscc_iam_role.Overflow8C2F862D: Destroying... [id=RAxCICYMlwOgsRkDZSaMWBxT6-Stl5ulEpGS82]
+  awscc_iam_role.Overflow8C2F862D: Destruction complete after 22s
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB: Destroying... [id=arn:aws:iam::694710432912:policy/UdbFI6PmKrQ4cRwLUUTOqPsQl-1rMiadn3ggAD]
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32: Destroying... [id=arn:aws:iam::694710432912:policy/NxGJuCPrOB6uqAjIrlxOuHOcD-lJPra2aPnW9L]
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5: Destroying... [id=arn:aws:iam::694710432912:policy/E2eWLXGYzbt0AIsSAzUs9xMGU-iBp9ewgiqBGE]
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32: Destruction complete after 6s
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5: Destruction complete after 6s
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB: Destruction complete after 6s
+  Apply complete! Resources: 0 added, 0 changed, 7 destroyed.

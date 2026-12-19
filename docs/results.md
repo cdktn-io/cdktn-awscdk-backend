@@ -174,5 +174,12 @@ the delete gets only the policy ARN. It passed after a manual `aws iam detach-ro
 - **Construct Hub, synth only:** of the 225 resources of the Hub stack, exactly 4 change: the three overflow policies
   lose `roles` and get `create_before_destroy`, the task role lists their three ARNs (`evidence/iam/hub-resynth.txt`).
   Both tools validate it.
-- **Not shown:** a deploy. `bridge/e2e-managed-policy-destroy.sh` (apply, empty re-plan, a Description change that
-  replaces the policy, destroy without a manual detach, `aws iam get-policy` failing for every policy) is not run.
+- **Live (same day, us-east-1, awscc 1.112.1, local state):** `bridge/e2e-managed-policy-destroy.sh` on a role with
+  a `ManagedPolicy` listing it plus a role with three overflow policies, once per tool (`evidence/iam/e2e-terraform.txt`,
+  `evidence/iam/e2e-tofu.txt`). Terraform 1.17.0 and OpenTofu 1.13.2 alike: apply (114 s / 153 s), empty re-plan, a
+  Description change plans the policy `create,delete` plus a role update and applies in that order (new policy, role,
+  old policy; 66 s / 61 s), empty re-plan, destroy exit 0 without a manual detach (73 s / 71 s; each role before its
+  policies), `aws iam get-policy` NoSuchEntity for all 5 policy ARNs seen. Contrast: the same app synthesized by main
+  before the fix fails the destroy with `Cannot delete a policy attached to entities` on all 4 policies, leaving 6
+  resources in state, until a manual detach (`evidence/iam/e2e-terraform-before-fix.txt`). Roles and local policies
+  of the account were the same before and after.

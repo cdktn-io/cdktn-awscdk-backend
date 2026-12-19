@@ -25,16 +25,17 @@ arns() { $T show -json | mise x node@22 -- node -e '
 actions() { $T show -json "$1" | mise x node@22 -- node -e '
   const p = JSON.parse(require("fs").readFileSync(0, "utf8"));
   for (const r of p.resource_changes) if (r.change.actions.join() !== "no-op") console.log("  " + r.address + " " + r.change.actions.join(",") + (r.action_reason ? " (" + r.action_reason + ")" : ""));'; }
-check() { echo "$1: exit $2 (want $3)"; [ "$2" = "$3" ] || rc=1; }
+check() { echo "$1: exit $2 (want $3) [$((SECONDS - LAST))s]"; LAST=$SECONDS; [ "$2" = "$3" ] || rc=1; }
 order() { grep -E 'Creation complete|Destruction complete|Modifications complete' "$1" | sed -E 's/: (Creation|Destruction|Modifications) complete.*$/ \1/' | sed 's/^/  order: /'; }
 
 synth v1
 cd "$W/run"
 provider_init $TOOL $V -input=false -no-color > init.log 2>&1 || { echo "$TOOL init failed"; exit 1; }
+LAST=$SECONDS
 $T apply -auto-approve -input=false -no-color > apply1.log 2>&1; check "apply v1" $? 0; arns
 echo "  managed_policy_arns of the roles: $($T show -json | mise x node@22 -- node -e 'const s=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log((s.values?.root_module?.resources??[]).filter(r=>r.type==="awscc_iam_role").map(r=>`${r.name}=${(r.values.managed_policy_arns??[]).length}`).join(" "))')"
 $T plan -detailed-exitcode -input=false -no-color > replan1.log 2>&1; check "re-plan v1" $? 0
-cd - > /dev/null; synth v2; cd "$W/run"
+cd - > /dev/null; synth v2; cd "$W/run"; LAST=$SECONDS
 $T plan -input=false -no-color -out=p2 > plan2.log 2>&1; check "plan v2" $? 0; actions p2 | tee actions2.txt
 grep -q 'awscc_iam_managed_policy.Policy[^ ]* create,delete' actions2.txt; check "v2 replaces the policy create_before_destroy" $? 0
 $T apply -input=false -no-color p2 > apply2.log 2>&1; check "apply v2 (replacement)" $? 0; order apply2.log; arns

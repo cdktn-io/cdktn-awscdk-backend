@@ -55,8 +55,9 @@
   stack (the bridge only sees another top-level stack's own policies, through exports). A principal that gets a
   moved policy now owns its attachments: one made outside the app shows in its plan and is detached at apply. A
   replacement of a named policy that keeps the name fails at create, as in CloudFormation. Something with `DependsOn` a
-  nested stack waits for that stack's policies, not for a principal outside it. Not run on AWS yet:
-  `bridge/e2e-managed-policy-destroy.sh` (apply, replacement, destroy) is written, not run.
+  nested stack waits for that stack's policies, not for a principal outside it. Live on AWS for a role and its
+  overflow policies only (`bridge/e2e-managed-policy-destroy.sh`, [results.md](results.md)): users, groups, nested
+  and cross-stack principals are synth + validate only.
 - Policy documents are canonicalized (sorted lists, `jsonencode`), not byte-equal to the template. Re-plan stability
   after apply is not shown here.
 - Workarounds that belong upstream: core `CustomResourceProvider` writes a raw `{"Fn::Sub"}` object (lowered narrowly);
