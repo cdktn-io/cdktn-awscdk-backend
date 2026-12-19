@@ -51,7 +51,7 @@ role created by the stack).
   own `DOCKER_CONFIG`), tags and pushes; the push fails because the emulator's repository URI
   (`000000000000.dkr.ecr.us-east-1.localhost`) has no port. The deploy exits 1 before the engine runs (no function),
   which shows a failed publish stopping the stack. No image push has completed on the emulator. *(2026-12-16: it passes
-  on AWS, see [Docker image asset on AWS](results.md#2026-12-16-docker-image-asset-on-aws).)*
+  on AWS, see [Docker image asset on AWS](results-history-3.md#2026-12-16-docker-image-asset-on-aws).)*
 - **CLI fork unit tests:** toolkit-lib 2,366 passed, 1 skipped (9 new); aws-cdk 1,116 passed, 12 failed, 3 skipped (1 new
   test, passing): the 11 .NET init/migrate failures of the base, and one TypeScript init test that timed out under
   load and passes alone.

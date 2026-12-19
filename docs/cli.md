@@ -109,7 +109,6 @@ Credentials and region settings come from the CLI's process environment (`AWS_*`
 Worked examples, against the local emulator and with several stacks (`cdk deploy --all`):
 [cli-examples.md](cli-examples.md).
 
-
 ### Assets
 
 A stack with file or Docker image assets (`lambda.Code.fromAsset`, `DockerImageAsset`, ...) depends on its
@@ -146,21 +145,7 @@ the CLI exits on its own handler; the tool still gets its one SIGINT and finishe
 
 ## Checks
 
-- `node --test engine/test/*.test.js`: plan interpretation on plan JSON recorded from real terraform 1.17.0 runs
-  (`engine/test/record-plans.sh [<emulator port>]`): no-op, create-only, delete, replace, update with sensitive values,
-  IAM role create and delete, a policy attribute in a non-IAM type, the 40-resource Vpc showcase; plus version
-  constraints, workspace handling and interrupt forwarding.
-- `engine/e2e/run.sh <outdir> [port] [terraform|tofu]`: the CLI fork and the plugin on the Vpc showcase (app A,
-  concrete) against a fresh local emulator (`aws-emulator-cdktn` image, see `emulator/README.md`): `ls`, `synth`,
-  approval without a terminal, an approved deploy at a terminal, a no-op deploy, an empty direct re-plan, destroy,
-  then Ctrl-C during apply, lock and state checks, a deploy that finishes the rest, and destroy.
-- `engine/e2e/assets.sh <outdir> [port] [terraform|tofu] [file|image]`: a Lambda from a file asset
-  (`emulator/apps/lambda-asset.ts`) against a fresh emulator: a deploy before the bootstrap bucket exists fails before
-  the engine runs; the deploy publishes the asset, applies, and an invoke of the function returns the asset's code; a
-  second deploy publishes nothing; destroy. `image` adds a Docker image asset, whose push the emulator cannot take (it passes on AWS, see
-  [results.md](results.md#2026-12-16-docker-image-asset-on-aws)).
-
-Results: [results-history-1.md](results-history-1.md#2026-12-09-the-cdk-cli-path).
+The engine's unit tests and the end-to-end scripts: [cli-examples.md](cli-examples.md#checks).
 
 ## What does not work
 
@@ -174,7 +159,7 @@ Results: [results-history-1.md](results-history-1.md#2026-12-09-the-cdk-cli-path
   tested.
 - **Assets:** Docker image assets are built, logged in and pushed by the same code as for CloudFormation stacks, and
   the push, the function created from the image and its invoke pass on AWS with Terraform and OpenTofu
-  ([results.md](results.md#2026-12-16-docker-image-asset-on-aws)); on the emulator the push fails, because its repository URI has no port. Publishing roles are not used (none in the
+  ([results-history-3.md](results-history-3.md#2026-12-16-docker-image-asset-on-aws)); on the emulator the push fails, because its repository URI has no port. Publishing roles are not used (none in the
   manifest). Nothing removes old assets, and `cdk gc` must not run in an account with these stacks: it counts an asset
   as in use only when a CloudFormation template mentions it, so it would tag and later delete their assets.
 - **Destroy shows no plan before its confirmation:** the CLI asks once, for all stacks, before the engine computes the

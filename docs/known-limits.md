@@ -34,15 +34,15 @@
 - A stack's explicit `synthesizer`: only `CliCredentialsStackSynthesizer` and `DefaultStackSynthesizer` without role
   props, and only for their asset destinations ([assets.md](assets.md)). Refused: role props (assets are published and
   Terraform deploys with the caller's credentials), `LegacyStackSynthesizer`, `BootstraplessSynthesizer`,
-  `AppStagingSynthesizer`, any other or subclassed synthesizer. Needs a seam with `requestedStackSynthesizer` (not yet
-  on `seam/synthesis-backend-v2.278.0`); without it every explicit synthesizer fails with
-  `TemplateRequiresCloudFormationBackend`.
+  `AppStagingSynthesizer`, any other or subclassed synthesizer. Needs a seam with `requestedStackSynthesizer`
+  ([cdktn-io/aws-cdk#1](https://github.com/cdktn-io/aws-cdk/pull/1), not yet on `seam/synthesis-backend-v2.278.0`);
+  without it every explicit synthesizer fails with `TemplateRequiresCloudFormationBackend`.
 - Assets: `cdk deploy` through the CLI fork publishes them before the engine applies the stack
   ([cli.md](cli.md#assets)); shown on the local emulator for a file asset (Terraform and OpenTofu). Applying the
   Terraform output by hand still needs standalone `cdk-assets` first (Terraform has no dependency edge on the object
   or image). Either way the destinations are the CDK bootstrap bucket and ECR repository, which must exist, and the
   caller's credentials publish (no publishing roles). An image push and a Lambda function running the image pass on AWS with both tools
-  ([results.md](results.md#2026-12-16-docker-image-asset-on-aws)), not on the emulator; no other service pulling an image was tried. `cdk gc` would delete these assets (it sees only CloudFormation templates).
+  ([results-history-3.md](results-history-3.md#2026-12-16-docker-image-asset-on-aws)), not on the emulator; no other service pulling an image was tried. `cdk gc` would delete these assets (it sees only CloudFormation templates).
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
   Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
   option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).

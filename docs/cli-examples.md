@@ -1,6 +1,7 @@
 # CDK CLI path: worked examples
 
-Examples for [cli.md](cli.md): one stack against the local emulator, and several stacks with `cdk deploy --all`.
+Examples for [cli.md](cli.md): one stack against the local emulator, several stacks with `cdk deploy --all`, and the
+checks that cover the path.
 
 ## Against the local emulator
 
@@ -100,3 +101,21 @@ approval: the queue, the topic and the parameter have attributes named like a po
 ...). They are not set in the app, but awscc computes them, so the plan shows them as known after apply, and the
 engine counts an unknown policy-named attribute as a permission change. Run the deploy at a terminal, or
 pass `--require-approval never`. The empty state files stay in the `tfstate` bucket after the destroy.
+
+## Checks
+
+- `node --test engine/test/*.test.js`: plan interpretation on plan JSON recorded from real terraform 1.17.0 runs
+  (`engine/test/record-plans.sh [<emulator port>]`): no-op, create-only, delete, replace, update with sensitive values,
+  IAM role create and delete, a policy attribute in a non-IAM type, the 40-resource Vpc showcase; plus version
+  constraints, workspace handling and interrupt forwarding.
+- `engine/e2e/run.sh <outdir> [port] [terraform|tofu]`: the CLI fork and the plugin on the Vpc showcase (app A,
+  concrete) against a fresh local emulator (`aws-emulator-cdktn` image, see `emulator/README.md`): `ls`, `synth`,
+  approval without a terminal, an approved deploy at a terminal, a no-op deploy, an empty direct re-plan, destroy,
+  then Ctrl-C during apply, lock and state checks, a deploy that finishes the rest, and destroy.
+- `engine/e2e/assets.sh <outdir> [port] [terraform|tofu] [file|image]`: a Lambda from a file asset
+  (`emulator/apps/lambda-asset.ts`) against a fresh emulator: a deploy before the bootstrap bucket exists fails before
+  the engine runs; the deploy publishes the asset, applies, and an invoke of the function returns the asset's code; a
+  second deploy publishes nothing; destroy. `image` adds a Docker image asset, whose push the emulator cannot take (it passes on AWS, see
+  [results-history-3.md](results-history-3.md#2026-12-16-docker-image-asset-on-aws)).
+
+Results: [results-history-1.md](results-history-1.md#2026-12-09-the-cdk-cli-path).
