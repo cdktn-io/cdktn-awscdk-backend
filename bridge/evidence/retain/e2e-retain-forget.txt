@@ -1,0 +1,32 @@
+# 1. lifecycle { destroy = false } on a resource: validate
+terraform@1.15.9 validate 1 :: Error: Extraneous JSON object property on main.tf.json line 1, in resource.terraform_data.kept.lifecycle[0]: 1: {"variable":{"v":{"default":"1"}},"resource":{"terraform_d
+terraform@1.16.1 validate 0
+terraform@1.17.0 validate 0
+opentofu@1.9.3 validate 1 :: Error: Extraneous JSON object property on main.tf.json line 1, in resource.terraform_data.kept.lifecycle[0]: 1: {"variable":{"v":{"default":"1"}},"resource":{"terraform_d
+opentofu@1.12.3 validate 0
+opentofu@1.12.4 validate 0
+opentofu@1.13.2 validate 0
+# 2. replacement (triggers_replace changes) through a saved plan, as the engine deploys
+terraform@1.17.0 plan -out 0 :: terraform_data.kept forget+create (replace_because_cannot_update); terraform_data.other delete+create (replace_because_cannot_update)
+terraform@1.17.0 apply 0 :: Apply complete! Resources: 2 added, 0 changed, 1 destroyed. state: terraform_data.kept terraform_data.other 
+opentofu@1.12.3 plan -out 1 :: Error: Failed to write plan file The plan file could not be written: failed to write plan: failed to serialize resource terraform_data.kept change: invalid change action 
+opentofu@1.12.4 plan -out 0 :: terraform_data.kept forget+create (replace_because_cannot_update); terraform_data.other delete+create (replace_because_cannot_update)
+opentofu@1.12.4 apply 0 :: Apply complete! Resources: 2 added, 0 changed, 1 destroyed. state: terraform_data.kept terraform_data.other 
+opentofu@1.13.2 plan -out 0 :: terraform_data.kept forget+create (replace_because_cannot_update); terraform_data.other delete+create (replace_because_cannot_update)
+opentofu@1.13.2 apply 0 :: Apply complete! Resources: 2 added, 0 changed, 1 destroyed. state: terraform_data.kept terraform_data.other 
+# 3. destroy as the engine runs it: plan -destroy -out, then apply of that plan
+terraform@1.17.0 plan -destroy 0 :: terraform_data.kept forget; terraform_data.other delete
+terraform@1.17.0 apply 0 :: Apply complete! Resources: 0 added, 0 changed, 1 destroyed. state: 
+opentofu@1.12.4 plan -destroy 0 :: terraform_data.kept forget (forgot_because_lifecycle_destroy_in_config); terraform_data.other delete
+opentofu@1.12.4 apply 1 :: Error: Destroy was successful but left behind forgotten instances As requested, OpenTofu has not deleted some remote objects that are no longer managed by this configurat state: 
+opentofu@1.13.2 plan -destroy 0 :: terraform_data.kept forget (forgot_because_lifecycle_destroy_in_config); terraform_data.other delete
+opentofu@1.13.2 apply 1 :: Error: Destroy was successful but left behind forgotten instances As requested, OpenTofu has not deleted some remote objects that are no longer managed by this configurat state: 
+opentofu@1.12.4 plan -destroy 0 :: terraform_data.kept forget (forgot_because_lifecycle_destroy_in_config); terraform_data.other delete
+opentofu@1.12.4 apply -suppress-forget-errors 0 :: Apply complete! Resources: 0 added, 0 changed, 1 destroyed, 1 forgotten. state: 
+opentofu@1.13.2 plan -destroy 0 :: terraform_data.kept forget (forgot_because_lifecycle_destroy_in_config); terraform_data.other delete
+opentofu@1.13.2 apply -suppress-forget-errors 0 :: Apply complete! Resources: 0 added, 0 changed, 1 destroyed, 1 forgotten. state: 
+# 4. the resource removed from the configuration, then plan and apply
+terraform@1.17.0 plan 0 :: terraform_data.kept delete (delete_because_no_resource_config); terraform_data.other no-op
+terraform@1.17.0 apply 0 :: Apply complete! Resources: 0 added, 0 changed, 1 destroyed.
+opentofu@1.13.2 plan 0 :: terraform_data.kept forget (forgot_because_lifecycle_destroy_in_state); terraform_data.other no-op
+opentofu@1.13.2 apply 0 :: Apply complete! Resources: 0 added, 0 changed, 0 destroyed, 1 forgotten.

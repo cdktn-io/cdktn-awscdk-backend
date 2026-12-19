@@ -8,57 +8,20 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
-import { TerraformStack, TerraformElement, TerraformProvider, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
+import { TerraformStack, TerraformElement, TerraformBackend, LocalBackend, HostedSynthesis, Tokenization } from 'cdktn';
 import { writeImports } from './crossstack';
-import { Construct, IConstruct } from 'constructs';
+import { IConstruct } from 'constructs';
 import { CfncompatProvider } from './gen/providers/cfncompat/provider';
-import { StackBridge, bridges } from './materialize';
+import { StackBridge, bridges, RetainPolicy } from './materialize';
 import { foreignResolver } from './interop';
-import { awsccProviderVersion } from './bridge-data';
+import { loadAwsccModule } from './awscc';
+import type { AwsccProvider } from '@cdktn/awscc/provider';
 import { assetDestinationsFor, BridgeAssetOptions, StackAssetDestinations } from './assets';
+import { requestedSynthesizerOf } from './requested-synthesizer';
 
-/** numeric MAJOR.MINOR.PATCH comparison */
-function compareVersions(a: string, b: string): number {
-  const x = a.split('.').map(Number), y = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) { if ((x[i] ?? 0) !== (y[i] ?? 0)) { return (x[i] ?? 0) - (y[i] ?? 0); } }
-  return 0;
-}
-
-/**
- * The awscc version the classes rendered into `tf` were generated from (the highest `providerVersion` of their generator
- * metadata), or the bridge data's when `tf` holds none. They live under the aws-cdk stack `host`, not under `tf`.
- */
-function awsccBindingsVersion(host: IConstruct, tf: TerraformStack): string {
-  let found: string | undefined;
-  for (const c of host.node.findAll()) {
-    if (!TerraformElement.isTerraformElement(c) || c.cdktfStack !== tf) { continue; }
-    const meta = (c as any).terraformGeneratorMetadata;
-    if (meta?.providerName === 'awscc' && meta.providerVersion && (!found || compareVersions(meta.providerVersion, found) > 0)) { found = meta.providerVersion; }
-  }
-  return found ?? awsccProviderVersion;
-}
-
-/** at least the version the classes were generated from (newer patches add attributes), any release of that MAJOR */
-function awsccConstraint(version: string): string {
-  return `>= ${version}, < ${Number(version.split('.')[0]) + 1}.0.0`;
-}
-
-/** @cdktn/awscc ships no provider binding (resource classes only): minimal one here */
-class AwsccProvider extends TerraformProvider {
-  constructor(scope: Construct, id: string, private readonly region: string, private readonly version: () => string) {
-    super(scope, id, {
-      terraformResourceType: 'awscc',
-      terraformGeneratorMetadata: { providerName: 'awscc' },
-      terraformProviderSource: 'cdktn-io/awscc',
-    });
-  }
-  protected synthesizeAttributes() { return { region: this.region }; }
-  /** the constraint is read at render time, once every awscc resource of the stack exists */
-  public toTerraform(): any {
-    const out = super.toTerraform();
-    out.terraform.required_providers.awscc.version = this.version();
-    return out;
-  }
+/** the provider class of the @cdktn/awscc build the resource classes come from (awscc.ts) */
+function awsccProviderClass(): typeof AwsccProvider {
+  return loadAwsccModule('provider').AwsccProvider;
 }
 
 export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
@@ -68,12 +31,16 @@ export interface CdktnStackSynthesizerOptions extends BridgeAssetOptions {
    * always its own env.account.
    */
   readonly region?: string;
-  /** awscc version constraint in required_providers; default ">= X.Y.Z, < (X+1).0.0", X.Y.Z the version the awscc classes were generated from */
+  /** awscc version in required_providers: any Terraform version constraint string; default the exact version @cdktn/awscc was generated from */
   readonly awsccVersion?: string;
   /** cfncompat version pinned in required_providers (the binding says "~> 0.1") */
   readonly cfncompatVersion?: string;
-  /** DeletionPolicy/UpdateReplacePolicy Retain|Snapshot: record as loss (default) or map to prevent_destroy */
-  readonly retainPolicy?: 'record' | 'prevent_destroy';
+  /**
+   * DeletionPolicy Retain|RetainExceptOnCreate|Snapshot: `forget` (default) writes lifecycle.destroy = false (destroy forgets
+   * the object; without declared targetVersions the stack targets FORGET_TARGETS), `record` drops it (destroy deletes),
+   * `prevent_destroy` writes lifecycle.prevent_destroy. Every case is listed in the report's losses.
+   */
+  readonly retainPolicy?: RetainPolicy;
   /** throw on missing context (runs without the CDK CLI); default: env CDKTN_BRIDGE_STRICT_CONTEXT=1, else report to manifest.json and defer */
   readonly strictMissingContext?: boolean;
   /**
@@ -88,7 +55,15 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
   private readonly pending = new Map<string, Set<StackBridge>>();
   /** outdirs with at least one stack that reported missing context: no Terraform output in that pass */
   private readonly deferred = new Set<string>();
-  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) { super(); }
+  constructor(public readonly options: CdktnStackSynthesizerOptions = {}) {
+    super();
+    guardStageDeployments();
+    // an unknown value would otherwise act as 'record' and delete what the app retains (callers without type checks)
+    const rp = options.retainPolicy;
+    if (rp !== undefined && !(['forget', 'record', 'prevent_destroy'] as unknown[]).includes(rp)) {
+      throw new Error(`[cdktn-bridge] retainPolicy ${JSON.stringify(rp)}: expected 'forget', 'record' or 'prevent_destroy'`);
+    }
+  }
 
   public reusableBind(stack: cdk.Stack): cdk.IBoundStackSynthesizer {
     return new BoundCdktnStackSynthesizer(this, stack);
@@ -115,6 +90,13 @@ export class CdktnStackSynthesizer extends cdk.StackSynthesizer implements cdk.I
       const restore = maskForeignValidations(all.map(x => x.cdkStack));
       try {
         HostedSynthesis.synth(all.map(x => x.tfStack), { outdir: path.join(session.outdir, 'terraform') });
+      } catch (e: any) {
+        // core's message names lifecycle destroy, which the user did not write: say where it comes from
+        if (e instanceof Error && e.message.includes('The lifecycle destroy argument')) {
+          e.message += `\n[cdktn-bridge] lifecycle destroy = false is how retainPolicy 'forget' (the default) maps a retaining DeletionPolicy: declare targetVersions `
+            + `terraform "${FORGET_TARGETS.terraform}" and opentofu "${FORGET_TARGETS.opentofu}" (or narrower), or pass retainPolicy 'record' or 'prevent_destroy' to the backend`;
+        }
+        throw e;
       } finally { restore(); }
       writeImports(path.join(session.outdir, 'terraform', 'manifest.json'),
         Object.fromEntries(all.map(x => [x.tfStack.node.id, (x.report.imports ?? []).map(i => ({ producer: i.producer, output: i.output, ...(i.manifest ? { manifest: i.manifest } : {}) }))])));
@@ -158,6 +140,13 @@ function linkDependencies(all: StackBridge[]) {
   }
 }
 
+/**
+ * The targetVersions of a stack under retainPolicy 'forget' that declares none: core rejects lifecycle.destroy = false
+ * under its default targets, and writes these into the settings files. They are core's floors: the first releases that
+ * plan the replacement of such a resource (terraform#39088, opentofu#4324).
+ */
+export const FORGET_TARGETS = { terraform: '>=1.16.3', opentofu: '>=1.12.4' } as const;
+
 /** The engine id the CDK CLI dispatches `cdk:deployable` artifacts of this backend to (engine/ in this repository) */
 export const DEPLOYMENT_ENGINE_ID = 'terraform';
 
@@ -172,6 +161,7 @@ function emitDeployables(all: StackBridge[], session: cdk.ISynthesisSession) {
     const st = x.cdkStack;
     const entry = ['terraform', 'stacks', x.tfStack.node.id].join('/');
     const dir = path.join(session.outdir, entry);
+    refuseLocalState(x, dir);
     const config = readJson(path.join(dir, 'cdk.tf.json')) ?? {};
     const requiredVersion = (file: string) => readJson(path.join(dir, file))?.terraform?.required_version as string | undefined;
     const dependencies = x.tfStack.dependencies.map(d => byTf.get(d)?.cdkStack.artifactId).filter((d): d is string => !!d);
@@ -240,19 +230,53 @@ const isPipeline = (c: IConstruct) => {
   return false;
 };
 
+const GUARDED = Symbol.for('@cdktn/awscdk-backend.stageDeploymentGuard');
+
 /**
- * aws-cdk-lib/pipelines synthesizes each Stage it is given (addStage) and deploys the CloudFormation stack artifacts
- * it finds there with CloudFormation actions. This backend writes no stack artifact, so pipelines would fail with
- * "should contain at least one Stack": refused by name when a stack of a Stage synthesizes while a pipeline exists.
- * A pipeline without stage deployments (waves of steps only) stays supported.
+ * `addStage` (pipeline or wave) runs StageDeployment.fromStage, which synthesizes the Stage and turns its CloudFormation
+ * stack artifacts into CloudFormation deploy actions. This backend writes none, so fromStage of a Stage holding bridged
+ * stacks is refused before it synthesizes. Patched on the aws-cdk-lib this package resolves, which the app must share.
  */
-function refusePipelines(stack: cdk.Stack) {
-  if (cdk.Stage.of(stack) === stack.node.root) { return; }
-  const p = stack.node.root.node.findAll().find(isPipeline);
-  if (!p) { return; }
-  throw new Error(`[cdktn-bridge] ${p.node.path} is an aws-cdk-lib/pipelines pipeline, which is not supported: it deploys each Stage's `
-    + 'stacks through CloudFormation (change-set actions on the CloudFormation stack artifacts of the Stage\'s assembly), and the cdktn backend '
-    + 'writes Terraform configurations, not CloudFormation templates. Deploy cdk.out/terraform/stacks/<stack> with terraform/tofu apply from your own pipeline');
+function guardStageDeployments() {
+  const { StageDeployment } = require('aws-cdk-lib/pipelines') as typeof import('aws-cdk-lib/pipelines');
+  if ((StageDeployment as any)[GUARDED]) { return; }
+  const original = StageDeployment.fromStage;
+  Object.defineProperty(StageDeployment, GUARDED, { value: true });
+  StageDeployment.fromStage = function (stage, props) {
+    const bridged = stage.node.findAll().find(c => cdk.Stack.isStack(c) && bridges.has(c));
+    if (bridged) {
+      throw new Error(`[cdktn-bridge] ${stage.node.path} is passed to a pipeline's addStage, which deploys its stacks with CloudFormation actions; `
+        + `its stacks (${bridged.node.path}, ...) synthesize to Terraform. Do not pass the Stage to addStage: deploy it from a wave step with `
+        + `new TerraformDeployStep('Deploy', { pipeline, deploy: stage, ... }) from '@cdktn/awscdk-backend/pipelines' (docs/pipelines.md)`);
+    }
+    return original.call(this, stage, props);
+  };
+}
+
+/**
+ * The generated SelfMutate step runs the stock CDK CLI (`npm install -g aws-cdk`, `cdk deploy`), which cannot deploy
+ * a stack of this backend: refused, with the replacement named.
+ */
+function refuseSelfMutation(b: StackBridge) {
+  const own = new Set(b.group.map(x => x.cdkStack as IConstruct));
+  for (const p of b.cdkStack.node.findAll()) {
+    if (!isPipeline(p) || !own.has(cdk.Stack.of(p)) || (p as any).selfMutationEnabled !== true) { continue; }
+    throw new Error(`[cdktn-bridge] ${p.node.path} has selfMutation on: its SelfMutate step runs the stock CDK CLI, which cannot deploy `
+      + `${b.cdkStack.node.path} (a Terraform configuration). Set selfMutation: false and add TerraformDeployStep.addSelfUpdateWave(pipeline, { ... }) `
+      + `from '@cdktn/awscdk-backend/pipelines' before the other waves (docs/pipelines.md)`);
+  }
+}
+
+/** Stages and stacks a pipeline step deploys (TerraformDeployStep), with the step id: their state must outlive the build container */
+export const remoteStateRequired = new WeakMap<IConstruct, string>();
+
+function refuseLocalState(b: StackBridge, dir: string) {
+  const by = b.cdkStack.node.scopes.map(s => remoteStateRequired.get(s)).find(x => x);
+  if (!by) { return; }
+  const backend = Object.keys(readJson(path.join(dir, 'cdk.tf.json'))?.terraform?.backend ?? { local: {} })[0];
+  if (backend !== 'local') { return; }
+  throw new Error(`[cdktn-bridge] ${b.cdkStack.node.path} is deployed by the pipeline step ${by} but has the local backend: its state would `
+    + 'be lost with the CodeBuild container. Give the synthesizer a remote backend (option `backend`, e.g. cdktn S3Backend)');
 }
 
 class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
@@ -262,13 +286,19 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   constructor(private readonly parent: CdktnStackSynthesizer, stack: cdk.Stack) {
     super();
     this.bind(stack);
-    this.dest = assetDestinationsFor(stack, parent.options);
+    // an explicit `synthesizer` prop of the stack: its asset destinations win over the backend's (requested-synthesizer.ts)
+    const requested = requestedSynthesizerOf(stack);
+    this.dest = assetDestinationsFor(stack, { ...parent.options, ...requested?.assetOptions });
     if (stack.nested) {
       // a NestedStack (bound by the seam with `nested` true, after its parent): flattened into the root's TerraformStack
       const pb = bridges.get(stack.nestedStackParent!);
       if (!pb) { throw new Error(`[cdktn-bridge] nested stack ${stack.node.path}: its parent ${stack.nestedStackParent!.node.path} is not on the cdktn backend`); }
-      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' }, pb);
+      new StackBridge(parent, stack, () => pb.tfStack, { region: pb.region, concreteRegion: pb.concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' }, pb);
       return;
+    }
+    // set here, in the Stack constructor, because construct context cannot be set once the stack has children
+    if ((parent.options.retainPolicy ?? 'forget') === 'forget' && stack.node.tryGetContext('targetVersions') === undefined) {
+      stack.node.setContext('targetVersions', FORGET_TARGETS);
     }
     const concreteRegion = cdk.Token.isUnresolved(stack.region) ? undefined : stack.region;
     const region = concreteRegion ?? parent.options.region;
@@ -276,12 +306,14 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
     const createTf = () => {
       const tf = TerraformStack.attachToHost(stack, new TerraformStack(stack, hostedStackId(stack)));
       if (parent.options.backend) { parent.options.backend(tf, stack); } else { new LocalBackend(tf, { path: 'terraform.tfstate' }); }
-      new AwsccProvider(tf, 'awscc', region, () => parent.options.awsccVersion ?? awsccConstraint(awsccBindingsVersion(stack, tf)));
+      new (awsccProviderClass())(tf, 'awscc', { region });
+      if (parent.options.awsccVersion) { tf.addOverride('terraform.required_providers.awscc.version', parent.options.awsccVersion); }
       new CfncompatProvider(tf, 'cfncompat', { region });
       tf.addOverride('terraform.required_providers.cfncompat.version', parent.options.cfncompatVersion ?? '0.4.0');
       return tf;
     };
-    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'record' });
+    const b = new StackBridge(parent, stack, createTf, { region, concreteRegion, retainPolicy: parent.options.retainPolicy ?? 'forget' });
+    b.report.warnings.push(...requested?.notes ?? []);
     if (concreteRegion && parent.options.region && parent.options.region !== concreteRegion) {
       b.report.warnings.push(`synthesizer region option ${parent.options.region} ignored: ${stack.node.path} has a concrete env region ${concreteRegion}, which wins as in CloudFormation`);
     }
@@ -348,10 +380,10 @@ class BoundCdktnStackSynthesizer extends cdk.StackSynthesizer {
   }
 
   public synthesize(session: cdk.ISynthesisSession): void {
-    refusePipelines(this.boundStack);
     const b = bridges.get(this.boundStack)!;
     // a nested stack is materialized and written by its root, which synthesizes after it (post-order)
     if (b.parentBridge) { return; }
+    refuseSelfMutation(b);
     const strict = this.parent.options.strictMissingContext ?? process.env.CDKTN_BRIDGE_STRICT_CONTEXT === '1';
     const missing = b.group.flatMap(x => cdk.SynthesisBackendSupportBeta1.missingContext(x.cdkStack));
     if (missing.length && !strict) {

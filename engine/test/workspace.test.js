@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { satisfies, checkVersion, binaryName } = require('../lib/binary');
+const { satisfies, checkVersion, binaryName, forgetArgs } = require('../lib/binary');
 const { prepareWorkspace, recordBackend } = require('../lib/workspace');
 
 test('version constraints', () => {
@@ -24,6 +24,13 @@ test('the version check uses the constraint of the detected flavor', () => {
   assert.doesNotThrow(() => checkVersion({ bin: 'terraform', flavor: 'terraform', version: '1.8.0' }, required));
   assert.throws(() => checkVersion({ bin: 'tofu', flavor: 'opentofu', version: '1.8.0' }, required), /requires opentofu >= 1\.9\.0/);
   assert.doesNotThrow(() => checkVersion({ bin: 'tofu', flavor: 'opentofu', version: '1.0.0' }, undefined));
+});
+
+test('-suppress-forget-errors only for OpenTofu 1.12.0 and later', () => {
+  assert.deepEqual(forgetArgs({ bin: 'tofu', flavor: 'opentofu', version: '1.13.2' }), ['-suppress-forget-errors']);
+  assert.deepEqual(forgetArgs({ bin: 'tofu', flavor: 'opentofu', version: '1.12.0' }), ['-suppress-forget-errors']);
+  assert.deepEqual(forgetArgs({ bin: 'tofu', flavor: 'opentofu', version: '1.11.6' }), []);
+  assert.deepEqual(forgetArgs({ bin: 'terraform', flavor: 'terraform', version: '1.17.0' }), []);
 });
 
 test('binary: engine config, then TERRAFORM_BINARY_NAME, then terraform', () => {

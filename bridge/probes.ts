@@ -9,7 +9,7 @@ let lastStack: cdk.Stack;
 function run(name: string, f: (s: cdk.Stack) => void, show?: (tf: any) => any) {
   const outdir = `out/probe-${name}`;
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
   const s = new cdk.Stack(app, 'P'); lastStack = s;
   try {
     f(s); app.synth();

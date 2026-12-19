@@ -2,8 +2,8 @@
  * Round-2 defect probes (coverage first-error ranking after the Docker asset sweep). Usage: tsx probes-round2.ts <src|copy-of-src> <outdir>
  * Each case builds a tiny app, synthesizes it with the bridge and prints OK/ERROR plus what it checks:
  *  - token object keys (CfnJson, as EKS service accounts and IAM conditions build them; a BuildSpec keyed by an ARN);
- *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus);
- *  - aws-cdk-lib/pipelines refused by name;
+ *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus) and the Name written where the template has none;
+ *  - a Stage passed to aws-cdk-lib/pipelines addStage refused by name;
  *  - ec2.FlowLog DestinationOptions written in camelCase by the L2.
  * `validate-round2.sh` runs terraform/tofu validate on every case that synthesizes.
  */
@@ -18,13 +18,14 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as events from 'aws-cdk-lib/aws-events';
 import * as codebuild from 'aws-cdk-lib/aws-codebuild';
 import * as pipelines from 'aws-cdk-lib/pipelines';
+import type { Construct } from 'constructs';
 const [srcDir, outRoot] = process.argv.slice(2);
 const bridge = require(`./${srcDir}`);
 
 function run(name: string, f: (s: cdk.Stack, app: cdk.App) => any, show: (outdir: string, s: cdk.Stack) => any) {
   const outdir = path.join(outRoot, name);
   fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
+  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
   try {
     const s = new cdk.Stack(app, 'P');
     f(s, app);
@@ -88,7 +89,28 @@ run('events-rule-default-bus', s => ruleNameOut(s), o => tf(o).output.RuleRef.va
 run('events-rule-custom-bus', s => ruleNameOut(s, new events.EventBus(s, 'Bus')), o => tf(o).output.RuleRef.value);
 run('events-rule-imported-bus', s => ruleNameOut(s, events.EventBus.fromEventBusName(s, 'Bus', 'my-bus')), o => tf(o).output.RuleRef.value);
 
-// 3. aws-cdk-lib/pipelines: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)
+// 2b. Name of AWS::Events::Rule: Cloud Control fails to create a rule without one (live run 2026-12-18), so the bridge
+// writes <stack name>-<logical id> (cut to 64 with a hash) when the template has none; a given Name, literal or token, stays
+const ruleName = (o: string, s: cdk.Stack, stack = 'P') => ({
+  names: Object.values<any>(tf(o, stack).resource.awscc_events_rule).map(r => r.name),
+  losses: bridge.reportFor(s).losses.filter((l: string) => l.includes(' Name set to ')),
+});
+const rule = (s: Construct, id: string, props: events.RuleProps = {}) => new events.Rule(s, id, { eventPattern: { source: ['x'] }, ...props });
+run('events-rule-name-generated', s => { rule(s, 'Rule'); rule(s, 'Other', { eventBus: new events.EventBus(s, 'Bus') }); }, ruleName);
+run('events-rule-name-given', s => {
+  rule(s, 'Literal', { ruleName: 'my-rule' });
+  rule(s, 'Token', { ruleName: new cdk.CfnParameter(s, 'RuleName').valueAsString });
+}, ruleName);
+const LONG_STACK = 'construct-hub-live-with-a-long-stack-name';
+let longStack: cdk.Stack;
+run('events-rule-name-two-stacks', (s, app) => {
+  rule(s, 'Rule');
+  longStack = new cdk.Stack(app, LONG_STACK);
+  rule(longStack, 'ConstructHubOrchestrationRegenerateAllDocumentationRule');
+}, (o, s) => ({ P: ruleName(o, s).names, [LONG_STACK]: ruleName(o, longStack, LONG_STACK).names }));
+run('events-rule-name-nested', s => { rule(new cdk.NestedStack(s, 'Child'), 'Rule'); }, o => ({ names: Object.values<any>(tf(o).resource.awscc_events_rule).map(r => r.name) }));
+
+// 3. aws-cdk-lib/pipelines addStage: refused by name instead of pipelines' "should contain at least one Stack" (6+4 harness apps)
 run('pipelines-stage', (s, app) => {
   const p = new pipelines.CodePipeline(s, 'Pipeline', { synth: new pipelines.ShellStep('Synth', { input: pipelines.CodePipelineSource.gitHub('o/r', 'main'), commands: ['true'] }) });
   const stage = new cdk.Stage(app, 'Beta');

@@ -37,12 +37,13 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
         injected.n++;
         const { CdktnSynthesisBackend } = require(path.join(B2, 'lib'));
         installMultiError();
-        backend ??= new CdktnSynthesisBackend({ region: 'us-east-1' });
+        // BRIDGE_RETAIN_POLICY: the emulator tier synthesizes with 'record' so destroy deletes what it created
+        backend ??= new CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: process.env.BRIDGE_RETAIN_POLICY || undefined });
         super({
           ...props,
           synthesisBackendBeta1: props.synthesisBackendBeta1 ?? backend,
           // COV_CONTEXT: extra context as JSON (run-updatepolicy.sh --drop: the opt-in policy drop)
-          context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.8.0' }, ...(process.env.COV_CONTEXT ? JSON.parse(process.env.COV_CONTEXT) : {}), ...(props.context ?? {}) },
+          context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...(process.env.COV_CONTEXT ? JSON.parse(process.env.COV_CONTEXT) : {}), ...(props.context ?? {}) },
         });
       }
     }

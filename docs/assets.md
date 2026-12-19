@@ -23,3 +23,13 @@ Uploading is the asset pipeline's job (`cdk deploy` through the CLI fork, [cli.m
   and a concrete env's account and region are filled into names and prefixes. No role ARN or bootstrap-version SSM
   parameter is written (no publishing role, no version check). A nested stack's assets go to its root's manifest. The
   deprecated `DockerImageAsset.repositoryName` changes only the hash, as in stock.
+- **A stack's explicit `synthesizer`** (`bridge/src/requested-synthesizer.ts`; needs the seam's
+  `SynthesisBackendSupportBeta1.requestedStackSynthesizer`, else the stack fails as before with
+  `TemplateRequiresCloudFormationBackend`): the seam binds the cdktn synthesizer and hands the explicit one over. A
+  `CliCredentialsStackSynthesizer` or `DefaultStackSynthesizer` is honoured for its asset destinations (`qualifier`,
+  `fileAssetsBucketName`, `imageAssetsRepositoryName`, `bucketPrefix`, `dockerTagPrefix`), which win over the backend
+  options above; the asset manifest equals stock `CliCredentialsStackSynthesizer`'s with the same props, minus the template
+  entry (`evidence/probes/probes-synthesizer.txt`). `DefaultStackSynthesizer`'s `generateBootstrapVersionRule`,
+  `bootstrapStackVersionSsmParameter`, `useLookupRoleForStackOperations` and `fileAssetKeyArnExportName` are
+  CloudFormation-only: dropped, with a report warning. Any role prop (deploy, CloudFormation execution, lookup, file or
+  image publishing role, external id, additional options) is refused. So is every other synthesizer, subclasses included.

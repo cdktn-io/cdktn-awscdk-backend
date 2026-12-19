@@ -23,9 +23,9 @@ them is on npm in the form needed:
 
 | Peer | Range | Needed form |
 |---|---|---|
-| `aws-cdk-lib` | `^2.278.0` | a build of the aws-cdk fork with the synthesis-backend seam ([cdktn-io/aws-cdk](https://github.com/cdktn-io/aws-cdk/tree/seam/synthesis-backend-v2.278.0)). Stock aws-cdk-lib satisfies the range but has no seam: the backend's constructor refuses it |
-| `cdktn` | `^0.26.0-awscdkbridge.3` | cdktn core with the unmerged hosted-synthesis changes (README "Prerequisites") |
-| `@cdktn/awscc` | `>=0.0.0` | a cdktn-awscc `pnpm package` build that ships the bridge data (below) |
+| `aws-cdk-lib` | `^2.278.0` | a build of the aws-cdk fork with the synthesis-backend seam and `requestedStackSynthesizer` ([cdktn-io/aws-cdk#1](https://github.com/cdktn-io/aws-cdk/pull/1)). Stock aws-cdk-lib satisfies the range but has no seam: the backend's constructor refuses it |
+| `cdktn` | `^0.26.0-awscdkbridge.6` | cdktn core with the unmerged hosted-synthesis changes ([cdk-terrain#653](https://github.com/open-constructs/cdk-terrain/pull/653); README "Prerequisites") |
+| `@cdktn/awscc` | `>=0.0.0` | a cdktn-awscc `pnpm package` build of [cdktn-awscc#17](https://github.com/cdktn-io/cdktn-awscc/pull/17) (`AwsccProvider`) that ships the bridge data (below) |
 | `constructs` | `^10.5.0` | stock |
 
 `@cdktn/awscc` 0.0.0 declares `cdktn@^0.25.1` as its peer, which no `0.26.0` prerelease satisfies, so a project
@@ -36,7 +36,7 @@ that installs the patched core needs an npm override (`$cdktn` is the root proje
 ```
 
 With pnpm, accept the version instead (`pnpm-workspace.yaml`, as this repository does):
-`peerDependencyRules: { allowedVersions: { "@cdktn/awscc>cdktn": 0.26.0-awscdkbridge.3 } }`.
+`peerDependencyRules: { allowedVersions: { "@cdktn/awscc>cdktn": 0.26.0-awscdkbridge.6 } }`.
 
 ### awscc classes and bridge data
 

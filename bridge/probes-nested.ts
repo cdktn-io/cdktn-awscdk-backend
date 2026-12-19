@@ -14,13 +14,14 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3assets from 'aws-cdk-lib/aws-s3-assets';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as cognito from 'aws-cdk-lib/aws-cognito';
 import { Fn, Aws, CfnCondition, CfnParameter, CfnOutput, CustomResource, NestedStack, RemovalPolicy } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 const [srcDir, outRoot] = process.argv.slice(2);
 const bridge = require(`./${srcDir}`);
 fs.mkdirSync(outRoot, { recursive: true });
 
-const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
+const CTX = { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } };
 const PIN = '@cdktn/bridge:parameterValues';
 
 /** the paths and construct types of a tree.json, without the DefaultStackSynthesizer's bootstrap-version constructs (absent under every bridge stack) */
@@ -381,3 +382,23 @@ run('app-built-cfn-stack', app => {
   new cdk.CfnStack(p, 'Legacy', { templateUrl: 'https://s3.amazonaws.com/templates/legacy.json', parameters: { Env: 'dev' } });
   return p;
 }, (tf, s) => ({ addresses: addresses(tf), stack: res(tf, 'awscc_cloudformation_stack').Legacy, warnings: bridge.reportFor(s).warnings, losses: bridge.reportFor(s).losses }));
+
+// 17. stack tags through the chain: root's, then the CfnStack's Tags, then the nested stack's own; rendered per type
+// by each L1's tag manager (a list on SQS, the UserPoolTags map on Cognito), below the resource's own tags
+run('stack-tags-chain', app => {
+  const p = new cdk.Stack(app, 'Parent', { tags: { Project: 'p', Team: 'root', Layer: 'root' } });
+  new sqs.CfnQueue(p, 'RootQ');
+  const n = new Child(p, 'Child');
+  (n.nestedStackResource as cdk.CfnStack).tags.setTag('Team', 'cfnstack');
+  n.tags.setTag('Layer', 'inner');
+  new sqs.CfnQueue(n, 'ChildQ');
+  new cognito.CfnUserPool(n, 'Pool', { userPoolTags: { Team: 'pool' } });
+  const g = new Child(n, 'Grand');
+  new sqs.CfnQueue(g, 'GrandQ');
+  return p;
+}, (tf, s, cfn) => ({
+  queues: Object.fromEntries(Object.entries<any>(res(tf, 'awscc_sqs_queue')).map(([k, r]) => [k.replace(/^.*_/, ''), r.tags])),
+  pool: Object.values<any>(res(tf, 'awscc_cognito_user_pool'))[0].user_pool_tags,
+  cfnRootQueueTags: cfn.root?.Resources?.RootQ?.Properties?.Tags ?? null,
+  losses: bridge.reportFor(s).losses,
+}));

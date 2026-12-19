@@ -3,8 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const { run } = require('./process');
-const { binaryName, probe, checkVersion } = require('./binary');
-const { prepareWorkspace, recordBackend, hasLocalResources } = require('./workspace');
+const { binaryName, probe, checkVersion, forgetArgs } = require('./binary');
+const { prepareWorkspace, recordBackend, hasLocalResources, entryBackend, localStateFile } = require('./workspace');
 const { interpretPlan, outputsFromJson } = require('./plan');
 
 const DEPLOY_PLAN = 'cdk-deploy.tfplan';
@@ -61,6 +61,7 @@ class TerraformEngine {
     const p = /** @type {PreparedPlan} */ (prepared);
     try {
       const result = await this.apply(p.tool, p.ws, this.env(ctx), ctx, p.planFile);
+      if (!result) { await reportForgotten(ctx, p.destructiveChanges); }
       return result ?? { type: 'success', outputs: await this.outputs(stack, ctx) };
     } finally {
       fs.rmSync(p.planFile, { force: true });
@@ -74,7 +75,11 @@ class TerraformEngine {
 
   /** @param {EngineStack} stack @param {EngineContext} ctx @returns {Promise<EngineResult>} */
   async destroy(stack, ctx) {
-    if (!fs.existsSync(ctx.workspaceDirectory)) { return { type: 'success', existed: false }; }
+    // no workspace and no local state: never deployed from here. A remote backend's state may come from elsewhere
+    // (a pipeline's build container), so it is always planned.
+    const backend = entryBackend(stack);
+    const stateFile = localStateFile(ctx.workspaceDirectory, backend);
+    if (stateFile && !fs.existsSync(ctx.workspaceDirectory) && !fs.existsSync(stateFile)) { return { type: 'success', existed: false }; }
     const { tool, ws, env } = await this.init(stack, ctx);
     if (ws.stateFile && !hasLocalResources(ws)) { return { type: 'success', existed: false }; }
     const planFile = path.join(ws.dir, DESTROY_PLAN);
@@ -83,7 +88,9 @@ class TerraformEngine {
       const change = interpretPlan(await this.show(tool, ws, env, DESTROY_PLAN));
       if (change.noOp) { return { type: 'success', existed: false }; }
       await ctx.progress({ message: change.text.split('\n').pop() ?? '', status: 'info' });
-      return (await this.apply(tool, ws, env, ctx, DESTROY_PLAN)) ?? { type: 'success' };
+      const result = await this.apply(tool, ws, env, ctx, DESTROY_PLAN);
+      if (!result) { await reportForgotten(ctx, change.destructiveChanges); }
+      return result ?? { type: 'success' };
     } finally {
       fs.rmSync(planFile, { force: true });
     }
@@ -138,7 +145,7 @@ class TerraformEngine {
     const diags = [];
     const reported = new Set();
     let started = false;
-    const r = await run(tool.bin, ['apply', '-input=false', '-json', ...lockArgs(ctx), planFile], {
+    const r = await run(tool.bin, ['apply', '-input=false', '-json', ...lockArgs(ctx), ...forgetArgs(tool), planFile], {
       cwd: ws.dir, env, signal: ctx.abortSignal, onInterrupt: interruptNotice(ctx, tool),
       onJson: async (m) => {
         const status = { apply_start: 'start', apply_progress: 'progress', apply_complete: 'complete', apply_errored: 'errored' }[m.type];
@@ -190,6 +197,15 @@ class TerraformEngine {
       ...(c.env && typeof c.env === 'object' ? c.env : {}),
     };
   }
+}
+
+/**
+ * The objects a successful apply forgot (lifecycle destroy = false): they still exist and are no longer managed
+ * @param {EngineContext} ctx @param {import('./contract').EngineDestructiveChange[]} changes
+ */
+async function reportForgotten(ctx, changes) {
+  const forgotten = changes.filter(c => c.action === 'forget').map(c => c.address);
+  if (forgotten.length) { await ctx.progress({ message: `forgotten, not deleted (they still exist, no longer managed): ${forgotten.join(', ')}`, status: 'info' }); }
 }
 
 /** @param {EngineContext} ctx */

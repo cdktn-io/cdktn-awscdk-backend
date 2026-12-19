@@ -15,7 +15,7 @@ import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
 const [outdir, value = 'v1'] = process.argv.slice(2);
 const app = new cdk.App({
   outdir,
-  synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1', customResourceResponseBucket: 't1-cfncompat-responses' }),
+  synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1', customResourceResponseBucket: 't1-cfncompat-responses', retainPolicy: (process.env.BRIDGE_RETAIN_POLICY || undefined) as any }),
   context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } },
 });
 const stack = new cdk.Stack(app, 'PyCr');

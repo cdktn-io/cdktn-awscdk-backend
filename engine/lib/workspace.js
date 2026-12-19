@@ -20,9 +20,7 @@ const OWNED = new Set([META, OVERRIDE, '.terraform', '.terraform.lock.hcl', 'ter
  */
 function prepareWorkspace(stack, ctx) {
   const dir = ctx.workspaceDirectory;
-  if (!fs.existsSync(stack.entryPath) || !fs.statSync(stack.entryPath).isDirectory()) {
-    throw new Error(`${stack.displayName}: entry ${stack.entry} is not a directory in the cloud assembly`);
-  }
+  checkEntry(stack);
   fs.mkdirSync(dir, { recursive: true });
   const meta = readMeta(dir);
   for (const name of meta.files ?? []) { fs.rmSync(path.join(dir, name), { recursive: true, force: true }); }
@@ -41,8 +39,25 @@ function prepareWorkspace(stack, ctx) {
       + `since the last deployment from ${dir}. The engine does not move state: migrate it yourself (\`init -migrate-state\` in that directory), `
       + `or remove "backend" from ${path.join(dir, META)} if the old state holds nothing`);
   }
-  const stateFile = backend.type === 'local' ? path.resolve(dir, String(backend.config.path ?? 'terraform.tfstate')) : undefined;
-  return { dir, backend, stateFile };
+  return { dir, backend, stateFile: localStateFile(dir, backend) };
+}
+
+/** @param {import('./contract').EngineStack} stack */
+function checkEntry(stack) {
+  if (!fs.existsSync(stack.entryPath) || !fs.statSync(stack.entryPath).isDirectory()) {
+    throw new Error(`${stack.displayName}: entry ${stack.entry} is not a directory in the cloud assembly`);
+  }
+}
+
+/** The backend the synthesized stack declares, read from the cloud assembly (no workspace needed) @param {import('./contract').EngineStack} stack */
+function entryBackend(stack) {
+  checkEntry(stack);
+  return backendOf(JSON.parse(fs.readFileSync(path.join(stack.entryPath, 'cdk.tf.json'), 'utf8')));
+}
+
+/** The local backend's state file, relative paths anchored in the workspace; undefined for a remote backend */
+function localStateFile(/** @type {string} */ dir, /** @type {Workspace['backend']} */ backend) {
+  return backend.type === 'local' ? path.resolve(dir, String(backend.config.path ?? 'terraform.tfstate')) : undefined;
 }
 
 /** Records the backend coordinates once `init` succeeded with them @param {Workspace} ws */
@@ -103,4 +118,4 @@ function sameJson(a, b) {
   return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 }
 
-module.exports = { prepareWorkspace, recordBackend, hasLocalResources, backendOf, writeProviderOverride };
+module.exports = { prepareWorkspace, recordBackend, hasLocalResources, backendOf, entryBackend, localStateFile, writeProviderOverride };

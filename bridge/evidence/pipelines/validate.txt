@@ -1,0 +1,17 @@
+# ./validate-pipelines.sh (terraform 1.17.0, OpenTofu 1.13.2; cfncompat 0.4.0 from ../plugins, awscc from the registries; 2026-12-18)
+deploy-steps Other terraform init 0 validate 0
+deploy-steps Other tofu init 0 validate 0
+deploy-steps P terraform init 0 validate 0
+deploy-steps P tofu init 0 validate 0
+read-back-forms P terraform init 0 validate 0
+read-back-forms P tofu init 0 validate 0
+stage-beside-pipeline P terraform init 0 validate 0
+stage-beside-pipeline P tofu init 0 validate 0
+deploy-steps ProdServiceC810982D terraform init 0 validate 0
+deploy-steps ProdServiceC810982D tofu init 0 validate 0
+stage-beside-pipeline ProdServiceC810982D terraform init 0 validate 0
+stage-beside-pipeline ProdServiceC810982D tofu init 0 validate 0
+app-h PipelineStack terraform init 0 validate 0
+app-h PipelineStack tofu init 0 validate 0
+app-h ProdServiceC810982D terraform init 0 validate 0
+app-h ProdServiceC810982D tofu init 0 validate 0

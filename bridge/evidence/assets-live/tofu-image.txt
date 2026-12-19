@@ -1,0 +1,38 @@
+Live check: Docker image asset through the forked CDK CLI + terraform engine, OpenTofu 1.13.2, variant image
+Date: 2026-12-16 17:09-17:14 UTC (2026-12-17 local +07), account 694710432912, us-east-1, local state
+Result: PASS (all steps exit 0, inventory diff empty)
+
+Versions / commits
+- CLI fork cdktn-io/aws-cdk-cli seam/deployment-engine 58eec105(`cdk --version` = 0.0.0 (build 58eec10))
+- bridge cdktn-io/cdktn-awscdk-backend main 4d5b16a; local-packages/ copied from wt-bridge-retain-forget
+  (sha256 prefixes aws-cdk-lib.tgz f18d73c84078, cdktn.tgz b9692484b097, cdktn-awscc.tgz 6ad4ec873f22; identical in wt-bridge-blocks-gaps and wt-bridge-tags-tagmanager)
+- engine @cdktn/awscdk-engine 0.0.0 packed from that bridge commit, npm-installed into project/
+- OpenTofu 1.13.2; providers registry.opentofu.org/cdktn-io/awscc 1.112.1 (registry), cdktn-io/cfncompat 0.4.0 (plugins/ mirror)
+- Node 22.23.4; Docker client 29.6.1 / server 29.5.2 arm64 (colima), buildx 0.35.0; private DOCKER_CONFIG in docker-config/
+
+App: app/lambda-image-live.ts: DockerImageFunction, DockerImageCode.fromImageAsset(app/image-fn, LINUX_ARM64), arm64, tag CliLiveRun=tofu-image
+     image-fn: FROM public.ecr.aws/lambda/python:3.13, handler returns {"marker":"cli-published-image","engine":"tofu",...}
+Asset hash 215f2b7f39ba4a543085c55b3ea15fd346d71424820330bcfad9ec3172bafc74
+
+Steps
+1 inventory before: before.*.txt (ECR repo empty; 4 Zip functions; 163 roles; 27 bucket objects; 76 /aws/lambda log groups)
+2 deploy --require-approval never: exit 0, wall 116s (CLI: deployment time 52.8s)
+    start: Building Fn/AssetImage / success: Built Fn/AssetImage
+    start: Publishing Fn/AssetImage (current_account-current_region-0d87c980)
+    The push refers to repository [694710432912.dkr.ecr.us-east-1.amazonaws.com/cdk-hnb659fds-container-assets-694710432912-us-east-1]
+    215f2b7f...: digest: sha256:d1ff073eb7c2728e7d8ec46355b2a83a052a0dfbd75bafbf968cbbfef147f54b size: 1682
+    success: Published Fn/AssetImage
+    (login: no log line at default verbosity; the private docker config got an auths entry for 694710432912.dkr.ecr.us-east-1.amazonaws.com, scrubbed afterwards)
+    opentofu 1.13.2: init in project/.cdk-engine/terraform/694710432912/us-east-1/LambdaImageLiveTofu
+    awscc_iam_role.FnServiceRoleB9001A96: Creation complete after 27s
+    awscc_lambda_function.Fn9270CBC0: Creation complete after 23s [id=hzv6Ctutid62TsvAyhcXNFAhS-z0KImRONusgX]
+3 invoke: exit 0, StatusCode 200, {"marker": "cli-published-image", "engine": "tofu", "input": {"value": "live-tofu"}}
+    function: PackageType Image, arm64, Active, ResolvedImageUri @sha256:d1ff073e..., Tags {CliLiveRun: tofu-image}
+4 deploy again: exit 0, wall 11s; "LambdaImageLiveTofu (no changes)"; 0 Building/Publishing/push lines
+4b direct `tofu plan -detailed-exitcode` in the workspace: exit 0, "No changes."
+5 destroy --force: exit 0, wall 37s; Plan 0/0/2 destroy; function 6s, role 21s; "destroyed"
+6 ECR batch-delete-image digest sha256:d1ff073e... (tag 215f2b7f...): failures []; repo back to 0 images (was 0 before; no before-Lambda is Image type)
+  docker rmi of the two local tags (ECR-named tag + cdkasset-215f2b7f...:latest): untagged both, deleted sha256:d1ff073e...; no prune
+7 log group /aws/lambda/hzv6Ctutid62TsvAyhcXNFAhS-z0KImRONusgX (created by Lambda on the invoke, 0 bytes) deleted: exit 0
+  inventory after (after.*.txt) vs before: lambda, roles, ecr, s3, loggroups all identical
+  local docker images: only diff = 4 ai-pdlc-platform:<hash> tags whose IDs changed during the run (another workload's rebuilds, not this app)

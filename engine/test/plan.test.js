@@ -19,7 +19,7 @@ test('create-only: not destructive, no permission change', () => {
   assert.equal(r.noOp, false);
   assert.deepEqual(r.destructiveChanges, []);
   assert.equal(r.permissionChange, 'none');
-  assert.deepEqual(r.summary, { add: 4, change: 0, destroy: 0 });
+  assert.deepEqual(r.summary, { add: 4, change: 0, destroy: 0, forget: 0 });
   assert.match(r.text, /\+ terraform_data\.a \(create\)/);
   assert.match(r.text, /Plan: 4 to add, 0 to change, 0 to destroy\./);
 });
@@ -27,15 +27,36 @@ test('create-only: not destructive, no permission change', () => {
 test('delete is destructive', () => {
   const r = interpretPlan(fixture('delete'));
   assert.deepEqual(r.destructiveChanges, [{ address: 'terraform_data.d', action: 'delete', resourceType: 'terraform_data' }]);
-  assert.deepEqual(r.summary, { add: 0, change: 0, destroy: 1 });
+  assert.deepEqual(r.summary, { add: 0, change: 0, destroy: 1, forget: 0 });
 });
 
 test('replace is destructive and names the attribute forcing it', () => {
   const r = interpretPlan(fixture('replace'));
   assert.deepEqual(r.destructiveChanges, [{ address: 'terraform_data.c', action: 'replace', resourceType: 'terraform_data' }]);
-  assert.deepEqual(r.summary, { add: 1, change: 0, destroy: 1 });
+  assert.deepEqual(r.summary, { add: 1, change: 0, destroy: 1, forget: 0 });
   assert.match(r.text, /-\/\+ terraform_data\.c \(replace; forces replacement: triggers_replace\)/);
 });
+
+for (const tool of ['', '.tofu']) {
+  test(`forget on destroy (lifecycle destroy = false)${tool}: destructive as a forget, counted apart from deletes`, () => {
+    const r = interpretPlan(fixture(`forget-destroy${tool}`));
+    assert.deepEqual(r.destructiveChanges, [
+      { address: 'terraform_data.kept', action: 'forget', resourceType: 'terraform_data' },
+      { address: 'terraform_data.other', action: 'delete', resourceType: 'terraform_data' },
+    ]);
+    assert.deepEqual(r.summary, { add: 0, change: 0, destroy: 1, forget: 1 });
+    assert.match(r.text, /^ {2}\. terraform_data\.kept \(forget; removed from state, the object is kept\)$/m);
+    assert.match(r.text, /Plan: 0 to add, 0 to change, 1 to destroy, 1 to forget\./);
+  });
+
+  test(`replacement with lifecycle destroy = false${tool}: the old object is forgotten, the new one added`, () => {
+    const r = interpretPlan(fixture(`forget-replace${tool}`));
+    assert.deepEqual(r.destructiveChanges, [{ address: 'terraform_data.kept', action: 'forget', resourceType: 'terraform_data' }]);
+    assert.deepEqual(r.summary, { add: 1, change: 0, destroy: 0, forget: 1 });
+    assert.match(r.text, /\.\/\+ terraform_data\.kept \(replace; the old object is forgotten, not destroyed; forces replacement: triggers_replace\)/);
+    assert.equal(r.permissionChange, 'none');
+  });
+}
 
 test('update: changed attributes shown, sensitive values redacted everywhere', () => {
   const plan = fixture('update');
@@ -51,7 +72,7 @@ test('update: changed attributes shown, sensitive values redacted everywhere', (
 });
 
 test('no fixture rendering leaks a sensitive value', () => {
-  for (const name of ['create', 'noop', 'update', 'replace', 'delete', 'attribute-policy', 'iam-create', 'iam-delete', 'vpc-create']) {
+  for (const name of ['create', 'noop', 'update', 'replace', 'delete', 'attribute-policy', 'iam-create', 'iam-delete', 'vpc-create', 'forget-destroy', 'forget-replace.tofu']) {
     assert.doesNotMatch(interpretPlan(fixture(name)).text, /s3cret/, name);
   }
 });
@@ -71,7 +92,7 @@ test('IAM role deletion alone is non-broadening and destructive', () => {
 test('the Vpc showcase (40 awscc resources) has no permission change', () => {
   const r = interpretPlan(fixture('vpc-create'));
   assert.equal(r.permissionChange, 'none');
-  assert.deepEqual(r.summary, { add: 40, change: 0, destroy: 0 });
+  assert.deepEqual(r.summary, { add: 40, change: 0, destroy: 0, forget: 0 });
 });
 
 test('a permission attribute in a non-IAM type is broadening', () => {

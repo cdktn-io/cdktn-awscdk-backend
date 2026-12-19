@@ -12,6 +12,16 @@ events-rule-default-bus/P terraform init 0 validate 0
 events-rule-default-bus/P tofu init 0 validate 0
 events-rule-imported-bus/P terraform init 0 validate 0
 events-rule-imported-bus/P tofu init 0 validate 0
+events-rule-name-generated/P terraform init 0 validate 0
+events-rule-name-generated/P tofu init 0 validate 0
+events-rule-name-given/P terraform init 0 validate 0
+events-rule-name-given/P tofu init 0 validate 0
+events-rule-name-nested/P terraform init 0 validate 0
+events-rule-name-nested/P tofu init 0 validate 0
+events-rule-name-two-stacks/construct-hub-live-with-a-long-stack-name terraform init 0 validate 0
+events-rule-name-two-stacks/construct-hub-live-with-a-long-stack-name tofu init 0 validate 0
+events-rule-name-two-stacks/P terraform init 0 validate 0
+events-rule-name-two-stacks/P tofu init 0 validate 0
 flowlog-destination-options/P terraform init 0 validate 0
 flowlog-destination-options/P tofu init 0 validate 0
 pipelines-waves-only/P terraform init 0 validate 0

@@ -17,6 +17,7 @@ const app = new cdk.App({
   outdir,
   synthesisBackendBeta1: new CdktnSynthesisBackend({
     region: 'us-east-1',
+    retainPolicy: (process.env.BRIDGE_RETAIN_POLICY || undefined) as any,
     backend: (tf: any, stack: cdk.Stack) => new S3Backend(tf, {
       bucket: 'tfstate', key: `xs/${stack.stackName}.tfstate`, region: 'us-east-1',
       usePathStyle: true, useLockfile: true, endpoints: { s3: EMU, sts: EMU },

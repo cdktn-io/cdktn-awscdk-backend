@@ -3,7 +3,8 @@
  * T1 emulator apply runner. For each test and tool, on a fresh emulator:
  *   fixtures → synth through the bridge → endpoint override per stack → cdk-assets publish (if the app has assets)
  *   → init → apply → honesty guard → visibility check → re-plan must be empty → test checks
- *   → optional in-place update (apply, guard, re-plan empty, checks) → destroy (reverse order) → leftover check.
+ *   → optional in-place update (apply, guard, re-plan empty, checks) → destroy (reverse order) → afterDestroy
+ *   → leftover check. Synth uses retainPolicy 'record' (destroy deletes everything) unless the test sets retainPolicy.
  *
  *   node emulator/run.js [--tool terraform|tofu|both] [--jobs N] [--port-base 9450] <test>...
  *   tests: names from emulator/tests/index.js (`all`, `showcase`, `corpus`, or a name / corpus id)
@@ -152,7 +153,9 @@ function destroyAll(ctx) {
   let ok = true; const errs = [];
   for (const s of [...(ctx.stacks || [])].reverse()) {
     if (!fs.existsSync(path.join(ctx.stackDir(s), '.terraform'))) continue;
-    const d = ctx.tf(s, ['destroy', '-auto-approve', '-input=false'], 'destroy');
+    // as the engine does: without the flag, OpenTofu exits 1 after a destroy that forgets objects
+    const forget = ctx.tool === 'tofu' ? ['-suppress-forget-errors'] : [];
+    const d = ctx.tf(s, ['destroy', '-auto-approve', '-input=false', ...forget], 'destroy');
     if (d.code !== 0) { ok = false; errs.push(`${s}: ${firstError(d.out) || `exit ${d.code}`}`); }
   }
   return { ok, detail: errs.join('; ') };
@@ -180,6 +183,8 @@ function publishAssets(ctx) {
 async function runOne(test, tool, port) {
   const ctx = new Ctx(test, tool, port);
   const t0 = Date.now();
+  // the bridge default 'forget' leaves retained resources behind on destroy; every synth entry point reads this
+  process.env.BRIDGE_RETAIN_POLICY = test.retainPolicy || 'record';
   let result = 'pass'; let failed = null;
   const start = run(path.join(HERE, 'emu.sh'), ['start', String(port)], { env: { ...process.env, T1_SCRATCH: SCRATCH }, logFile: ctx.log });
   try {
@@ -216,6 +221,13 @@ async function runOne(test, tool, port) {
     const d = destroyAll(ctx);
     ctx.steps.push({ step: 'destroy', ok: d.ok, detail: d.detail });
     if (!d.ok && result === 'pass') { result = 'fail'; failed = `destroy: ${d.detail}`; }
+    if (d.ok && test.afterDestroy) {
+      let detail = ''; let ok = true;
+      try { detail = (await test.afterDestroy(ctx)) || ''; } catch (e) { ok = false; detail = e.message; }
+      ctx.steps.push({ step: 'after destroy', ok, detail });
+      fs.appendFileSync(ctx.log, `## after destroy: ${ok ? 'ok' : 'FAIL'} ${detail}\n`);
+      if (!ok && result === 'pass') { result = 'fail'; failed = `after destroy: ${detail}`; }
+    }
     if (ctx.baseline) {
       const left = inventory.added(ctx.baseline, inventory.snapshot(ctx.env, ctx.regions));
       const allow = test.allowLeftovers || [];

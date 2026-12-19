@@ -1,0 +1,22 @@
+# docker ubuntu:22.04 (curl, unzip installed): the install commands TerraformDeployStep generated in probe case deploy-steps,
+# without the npm line; arm64 natively, amd64 under emulation (CHECKPOINT_DISABLE=1 as the project env sets it). 2026-12-17
+== DeployProd (ubuntu:22.04, arm64 host)
+terraform.zip: OK
+Terraform v1.17.0
+on linux_arm64
+exit 0
+== DeployOther (ubuntu:22.04, arm64 host)
+tofu.zip: OK
+OpenTofu v1.13.2
+on linux_arm64
+exit 0
+== DeployProd (ubuntu:22.04 --platform linux/amd64)
+terraform.zip: OK
+Terraform v1.17.0
+on linux_amd64
+exit 0
+== DeployOther (ubuntu:22.04 --platform linux/amd64)
+tofu.zip: OK
+OpenTofu v1.13.2
+on linux_amd64
+exit 0
