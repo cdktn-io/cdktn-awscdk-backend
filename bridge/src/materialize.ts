@@ -165,6 +165,8 @@ export class StackBridge {
   private readonly cc = new Map<cdk.CfnElement, TerraformResource | Decomposed>();
   private readonly l1ByLid = new Map<string, cdk.CfnElement>();
   private readonly params = new Map<string, any>();
+  /** top-level parameters rendered as Terraform variables (a Rules assertion becomes their validation) */
+  private readonly vars = new Map<string, TerraformVariable>();
   private readonly cf = new CfncompatProviderFunctions('cfncompat');
   private pseudo?: DataCfncompatPseudoParameters;
   private readonly azs = new Map<string, DataCfncompatAvailabilityZones>();
@@ -200,6 +202,10 @@ export class StackBridge {
   /** the CfnStack is removed by a false Condition (or an ancestor's is): nothing of this stack is emitted */
   private skipped = false;
   private readonly paramMemo = new Map<string, Const | 'evaluating'>();
+  /** nested SSM-typed parameters → their data source value (nestedSsmValue) */
+  private readonly ssmValues = new Map<string, any>();
+  /** root only: `<value type>|<constant name>` → the data source a nested SSM-typed parameter reads */
+  private readonly ssmHoisted = new Map<string, { address: string; value: any }>();
   private readonly outputMemo = new Set<string>();
   /** nested outputs whose Condition is deploy-time: fine unread, a synth error when read (nestedOutputDef) */
   private readonly deployCondOutputs = new Set<string>();
@@ -325,6 +331,7 @@ export class StackBridge {
     for (const b of group) { b.collect(); }
     for (const b of group) { b.defineParameters(); }
     for (const b of group) { b.decidePresence(); }
+    for (const b of group) { if (!b.skipped) { b.rules(); } }
     for (const b of group) { if (!b.skipped) { b.prepareSignals(); } }
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
     for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
@@ -363,6 +370,7 @@ export class StackBridge {
     }
     // the final fragments must hold only carriers: any raw intrinsic is a hard error (C8)
     for (const it of items) {
+      if (it.section === 'Rules' && it.def.Assertions !== undefined) { it.def = { ...it.def, Assertions: uncapitalizedCarriers(it.def.Assertions) }; }
       it.def = overriddenCarriers(lowerRawSub(it.section === 'Resources' ? uncapitalizedPolicies(it.def) : it.def, `${it.section}.${it.lid}`, this.report.warnings));
       assertNoRawIntrinsic(it.def, `${it.section}.${it.lid}`);
     }
@@ -418,9 +426,41 @@ export class StackBridge {
     }
   }
 
+  /**
+   * Template Rules (CfnRule): each assertion applies where its RuleCondition holds. One decided at synth fails the
+   * synth when false (CloudFormation rejects the stack); a deploy-time one over top-level variables becomes a
+   * validation of the first variable it reads, `!RuleCondition || Assert` (plan fails, as the deploy would).
+   */
+  private rules() {
+    for (const it of this.items.filter(i => i.section === 'Rules')) {
+      const where = `Rule ${it.lid} (${it.el.node.path})`;
+      for (const k of Object.keys(it.def)) { if (k !== 'RuleCondition' && k !== 'Assertions') { throw new Error(`[cdktn-bridge] ${where}: unknown key ${k}`); } }
+      const when: Cond = it.def.RuleCondition === undefined ? { c: true, v: true } : this.boolOf(this.fold(it.def.RuleCondition), `${where} RuleCondition`);
+      if (when.c && !when.v) { continue; }
+      (it.def.Assertions ?? []).forEach((a: any, i: number) => {
+        const at = `${where} assertion ${i + 1}`;
+        for (const k of Object.keys(a)) { if (k !== 'Assert' && k !== 'AssertDescription') { throw new Error(`[cdktn-bridge] ${at}: unknown key ${k}`); } }
+        const message = typeof a.AssertDescription === 'string' ? a.AssertDescription : `${at} failed`;
+        const ok = this.boolOf(this.fold(a.Assert), at);
+        if (ok.c && ok.v) { return; }
+        if (ok.c && when.c) { throw new Error(`[cdktn-bridge] ${at} is false at synth: ${message} (CloudFormation rejects the stack)`); }
+        const fn = (name: string, args: any[]) => carrier({ t: 'fn', fn: name, args, kind: 'bool' });
+        const notWhen = when.c ? undefined : fn('condition_not', [(when as any).node]);
+        const node = ok.c ? notWhen : notWhen ? fn('condition_or', [[notWhen, (ok as any).node]]) : (ok as any).node;
+        const inputs = [...new Set([...(ok.c ? [] : deployInputs((ok as any).node)), ...deployInputs(node)])]; // the Assert's own first
+        const vars = inputs.map(x => /^parameter (.+)$/.exec(x)?.[1]).map(lid => (lid !== undefined ? this.vars.get(lid) : undefined));
+        if (this.parentBridge || vars.some(v => v === undefined)) {
+          this.report.losses.push(`${at} ("${message}") not mapped: it reads ${inputs.join(', ')}; only an assertion over top-level variables becomes a variable validation`);
+          return;
+        }
+        vars[0]!.addValidation({ condition: this.val(node), errorMessage: cfnText(message) });
+      });
+    }
+  }
+
   private materializeResources() {
     for (const it of this.items) {
-      if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings') { continue; }
+      if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings' || it.section === 'Rules') { continue; }
       if (it.section !== 'Resources') { throw new Error(`[cdktn-bridge] template section ${it.section} (${it.lid} at ${it.el.node.path}) is not supported`); }
       if (it.def.Type === 'AWS::CDK::Metadata') { this.report.losses.push(`AWS::CDK::Metadata ${it.lid} skipped`); continue; }
       if (this.absent.has(it.lid)) {
@@ -491,14 +531,36 @@ export class StackBridge {
     for (const k of Object.keys(def)) {
       if (!['Type', 'Default', 'Description', 'NoEcho'].includes(k)) { this.report.losses.push(`Parameter ${lid}.${k}=${JSON.stringify(def[k])} not mapped`); }
     }
-    if (SSM_PARAM.test(def.Type)) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} in nested stack ${this.cdkStack.node.path} is not supported`); }
     const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
     if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
       this.report.warnings.push(`context ${PARAMETER_VALUES_CONTEXT} pin for ${lid} ignored here: a nested stack's parameter takes its parent's value`);
     }
     const passed = this.passedValue(lid);
     if (passed === undefined && def.Default === undefined) { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} has no value from the parent and no Default (CloudFormation fails the deployment)`); }
+    if (SSM_PARAM.test(def.Type)) { void this.nestedSsmValue(lid); return; }
     this.report.parameters[lid] = passed !== undefined ? `the parent's value (flattened)` : `its Default ${JSON.stringify(def.Default)} (not passed by the parent)`;
+  }
+
+  /**
+   * A nested SSM-typed parameter: the parent's value (or the Default) is the SSM name, read by one data source in the
+   * flattened module; parameters naming the same constant name and type share it (first one's address).
+   */
+  private nestedSsmValue(lid: string): any {
+    const hit = this.ssmValues.get(lid);
+    if (hit !== undefined) { return hit; }
+    const def = this.paramDef(lid);
+    const valueType = SSM_PARAM.exec(def.Type)![1];
+    const passed = this.passedValue(lid);
+    const p = this.parentBridge!;
+    const c = passed === undefined ? { c: true, v: def.Default } as Const : p.constOf(p.fold(passed));
+    const key = c.c ? `${valueType}|${c.v}` : undefined;
+    const shared = key !== undefined ? this.root.ssmHoisted.get(key) : undefined;
+    const address = shared?.address ?? this.tfName(lid);
+    const value = shared?.value ?? this.ssmData(this.l1ByLid.get(lid)!, address, valueType, c.c ? String(c.v) : p.str(p.fold(passed)));
+    if (key !== undefined && !shared) { this.root.ssmHoisted.set(key, { address, value }); }
+    this.ssmValues.set(lid, value);
+    this.report.parameters[lid] = `data.cfncompat_ssm_parameter_${isListParam(valueType) ? 'list_' : ''}value.${address} (${def.Type}, name ${c.c ? JSON.stringify(c.v) : `the parent's value`})${shared ? ', shared' : ''}`;
+    return value;
   }
 
   /** the raw value the parent passes for a parameter (CfnStack Parameters), in the parent's frame */
@@ -522,6 +584,7 @@ export class StackBridge {
       if (!this.params.has(lid)) { throw new Error(`[cdktn-bridge] Ref to parameter ${lid} before it was materialized`); }
       return this.params.get(lid);
     }
+    if (SSM_PARAM.test(this.paramDef(lid).Type)) { return this.nestedSsmValue(lid); }
     const c = this.paramConst(lid);
     if (c.c) { return c.v; }
     const p = this.parentBridge;
@@ -534,6 +597,7 @@ export class StackBridge {
   /** a parameter known at synth: a pin (top-level stack), or a nested parameter whose parent value is known (or its Default) */
   private paramConst(lid: string): Const {
     if (!this.parentBridge) { return this.pinned.has(lid) ? { c: true, v: this.pinned.get(lid) } : NO; }
+    if (SSM_PARAM.test(this.paramDef(lid).Type)) { return NO; } // read at plan (nestedSsmValue)
     const hit = this.paramMemo.get(lid);
     if (hit === 'evaluating') { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} depends on itself`); }
     if (hit) { return hit; }
@@ -784,14 +848,14 @@ export class StackBridge {
       return;
     }
     if (m) {
-      if (def.Default === undefined) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} without Default: no value source`); }
-      // CFN resolves the SSM value at deploy; cfncompat resolves it at plan/refresh (latest version each plan).
-      // A list inner type (List<...>, CommaDelimitedList) reads a StringList: Ref gives its split, trimmed `values`
-      const D = isListParam(m[1]) ? DataCfncompatSsmParameterListValue : DataCfncompatSsmParameterValue;
-      const d = this.own(new D(this.l1ByLid.get(lid)!, 'Tf', { name: def.Default, valueType: m[1] }));
-      d.overrideLogicalId(tfName(lid));
-      this.params.set(lid, d instanceof DataCfncompatSsmParameterListValue ? d.values : d.value);
-      this.report.parameters[lid] = `data.${d.terraformResourceType}.${tfName(lid)} (${def.Type}, name ${def.Default})`;
+      // the parameter's value in CloudFormation is the SSM name (Default unless the deploy passes one): a variable
+      const name = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'TfName', {
+        type: 'string', default: def.Default, description: `SSM parameter name (${def.Type})${def.Description ? `: ${def.Description}` : ''}`,
+      }));
+      name.overrideLogicalId(tfName(lid));
+      const d = this.ssmData(this.l1ByLid.get(lid)!, tfName(lid), m[1], name.stringValue);
+      this.params.set(lid, d);
+      this.report.parameters[lid] = `data.cfncompat_ssm_parameter_${isListParam(m[1]) ? 'list_' : ''}value.${tfName(lid)} (${def.Type}), name var.${tfName(lid)} (default ${JSON.stringify(def.Default ?? null)})`;
       return;
     }
     const type = def.Type === 'Number' ? 'number' : isListParam(def.Type) ? 'list(string)' : 'string';
@@ -800,8 +864,20 @@ export class StackBridge {
     const dflt = asParamList(def.Type, def.Default);
     const v = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'Tf', { type, default: dflt, description: def.Description, sensitive: def.NoEcho === true || def.NoEcho === 'true' }));
     v.overrideLogicalId(tfName(lid));
+    this.vars.set(lid, v);
     this.params.set(lid, type === 'number' ? v.numberValue : type === 'list(string)' ? v.listValue : v.stringValue);
     this.report.parameters[lid] = `var.${tfName(lid)} (${def.Type})`;
+  }
+
+  /**
+   * An SSM-typed parameter's value: CFN resolves it at deploy, cfncompat at plan/refresh (latest version each plan).
+   * A list inner type (List<...>, CommaDelimitedList) reads a StringList: Ref gives its split, trimmed `values`.
+   */
+  private ssmData(scope: IConstruct, address: string, valueType: string, name: string): any {
+    const D = isListParam(valueType) ? DataCfncompatSsmParameterListValue : DataCfncompatSsmParameterValue;
+    const d = this.own(new D(scope, 'Tf', { name, valueType }));
+    d.overrideLogicalId(address);
+    return d instanceof DataCfncompatSsmParameterListValue ? d.values : d.value;
   }
 
   private resource(l1: cdk.CfnResource, lid: string, def: any) {
@@ -2674,6 +2750,16 @@ function uncapitalizedPolicies(def: any): any {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]));
   };
   return { ...def, ...Object.fromEntries(keys.map(k => [k, fix(def[k])])) };
+}
+
+/** CfnRule capitalizes every key of its resolved Assertions, carrier nodes included: restore the nodes' own keys */
+function uncapitalizedCarriers(v: any): any {
+  if (Array.isArray(v)) { return v.map(uncapitalizedCarriers); }
+  if (!v || typeof v !== 'object') { return v; }
+  if (isCarrier(v)) {
+    return { [CARRIER]: Object.fromEntries(Object.entries<any>(v[CARRIER]).map(([k, x]) => [k.charAt(0).toLowerCase() + k.slice(1), uncapitalizedCarriers(x)])) };
+  }
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, uncapitalizedCarriers(x)]));
 }
 
 /**

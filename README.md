@@ -27,7 +27,7 @@ is not released (see Prerequisites).
     over the roles) and maps `Custom::*` resources to `cfncompat_custom_resource`.
   - maps intrinsics to Terraform expressions and cfncompat provider functions (`sub`, `base64`, `cidr`, `condition_*`,
     `find_in_map`, ...), pseudo parameters and AZs to cfncompat data sources, an SSM-typed `CfnParameter` to
-    `cfncompat_ssm_parameter_value` (`cfncompat_ssm_parameter_list_value` for a list type) and other parameters to variables. Conditions and Mappings fold at synth when their
+    `cfncompat_ssm_parameter_value` (`cfncompat_ssm_parameter_list_value` for a list type) whose `name` is a variable defaulting to the `Default`, and other parameters to variables. Conditions and Mappings fold at synth when their
     inputs are known and become locals otherwise.
   - leaves file and Docker image assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
 - **Interop and loudness.** `toCdk`, foreign-token resolution, `terraformStackFor`, `resourceFor` and `reportFor`
@@ -175,7 +175,7 @@ The cfncompat design documents cited there are in that repository's
 - **Showcase:** all 8 variants synthesize; 16/16 pass `terraform validate` (1.17.0) and `tofu validate` (1.13.2).
   Read-only plans in us-east-1 gave 0 errors.
 - **Probes:** every probe set gives its recorded outcome (`bridge/evidence/probes/`); console evaluation on both tools
-  matches CloudFormation semantics for 33/33 Conditions/Mappings cases and is exact for 22/22 escaping cases.
+  matches CloudFormation semantics for 41/41 Conditions/Mappings/Rules cases and is exact for 22/22 escaping cases.
 - **Coverage, upstream aws-cdk integ apps (v2.278.0), with the integ runner's feature flags and context:** **1,386 of
   1,517** (91.4%) pass synth + `terraform validate` on `cdktn-io/awscc` 1.112.1 (1,360 with default flags); the stock
   CloudFormation synth succeeds for 1,510 (`coverage/results-awscc1121/`, 2026-12-09). No app gives a worse outcome

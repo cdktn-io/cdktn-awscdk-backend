@@ -1,4 +1,4 @@
-# Token object keys, CfnJson, Events::Rule Ref and Name, pipelines
+# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, pipelines
 
 - **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
   CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
@@ -22,6 +22,19 @@
   kept. A rule on a custom bus gets the same name: rule names are unique per bus, and the bus name stays as given. Each
   generated name is a report loss (`evidence/probes/probes-round2.txt`, `events-rule-name-*`). The fixed name
   changes replacement: see [known-limits.md](known-limits.md).
+- **SSM-typed parameters** (`AWS::SSM::Parameter::Value<T>`, `valueForTypedStringParameterV2`). In CloudFormation the
+  parameter's value is the SSM name, the `Default` unless the deploy passes another. The bridge emits a variable of
+  the parameter's logical id holding that name (default: the `Default`; none: required) and reads the value with
+  `data.cfncompat_ssm_parameter_value` of the same name (`_list_value` for a list `T`), at every plan. Context
+  `@cdktn/bridge:parameterValues` pins the VALUE instead: no variable, no read.
+- **Template `Rules` (`CfnRule`).** An assertion applies where its `RuleCondition` holds. Decided at synth (literals,
+  pinned parameters), a false one fails the synth with its `AssertDescription`, as CloudFormation rejects the stack.
+  Deploy-time over top-level variables only, it becomes a `validation` of the first variable the `Assert` reads, with
+  condition `!RuleCondition || Assert` (`Fn::Equals`, `Not`, `And`, `Or`, `Contains`), so `plan` fails
+  (`evidence/console-eval/rules-plan.txt`). An assertion reading anything else (an SSM-typed parameter, a nested
+  stack's parameter, a deploy-time pseudo parameter) is a report loss. Rule-only intrinsics (`Fn::EachMemberEquals`,
+  `EachMemberIn`, `RefAll`, `ValueOf`, `ValueOfAll`) are synth errors. A validation that reads a second variable needs
+  terraform or OpenTofu >= 1.9 (1.8 rejects the reference); the default `retainPolicy` floors are above that.
 - **`aws-cdk-lib/pipelines`:** the pipeline stack synthesizes; a Stage passed to `addStage` (CloudFormation deploy
   actions) and `selfMutation` left on (the stock CLI) are refused. Stages deploy through `TerraformDeployStep`
   ([pipelines.md](pipelines.md)).

@@ -402,3 +402,23 @@ run('stack-tags-chain', app => {
   cfnRootQueueTags: cfn.root?.Resources?.RootQ?.Properties?.Tags ?? null,
   losses: bridge.reportFor(s).losses,
 }));
+
+// 18. SSM-typed parameters in nested stacks (`valueForTypedStringParameterV2(nested, ...)`): one data source in the
+// flattened module per type and name, shared across nested stacks; a name the parent passes is read as given
+run('nested-ssm-parameters', app => {
+  const p = new cdk.Stack(app, 'Parent');
+  const a = new Child(p, 'A');
+  const b = new Child(p, 'B');
+  const ssm = require('aws-cdk-lib/aws-ssm');
+  new sqs.CfnQueue(a, 'Q', { queueName: ssm.StringParameter.valueForTypedStringParameterV2(a, '/net/sg-id') });
+  new sqs.CfnQueue(b, 'Q', { queueName: ssm.StringParameter.valueForTypedStringParameterV2(b, '/net/sg-id') });
+  new sqs.CfnQueue(b, 'Q2', { queueName: ssm.StringParameter.valueForTypedStringParameterV2(b, '/net/vpc-id', ssm.ParameterValueType.AWS_EC2_VPC_ID) });
+  const passed = new CfnParameter(b, 'Named', { type: 'AWS::SSM::Parameter::Value<String>', default: '/unused' });
+  (b.nestedStackResource as cdk.CfnStack).parameters = { Named: new CfnParameter(p, 'Path', { default: '/from/parent' }).valueAsString };
+  new sqs.CfnQueue(b, 'Q3', { queueName: passed.valueAsString });
+  return p;
+}, tf => ({
+  data: Object.fromEntries(Object.entries<any>(tf.data.cfncompat_ssm_parameter_value).map(([k, d]) => [k, { name: d.name, value_type: d.value_type }])),
+  queueNames: Object.fromEntries(Object.entries<any>(res(tf, 'awscc_sqs_queue')).map(([k, r]) => [k, r.queue_name])),
+  variables: Object.keys(tf.variable ?? {}),
+}));

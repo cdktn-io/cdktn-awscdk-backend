@@ -31,4 +31,12 @@ PASS struct-escaped {"Env":"prod"} -> [{"key":"k\"${","value":"v\n%{w}"}]
 PASS struct-escaped {"Env":"dev"} -> [{"key":"plain","value":"$dev"}]
 PASS select-over-if {"Env":"prod"} -> "x"
 PASS select-over-if {"Env":"dev"} -> "z"
-33/33 pass
+PASS rule-equals {"Env":"prod","Domain":"ai"} -> true
+PASS rule-equals {"Env":"prod","Domain":"z"} -> false
+PASS rule-equals {"Env":"dev","Domain":"z"} -> true
+PASS rule-not-contains {"Env":"prod","Domain":"x"} -> false
+PASS rule-not-contains {"Env":"prod","Domain":"ai"} -> true
+PASS rule-not-contains {"Env":"dev","Domain":"x"} -> true
+PASS rule-pinned-assert {"Env":"prod"} -> false
+PASS rule-pinned-assert {"Env":"dev"} -> true
+41/41 pass

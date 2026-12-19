@@ -18,4 +18,11 @@ strings-escaping OK {"join":"${provider::cfncompat::join(\"-\", [for x in [\"a\"
 fn-argument OK {"sel":"${provider::cfncompat::select(0, (local.condition_IsProd ? [\"x\", \"y\"] : [\"z\"]))}"}
 json-doc-deploy-error ERROR [cdktn-bridge] AWS::SQS::Queue property RedrivePolicy: a deploy-time Fn::If inside a JSON document is not supported
 json-doc-synth-fold OK "{\"deadLetterTargetArn\":\"arn:a\",\"maxReceiveCount\":3}"
-17 eval cases written
+rules-deploy-time OK {"first":"${provider::cfncompat::condition_or(provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\")), provider::cfncompat::condition_equals(var.Domain, \"ai\"))}","firstMessage":"Domain must be ai in prod","second":"${provider::cfncompat::condition_or(provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\")), provider::cfncompat::condition_not(provider::cfncompat::condition_contains([\"x\", \"y\"], var.Domain)))}","secondMessage":"Rule R (P/R) assertion 2 failed","envValidation":null,"losses":[]}
+rules-synth-true OK {"variables":null}
+rules-synth-false ERROR [cdktn-bridge] Rule R (P/R) assertion 1 is false at synth: Env must be prod (CloudFormation rejects the stack)
+rules-synth-false-assert OK {"env":"${provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\"))}","message":"Domain must be ai in prod","variables":["Env"]}
+rules-condition-false OK {"variable":{"Env":{"default":"dev","sensitive":false,"type":"string"}}}
+rules-ssm-loss OK {"losses":["Rule R (P/R) assertion 1 (\"pinned AMI\") not mapped: it reads parameter Ami; only an assertion over top-level variables becomes a variable validation"]}
+rules-each-member-error ERROR Resolution error: [cdktn-bridge] cdktn:awscc: intrinsic Fn::EachMemberEquals is not supported (at P).
+20 eval cases written

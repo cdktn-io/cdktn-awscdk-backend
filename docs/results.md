@@ -8,7 +8,7 @@ branches each sweep ran on; those branches are not published.
     `terraform_data` interop demos (A to C) or a bridge-owned custom-resource response bucket (D to F).
   - Every CloudFormation property has a Terraform counterpart in all 8 (`evidence/showcase/compare-*.json`).
 - **Probes:** every probe set gives its recorded outcome (`evidence/probes/`). Console evaluation on both tools:
-  - 33/33 Conditions/Mappings cases match CloudFormation semantics;
+  - 41/41 Conditions/Mappings/Rules cases match CloudFormation semantics;
   - 22/22 bridge-owned escaping cases are exact (`evidence/console-eval/`).
 - **Coverage, upstream aws-cdk integ apps (v2.275.0), with the integ runner's feature flags and context:** **1,332 of
   1,493** (89.2%) pass synth + `terraform validate`; the stock CloudFormation synth succeeds for 1,486
@@ -91,7 +91,7 @@ branches each sweep ran on; those branches are not published.
   `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
   local backend, terraform and tofu: the consumer reads the producer's value through the emitted path, and a changed
   producer value shows in the consumer's next plan (`evidence/crossstack/e2e-remote-state.txt`). No AWS.
-- **List-valued SSM parameter probes:** `bridge/probes-ssm-lists.ts` (6 cases); 12/12 `terraform validate` and `tofu
+- **List-valued SSM parameter probes:** `bridge/probes-ssm-lists.ts` (7 cases); 14/14 `terraform validate` and `tofu
   validate` (`evidence/ssm-lists/`), where the bridge before the fix failed 8 of 10 runs and
   did not synthesize the pinned case. `aws-ssm/integ.list-parameter` now passes.
 

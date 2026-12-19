@@ -72,3 +72,11 @@ run('pinned-list', s => {
   const p = new cdk.CfnParameter(s, 'Subnets', { type: 'AWS::SSM::Parameter::Value<List<AWS::EC2::Subnet::Id>>', default: '/net/subnets' });
   subnetGroup(s, p.valueAsList);
 }, t => ({ data: ssmData(t), subnetIds: firstOf(t, 'awscc_rds_db_subnet_group').subnet_ids }), { [PINS]: { Subnets: 'subnet-1,subnet-2' } });
+
+// 7. the SSM name is a variable defaulting to the template Default (a deploy can read another path, as in CloudFormation);
+// without a Default the variable is required
+run('name-variable', s => {
+  const vpc = new cdk.CfnParameter(s, 'VpcId', { type: 'AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>', default: '/net/vpc/id', description: 'the VPC' });
+  const sub = new cdk.CfnParameter(s, 'SubnetId', { type: 'AWS::SSM::Parameter::Value<String>' });
+  new ec2.CfnNetworkInterface(s, 'Eni', { subnetId: sub.valueAsString, description: vpc.valueAsString });
+}, (t, s) => ({ variables: t.variable, data: ssmData(t), parameters: parameters(s) }));
