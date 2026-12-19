@@ -165,6 +165,8 @@ export class StackBridge {
   private readonly cc = new Map<cdk.CfnElement, TerraformResource | Decomposed>();
   private readonly l1ByLid = new Map<string, cdk.CfnElement>();
   private readonly params = new Map<string, any>();
+  /** top-level parameters rendered as Terraform variables (a Rules assertion becomes their validation) */
+  private readonly vars = new Map<string, TerraformVariable>();
   private readonly cf = new CfncompatProviderFunctions('cfncompat');
   private pseudo?: DataCfncompatPseudoParameters;
   private readonly azs = new Map<string, DataCfncompatAvailabilityZones>();
@@ -325,6 +327,7 @@ export class StackBridge {
     for (const b of group) { b.collect(); }
     for (const b of group) { b.defineParameters(); }
     for (const b of group) { b.decidePresence(); }
+    for (const b of group) { if (!b.skipped) { b.rules(); } }
     for (const b of group) { if (!b.skipped) { b.prepareSignals(); } }
     for (const b of group) { if (!b.skipped) { b.materializeResources(); } }
     for (const b of group) { if (!b.skipped) { b.resolveDependsOn(); } }
@@ -363,6 +366,7 @@ export class StackBridge {
     }
     // the final fragments must hold only carriers: any raw intrinsic is a hard error (C8)
     for (const it of items) {
+      if (it.section === 'Rules' && it.def.Assertions !== undefined) { it.def = { ...it.def, Assertions: uncapitalizedCarriers(it.def.Assertions) }; }
       it.def = overriddenCarriers(lowerRawSub(it.section === 'Resources' ? uncapitalizedPolicies(it.def) : it.def, `${it.section}.${it.lid}`, this.report.warnings));
       assertNoRawIntrinsic(it.def, `${it.section}.${it.lid}`);
     }
@@ -418,9 +422,41 @@ export class StackBridge {
     }
   }
 
+  /**
+   * Template Rules (CfnRule): each assertion applies where its RuleCondition holds. One decided at synth fails the
+   * synth when false (CloudFormation rejects the stack); a deploy-time one over top-level variables becomes a
+   * validation of the first variable it reads, `!RuleCondition || Assert` (plan fails, as the deploy would).
+   */
+  private rules() {
+    for (const it of this.items.filter(i => i.section === 'Rules')) {
+      const where = `Rule ${it.lid} (${it.el.node.path})`;
+      for (const k of Object.keys(it.def)) { if (k !== 'RuleCondition' && k !== 'Assertions') { throw new Error(`[cdktn-bridge] ${where}: unknown key ${k}`); } }
+      const when: Cond = it.def.RuleCondition === undefined ? { c: true, v: true } : this.boolOf(this.fold(it.def.RuleCondition), `${where} RuleCondition`);
+      if (when.c && !when.v) { continue; }
+      (it.def.Assertions ?? []).forEach((a: any, i: number) => {
+        const at = `${where} assertion ${i + 1}`;
+        for (const k of Object.keys(a)) { if (k !== 'Assert' && k !== 'AssertDescription') { throw new Error(`[cdktn-bridge] ${at}: unknown key ${k}`); } }
+        const message = typeof a.AssertDescription === 'string' ? a.AssertDescription : `${at} failed`;
+        const ok = this.boolOf(this.fold(a.Assert), at);
+        if (ok.c && ok.v) { return; }
+        if (ok.c && when.c) { throw new Error(`[cdktn-bridge] ${at} is false at synth: ${message} (CloudFormation rejects the stack)`); }
+        const fn = (name: string, args: any[]) => carrier({ t: 'fn', fn: name, args, kind: 'bool' });
+        const notWhen = when.c ? undefined : fn('condition_not', [(when as any).node]);
+        const node = ok.c ? notWhen : notWhen ? fn('condition_or', [[notWhen, (ok as any).node]]) : (ok as any).node;
+        const inputs = [...new Set([...(ok.c ? [] : deployInputs((ok as any).node)), ...deployInputs(node)])]; // the Assert's own first
+        const vars = inputs.map(x => /^parameter (.+)$/.exec(x)?.[1]).map(lid => (lid !== undefined ? this.vars.get(lid) : undefined));
+        if (this.parentBridge || vars.some(v => v === undefined)) {
+          this.report.losses.push(`${at} ("${message}") not mapped: it reads ${inputs.join(', ')}; only an assertion over top-level variables becomes a variable validation`);
+          return;
+        }
+        vars[0]!.addValidation({ condition: this.val(node), errorMessage: cfnText(message) });
+      });
+    }
+  }
+
   private materializeResources() {
     for (const it of this.items) {
-      if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings') { continue; }
+      if (it.section === 'Parameters' || it.section === 'Outputs' || it.section === 'Conditions' || it.section === 'Mappings' || it.section === 'Rules') { continue; }
       if (it.section !== 'Resources') { throw new Error(`[cdktn-bridge] template section ${it.section} (${it.lid} at ${it.el.node.path}) is not supported`); }
       if (it.def.Type === 'AWS::CDK::Metadata') { this.report.losses.push(`AWS::CDK::Metadata ${it.lid} skipped`); continue; }
       if (this.absent.has(it.lid)) {
@@ -800,6 +836,7 @@ export class StackBridge {
     const dflt = asParamList(def.Type, def.Default);
     const v = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'Tf', { type, default: dflt, description: def.Description, sensitive: def.NoEcho === true || def.NoEcho === 'true' }));
     v.overrideLogicalId(tfName(lid));
+    this.vars.set(lid, v);
     this.params.set(lid, type === 'number' ? v.numberValue : type === 'list(string)' ? v.listValue : v.stringValue);
     this.report.parameters[lid] = `var.${tfName(lid)} (${def.Type})`;
   }
@@ -2682,6 +2719,16 @@ function uncapitalizedPolicies(def: any): any {
  * (its key last) replaces the object; an object merged into a carrier (its key first) replaces the carrier. Any other
  * mix stays for assertNoRawIntrinsic (an error).
  */
+/** CfnRule capitalizes every key of its resolved Assertions, carrier nodes included: restore the nodes' own keys */
+function uncapitalizedCarriers(v: any): any {
+  if (Array.isArray(v)) { return v.map(uncapitalizedCarriers); }
+  if (!v || typeof v !== 'object') { return v; }
+  if (isCarrier(v)) {
+    return { [CARRIER]: Object.fromEntries(Object.entries<any>(v[CARRIER]).map(([k, x]) => [k.charAt(0).toLowerCase() + k.slice(1), uncapitalizedCarriers(x)])) };
+  }
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, uncapitalizedCarriers(x)]));
+}
+
 function overriddenCarriers(v: any): any {
   if (Array.isArray(v)) { return v.map(overriddenCarriers); }
   if (!v || typeof v !== 'object') { return v; }

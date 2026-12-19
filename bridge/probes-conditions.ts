@@ -10,7 +10,7 @@ import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kinesis from 'aws-cdk-lib/aws-kinesis';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
-import { Fn, Aws, CfnCondition, CfnParameter, CfnMapping, CfnOutput, CustomResource } from 'aws-cdk-lib';
+import { Fn, Aws, CfnCondition, CfnParameter, CfnMapping, CfnOutput, CfnRule, CustomResource } from 'aws-cdk-lib';
 const [srcDir, outRoot] = process.argv.slice(2);
 const bridge = require(`./${srcDir}`);
 fs.mkdirSync(outRoot, { recursive: true });
@@ -221,6 +221,53 @@ run('json-doc-synth-fold', s => {
   const t = new CfnCondition(s, 'T', { expression: Fn.conditionEquals('a', 'a') });
   new sqs.CfnQueue(s, 'Q', { redrivePolicy: { deadLetterTargetArn: Fn.conditionIf(t.logicalId, 'arn:a', 'arn:b'), maxReceiveCount: 3, x: Fn.conditionIf(t.logicalId, Aws.NO_VALUE, 1) } });
 }, tf => tf.resource.awscc_sqs_queue.Q.redrive_policy);
+
+// 13. template Rules: a deploy-time assertion becomes a validation of the first variable it reads (!RuleCondition || Assert)
+const noValidation = (tf: any) => ({ ...tf, variable: Object.fromEntries(Object.entries<any>(tf.variable ?? {}).map(([k, v]) => { const { validation: _, ...rest } = v; return [k, rest]; })) });
+run('rules-deploy-time', s => {
+  const e = env(s);
+  const d = new CfnParameter(s, 'Domain', { type: 'String' });
+  new CfnRule(s, 'R', {
+    ruleCondition: Fn.conditionEquals(e.valueAsString, 'prod'),
+    assertions: [
+      { assert: Fn.conditionEquals(d.valueAsString, 'ai'), assertDescription: 'Domain must be ai in prod' },
+      { assert: Fn.conditionNot(Fn.conditionContains(['x', 'y'], d.valueAsString)) },
+    ],
+  });
+  new sqs.CfnQueue(s, 'Q', { queueName: d.valueAsString });
+}, (tf, s) => {
+  const [a, b] = tf.variable.Domain.validation;
+  const t = noValidation(tf);
+  return {
+    first: evalCase('rule-equals', t, a.condition, [{ vars: { ...PROD, Domain: 'ai' }, expect: true }, { vars: { ...PROD, Domain: 'z' }, expect: false }, { vars: { ...DEV, Domain: 'z' }, expect: true }]),
+    firstMessage: a.error_message,
+    second: evalCase('rule-not-contains', t, b.condition, [{ vars: { ...PROD, Domain: 'x' }, expect: false }, { vars: { ...PROD, Domain: 'ai' }, expect: true }, { vars: { ...DEV, Domain: 'x' }, expect: true }]),
+    secondMessage: b.error_message,
+    envValidation: tf.variable.Env.validation ?? null,
+    losses: bridge.reportFor(s).losses,
+  };
+});
+// synth-time: a pinned parameter decides the assertion; true emits nothing, false is the error CloudFormation gives
+const pinnedRule = (s: cdk.Stack) => new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'prod'), assertDescription: 'Env must be prod' }] });
+run('rules-synth-true', s => { pinnedRule(s); new sqs.CfnQueue(s, 'Q'); }, tf => ({ variables: tf.variable ?? null }), { context: { '@cdktn/bridge:parameterValues': { Env: 'prod' } } });
+run('rules-synth-false', s => { pinnedRule(s); new sqs.CfnQueue(s, 'Q'); }, () => 'unexpected', { context: { '@cdktn/bridge:parameterValues': { Env: 'dev' } } });
+// a RuleCondition false at synth: the rule does not apply
+run('rules-condition-false', s => {
+  new CfnRule(s, 'R', { ruleCondition: Fn.conditionEquals('a', 'b'), assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'never') }] });
+  new sqs.CfnQueue(s, 'Q');
+}, tf => ({ variable: tf.variable }));
+// no faithful mapping: an assertion over an SSM-typed parameter (a data source) is a recorded loss
+run('rules-ssm-loss', s => {
+  const p = new CfnParameter(s, 'Ami', { type: 'AWS::SSM::Parameter::Value<String>', default: '/ami' });
+  new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEquals(p.valueAsString, 'ami-1'), assertDescription: 'pinned AMI' }] });
+  new sqs.CfnQueue(s, 'Q');
+}, (tf, s) => ({ losses: bridge.reportFor(s).losses }));
+// rule-only intrinsics stay loud refusals
+run('rules-each-member-error', s => {
+  const p = new CfnParameter(s, 'Subnets', { type: 'CommaDelimitedList', default: 'a,b' });
+  new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEachMemberEquals(p.valueAsList, 'a') }] });
+  new sqs.CfnQueue(s, 'Q');
+}, () => 'unexpected');
 
 fs.writeFileSync(path.join(outRoot, 'cases.json'), JSON.stringify(cases, null, 1));
 console.log(`${cases.length} eval cases written`);

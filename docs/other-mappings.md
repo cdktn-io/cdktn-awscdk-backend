@@ -1,4 +1,4 @@
-# Token object keys, CfnJson, Events::Rule Ref and Name, pipelines
+# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, pipelines
 
 - **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
   CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
@@ -22,6 +22,13 @@
   kept. A rule on a custom bus gets the same name: rule names are unique per bus, and the bus name stays as given. Each
   generated name is a report loss (`evidence/probes/probes-round2.txt`, `events-rule-name-*`). The fixed name
   changes replacement: see [known-limits.md](known-limits.md).
+- **Template `Rules` (`CfnRule`).** An assertion applies where its `RuleCondition` holds. Decided at synth (literals,
+  pinned parameters), a false one fails the synth with its `AssertDescription`, as CloudFormation rejects the stack.
+  Deploy-time over top-level variables only, it becomes a `validation` of the first variable the `Assert` reads, with
+  condition `!RuleCondition || Assert` (`Fn::Equals`, `Not`, `And`, `Or`, `Contains`), so `plan` fails
+  (`evidence/console-eval/rules-plan.txt`). An assertion reading anything else (an SSM-typed parameter, a nested
+  stack's parameter, a deploy-time pseudo parameter) is a report loss. Rule-only intrinsics (`Fn::EachMemberEquals`,
+  `EachMemberIn`, `RefAll`, `ValueOf`, `ValueOfAll`) are synth errors.
 - **`aws-cdk-lib/pipelines`:** the pipeline stack synthesizes; a Stage passed to `addStage` (CloudFormation deploy
   actions) and `selfMutation` left on (the stock CLI) are refused. Stages deploy through `TerraformDeployStep`
   ([pipelines.md](pipelines.md)).

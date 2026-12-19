@@ -1,0 +1,11 @@
+# Rules -> variable validation, enforced at plan (2026-12-19). Config: the variable blocks of probes-conditions.ts
+# case rules-deploy-time plus an output; cfncompat 0.4.0 from plugins/, no resources, no provider configured, no AWS.
+# Rule: RuleCondition Env == prod; Assert 1 Domain == ai; Assert 2 not Contains([x, y], Domain).
+terraform [Env=prod Domain=ai] rc=0 Changes to Outputs
+terraform [Env=prod Domain=z] rc=1 Error: Invalid value for variable
+terraform [Env=prod Domain=x] rc=1 Error: Invalid value for variable
+terraform [Env=dev Domain=x] rc=0 Changes to Outputs
+tofu [Env=prod Domain=ai] rc=0 Changes to Outputs
+tofu [Env=prod Domain=z] rc=1 Error: Invalid value for variable
+tofu [Env=prod Domain=x] rc=1 Error: Invalid value for variable
+tofu [Env=dev Domain=x] rc=0 Changes to Outputs
