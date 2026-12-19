@@ -14,14 +14,15 @@ function run(name: string, f: (s: cdk.Stack) => void, show?: (tf: any) => any) {
   try {
     f(s); app.synth();
     const tf = JSON.parse(fs.readFileSync(`${outdir}/terraform/stacks/P/cdk.tf.json`, 'utf8'));
-    console.log(name, 'OK', JSON.stringify(show ? show(tf) : Object.keys(tf.resource)));
+    console.log(name, 'OK', JSON.stringify(show ? show(tf) : Object.keys(tf.resource ?? {})));
   } catch (e: any) { console.log(name, 'ERROR', e.message.split('\n')[0]); }
 }
 const q = (tf: any) => Object.values<any>(tf.resource.awscc_sqs_queue)[0];
 run('top-level-override', s => { (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).addPropertyOverride('BogusTopLevel', 'x'); });
 run('nested-override', s => { (new sqs.Queue(s, 'Q', { deadLetterQueue: { queue: new sqs.Queue(s, 'D'), maxReceiveCount: 3 } }).node.defaultChild as cdk.CfnResource).addPropertyOverride('RedrivePolicy.BogusNested', 'y'); }, tf => Object.values<any>(tf.resource.awscc_sqs_queue).map(x => x.redrive_policy).filter(Boolean));
 run('resource-key-override', s => { (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).addOverride('Version', '1'); });
-run('condition', s => { const c = new cdk.CfnCondition(s, 'C', { expression: cdk.Fn.conditionEquals('a', 'b') }); (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).cfnOptions.condition = c; });
+// a condition false at synth folds away the only resource it guards: the synth succeeds without that queue
+run('condition', s => { const c = new cdk.CfnCondition(s, 'C', { expression: cdk.Fn.conditionEquals('a', 'b') }); (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).cfnOptions.condition = c; }, tf => ({ awscc_sqs_queue: tf.resource?.awscc_sqs_queue ? 'present' : 'absent' }));
 run('raw-intrinsic', s => { (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).addPropertyOverride('QueueName', { 'Fn::Sub': '${AWS::StackName}-q' }); });
 run('escaping', s => { new sqs.Queue(s, 'Q', { queueName: 'lit-${notatoken}-%{ if true }x%{ endif }' }); }, tf => q(tf).queue_name);
 run('fn-sub', s => { const b = new sqs.Queue(s, 'B'); const bl = s.resolve((b.node.defaultChild as cdk.CfnResource).logicalId); new sqs.Queue(s, 'Q', { queueName: cdk.Fn.sub('${AWS::StackName}-${Name}-${' + bl + '.QueueName}-${!Literal}', { Name: 'n' }) }); }, tf => q(tf).queue_name ?? Object.values<any>(tf.resource.awscc_sqs_queue).map(x => x.queue_name));
