@@ -202,6 +202,10 @@ export class StackBridge {
   /** the CfnStack is removed by a false Condition (or an ancestor's is): nothing of this stack is emitted */
   private skipped = false;
   private readonly paramMemo = new Map<string, Const | 'evaluating'>();
+  /** nested SSM-typed parameters → their data source value (nestedSsmValue) */
+  private readonly ssmValues = new Map<string, any>();
+  /** root only: `<value type>|<constant name>` → the data source a nested SSM-typed parameter reads */
+  private readonly ssmHoisted = new Map<string, { address: string; value: any }>();
   private readonly outputMemo = new Set<string>();
   /** nested outputs whose Condition is deploy-time: fine unread, a synth error when read (nestedOutputDef) */
   private readonly deployCondOutputs = new Set<string>();
@@ -527,14 +531,36 @@ export class StackBridge {
     for (const k of Object.keys(def)) {
       if (!['Type', 'Default', 'Description', 'NoEcho'].includes(k)) { this.report.losses.push(`Parameter ${lid}.${k}=${JSON.stringify(def[k])} not mapped`); }
     }
-    if (SSM_PARAM.test(def.Type)) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} in nested stack ${this.cdkStack.node.path} is not supported`); }
     const pins = this.cdkStack.node.tryGetContext(PARAMETER_VALUES_CONTEXT);
     if (pins && typeof pins === 'object' && Object.prototype.hasOwnProperty.call(pins, lid)) {
       this.report.warnings.push(`context ${PARAMETER_VALUES_CONTEXT} pin for ${lid} ignored here: a nested stack's parameter takes its parent's value`);
     }
     const passed = this.passedValue(lid);
     if (passed === undefined && def.Default === undefined) { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} has no value from the parent and no Default (CloudFormation fails the deployment)`); }
+    if (SSM_PARAM.test(def.Type)) { void this.nestedSsmValue(lid); return; }
     this.report.parameters[lid] = passed !== undefined ? `the parent's value (flattened)` : `its Default ${JSON.stringify(def.Default)} (not passed by the parent)`;
+  }
+
+  /**
+   * A nested SSM-typed parameter: the parent's value (or the Default) is the SSM name, read by one data source in the
+   * flattened module; parameters naming the same constant name and type share it (first one's address).
+   */
+  private nestedSsmValue(lid: string): any {
+    const hit = this.ssmValues.get(lid);
+    if (hit !== undefined) { return hit; }
+    const def = this.paramDef(lid);
+    const valueType = SSM_PARAM.exec(def.Type)![1];
+    const passed = this.passedValue(lid);
+    const p = this.parentBridge!;
+    const c = passed === undefined ? { c: true, v: def.Default } as Const : p.constOf(p.fold(passed));
+    const key = c.c ? `${valueType}|${c.v}` : undefined;
+    const shared = key !== undefined ? this.root.ssmHoisted.get(key) : undefined;
+    const address = shared?.address ?? this.tfName(lid);
+    const value = shared?.value ?? this.ssmData(this.l1ByLid.get(lid)!, address, valueType, c.c ? String(c.v) : p.str(p.fold(passed)));
+    if (key !== undefined && !shared) { this.root.ssmHoisted.set(key, { address, value }); }
+    this.ssmValues.set(lid, value);
+    this.report.parameters[lid] = `data.cfncompat_ssm_parameter_${isListParam(valueType) ? 'list_' : ''}value.${address} (${def.Type}, name ${c.c ? JSON.stringify(c.v) : `the parent's value`})${shared ? ', shared' : ''}`;
+    return value;
   }
 
   /** the raw value the parent passes for a parameter (CfnStack Parameters), in the parent's frame */
@@ -558,6 +584,7 @@ export class StackBridge {
       if (!this.params.has(lid)) { throw new Error(`[cdktn-bridge] Ref to parameter ${lid} before it was materialized`); }
       return this.params.get(lid);
     }
+    if (SSM_PARAM.test(this.paramDef(lid).Type)) { return this.nestedSsmValue(lid); }
     const c = this.paramConst(lid);
     if (c.c) { return c.v; }
     const p = this.parentBridge;
@@ -570,6 +597,7 @@ export class StackBridge {
   /** a parameter known at synth: a pin (top-level stack), or a nested parameter whose parent value is known (or its Default) */
   private paramConst(lid: string): Const {
     if (!this.parentBridge) { return this.pinned.has(lid) ? { c: true, v: this.pinned.get(lid) } : NO; }
+    if (SSM_PARAM.test(this.paramDef(lid).Type)) { return NO; } // read at plan (nestedSsmValue)
     const hit = this.paramMemo.get(lid);
     if (hit === 'evaluating') { throw new Error(`[cdktn-bridge] nested stack ${this.cdkStack.node.path}: parameter ${lid} depends on itself`); }
     if (hit) { return hit; }

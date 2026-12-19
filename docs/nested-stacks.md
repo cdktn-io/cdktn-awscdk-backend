@@ -11,7 +11,10 @@ true), and its root's synthesize renders the whole group into the root's one `cd
   user `parameters` prop), read in the parent's frame; one the parent does not pass is its `Default`, a constant.
   A list type (`CommaDelimitedList`, any `List<...>` such as `List<AWS::EC2::Subnet::Id>`) splits the passed text, as at
   top level, where its variable is `list(string)`. `GetAtt <CfnStack>.Outputs.X` is the child's expression for X. No
-  variable or output is emitted for either. A nested output whose `Condition` is deploy-time is dropped (a loss in the
+  variable or output is emitted for either. An SSM-typed nested parameter (`valueForTypedStringParameterV2(nested, ...)`)
+  reads the name the parent passes, or its `Default`, through one `cfncompat_ssm_parameter_value` in the flattened
+  module, shared by every nested parameter with the same type and constant name (no variable: CloudFormation does not
+  let a deploy set a nested parameter). A nested output whose `Condition` is deploy-time is dropped (a loss in the
   child's report) unless something reads it; a read is a synth error.
 - **Conditions.** A condition on a nested parameter folds when the parent's value is known at synth: a pinned root
   parameter (`@cdktn/bridge:parameterValues`) decides nested conditions, including resource `Condition`s. Unpinned,
