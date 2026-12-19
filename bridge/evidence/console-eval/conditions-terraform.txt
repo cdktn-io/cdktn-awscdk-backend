@@ -37,4 +37,6 @@ PASS rule-equals {"Env":"dev","Domain":"z"} -> true
 PASS rule-not-contains {"Env":"prod","Domain":"x"} -> false
 PASS rule-not-contains {"Env":"prod","Domain":"ai"} -> true
 PASS rule-not-contains {"Env":"dev","Domain":"x"} -> true
-39/39 pass
+PASS rule-pinned-assert {"Env":"prod"} -> false
+PASS rule-pinned-assert {"Env":"dev"} -> true
+41/41 pass

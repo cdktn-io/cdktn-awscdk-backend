@@ -251,6 +251,15 @@ run('rules-deploy-time', s => {
 const pinnedRule = (s: cdk.Stack) => new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'prod'), assertDescription: 'Env must be prod' }] });
 run('rules-synth-true', s => { pinnedRule(s); new sqs.CfnQueue(s, 'Q'); }, tf => ({ variables: tf.variable ?? null }), { context: { '@cdktn/bridge:parameterValues': { Env: 'prod' } } });
 run('rules-synth-false', s => { pinnedRule(s); new sqs.CfnQueue(s, 'Q'); }, () => 'unexpected', { context: { '@cdktn/bridge:parameterValues': { Env: 'dev' } } });
+// an Assert false at synth under a deploy-time RuleCondition: the validation is !RuleCondition on its first variable
+run('rules-synth-false-assert', s => {
+  const d = new CfnParameter(s, 'Domain', { type: 'String' });
+  new CfnRule(s, 'R', { ruleCondition: Fn.conditionEquals(env(s).valueAsString, 'prod'), assertions: [{ assert: Fn.conditionEquals(d.valueAsString, 'ai'), assertDescription: 'Domain must be ai in prod' }] });
+  new sqs.CfnQueue(s, 'Q');
+}, tf => {
+  const [v] = tf.variable.Env.validation;
+  return { env: evalCase('rule-pinned-assert', noValidation(tf), v.condition, [{ vars: PROD, expect: false }, { vars: DEV, expect: true }]), message: v.error_message, variables: Object.keys(tf.variable) };
+}, { context: { '@cdktn/bridge:parameterValues': { Domain: 'z' } } });
 // a RuleCondition false at synth: the rule does not apply
 run('rules-condition-false', s => {
   new CfnRule(s, 'R', { ruleCondition: Fn.conditionEquals('a', 'b'), assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'never') }] });
