@@ -1,0 +1,65 @@
+# Contrast, live, 2026-12-19, us-east-1, Terraform 1.17.0: the same app synthesized by main c8b7389 (before the fix): each policy keeps
+# roles = [role_name], no create_before_destroy. Destroy deletes each policy before its role and Cloud Control's delete does not detach.
+## summary
+pre-fix policies: OverflowOverflowPolicy19D177D32 roles=["${awscc_iam_role.Overflow8C2F862D.role_name}"] lifecycle=null
+OverflowOverflowPolicy221BA25F5 roles=["${awscc_iam_role.Overflow8C2F862D.role_name}"] lifecycle=null
+OverflowOverflowPolicy395045ECB roles=["${awscc_iam_role.Overflow8C2F862D.role_name}"] lifecycle=null
+Policy23B91518 roles=["${awscc_iam_role.Role1ABCC5F0.role_name}"] lifecycle=null
+apply v1: exit 0 [99s]
+re-plan v1: exit 0 [4s]
+plan -destroy: exit 0 [5s]
+destroy: exit 1 [75s]
+  awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"]: Destruction complete after 1m13s
+left in state:
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB
+  awscc_iam_managed_policy.Policy23B91518
+  awscc_iam_role.Overflow8C2F862D
+  awscc_iam_role.Role1ABCC5F0
+## destroy
+  awscc_iam_managed_policy.Policy23B91518: Destroying... [id=arn:aws:iam::694710432912:policy/Q3SnSOwp7orQqoXDxysNhisBU-VF3iRP7Ps7QB]
+  awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"]: Destroying... [id=OverflowDefaultPolicy8688AB6B|FqWKOYulGx6rN03oNpupU8Gia-DXWgNMDw9LMS]
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5: Destroying... [id=arn:aws:iam::694710432912:policy/uR1bfz45enXgbC1YZd4z9QrIO-lWMXTxFrtnZn]
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB: Destroying... [id=arn:aws:iam::694710432912:policy/nMtA8MHQ3TIB7lRdEjx05tdMp-BYipPPJWyva7]
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32: Destroying... [id=arn:aws:iam::694710432912:policy/Q4Jg2KcmMapO7zQ67R61qG9l6-JRJJPmGBJDyR]
+  awscc_iam_role_policy.OverflowDefaultPolicy8688AB6B_Roles["Overflow8C2F862D"]: Destruction complete after 1m13s
+  Error: AWS SDK Go Service Operation Unsuccessful
+  Calling Cloud Control API service DeleteResource operation returned: waiter
+  state transitioned to FAILED. StatusMessage: Cannot delete a policy attached
+  to entities. (Service: Iam, Status Code: 409, Request ID:
+  3fc3a77b-846e-4c68-beb0-da85e4370af3) (SDK Attempt Count: 1). ErrorCode:
+  GeneralServiceException
+  Error: AWS SDK Go Service Operation Unsuccessful
+  Calling Cloud Control API service DeleteResource operation returned: waiter
+  state transitioned to FAILED. StatusMessage: Cannot delete a policy attached
+  to entities. (Service: Iam, Status Code: 409, Request ID:
+  20107842-df94-462a-b613-d84ab2bbd06a) (SDK Attempt Count: 1). ErrorCode:
+  GeneralServiceException
+  Error: AWS SDK Go Service Operation Unsuccessful
+  Calling Cloud Control API service DeleteResource operation returned: waiter
+  state transitioned to FAILED. StatusMessage: Cannot delete a policy attached
+  to entities. (Service: Iam, Status Code: 409, Request ID:
+  90895ee9-95c9-48ca-86df-95668a51dacf) (SDK Attempt Count: 1). ErrorCode:
+  GeneralServiceException
+  Error: AWS SDK Go Service Operation Unsuccessful
+  Calling Cloud Control API service DeleteResource operation returned: waiter
+  state transitioned to FAILED. StatusMessage: Cannot delete a policy attached
+  to entities. (Service: Iam, Status Code: 409, Request ID:
+  846c392a-1029-47d2-885c-86d4215127c3) (SDK Attempt Count: 1). ErrorCode:
+  GeneralServiceException
+## cleanup: aws iam detach-role-policy by hand for the 4 attachments (exit 0 each), then terraform destroy
+  awscc_iam_managed_policy.Policy23B91518: Destroying... [id=arn:aws:iam::694710432912:policy/Q3SnSOwp7orQqoXDxysNhisBU-VF3iRP7Ps7QB]
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5: Destroying... [id=arn:aws:iam::694710432912:policy/uR1bfz45enXgbC1YZd4z9QrIO-lWMXTxFrtnZn]
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB: Destroying... [id=arn:aws:iam::694710432912:policy/nMtA8MHQ3TIB7lRdEjx05tdMp-BYipPPJWyva7]
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32: Destroying... [id=arn:aws:iam::694710432912:policy/Q4Jg2KcmMapO7zQ67R61qG9l6-JRJJPmGBJDyR]
+  awscc_iam_managed_policy.OverflowOverflowPolicy19D177D32: Destruction complete after 6s
+  awscc_iam_managed_policy.OverflowOverflowPolicy221BA25F5: Destruction complete after 6s
+  awscc_iam_managed_policy.Policy23B91518: Destruction complete after 6s
+  awscc_iam_role.Role1ABCC5F0: Destroying... [id=lfKIOTmubQLYqFH9cUgCWFKGe-CaVHkbNXQRHx]
+  awscc_iam_managed_policy.OverflowOverflowPolicy395045ECB: Destruction complete after 6s
+  awscc_iam_role.Overflow8C2F862D: Destroying... [id=FqWKOYulGx6rN03oNpupU8Gia-DXWgNMDw9LMS]
+  awscc_iam_role.Role1ABCC5F0: Destruction complete after 15s
+  awscc_iam_role.Overflow8C2F862D: Destruction complete after 16s
+  Destroy complete! Resources: 6 destroyed.
+## afterwards: aws iam list-roles (165) and list-policies --scope Local (22) equal to the counts and names before the runs

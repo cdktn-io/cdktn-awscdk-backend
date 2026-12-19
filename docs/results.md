@@ -152,3 +152,34 @@ replacement consequence of a fixed name is in [known-limits.md](known-limits.md)
 - **Unit:** `bridge/test/physical-name.test.ts` (2 tests: the cut and its distinctness) on the forks and on stock dependencies.
 - **Not shown:** a deploy with the bridge's own generated name. The live run used the workaround name, which has the
   same shape and characters but a different prefix.
+
+## 2026-12-19: `AWS::IAM::ManagedPolicy` attachments
+
+**Live failure.** The destroy of the Construct Hub stack (awscc 1.112.1, terraform 1.17.0, us-east-1) failed on the
+three `TaskRoleOverflowPolicy` policies of the transliterator's task role: Cloud Control's `DeleteResource` returned
+`Cannot delete a policy attached to entities` (IAM, 409). Terraform deletes the policy before the role it lists, and
+the delete gets only the policy ARN. It passed after a manual `aws iam detach-role-policy` of the three.
+
+**Fix.** Each `Roles`/`Users`/`Groups` list moves to the principal's `managed_policy_arns`, with
+`create_before_destroy` on the policy ([other-mappings.md](other-mappings.md)); what stays is in
+[known-limits.md](known-limits.md). No AWS.
+
+- **Probes:** `bridge/probes-iam.ts`, 15 cases (role, overflow, cycle, `DependsOn`, user and group, a principal
+  removed by a false Condition, principal in the parent or in a nested stack, another top-level stack, named policy,
+  retained role, retained policy, list token, a partly movable list, a principal whose ManagedPolicyArns is one token).
+  All 15 give another outcome on the bridge before the fix (`evidence/iam/probes-iam-before-fix.txt`).
+  `run-probes.sh`: the 18 earlier sets the same, `probes-iam` added.
+- **Validate:** `validate-iam.sh` 32/32 on terraform 1.17.0 and OpenTofu 1.13.2 (`evidence/iam/validate.txt`);
+  `validate-retain.sh` 20/20 and `validate-pipelines.sh` 16/16, both as recorded; showcase 16/16.
+- **Construct Hub, synth only:** of the 225 resources of the Hub stack, exactly 4 change: the three overflow policies
+  lose `roles` and get `create_before_destroy`, the task role lists their three ARNs (`evidence/iam/hub-resynth.txt`).
+  Both tools validate it.
+- **Live (same day, us-east-1, awscc 1.112.1, local state):** `bridge/e2e-managed-policy-destroy.sh` on a role with
+  a `ManagedPolicy` listing it plus a role with three overflow policies, once per tool (`evidence/iam/e2e-terraform.txt`,
+  `evidence/iam/e2e-tofu.txt`). Terraform 1.17.0 and OpenTofu 1.13.2 alike: apply (114 s / 153 s), empty re-plan, a
+  Description change plans the policy `create,delete` plus a role update and applies in that order (new policy, role,
+  old policy; 66 s / 61 s), empty re-plan, destroy exit 0 without a manual detach (73 s / 71 s; each role before its
+  policies), `aws iam get-policy` NoSuchEntity for all 5 policy ARNs seen. Contrast: the same app synthesized by main
+  before the fix fails the destroy with `Cannot delete a policy attached to entities` on all 4 policies, leaving 6
+  resources in state, until a manual detach (`evidence/iam/e2e-terraform-before-fix.txt`). Roles and local policies
+  of the account were the same before and after.

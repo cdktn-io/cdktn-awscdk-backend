@@ -1,0 +1,11 @@
+# Construct Hub (construct-hub 0.5.16), offline synth of the live-run app, default variant: the bridge at dd1b5ad (before) and with the fix (after).
+# Every resource whose cdk.tf.json entry differs, with the attributes that differ. No deploy.
+Hub: 225 resources, 7 attribute changes
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy1698632DE roles: ["${awscc_iam_role.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleD060AB1A.role_name}"] -> undefined
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy1698632DE lifecycle: undefined -> {"create_before_destroy":true}
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy2BC794386 roles: ["${awscc_iam_role.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleD060AB1A.role_name}"] -> undefined
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy2BC794386 lifecycle: undefined -> {"create_before_destroy":true}
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy33EB40C3E roles: ["${awscc_iam_role.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleD060AB1A.role_name}"] -> undefined
+  awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy33EB40C3E lifecycle: undefined -> {"create_before_destroy":true}
+  awscc_iam_role.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleD060AB1A managed_policy_arns: undefined -> ["${awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy1698632DE.policy_arn}","${awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy2BC794386.policy_arn}","${awscc_iam_managed_policy.ConstructHubOrchestrationTransliteratorTaskDefinitionTaskRoleOverflowPolicy33EB40C3E.policy_arn}"]
+HubSource: 2 resources, 0 attribute changes
