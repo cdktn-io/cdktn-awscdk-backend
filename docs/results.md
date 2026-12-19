@@ -164,12 +164,12 @@ the delete gets only the policy ARN. It passed after a manual `aws iam detach-ro
 `create_before_destroy` on the policy ([other-mappings.md](other-mappings.md)); what stays is in
 [known-limits.md](known-limits.md). No AWS.
 
-- **Probes:** `bridge/probes-iam.ts`, 15 cases (role, overflow, cycle, imported role, `DependsOn`, user and group, a
-  principal removed by a false Condition, principal in the parent or in a nested stack, another top-level stack with
-  and without a policy of its own, named policy, retained role, list token, a partly movable list). All 15 give another
-  outcome on the bridge before the fix
-  (`evidence/iam/probes-iam-before-fix.txt`). `run-probes.sh`: the 18 earlier sets the same, `probes-iam` added.
-- **Validate:** `validate-iam.sh` 34/34 on terraform 1.17.0 and OpenTofu 1.13.2 (`evidence/iam/validate.txt`);
+- **Probes:** `bridge/probes-iam.ts`, 15 cases (role, overflow, cycle, `DependsOn`, user and group, a principal
+  removed by a false Condition, principal in the parent or in a nested stack, another top-level stack, named policy,
+  retained role, retained policy, list token, a partly movable list, a principal whose ManagedPolicyArns is one token).
+  All 15 give another outcome on the bridge before the fix (`evidence/iam/probes-iam-before-fix.txt`).
+  `run-probes.sh`: the 18 earlier sets the same, `probes-iam` added.
+- **Validate:** `validate-iam.sh` 32/32 on terraform 1.17.0 and OpenTofu 1.13.2 (`evidence/iam/validate.txt`);
   `validate-retain.sh` 20/20 and `validate-pipelines.sh` 16/16, both as recorded; showcase 16/16.
 - **Construct Hub, synth only:** of the 225 resources of the Hub stack, exactly 4 change: the three overflow policies
   lose `roles` and get `create_before_destroy`, the task role lists their three ARNs (`evidence/iam/hub-resynth.txt`).

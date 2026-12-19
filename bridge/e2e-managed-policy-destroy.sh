@@ -35,7 +35,8 @@ $T apply -auto-approve -input=false -no-color > apply1.log 2>&1; check "apply v1
 echo "  managed_policy_arns of the roles: $($T show -json | mise x node@22 -- node -e 'const s=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log((s.values?.root_module?.resources??[]).filter(r=>r.type==="awscc_iam_role").map(r=>`${r.name}=${(r.values.managed_policy_arns??[]).length}`).join(" "))')"
 $T plan -detailed-exitcode -input=false -no-color > replan1.log 2>&1; check "re-plan v1" $? 0
 cd - > /dev/null; synth v2; cd "$W/run"
-$T plan -input=false -no-color -out=p2 > plan2.log 2>&1; check "plan v2" $? 0; actions p2
+$T plan -input=false -no-color -out=p2 > plan2.log 2>&1; check "plan v2" $? 0; actions p2 | tee actions2.txt
+grep -q 'awscc_iam_managed_policy.Policy[^ ]* create,delete' actions2.txt; check "v2 replaces the policy create_before_destroy" $? 0
 $T apply -input=false -no-color p2 > apply2.log 2>&1; check "apply v2 (replacement)" $? 0; order apply2.log; arns
 $T plan -detailed-exitcode -input=false -no-color > replan2.log 2>&1; check "re-plan v2" $? 0
 $T plan -destroy -input=false -no-color -out=d > plan-destroy.log 2>&1; check "plan -destroy" $? 0

@@ -1,12 +1,12 @@
 # ./validate-iam.sh (terraform 1.17.0, OpenTofu 1.13.2; cfncompat 0.4.0 from ../plugins, awscc 1.112.1 from the registries; 2026-12-19)
+arns-token/P terraform init 0 validate 0
+arns-token/P tofu init 0 validate 0
 condition-false/P terraform init 0 validate 0
 condition-false/P tofu init 0 validate 0
 cycle/P terraform init 0 validate 0
 cycle/P tofu init 0 validate 0
 depends-on/P terraform init 0 validate 0
 depends-on/P tofu init 0 validate 0
-imported-role/P terraform init 0 validate 0
-imported-role/P tofu init 0 validate 0
 list-token/P terraform init 0 validate 0
 list-token/P tofu init 0 validate 0
 named/P terraform init 0 validate 0
@@ -19,14 +19,12 @@ other-stack-shared/A terraform init 0 validate 0
 other-stack-shared/A tofu init 0 validate 0
 other-stack-shared/B terraform init 0 validate 0
 other-stack-shared/B tofu init 0 validate 0
-other-stack/A terraform init 0 validate 0
-other-stack/A tofu init 0 validate 0
-other-stack/B terraform init 0 validate 0
-other-stack/B tofu init 0 validate 0
 overflow/P terraform init 0 validate 0
 overflow/P tofu init 0 validate 0
 partial/P terraform init 0 validate 0
 partial/P tofu init 0 validate 0
+retained-policy/P terraform init 0 validate 0
+retained-policy/P tofu init 0 validate 0
 retained-role/P terraform init 0 validate 0
 retained-role/P tofu init 0 validate 0
 role/P terraform init 0 validate 0

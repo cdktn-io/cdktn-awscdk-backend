@@ -70,11 +70,6 @@ run('cycle', app => {
   const role = lambdaRole(s, 'Role');
   new iam.ManagedPolicy(s, 'Policy', { statements: [new iam.PolicyStatement({ actions: ['iam:PassRole'], resources: [role.roleArn] })], roles: [role] });
 });
-// (4) an imported role (by name): no resource of the app to move the attachment to
-run('imported-role', app => {
-  const s = new cdk.Stack(app, 'P');
-  new iam.ManagedPolicy(s, 'Policy', { statements: [statement()], roles: [iam.Role.fromRoleName(s, 'Imported', 'existing-role')] });
-});
 // (5) a resource with DependsOn the policy: it also waits for the role, whose update now attaches the policy
 run('depends-on', app => {
   const s = new cdk.Stack(app, 'P');
@@ -104,19 +99,14 @@ run('nested-parent-role', app => {
   const role = lambdaRole(s, 'Role');
   new iam.ManagedPolicy(new cdk.NestedStack(s, 'Child'), 'Policy', { statements: [statement()], roles: [role] });
 });
-// (8b) the role in a nested stack, the policy in the parent (a nested output)
+// (8b) the role in a nested stack, the policy in the parent (a nested output); DependsOn the policy waits for the role
 run('nested-child-role', app => {
   const s = new cdk.Stack(app, 'P');
   const role = lambdaRole(new cdk.NestedStack(s, 'Child'), 'Role');
-  new iam.ManagedPolicy(s, 'Policy', { statements: [statement()], roles: [role] });
+  const policy = new iam.ManagedPolicy(s, 'Policy', { statements: [statement()], roles: [role] });
+  new sqs.Queue(s, 'Queue').node.addDependency(policy);
 });
-// (8c) the role in another top-level stack (Fn::ImportValue): stays on the policy
-run('other-stack', app => {
-  const a = new cdk.Stack(app, 'A');
-  const role = lambdaRole(a, 'Role');
-  new iam.ManagedPolicy(new cdk.Stack(app, 'B'), 'Policy', { statements: [statement()], roles: [role] });
-});
-// a policy of the role's own stack does not move when a policy of another stack lists the role too
+// (8c) the role in another top-level stack (Fn::ImportValue): B's list stays; A's own policy of that role stays too
 run('other-stack-shared', app => {
   const a = new cdk.Stack(app, 'A');
   const role = lambdaRole(a, 'Role');
@@ -141,8 +131,8 @@ run('list-token', app => {
   const names = new cdk.CfnParameter(s, 'RoleNames', { type: 'CommaDelimitedList' });
   new iam.CfnManagedPolicy(s, 'Policy', { policyDocument: new iam.PolicyDocument({ statements: [statement()] }), roles: names.valueAsList });
 });
-// a role list that is partly movable stays whole; a role that a remaining policy attaches gets no other policy either
-// (the role's managed_policy_arns would otherwise read back the remaining one on every plan)
+// a partly movable list (an imported role by name) stays whole; a role that a remaining policy attaches gets no
+// other policy either (the role's managed_policy_arns would otherwise read back the remaining one on every plan)
 run('partial', app => {
   const s = new cdk.Stack(app, 'P');
   const own = lambdaRole(s, 'Own');
@@ -150,4 +140,17 @@ run('partial', app => {
   new iam.ManagedPolicy(s, 'Clean', { statements: [statement()], roles: [own] });
   const other = lambdaRole(s, 'Other');
   new iam.ManagedPolicy(s, 'Free', { statements: [statement()], roles: [other] });
+});
+// a retained policy keeps lifecycle.destroy = false next to create_before_destroy
+run('retained-policy', app => {
+  const s = new cdk.Stack(app, 'P');
+  const policy = new iam.ManagedPolicy(s, 'Policy', { statements: [statement()], roles: [lambdaRole(s, 'Role')] });
+  (policy.node.defaultChild as cdk.CfnResource).applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+});
+// the role's ManagedPolicyArns is one token: the policy cannot be appended, so its list stays
+run('arns-token', app => {
+  const s = new cdk.Stack(app, 'P');
+  const arns = new cdk.CfnParameter(s, 'Arns', { type: 'CommaDelimitedList' });
+  const role = new iam.CfnRole(s, 'Role', { assumeRolePolicyDocument: {}, managedPolicyArns: arns.valueAsList });
+  new iam.ManagedPolicy(s, 'Policy', { statements: [statement()], roles: [iam.Role.fromRoleName(s, 'R', role.ref)] });
 });
