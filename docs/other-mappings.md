@@ -33,7 +33,8 @@
   condition `!RuleCondition || Assert` (`Fn::Equals`, `Not`, `And`, `Or`, `Contains`), so `plan` fails
   (`evidence/console-eval/rules-plan.txt`). An assertion reading anything else (an SSM-typed parameter, a nested
   stack's parameter, a deploy-time pseudo parameter) is a report loss. Rule-only intrinsics (`Fn::EachMemberEquals`,
-  `EachMemberIn`, `RefAll`, `ValueOf`, `ValueOfAll`) are synth errors.
+  `EachMemberIn`, `RefAll`, `ValueOf`, `ValueOfAll`) are synth errors. A validation that reads a second variable needs
+  terraform or OpenTofu >= 1.9 (1.8 rejects the reference); the default `retainPolicy` floors are above that.
 - **`aws-cdk-lib/pipelines`:** the pipeline stack synthesizes; a Stage passed to `addStage` (CloudFormation deploy
   actions) and `selfMutation` left on (the stock CLI) are refused. Stages deploy through `TerraformDeployStep`
   ([pipelines.md](pipelines.md)).

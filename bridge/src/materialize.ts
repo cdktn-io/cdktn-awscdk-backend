@@ -2752,12 +2752,6 @@ function uncapitalizedPolicies(def: any): any {
   return { ...def, ...Object.fromEntries(keys.map(k => [k, fix(def[k])])) };
 }
 
-/**
- * RFC C6: an override deep-merged into or beside a carrier (aws-cdk's deepMerge replaces only the CloudFormation
- * intrinsics it lists, not `Fn::Tf`). Resolved as stock deepMerge resolves an intrinsic: a carrier merged into an object
- * (its key last) replaces the object; an object merged into a carrier (its key first) replaces the carrier. Any other
- * mix stays for assertNoRawIntrinsic (an error).
- */
 /** CfnRule capitalizes every key of its resolved Assertions, carrier nodes included: restore the nodes' own keys */
 function uncapitalizedCarriers(v: any): any {
   if (Array.isArray(v)) { return v.map(uncapitalizedCarriers); }
@@ -2768,6 +2762,12 @@ function uncapitalizedCarriers(v: any): any {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, uncapitalizedCarriers(x)]));
 }
 
+/**
+ * RFC C6: an override deep-merged into or beside a carrier (aws-cdk's deepMerge replaces only the CloudFormation
+ * intrinsics it lists, not `Fn::Tf`). Resolved as stock deepMerge resolves an intrinsic: a carrier merged into an object
+ * (its key last) replaces the object; an object merged into a carrier (its key first) replaces the carrier. Any other
+ * mix stays for assertNoRawIntrinsic (an error).
+ */
 function overriddenCarriers(v: any): any {
   if (Array.isArray(v)) { return v.map(overriddenCarriers); }
   if (!v || typeof v !== 'object') { return v; }
