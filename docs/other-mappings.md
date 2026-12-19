@@ -22,6 +22,11 @@
   kept. A rule on a custom bus gets the same name: rule names are unique per bus, and the bus name stays as given. Each
   generated name is a report loss (`evidence/probes/probes-round2.txt`, `events-rule-name-*`). The fixed name
   changes replacement: see [known-limits.md](known-limits.md).
+- **SSM-typed parameters** (`AWS::SSM::Parameter::Value<T>`, `valueForTypedStringParameterV2`). In CloudFormation the
+  parameter's value is the SSM name, the `Default` unless the deploy passes another. The bridge emits a variable of
+  the parameter's logical id holding that name (default: the `Default`; none: required) and reads the value with
+  `data.cfncompat_ssm_parameter_value` of the same name (`_list_value` for a list `T`), at every plan. Context
+  `@cdktn/bridge:parameterValues` pins the VALUE instead: no variable, no read.
 - **Template `Rules` (`CfnRule`).** An assertion applies where its `RuleCondition` holds. Decided at synth (literals,
   pinned parameters), a false one fails the synth with its `AssertDescription`, as CloudFormation rejects the stack.
   Deploy-time over top-level variables only, it becomes a `validation` of the first variable the `Assert` reads, with

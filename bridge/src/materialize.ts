@@ -820,14 +820,14 @@ export class StackBridge {
       return;
     }
     if (m) {
-      if (def.Default === undefined) { throw new Error(`[cdktn-bridge] SSM-typed parameter ${lid} without Default: no value source`); }
-      // CFN resolves the SSM value at deploy; cfncompat resolves it at plan/refresh (latest version each plan).
-      // A list inner type (List<...>, CommaDelimitedList) reads a StringList: Ref gives its split, trimmed `values`
-      const D = isListParam(m[1]) ? DataCfncompatSsmParameterListValue : DataCfncompatSsmParameterValue;
-      const d = this.own(new D(this.l1ByLid.get(lid)!, 'Tf', { name: def.Default, valueType: m[1] }));
-      d.overrideLogicalId(tfName(lid));
-      this.params.set(lid, d instanceof DataCfncompatSsmParameterListValue ? d.values : d.value);
-      this.report.parameters[lid] = `data.${d.terraformResourceType}.${tfName(lid)} (${def.Type}, name ${def.Default})`;
+      // the parameter's value in CloudFormation is the SSM name (Default unless the deploy passes one): a variable
+      const name = this.own(new TerraformVariable(this.l1ByLid.get(lid)!, 'TfName', {
+        type: 'string', default: def.Default, description: `SSM parameter name (${def.Type})${def.Description ? `: ${def.Description}` : ''}`,
+      }));
+      name.overrideLogicalId(tfName(lid));
+      const d = this.ssmData(this.l1ByLid.get(lid)!, tfName(lid), m[1], name.stringValue);
+      this.params.set(lid, d);
+      this.report.parameters[lid] = `data.cfncompat_ssm_parameter_${isListParam(m[1]) ? 'list_' : ''}value.${tfName(lid)} (${def.Type}), name var.${tfName(lid)} (default ${JSON.stringify(def.Default ?? null)})`;
       return;
     }
     const type = def.Type === 'Number' ? 'number' : isListParam(def.Type) ? 'list(string)' : 'string';
@@ -839,6 +839,17 @@ export class StackBridge {
     this.vars.set(lid, v);
     this.params.set(lid, type === 'number' ? v.numberValue : type === 'list(string)' ? v.listValue : v.stringValue);
     this.report.parameters[lid] = `var.${tfName(lid)} (${def.Type})`;
+  }
+
+  /**
+   * An SSM-typed parameter's value: CFN resolves it at deploy, cfncompat at plan/refresh (latest version each plan).
+   * A list inner type (List<...>, CommaDelimitedList) reads a StringList: Ref gives its split, trimmed `values`.
+   */
+  private ssmData(scope: IConstruct, address: string, valueType: string, name: string): any {
+    const D = isListParam(valueType) ? DataCfncompatSsmParameterListValue : DataCfncompatSsmParameterValue;
+    const d = this.own(new D(scope, 'Tf', { name, valueType }));
+    d.overrideLogicalId(address);
+    return d instanceof DataCfncompatSsmParameterListValue ? d.values : d.value;
   }
 
   private resource(l1: cdk.CfnResource, lid: string, def: any) {

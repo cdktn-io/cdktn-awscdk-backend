@@ -27,7 +27,7 @@ is not released (see Prerequisites).
     over the roles) and maps `Custom::*` resources to `cfncompat_custom_resource`.
   - maps intrinsics to Terraform expressions and cfncompat provider functions (`sub`, `base64`, `cidr`, `condition_*`,
     `find_in_map`, ...), pseudo parameters and AZs to cfncompat data sources, an SSM-typed `CfnParameter` to
-    `cfncompat_ssm_parameter_value` (`cfncompat_ssm_parameter_list_value` for a list type) and other parameters to variables. Conditions and Mappings fold at synth when their
+    `cfncompat_ssm_parameter_value` (`cfncompat_ssm_parameter_list_value` for a list type) whose `name` is a variable defaulting to the `Default`, and other parameters to variables. Conditions and Mappings fold at synth when their
     inputs are known and become locals otherwise.
   - leaves file and Docker image assets to an aws-cdk asset manifest that `cdk-assets` publishes outside Terraform.
 - **Interop and loudness.** `toCdk`, foreign-token resolution, `terraformStackFor`, `resourceFor` and `reportFor`
