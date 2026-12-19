@@ -51,8 +51,9 @@ branches each sweep ran on; those branches are not published.
   - RFC 008 signals (`coverage/run-rfc008.sh`, the same 89 apps): **84**, against 77
     (7 ResourceSignal apps fixed, 0 regressed; `coverage/results-rfc008/rfc008.md`). With `--drop`: 86, unchanged. The
     full sweep was not re-run.
-- **Round-2 probes:** `bridge/probes-round2.ts` (11 cases; outcomes before the fix in `evidence/round2/`), 18/18
-  `terraform validate` and `tofu validate` (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
+- **Round-2 probes:** `bridge/probes-round2.ts` (15 cases, 4 of them for the `Events::Rule` name of 2026-12-18;
+  outcomes before the round-2 fix in `evidence/round2/`), 28/28 `terraform validate` and `tofu validate`
+  (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
 - **Retain probes:** `bridge/probes-retain.ts` (17 cases: eight removal-policy shapes, among them a bucket, a table, a
   custom resource and a retained nested stack, under each `retainPolicy`, and thirteen `targetVersions` shapes, seven
@@ -210,3 +211,26 @@ defects fixed since (locally, not run against AWS):
   with neither workspace nor state file (`engine/test/engine.test.js`).
 - Not fixed (awscc): a failed create leaves a tainted resource whose refresh fails; recovery is `terraform state rm`.
 
+## 2026-12-18: `AWS::Events::Rule` without `Name`
+
+**Live failure.** Construct Hub deployed through the bridge (awscc 1.112.1, terraform 1.17.0, us-east-1): all 6
+`awscc_events_rule` of the Hub stack failed at create. Cloud Control returned `InternalFailure: Cannot invoke
+"java.lang.CharSequence.length()" because "this.text" is null`. None of the rules had a `Name`. A direct Cloud
+Control `CreateResource` for `AWS::Events::Rule` succeeded with a `Name` (with and without tags) and failed the same
+way without one. CloudFormation generates the name when the template has none; this type's handler under Cloud
+Control does not. Of the stack's 32 other resource types, many of them unnamed, only the ECS capacity provider
+association failed at create, for another reason (a required key awscc did not send). The run went on
+with an app-side Aspect that named every rule `<prefix>-<logical id>`.
+
+**Fix.** An `AWS::Events::Rule` without `Name` gets `<stack name>-<logical id>`, cut to 64 characters with a hash
+ending, as a report loss ([other-mappings.md](other-mappings.md)). A given `Name`, literal or token, is kept. The
+replacement consequence of a fixed name is in [known-limits.md](known-limits.md). No AWS.
+
+- **Probes:** 4 new cases in `bridge/probes-round2.ts` (`events-rule-name-*`): unnamed rules on the default and a
+  custom bus, a literal and a parameter `Name`, the same logical id in two stacks (one name cut to 64), a rule in a
+  nested stack. Against the bridge before the fix the unnamed rules have no `name`. `run-probes.sh`: 12 sets the
+  same, `probes-round2` regenerated with the 4 added lines (the 11 earlier lines unchanged).
+- **Validate:** `validate-round2.sh`, 28/28 on terraform 1.17.0 and OpenTofu 1.13.2, the 10 new runs included.
+- **Unit:** `bridge/test/physical-name.test.ts` (2 tests: the cut and its distinctness) on the forks and on stock dependencies.
+- **Not shown:** a deploy with the bridge's own generated name. The live run used the workaround name, which has the
+  same shape and characters but a different prefix.
