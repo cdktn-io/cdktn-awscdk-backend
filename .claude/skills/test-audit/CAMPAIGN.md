@@ -89,9 +89,10 @@ exports, options, environment variables, and injection parameters.
 
 Keep routing true to the files:
 
-- CI runs `engine/test/*.test.js` and `bridge/test/*.test.ts` on stock
-  packages, not `test/forks` (`.github/workflows/ci.yml`); moving a test
-  between those globs moves it in or out of CI;
+- CI runs `engine/test/*.test.js`, `emulator/test/*.test.js` and
+  `bridge/test/*.test.ts` on stock packages, not `test/forks`
+  (`.github/workflows/ci.yml`); moving a test between those globs moves it in
+  or out of CI;
 - a probe set is a line in `bridge/run-probes.sh` plus its golden in
   `bridge/evidence/probes/`; adding, renaming or deleting one changes both;
 - an emulator test is an entry in `emulator/tests/index.js`; a corpus app is

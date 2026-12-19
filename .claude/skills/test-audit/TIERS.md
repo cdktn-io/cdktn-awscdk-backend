@@ -40,8 +40,7 @@ code.
 - **Needs:** nothing for engine and emulator; `bridge/test/forks` needs the
   forks; `bridge/test/*.test.ts` runs on stock packages
   (`bridge/test/stock`), where `awscc.test.ts` takes its not-installed branch.
-- **CI:** engine (all) and the bridge stock suite; not `test/forks`, not
-  the emulator's unit tests.
+- **CI:** engine (all), the bridge stock suite (not `test/forks`), emulator.
 
 ## 3. Synth-contract
 
