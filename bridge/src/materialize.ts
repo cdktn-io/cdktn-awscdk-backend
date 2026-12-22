@@ -1157,8 +1157,6 @@ export class StackBridge {
    */
   private applyPolicies(l1: cdk.CfnResource, res: TerraformResource, lid: string, def: any, plan: PolicyPlan): TerraformResource[] {
     if (def.Type !== ASG_TYPE) { return []; }
-    this.report.warnings.push(`${lid} awscc_autoscaling_auto_scaling_group: in-place updates of the group currently fail at apply (the Cloud Control handler refuses the `
-      + 'SuspendedProcesses it reads back; hashicorp/terraform-provider-awscc#3440). Create and delete work; a size, subnet or other property edit does not');
     const lc: any = { ...(res.lifecycle ?? {}) };
     const made: TerraformResource[] = [];
     /** resources of this module of `type` whose property at `at` names this group, with their bridge */

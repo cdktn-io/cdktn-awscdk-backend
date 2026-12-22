@@ -62,9 +62,10 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   - Version: cfncompat 0.4.0 is the first release with the resource, and `bridge/gen` has no binding for it. The
     bridge emits it as a plain `TerraformResource` with the exact type name (`bridge/src/update-policy.ts`) and
     pins cfncompat `0.4.0`, as in every stack (the `cfncompatVersion` option wins).
-- **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
-  Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
-  policy's own template switch does not go through Cloud Control.
+- **In-place updates of the group** (a size, subnet or other property edit) need `cdktn-io/awscc` 1.112.0 or later, which
+  the bridge pins (1.112.1). Auto Scaling's Cloud Control handler refuses the `SuspendedProcesses` it reads back
+  (hashicorp/terraform-provider-awscc#3440), so with `hashicorp/awscc` every such update fails; the fork takes that
+  property out of the update.
 - **Errors naming the planned cfncompat resource**: `CodeDeployLambdaAliasUpdate`
   (`cfncompat_codedeploy_lambda_alias_update`, [cfncompat RFC 008](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/008-resource-signal-polyfill.md)); `StartFleet` has none planned. `CreationPolicy` and
   the WaitCondition types are mapped ([signals.md](signals.md)). A resource with a supported and an unsupported policy fails on the
