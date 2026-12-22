@@ -1,15 +1,19 @@
-/** Loudness probes for the custom-resource / asset additions (apps D-F). Usage: tsx probes3.ts <scratchdir> */
+/** Loudness probes for the custom-resource / asset additions (apps D-F). */
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets';
 import { CdktnSynthesisBackend } from '@cdktn/awscdk-backend';
+import { probeSet } from './test/semantic/harness';
 
-const dir = process.argv[2];
+const { probe: caseOf, outRoot: dir } = probeSet('probes3', 'probes3');
 function probe(name: string, fn: (s: cdk.Stack) => void) {
-  const app = new cdk.App({ outdir: path.join(dir, name), synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
-  const s = new cdk.Stack(app, 'Probe');
-  try { fn(s); app.synth(); console.log(name, 'NO ERROR'); } catch (e: any) { console.log(name, '->', String(e.message).split('\n')[0].slice(0, 200)); }
+  caseOf(name, () => {
+    const app = new cdk.App({ outdir: path.join(dir, name), synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
+    const s = new cdk.Stack(app, 'Probe');
+    fn(s); app.synth();
+    return 'synthesized';
+  });
 }
 fs.mkdirSync(path.join(dir, 'docker'), { recursive: true });
 fs.writeFileSync(path.join(dir, 'docker', 'Dockerfile'), 'FROM scratch\n'); // the asset must exist for the bridge to see it

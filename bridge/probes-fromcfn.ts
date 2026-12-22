@@ -1,4 +1,4 @@
-/** fromCfn switch probes. Usage: tsx probes-fromcfn.ts <src|copy-of-src> <outdir> — same cases on either bridge. */
+/** fromCfn switch probes. — same cases on either bridge. */
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
@@ -11,18 +11,19 @@ import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('fromcfn');
 const { CdktnSynthesisBackend, reportFor } = require(`./${srcDir}`);
 
 function run(name: string, f: (s: cdk.Stack) => void, show: (tf: any, s: cdk.Stack) => any) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
-  const s = new cdk.Stack(app, 'P');
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
+    const s = new cdk.Stack(app, 'P');
     f(s); app.synth();
-    console.log(name, 'OK', JSON.stringify(show(JSON.parse(fs.readFileSync(`${outdir}/terraform/stacks/P/cdk.tf.json`, 'utf8')), s)));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 260)); }
+    return show(readTf(`${outdir}/terraform/stacks/P/cdk.tf.json`), s);
+  });
 }
 const cfn = (c: any) => c.node.defaultChild as cdk.CfnResource;
 const queues = (tf: any) => Object.values<any>(tf.resource.awscc_sqs_queue).map(q => q.queue_name).filter(Boolean);

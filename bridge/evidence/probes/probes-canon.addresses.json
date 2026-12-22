@@ -1,0 +1,30 @@
+{
+ "renderings": {
+  "P": {
+   "resources": {
+    "awscc_iam_role_policy.Pol0FE9AD5D_Roles": "P/Pol/Resource/CcRoles",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sqs_queue.DCB28BBFE": "P/D/Resource/Cc",
+    "cfncompat_custom_resource.C": "P/C/Cc",
+    "terraform_data.P_TfData_CC38C847": "P/P/TfData"
+   },
+   "variables": [],
+   "outputs": [
+    "B64Dollar",
+    "B64Quote",
+    "B64Tricky",
+    "JoinDollar",
+    "JoinTokenList",
+    "Json",
+    "JsonStatic",
+    "OutBareCr",
+    "OutDollar",
+    "OutTricky",
+    "SelectDollar",
+    "SubBody",
+    "SubVarDollar",
+    "SubVarQuote"
+   ]
+  }
+ }
+}
