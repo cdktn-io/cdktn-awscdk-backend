@@ -1,6 +1,6 @@
 /**
  * cfnPhysicalName (src/physical-name.ts) past its maximum length: the exact short names are pinned end to end by the
- * round-2 probes (evidence/probes/probes-round2.txt, events-rule-name-*).
+ * round-2 probes (evidence/probes/probes-round2.json, events-rule-name-*).
  */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';

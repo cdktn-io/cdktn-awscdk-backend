@@ -1,6 +1,6 @@
 /**
- * Round-2 defect probes (coverage first-error ranking after the Docker asset sweep). Usage: tsx probes-round2.ts <src|copy-of-src> <outdir>
- * Each case builds a tiny app, synthesizes it with the bridge and prints OK/ERROR plus what it checks:
+ * Round-2 defect probes (coverage first-error ranking after the Docker asset sweep).
+ * Each case builds a tiny app, synthesizes it with the bridge and returns what it checks:
  *  - token object keys (CfnJson, as EKS service accounts and IAM conditions build them; a BuildSpec keyed by an ARN);
  *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus) and the Name written where the template has none;
  *  - a Stage passed to aws-cdk-lib/pipelines addStage refused by name;
@@ -22,21 +22,22 @@ import * as codebuild from 'aws-cdk-lib/aws-codebuild';
 import * as codepipeline from 'aws-cdk-lib/aws-codepipeline';
 import * as pipelines from 'aws-cdk-lib/pipelines';
 import type { Construct } from 'constructs';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('round2');
 const bridge = require(`./${srcDir}`);
 
 function run(name: string, f: (s: cdk.Stack, app: cdk.App) => any, show: (outdir: string, s: cdk.Stack) => any) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
     const s = new cdk.Stack(app, 'P');
     f(s, app);
     app.synth();
-    console.log(name, 'OK', JSON.stringify(show(outdir, s)));
-  } catch (e: any) { console.log(name, "ERROR", String(e.message).split("\n")[0].slice(0, 300)); }
+    return show(outdir, s);
+  });
 }
-const tf = (outdir: string, stack = 'P') => JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', stack, 'cdk.tf.json'), 'utf8'));
+const tf = (outdir: string, stack = 'P') => readTf(path.join(outdir, 'terraform', 'stacks', stack, 'cdk.tf.json'));
 const types = (t: any) => Object.keys(t.resource ?? {}).sort();
 const firstOf = (t: any, type: string) => Object.values<any>(t.resource[type])[0];
 /** file assets in the stack's asset manifest (the CfnJson provider's handler must not be there) */
@@ -134,7 +135,7 @@ run('flowlog-destination-options', s => {
 }, (o, s) => ({ destinationOptions: firstOf(tf(o), 'awscc_ec2_flow_log').destination_options, warnings: bridge.reportFor(s).warnings.filter((w: string) => w.includes('DestinationOptions')) }));
 
 // 5. a value rewritten to its read-back form is a report warning naming the resource and property; one already in that form is not
-const readBack = (s: cdk.Stack) => bridge.reportFor(s).warnings.filter((w: string) => w.includes('reads back')).map((w: string) => w.split(' written as ')[0]);
+const readBack = (s: cdk.Stack) => bridge.reportFor(s).warnings.filter((w: string) => w.includes('reads back'));
 const buildProject = (s: cdk.Stack, id: string, encryptionKey: string) => new codebuild.CfnProject(s, id, {
   encryptionKey, serviceRole: 'arn:aws:iam::111111111111:role/build', artifacts: { type: 'NO_ARTIFACTS' }, source: { type: 'NO_SOURCE', buildSpec: 'version: 0.2' },
   environment: { type: 'LINUX_CONTAINER', computeType: 'BUILD_GENERAL1_SMALL', image: 'aws/codebuild/standard:7.0' },

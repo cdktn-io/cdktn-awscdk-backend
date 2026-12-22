@@ -1,0 +1,146 @@
+{
+ "addstage-refused": {
+  "refused": {
+   "(message)": "stage-in-pipeline",
+   "at": "Prod",
+   "stacks": "Prod/Service, ..."
+  }
+ },
+ "wave-addstage-refused": {
+  "refused": {
+   "(message)": "stage-in-pipeline",
+   "at": "Prod",
+   "stacks": "Prod/Service, ..."
+  }
+ },
+ "selfmutation-refused": {
+  "refused": {
+   "(message)": "self-mutation",
+   "at": "P/Pipeline"
+  }
+ },
+ "stage-beside-pipeline": {
+  "ok": {
+   "stacks": [
+    "terraform/stacks/P",
+    "assembly-Prod/terraform/stacks/ProdServiceC810982D"
+   ],
+   "backend": "s3",
+   "stages": [
+    "Source:o_r",
+    "Build:Synth"
+   ],
+   "commands": {
+    "PipelineBuildSynthCdkBuildProject": [
+     "cdk synth"
+    ]
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "deploy-steps": {
+  "ok": {
+   "stacks": [
+    "terraform/stacks/Other",
+    "terraform/stacks/P",
+    "assembly-Prod/terraform/stacks/ProdServiceC810982D"
+   ],
+   "backend": "s3",
+   "stages": [
+    "Source:o_r",
+    "Build:Synth",
+    "UpdatePipeline:SelfUpdate",
+    "Prod:DeployProd",
+    "Other:DeployOther"
+   ],
+   "commands": {
+    "PipelineBuildSynthCdkBuildProject": [
+     "cdk synth"
+    ],
+    "PipelineOtherDeployOther": [
+     "cdk -a . deploy 'Other' --require-approval=never --plugin \"$(npm root -g)/@cdktn/awscdk-engine\" --exclusively"
+    ],
+    "PipelineProdDeployProd": [
+     "cdk -a . deploy 'Prod/*' --require-approval=never --plugin \"$(npm root -g)/@cdktn/awscdk-engine\""
+    ],
+    "PipelineUpdatePipelineSelfUpdate": [
+     "cdk -a . deploy 'P' --require-approval=never --plugin \"$(npm root -g)/@cdktn/awscdk-engine\""
+    ]
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "local-state-refused": {
+  "refused": {
+   "(message)": "local-state-in-pipeline",
+   "at": "Prod/Service",
+   "step": "P/Pipeline/DeployProd"
+  }
+ },
+ "selfupdate-late-refused": {
+  "refused": {
+   "(message)": "self-update-not-first",
+   "at": "P/Pipeline",
+   "waves": {
+    "(set)": [
+     "Prod"
+    ]
+   }
+  }
+ },
+ "cli-required": {
+  "refused": {
+   "(message)": "cli-required",
+   "step": "DeployProd",
+   "props": "cli.installCommands and cli.plugin"
+  }
+ },
+ "read-back-forms": {
+  "ok": {
+   "stacks": [
+    "terraform/stacks/P"
+   ],
+   "backend": "s3",
+   "stages": [
+    "Source:src",
+    "Build:Synth",
+    "UpdatePipeline:SelfUpdate"
+   ],
+   "commands": {
+    "PipelineBuildSynthCdkBuildProject": [
+     "cdk synth"
+    ],
+    "PipelineUpdatePipelineSelfUpdate": [
+     "cdk -a . deploy 'P' --require-approval=never --plugin \"$(npm root -g)/@cdktn/awscdk-engine\""
+    ]
+   },
+   "encryptionKeys": [
+    "${join(\"\", [\"arn:\", data.cfncompat_pseudo_parameters.pseudo.partition, \":kms:\", data.cfncompat_pseudo_parameters.pseudo.region, \":\", data.cfncompat_pseudo_parameters.pseudo.account_id, \":alias/aws/s3\"])}"
+   ],
+   "configurations": {
+    "src": {
+     "(json)": {
+      "PollForSourceChanges": "false",
+      "S3Bucket": "src",
+      "S3ObjectKey": "source.zip"
+     }
+    },
+    "Synth": "${jsonencode({\"ProjectName\" = tostring(awscc_codebuild_project.PipelineBuildSynthCdkBuildProject6BEFA8E6.name)})}",
+    "SelfUpdate": "${jsonencode({\"ProjectName\" = tostring(awscc_codebuild_project.PipelineUpdatePipelineSelfUpdate4DD96B98.name)})}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ }
+}

@@ -8,12 +8,13 @@ cd "$(dirname "$0")"
 P=${1:-out/probes/updatepolicy}
 PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
+OK=$(mise x node@22 -- node -p "Object.entries(require('./evidence/probes/probes-updatepolicy.json')).filter(([, r]) => 'ok' in r).map(([n]) => n).join('\n')")
 for d in "$P"/*/terraform/stacks/*/; do
   [ -d "$d" ] || continue
   d=${d%/}
   r=${d#"$P"/}; c=${r%%/*}
   # only cases the recorded probe outcome lists as synthesized (an outdir can keep a case the probe file later renamed)
-  grep -q "^$c expect [A-Z]* OK " evidence/probes/probes-updatepolicy.txt || continue
+  grep -qx -- "$c" <<< "$OK" || continue
   for TOOL in terraform tofu; do
     if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
     D=validate/up-$c-$TOOL; rm -rf "$D"; mkdir -p "$D"; cp "$d/cdk.tf.json" "$D/"

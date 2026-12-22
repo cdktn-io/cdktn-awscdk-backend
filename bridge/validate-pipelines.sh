@@ -8,12 +8,13 @@ cd "$(dirname "$0")"
 P=${1:-out/probes/pipelines}; H=${2:-out/h}
 PLUG=${PLUGIN_DIR:-$(cd .. && pwd)/plugins}
 export CHECKPOINT_DISABLE=1 TF_CLI_CONFIG_FILE=/dev/null
+OK=$(mise x node@22 -- node -p "Object.entries(require('./evidence/probes/probes-pipelines.json')).filter(([, r]) => 'ok' in r).map(([n]) => n).join('\n')")
 for d in "$P"/*/terraform/stacks/*/ "$P"/*/assembly-*/terraform/stacks/*/ "$H"/terraform/stacks/*/ "$H"/assembly-*/terraform/stacks/*/; do
   [ -d "$d" ] || continue
   d=${d%/}; s=$(basename "$d")
   case "$d" in "$H"/*) c=app-h ;; *) r=${d#"$P"/}; c=${r%%/*} ;; esac
   # only cases the recorded probe outcome lists as synthesized (a refused case can leave a stack directory behind)
-  [ $c = app-h ] || grep -q "^$c expect [A-Z]* OK " evidence/probes/probes-pipelines.txt || continue
+  [ $c = app-h ] || grep -qx -- "$c" <<< "$OK" || continue
   for TOOL in terraform tofu; do
     if [ $TOOL = terraform ]; then V="terraform@1.17.0"; else V="opentofu@1.13.2"; fi
     D=validate/pl-$c-$s-$TOOL; rm -rf "$D"; mkdir -p "$D"; cp "$d/cdk.tf.json" "$D/"

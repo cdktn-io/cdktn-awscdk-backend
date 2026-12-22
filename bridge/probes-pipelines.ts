@@ -1,8 +1,8 @@
 /**
- * CDK Pipelines probes (docs/pipelines.md). Usage: tsx probes-pipelines.ts <lib|src> <outdir>
+ * CDK Pipelines probes (docs/pipelines.md).
  * Each case builds a tiny app and prints the expected outcome, then OK/ERROR plus what it checks: the pipeline's stages
- * and actions, each CodeBuild project's build commands, the stack directories. A line ending in `!! UNEXPECTED`
- * differs from the stated expectation. `validate-pipelines.sh` validates every case that synthesizes.
+ * and actions, each CodeBuild project's build commands, the stack directories. The outcome each case
+ * states is checked besides the golden. `validate-pipelines.sh` validates every case that synthesizes.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -13,10 +13,10 @@ import * as actions from 'aws-cdk-lib/aws-codepipeline-actions';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as pipelines from 'aws-cdk-lib/pipelines';
 import { S3Backend } from 'cdktn';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('pipelines');
 const bridge = require(`./${srcDir}`);
 const { TerraformDeployStep } = require(`./${srcDir}/pipelines`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const env = { account: '111111111111', region: 'us-east-1' };
 const s3State = (tf: any, stack: cdk.Stack) => new S3Backend(tf, { bucket: 'tfstate', key: `p/${stack.stackName}.tfstate`, region: 'us-east-1', useLockfile: true });
@@ -24,26 +24,20 @@ const cli = { installCommands: ['npm install -g ./tools/aws-cdk.tgz ./tools/cdkt
 const access = [new iam.PolicyStatement({ actions: ['sqs:*'], resources: ['*'] })];
 
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, backend: Record<string, any> = { backend: s3State }, more?: (t: any) => any) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
-  let got: string, line: string;
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
     build(new cdk.Stack(app, 'P', { env }), app);
     app.synth();
-    got = 'OK';
-    line = JSON.stringify(show(outdir, more));
-  } catch (e: any) {
-    got = 'ERROR';
-    line = String(e.message).split('\n')[0].slice(0, 700);
-  }
-  console.log(`${name} expect ${expect} ${got} ${line}${got === expect ? '' : ' !! UNEXPECTED'}`);
+    return show(outdir, more);
+  }, { expect });
 }
 
 function show(outdir: string, more?: (t: any) => any) {
   const dirs = [path.join(outdir, 'terraform', 'stacks'), ...fs.readdirSync(outdir).filter(d => d.startsWith('assembly-')).map(d => path.join(outdir, d, 'terraform', 'stacks'))];
   const stacks = dirs.flatMap(d => fs.existsSync(d) ? fs.readdirSync(d).map(s => path.relative(outdir, path.join(d, s))) : []);
-  const t = JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'), 'utf8'));
+  const t = readTf(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'));
   const p: any = Object.values(t.resource?.awscc_codepipeline_pipeline ?? {})[0];
   const commands = Object.fromEntries(Object.entries<any>(t.resource?.awscc_codebuild_project ?? {}).map(([k, v]) => {
     const phases = JSON.parse(v.source.build_spec).phases;

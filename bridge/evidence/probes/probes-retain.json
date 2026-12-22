@@ -1,0 +1,708 @@
+{
+ "kinds-forget": {
+  "ok": {
+   "lifecycles": {
+    "awscc_dynamodb_table.TableCD117FA1": {
+     "destroy": false
+    },
+    "awscc_ec2_volume.Volume": {
+     "destroy": false
+    },
+    "awscc_iam_role_policy.Policy23B91518_Roles": {
+     "destroy": false
+    },
+    "awscc_s3_bucket.Bucket83908E77": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.PChild208AA2F7_Inner": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.DeleteRetainOnly": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": {
+     "destroy": false
+    },
+    "cfncompat_custom_resource.Custom": {
+     "destroy": false
+    }
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Bucket83908E77",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "TableCD117FA1",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Custom",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "deletion": "RetainExceptOnCreate",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Volume",
+     "deletion": "Snapshot",
+     "replace": "Snapshot"
+    },
+    {
+     "(message)": "snapshot-unsupported",
+     "lid": "SnapshotTopic",
+     "type": "AWS::SNS::Topic"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "DeleteRetainOnly",
+     "deletion": "Retain"
+    },
+    {
+     "(message)": "replace-policy-dropped",
+     "lid": "ReplaceRetainOnly",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Policy23B91518",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Inner",
+     "deletion": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": ">= 1.16.3",
+    "settings.tofu.json": ">= 1.12.4"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "kinds-record": {
+  "ok": {
+   "lifecycles": {},
+   "losses": [
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "TableCD117FA1",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "TableCD117FA1",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Custom",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Custom",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "policy": "DeletionPolicy",
+     "value": "RetainExceptOnCreate"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Volume",
+     "policy": "DeletionPolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Volume",
+     "policy": "UpdateReplacePolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "SnapshotTopic",
+     "policy": "DeletionPolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "DeleteRetainOnly",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "ReplaceRetainOnly",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Policy23B91518",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Policy23B91518",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Inner",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": "(no file)",
+    "settings.tofu.json": ">= 1.7.0"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "kinds-prevent_destroy": {
+  "ok": {
+   "lifecycles": {
+    "awscc_dynamodb_table.TableCD117FA1": {
+     "prevent_destroy": true
+    },
+    "awscc_ec2_volume.Volume": {
+     "prevent_destroy": true
+    },
+    "awscc_iam_role_policy.Policy23B91518_Roles": {
+     "prevent_destroy": true
+    },
+    "awscc_s3_bucket.Bucket83908E77": {
+     "prevent_destroy": true
+    },
+    "awscc_sns_topic.SnapshotTopic": {
+     "prevent_destroy": true
+    },
+    "awscc_sqs_queue.PChild208AA2F7_Inner": {
+     "prevent_destroy": true
+    },
+    "awscc_sqs_queue.DeleteRetainOnly": {
+     "prevent_destroy": true
+    },
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": {
+     "prevent_destroy": true
+    },
+    "awscc_sqs_queue.ReplaceRetainOnly": {
+     "prevent_destroy": true
+    },
+    "cfncompat_custom_resource.Custom": {
+     "prevent_destroy": true
+    }
+   },
+   "losses": [
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Bucket83908E77",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Bucket83908E77",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "TableCD117FA1",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "TableCD117FA1",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Custom",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Custom",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "policy": "DeletionPolicy",
+     "value": "RetainExceptOnCreate"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Volume",
+     "policy": "DeletionPolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Volume",
+     "policy": "UpdateReplacePolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "SnapshotTopic",
+     "policy": "DeletionPolicy",
+     "value": "Snapshot"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "DeleteRetainOnly",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "ReplaceRetainOnly",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Policy23B91518",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Policy23B91518",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-prevents-destroy",
+     "lid": "Inner",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": "(no file)",
+    "settings.tofu.json": ">= 1.7.0"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "kinds-default": {
+  "ok": {
+   "lifecycles": {
+    "awscc_dynamodb_table.TableCD117FA1": {
+     "destroy": false
+    },
+    "awscc_ec2_volume.Volume": {
+     "destroy": false
+    },
+    "awscc_iam_role_policy.Policy23B91518_Roles": {
+     "destroy": false
+    },
+    "awscc_s3_bucket.Bucket83908E77": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.PChild208AA2F7_Inner": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.DeleteRetainOnly": {
+     "destroy": false
+    },
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": {
+     "destroy": false
+    },
+    "cfncompat_custom_resource.Custom": {
+     "destroy": false
+    }
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Bucket83908E77",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "TableCD117FA1",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Custom",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "OnUpdateOrDelete7A3FDFF7",
+     "deletion": "RetainExceptOnCreate",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Volume",
+     "deletion": "Snapshot",
+     "replace": "Snapshot"
+    },
+    {
+     "(message)": "snapshot-unsupported",
+     "lid": "SnapshotTopic",
+     "type": "AWS::SNS::Topic"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "DeleteRetainOnly",
+     "deletion": "Retain"
+    },
+    {
+     "(message)": "replace-policy-dropped",
+     "lid": "ReplaceRetainOnly",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Policy23B91518",
+     "deletion": "Retain",
+     "replace": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "Inner",
+     "deletion": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": ">= 1.16.3",
+    "settings.tofu.json": ">= 1.12.4"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "targets-probe-default": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "terraform",
+    "needs": ">=1.16.3",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "opentofu",
+    "needs": ">=1.12.4",
+    "targets": ">=1.7.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-both-1.8": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "terraform",
+    "needs": ">=1.16.3",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "opentofu",
+    "needs": ">=1.12.4",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-upper-bound": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "terraform",
+    "needs": ">=1.16.3",
+    "targets": ">=1.8.0 <2.0.0"
+   },
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "opentofu",
+    "needs": ">=1.12.4",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-above-floor": {
+  "ok": {
+   "lifecycles": {
+    "awscc_s3_bucket.Bucket83908E77": {
+     "destroy": false
+    }
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Bucket83908E77",
+     "deletion": "Retain",
+     "replace": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": ">= 1.16.3",
+    "settings.tofu.json": ">= 1.12.4"
+   }
+  }
+ },
+ "targets-terraform-1.16.0": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "terraform",
+    "needs": ">=1.16.3",
+    "targets": ">=1.16.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-tofu-1.12.0": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "opentofu",
+    "needs": ">=1.12.4",
+    "targets": ">=1.12.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-tofu-only": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "opentofu",
+    "needs": ">=1.12.4",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-terraform-only": {
+  "refused": [
+   {
+    "(message)": "needs-tool-version",
+    "at": "P/Bucket/Resource/Cc",
+    "feature": "lifecycle destroy argument",
+    "tool": "terraform",
+    "needs": ">=1.16.3",
+    "targets": ">=1.8.0"
+   },
+   {
+    "(message)": "forget-needs-targets"
+   }
+  ]
+ },
+ "targets-undeclared": {
+  "ok": {
+   "lifecycles": {
+    "awscc_s3_bucket.Bucket83908E77": {
+     "destroy": false
+    }
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Bucket83908E77",
+     "deletion": "Retain",
+     "replace": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": ">= 1.16.3",
+    "settings.tofu.json": ">= 1.12.4"
+   }
+  }
+ },
+ "targets-record": {
+  "ok": {
+   "lifecycles": {},
+   "losses": [
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": "(no file)",
+    "settings.tofu.json": ">= 1.7.0"
+   }
+  }
+ },
+ "targets-no-retain": {
+  "ok": {
+   "lifecycles": {},
+   "losses": [],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": "(no file)",
+    "settings.tofu.json": ">= 1.7.0"
+   }
+  }
+ },
+ "targets-undeclared-no-retain": {
+  "ok": {
+   "lifecycles": {},
+   "losses": [],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": ">= 1.16.3",
+    "settings.tofu.json": ">= 1.12.4"
+   }
+  }
+ },
+ "targets-undeclared-record": {
+  "ok": {
+   "lifecycles": {},
+   "losses": [
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "DeletionPolicy",
+     "value": "Retain"
+    },
+    {
+     "(message)": "policy-dropped",
+     "lid": "Bucket83908E77",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    }
+   ],
+   "warnings": [],
+   "cdktnWarnings": [],
+   "requiredVersion": {
+    "settings.tf.json": "(no file)",
+    "settings.tofu.json": "(no file)"
+   }
+  }
+ }
+}

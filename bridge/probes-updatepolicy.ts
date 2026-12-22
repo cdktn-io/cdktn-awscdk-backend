@@ -1,9 +1,9 @@
 /**
- * UpdatePolicy / CreationPolicy probes (policies.ts). Usage: tsx probes-updatepolicy.ts <src|copy-of-src> <outdir>
+ * UpdatePolicy / CreationPolicy probes (policies.ts).
  * Each case builds a tiny app, synthesizes it and prints the expected outcome, then OK/ERROR plus what it checks: the
  * lifecycle of the Auto Scaling group and its dependents, the terraform_data replacement trigger, the
  * cfncompat_autoscaling_update_policy resource, the depends_on that wait for it, the cfncompat version pin when it is not
- * the default, and the policy losses and warnings of the bridge report. A line ending in `!! UNEXPECTED` differs from the stated expectation.
+ * the default, and the policy losses and warnings of the bridge report. The outcome each case states is checked besides the golden.
  * `validate-updatepolicy.sh` runs terraform/tofu validate on every case that synthesizes.
  */
 import * as fs from 'fs';
@@ -19,9 +19,9 @@ import * as opensearch from 'aws-cdk-lib/aws-opensearchservice';
 import * as elasticache from 'aws-cdk-lib/aws-elasticache';
 import * as appstream from 'aws-cdk-lib/aws-appstream';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('updatepolicy');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const DROP = '@cdktn/bridge:dropUnsupportedPolicies';
 const POLICY_LOSS = /UpdatePolicy|CreationPolicy|WaitCondition|dropped \(context|MixedInstancesPolicy/;
@@ -29,27 +29,20 @@ const POLICY_WARNING = /UpdatePolicy|AutoScalingGroupName/;
 const LT = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
 
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack) => void, context: Record<string, any> = {}) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...context } });
-  let line: string;
-  let got: string;
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...context } });
     const s = new cdk.Stack(app, 'P');
     build(s);
     app.synth();
-    got = 'OK';
-    line = JSON.stringify(show(outdir, bridge.reportFor(s)));
-  } catch (e: any) {
-    got = 'ERROR';
-    line = String(e.message).split('\n')[0].replace(/\$\{Token\[[^\]]+\]\}/g, '<token>').slice(0, 520);
-  }
-  console.log(`${name} expect ${expect} ${got} ${line}${got === expect ? '' : ' !! UNEXPECTED'}`);
+    return show(outdir, bridge.reportFor(s));
+  }, { expect });
 }
 
 /** the policy-relevant parts of the Terraform JSON: lifecycles, replacement triggers, policy losses */
 function show(outdir: string, report: any) {
-  const t = JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'), 'utf8'));
+  const t = readTf(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'));
   const lifecycles: Record<string, any> = {};
   for (const [type, byName] of Object.entries<any>(t.resource ?? {})) {
     for (const [n, r] of Object.entries<any>(byName)) { if (r.lifecycle) { lifecycles[`${type}.${n}`] = r.lifecycle; } }

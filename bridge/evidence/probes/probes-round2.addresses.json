@@ -1,0 +1,251 @@
+{
+ "cfnjson-oidc": {
+  "P": {
+   "resources": {
+    "awscc_iam_oidc_provider.Oidc70BFA75F": "P/Oidc/Resource/Cc",
+    "awscc_iam_role.RC21A1702": "P/R/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cfnjson-param": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.RC21A1702": "P/R/Resource/Cc"
+   },
+   "variables": [
+    "PrincipalTag"
+   ],
+   "outputs": []
+  }
+ },
+ "cfnjson-static": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc",
+    "awscc_sqs_queue_inline_policy.QPolicy70C80277_Queues": "P/Q/Policy/Resource/CcQueues"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "buildspec-arn-key": {
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.Pr954F0045": "P/Pr/Resource/Cc",
+    "awscc_codebuild_report_group.RgF5022FE1": "P/Rg/Resource/Cc",
+    "awscc_iam_role.PrRoleEFBEC2A7": "P/Pr/Role/Resource/Cc",
+    "awscc_iam_role_policy.PrRoleDefaultPolicy635367D8_Roles": "P/Pr/Role/DefaultPolicy/Resource/CcRoles"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "events-rule-default-bus": {
+  "P": {
+   "resources": {
+    "awscc_events_rule.Rule4C995B7F": "P/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "RuleRef"
+   ]
+  }
+ },
+ "events-rule-custom-bus": {
+  "P": {
+   "resources": {
+    "awscc_events_event_bus.BusEA82B648": "P/Bus/Resource/Cc",
+    "awscc_events_rule.Rule4C995B7F": "P/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "RuleRef"
+   ]
+  }
+ },
+ "events-rule-imported-bus": {
+  "P": {
+   "resources": {
+    "awscc_events_rule.Rule4C995B7F": "P/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "RuleRef"
+   ]
+  }
+ },
+ "events-rule-name-generated": {
+  "P": {
+   "resources": {
+    "awscc_events_event_bus.BusEA82B648": "P/Bus/Resource/Cc",
+    "awscc_events_rule.Other34654A52": "P/Other/Resource/Cc",
+    "awscc_events_rule.Rule4C995B7F": "P/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "events-rule-name-given": {
+  "P": {
+   "resources": {
+    "awscc_events_rule.Literal628361E5": "P/Literal/Resource/Cc",
+    "awscc_events_rule.TokenCB33349F": "P/Token/Resource/Cc"
+   },
+   "variables": [
+    "RuleName"
+   ],
+   "outputs": []
+  }
+ },
+ "events-rule-name-two-stacks": {
+  "P": {
+   "resources": {
+    "awscc_events_rule.Rule4C995B7F": "P/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "construct-hub-live-with-a-long-stack-name": {
+   "resources": {
+    "awscc_events_rule.ConstructHubOrchestrationRegenerateAllDocumentationRule74EC6B57": "construct-hub-live-with-a-long-stack-name/ConstructHubOrchestrationRegenerateAllDocumentationRule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "events-rule-name-nested": {
+  "P": {
+   "resources": {
+    "awscc_events_rule.PChild208AA2F7_Rule4C995B7F": "P/Child/Rule/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "pipelines-waves-only": {
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.PipelineBuildSynthCdkBuildProject6BEFA8E6": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Resource/Cc",
+    "awscc_codebuild_project.PipelineWStepC0F6FB4E": "P/Pipeline/Pipeline/W/Step/Step/Resource/Cc",
+    "awscc_codepipeline_pipeline.Pipeline9850B417": "P/Pipeline/Pipeline/Resource/Cc",
+    "awscc_codepipeline_webhook.PipelineSourceorWebhookResourceAC662171": "P/Pipeline/Pipeline/Source/o_r/WebhookResource/Cc",
+    "awscc_iam_role.PipelineBuildSynthCdkBuildProjectRole231EEA2A": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/Resource/Cc",
+    "awscc_iam_role.PipelineCodeBuildActionRole226DB0CB": "P/Pipeline/CodeBuildActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineRoleB27FAA37": "P/Pipeline/Pipeline/Role/Resource/Cc",
+    "awscc_iam_role.PipelineWStepRoleFA397F59": "P/Pipeline/Pipeline/W/Step/Step/Role/Resource/Cc",
+    "awscc_iam_role_policy.PipelineBuildSynthCdkBuildProjectRoleDefaultPolicyFB6C941C_Roles": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineCodeBuildActionRoleDefaultPolicy1D62A6FE_Roles": "P/Pipeline/CodeBuildActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineRoleDefaultPolicy7BDC1ABB_Roles": "P/Pipeline/Pipeline/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineWStepRoleDefaultPolicy1F7D7218_Roles": "P/Pipeline/Pipeline/W/Step/Step/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_s3_bucket.PipelineArtifactsBucketAEA9A052": "P/Pipeline/Pipeline/ArtifactsBucket/Resource/Cc",
+    "awscc_s3_bucket_policy.PipelineArtifactsBucketPolicyF53CCC52": "P/Pipeline/Pipeline/ArtifactsBucket/Policy/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "flowlog-destination-options": {
+  "P": {
+   "resources": {
+    "awscc_ec2_flow_log.VpcFlFlowLog1566CF00": "P/Vpc/Fl/FlowLog/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpSubnet1DefaultRoute7B10F9CB": "P/Vpc/pSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpSubnet1RouteTable3C4CD7B0": "P/Vpc/pSubnet1/RouteTable/Cc",
+    "awscc_ec2_subnet.VpcpSubnet1SubnetA830968E": "P/Vpc/pSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpSubnet1RouteTableAssociationE01D9EBC": "P/Vpc/pSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_s3_bucket.B08E7C7AF": "P/B/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "read-back-codebuild-key": {
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.Alias": "P/Alias/Cc",
+    "awscc_codebuild_project.Arn": "P/Arn/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "read-back-codepipeline-configuration": {
+  "P": {
+   "resources": {
+    "awscc_codepipeline_pipeline.Pipe": "P/Pipe/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "event-source-function-ref": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_alias.FnAliaslive17DB7803": "P/Fn/Aliaslive/Resource/Cc",
+    "awscc_lambda_event_source_mapping.Alias325C5727": "P/Alias/Resource/Cc",
+    "awscc_lambda_event_source_mapping.Arn": "P/Arn/Cc",
+    "awscc_lambda_event_source_mapping.Literal": "P/Literal/Cc",
+    "awscc_lambda_event_source_mapping.Ref47C32AF2": "P/Ref/Resource/Cc",
+    "awscc_lambda_event_source_mapping.Version6A868472": "P/Version/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc",
+    "awscc_lambda_version.FnCurrentVersion17A89ABB272f60a13ee401b8863f400a77383d96": "P/Fn/CurrentVersion/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "event-source-function-nested": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.PChild208AA2F7_ChildFnServiceRole32AF966F": "P/Child/ChildFn/ServiceRole/Resource/Cc",
+    "awscc_iam_role.ParentFnServiceRoleEB5F2482": "P/ParentFn/ServiceRole/Resource/Cc",
+    "awscc_lambda_event_source_mapping.InParent70043544": "P/InParent/Resource/Cc",
+    "awscc_lambda_event_source_mapping.PChild208AA2F7_InChild2E907D0E": "P/Child/InChild/Resource/Cc",
+    "awscc_lambda_function.PChild208AA2F7_ChildFnE19FA1F5": "P/Child/ChildFn/Resource/Cc",
+    "awscc_lambda_function.ParentFnFC629482": "P/ParentFn/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "event-source-function-nested-param": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.AServiceRole0736A70A": "P/A/ServiceRole/Resource/Cc",
+    "awscc_iam_role.BServiceRole9A23287C": "P/B/ServiceRole/Resource/Cc",
+    "awscc_lambda_event_source_mapping.PChild208AA2F7_FromIf": "P/Child/FromIf/Cc",
+    "awscc_lambda_event_source_mapping.PChild208AA2F7_FromSsm": "P/Child/FromSsm/Cc",
+    "awscc_lambda_function.ACCC8ACD5": "P/A/Resource/Cc",
+    "awscc_lambda_function.B08E7C7AF": "P/B/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "event-source-function-other-stack": {
+  "Consumer": {
+   "resources": {
+    "awscc_lambda_event_source_mapping.Map207736EC": "Consumer/Map/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefFn9270CBC012C79970"
+   ]
+  }
+ }
+}
