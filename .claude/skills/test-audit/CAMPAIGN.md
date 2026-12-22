@@ -82,7 +82,7 @@ test-only production seams unlocked.
 ## 5. Cutover
 
 Edit lane by lane, one PR per lane. Serialize changes to shared harnesses and
-support files (`bridge/run-probes.sh`, `bridge/providers.sh`,
+support files (`bridge/test/semantic/`, `bridge/providers.sh`,
 `emulator/run.js` and `emulator/lib/`, `coverage/harness.js`) through one
 owner. With each lane, remove the test-only production seams it unlocks:
 exports, options, environment variables, and injection parameters.
@@ -93,8 +93,8 @@ Keep routing true to the files:
   `bridge/test/*.test.ts` on stock packages, not `test/forks`
   (`.github/workflows/ci.yml`); moving a test between those globs moves it in
   or out of CI;
-- a probe set is a line in `bridge/run-probes.sh` plus its golden in
-  `bridge/evidence/probes/`; adding, renaming or deleting one changes both;
+- a probe set is a file `bridge/probes-<set>.ts` plus its two goldens in
+  `bridge/evidence/probes/`; a golden without a probe fails the set;
 - an emulator test is an entry in `emulator/tests/index.js`; a corpus app is
   in `emulator/corpus/selection*.json`, and its known gap in
   `emulator/known-gaps.json`.
@@ -138,7 +138,7 @@ Campaigns outlive many `main` commits. Before each lane PR, refresh from
 `main`. When `main` modified a file the campaign deleted, re-evaluate the
 incoming change first: port every new contract and regression it added into
 the keeper. Only then keep the deletion. Rerun the subsystem's unit tests and
-`run-probes.sh`, and the tool and emulator tiers the lane touches, on the
+`pnpm probes`, and the tool and emulator tiers the lane touches, on the
 refreshed head; CI does not run them.
 
 Hand off with the [SKILL.md](SKILL.md) report, plus:

@@ -16,7 +16,7 @@ code.
 ## 1. Static
 
 - **Definition:** compile-time gates: `tsc` over the bridge's `src`, apps,
-  runners and `probes.ts`; the engine's type check against `lib/contract.d.ts`;
+  runners and the probes; the engine's type check against `lib/contract.d.ts`;
   `pnpm pack --dry-run` of the engine.
 - **Asserts on:** types and the packed file list. Nothing at runtime.
 - **Run:** `pnpm typecheck` and `pnpm build` at the root.
@@ -28,7 +28,7 @@ code.
 
 - **Definition:** `node --test` suites of one package through its module
   entry: `bridge/test/*.test.ts` (resolver, physical names, vendored id
-  hashing), `bridge/test/forks/*.test.ts` (synthesizer options, pipelines,
+  hashing, and the probes' comparison in `semantic.test.ts`), `bridge/test/forks/*.test.ts` (synthesizer options, pipelines,
   provider version), `engine/test/*.test.js` (plan interpretation on recorded
   plan JSON, workspace, process, `destroy()`), `emulator/test/*.test.js` (guard,
   image pin, known gaps).
@@ -51,15 +51,19 @@ code.
   the showcase runners (`run.ts`, `run-fromcfn.sh`, `compare*.js`) and the
   coverage harness (`coverage/`) are this tier.
 - **Asserts on:** a property of the Terraform configuration or report, or the
-  error category and construct path of a refused synth. `run-probes.sh` diffs
-  each probe line against its golden; `compare.js` checks per-type counts and
+  error category and construct path of a refused synth. Each probe case is two
+  `node:test` cases: its meaning (`bridge/test/semantic/compare.ts` says what
+  counts as equal) and, exactly, its resource addresses, variables and outputs.
+  `compare.js` checks per-type counts and
   property counterparts, but prints to stdout and nothing diffs its output.
-- **Run:** `cd bridge && ./run-probes.sh` (18 sets, about 25 s; prints
-  `SAME`/`DIFF` per set, exit 1 on any DIFF). One set:
-  `mise x node@22 -- node_modules/.bin/tsx probes-<set>.ts lib out/probes/<set>`.
+- **Run:** `pnpm probes` (18 sets, 349 cases, about 10 s with the build). One
+  case, after a build: `cd bridge && node --import tsx --test
+  --test-name-pattern='^<set> <case>$' probes-<set>.ts`. Accepting a change:
+  `bridge/README.md`.
   Coverage: `COV_FORK=<fork> bash ../coverage/run-all.sh` (about 20 minutes).
 - **Needs:** the forks and a build. No terraform, no AWS.
-- **CI:** no.
+- **CI:** no. CI runs only the tests of the comparison itself and of the
+  goldens' form (`bridge/test/semantic.test.ts`, tier 2).
 
 ## 4. Tool-validate
 
@@ -127,9 +131,10 @@ code.
   a suite that a gate skips still exits 0.
 - CI's bridge job runs on stock aws-cdk-lib without `@cdktn/awscc`, so it never
   exercises a synth through the bridge.
-- `run-probes.sh` diffs whole lines. A `SAME` proves the output did not change,
-  not that it is right; a golden can record a defect or a harness crash.
-- The probes print errors cut to a fixed length (`.slice(0, N)`), so a wording
-  change anywhere in the first N characters flips a set to `DIFF`.
+- A green probe proves that the meaning of what the case returns did not change,
+  not that it is right: a golden can record a defect. What a case does not
+  return is not compared, except resource addresses, variables and outputs.
+- A message with no entry in `bridge/test/semantic/messages.ts` is compared as
+  text.
 - Emulator semantics are not AWS's: declared fakes are hollow, and fallback
   types read back their stored declaration (`emulator/README.md`).
