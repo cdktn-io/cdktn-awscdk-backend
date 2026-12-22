@@ -51,7 +51,7 @@ branches each sweep ran on; those branches are not published.
   - RFC 008 signals (`coverage/run-rfc008.sh`, the same 89 apps): **84**, against 77
     (7 ResourceSignal apps fixed, 0 regressed; `coverage/results-rfc008/rfc008.md`). With `--drop`: 86, unchanged. The
     full sweep was not re-run.
-- **Round-2 probes:** `bridge/probes-round2.ts` (20 cases, 4 of them for the `Events::Rule` name of 2026-12-18, 5 for
+- **Round-2 probes:** `bridge/probes-round2.ts` (21 cases, 4 of them for the `Events::Rule` name of 2026-12-18, 6 for
   read-back forms and event source mappings;
   outcomes before the round-2 fix in `evidence/round2/`), 42/42 `terraform validate` and `tofu validate`
   (`evidence/round2/validate.txt`); the 58 stacks of the 27 fixed sweep apps
