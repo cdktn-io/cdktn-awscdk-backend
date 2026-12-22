@@ -46,7 +46,7 @@ engines deploys through the plugin in `engine/` ([docs/cli.md](docs/cli.md)).
 | `bridge/apps/` | six showcase apps and the nested-stack app G (below) |
 | `bridge/run.ts`, `run-fromcfn.sh`, `run-all.sh` | synth one app or all of them (`run-all.sh` also synthesizes the CloudFormation baseline) |
 | `bridge/validate*.sh`, `plan*.sh` | offline `terraform`/`tofu validate`; read-only plan (needs AWS credentials) |
-| `bridge/probes*.ts`, `run-probes.sh` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), an Aurora DSQL probe (`validate-dsql.sh`), explicit stack synthesizer probes, CDK Pipelines probes and app H (`validate-pipelines.sh`), round-2 defect probes (`validate-round2.sh`), retain probes (`validate-retain.sh`, `e2e-retain-forget.sh`) and list-valued SSM parameter probes (`validate-ssm-lists.sh`) |
+| `bridge/probes*.ts`, `test/semantic/` | loudness, escaping, defect, Conditions/Mappings, nested-stack (`validate-nested.sh`, `eval-nested.sh`) cross-stack probes (`validate-crossstack.sh`, `e2e-remote-state.sh`), UpdatePolicy probes (`validate-updatepolicy.sh`, `e2e-replace-trigger.sh`), signal probes (`validate-signals.sh`), Docker image asset probes (`validate-dockerassets.sh`), an Aurora DSQL probe (`validate-dsql.sh`), explicit stack synthesizer probes, CDK Pipelines probes and app H (`validate-pipelines.sh`), round-2 defect probes (`validate-round2.sh`), retain probes (`validate-retain.sh`, `e2e-retain-forget.sh`) and list-valued SSM parameter probes (`validate-ssm-lists.sh`) |
 | `bridge/compare*.js`, `eval-*.{js,sh}`, `diff-fromcfn.js`, `plan-*.js`, `roundtrip-check.js`, `tree-diff.js` | CFN-vs-TF comparison, console evaluation, plan inspection |
 | `bridge/src/gen/` | cdktn bindings for cfncompat (`cdktn get` against a pre-release cfncompat build; its classes are unchanged in 0.4.0), checked in, compiled and shipped with the package |
 | `bridge/evidence/` | small recorded results: CFN-vs-TF comparisons, probe outcomes, console evaluations, validate logs, an awscc repro |
@@ -125,8 +125,9 @@ import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the 
 - **Plan (read-only, needs AWS credentials in the environment, `AWS_REGION` defaults to `us-east-1`):**
   `./plan.sh out/b b [terraform|tofu]`. App D's imported bucket name comes from `BRIDGE3_IMPORTED_BUCKET`, and app E's
   zone name from `BRIDGE3_PARENT_ZONE`. Both have placeholders.
-- **Probes:** `./run-probes.sh` runs every probe set and diffs it against `evidence/probes/`; the `validate-*.sh`
-  scripts then validate the probe outputs with both tools. `./eval-conditions.sh lib` and `./eval-canon-probes.sh lib`
+- **Probes:** `pnpm probes` builds, then runs every probe case as a `node:test` case and compares it by meaning with
+  `evidence/probes/` (what counts as equal: `test/semantic/compare.ts`; one case and accepting a change:
+  [bridge/README.md](bridge/README.md)). The `validate-*.sh` scripts then validate the probe outputs with both tools. `./eval-conditions.sh lib` and `./eval-canon-probes.sh lib`
   evaluate the renderings in `terraform console` and `tofu console`.
 - **Emulator apply tier (T1):** `node emulator/run.js --tool both all` after `emulator/setup.sh`; see `emulator/README.md`.
 - **CDK CLI (`cdk ls/synth/deploy/destroy`):** with the CLI fork and the engine plugin; see [docs/cli.md](docs/cli.md).

@@ -22,7 +22,7 @@ The exceptions among these, with their exit conditions: [debt-ledger.md](debt-le
   nested stack's name (`<parent>-<CfnStack logical id>`). Examples: `P-Rule4C995B7F`;
   `construct-hub-live-with-a-long-stack-name-ConstructHubO-0389eb91`. A `Name` in the template, literal or token, is
   kept. A rule on a custom bus gets the same name: rule names are unique per bus, and the bus name stays as given. Each
-  generated name is a report loss (`evidence/probes/probes-round2.txt`, `events-rule-name-*`). The fixed name
+  generated name is a report loss (`evidence/probes/probes-round2.json`, `events-rule-name-*`). The fixed name
   changes replacement: see [known-limits.md](known-limits.md).
 - **SSM-typed parameters** (`AWS::SSM::Parameter::Value<T>`, `valueForTypedStringParameterV2`). In CloudFormation the
   parameter's value is the SSM name, the `Default` unless the deploy passes another. The bridge emits a variable of

@@ -5,8 +5,8 @@ class, with the side that causes it and what lets us remove it. Add a row in the
 delete it in the one that removes it. Ids are not reused.
 
 "none (design)" means the row is not debt: it stays as long as the feature does. "Where" is relative to `bridge/src/`
-unless it starts with `engine/`. "Test" names the probe set (`bridge/probes-<set>.ts`, golden in
-`bridge/evidence/probes/`) and its cases. **none** means that no test fails when the behaviour changes.
+unless it starts with `engine/`. "Test" names the probe set (`bridge/probes-<set>.ts`, goldens in
+`bridge/evidence/probes/`, compared by meaning) and its cases (`pnpm probes`). **none** means that no test fails when the behaviour changes.
 
 Sides: *bridge design* (our choice), *bridge gap* (we could do it and have not), *CloudFormation semantics* (Terraform has
 no equivalent, the bridge reproduces it), and otherwise the project that has to change.

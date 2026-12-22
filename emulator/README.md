@@ -141,7 +141,7 @@ built on a temporary 128 GiB build machine, not on a laptop.
 
 | Tier | What | Where |
 |---|---|---|
-| T0 synth + validate | the 1,332-app corpus, probe sets, `terraform`/`tofu validate` | no AWS (`coverage/`, `bridge/run-probes.sh`) |
+| T0 synth + validate | the 1,332-app corpus, probe sets, `terraform`/`tofu validate` | no AWS (`coverage/`, `bridge/probes*.ts`) |
 | T1 emulator apply | this directory: apply, empty re-plan, in-place update, destroy, leftovers; S3 state and remote state; cfncompat functions and data sources; Python custom-resource transport; `cdk-assets` file publishing | local emulator |
 | T2 real AWS | everything below | a small account, rare runs |
 

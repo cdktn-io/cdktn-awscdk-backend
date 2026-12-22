@@ -155,7 +155,7 @@ every run; the bridge writes the known ones in their read-back form ([restarts](
 
 ## Checks
 
-- `bridge/probes-pipelines.ts` (in `run-probes.sh`; `evidence/probes/probes-pipelines.txt`): both `addStage` refusals,
+- `bridge/probes-pipelines.ts` (golden `evidence/probes/probes-pipelines.json`): both `addStage` refusals,
   self-mutation, local state, the late self-update wave and a missing CLI install are refused; a Stage beside a
   pipeline and the full shape (self-update, a Stage on terraform, a stack on tofu) synthesize.
 - `read-back-forms` (same file): the CodeBuild `EncryptionKey` alias as an ARN expression and the S3 source's

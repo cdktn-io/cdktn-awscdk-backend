@@ -68,8 +68,23 @@ directory:
 ```sh
 pnpm build                      # tsc -> lib/
 pnpm test                       # unit tests (resolver, vendored id hashing)
-pnpm typecheck                  # src, apps and the runners
+pnpm probes                     # build, then every probe case (probes*.ts), about 10 s
+pnpm typecheck                  # src, apps, the runners and the probes
 ```
+
+A probe case synthesizes a small app and has two tests: *keeps its meaning* compares the result with
+`evidence/probes/<file>.json`, ignoring what does not change the infrastructure (the header of
+`test/semantic/compare.ts` lists it), and *keeps its addresses* compares resource addresses, variables and outputs
+exactly with `<file>.addresses.json`, because a changed address destroys and recreates the resource. After `pnpm build`:
+
+```sh
+node --import tsx --test --test-name-pattern='^nested cond-output-read$' probes-nested.ts    # one case
+PROBE_UPDATE=nested/cond-output-read node --import tsx --test probes-nested.ts               # accept its new meaning
+PROBE_UPDATE_ADDRESSES=nested/cond-output-read node --import tsx --test probes-nested.ts     # accept its new addresses
+```
+
+Name the cases that a change is meant to affect (`<set>/*` for a whole set) and review every changed golden line. A new
+loss, warning or refusal needs an entry in `test/semantic/messages.ts`.
 
 This package's `pnpm-lock.yaml` is not committed: it records the local tarballs' integrity, which changes with every
 rebuild. The showcase runners, probes and the coverage harness load the built `lib/` (`pnpm build` first).

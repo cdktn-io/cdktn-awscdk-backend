@@ -49,7 +49,7 @@ is listed with what differs from CloudFormation. Under `forget`:
 - **Nested stacks:** a retaining `DeletionPolicy` on the `AWS::CloudFormation::Stack` of a flattened nested stack applies
   to its resources ([nested-stacks.md](nested-stacks.md)).
 
-Evidence: `bridge/probes-retain.ts` (`evidence/probes/probes-retain.txt`; every case passes both tools' `validate`,
+Evidence: `bridge/probes-retain.ts` (`evidence/probes/probes-retain.json`; every case passes both tools' `validate`,
 `evidence/retain/validate.txt`) and `bridge/e2e-retain-forget.sh` (local `terraform_data` on both tools, by release:
 `evidence/retain/e2e-retain-forget.txt`). On the local emulator, T1 test `retain-forget-default` (DynamoDB table and
 SQS queue, both tools) shows a rename forgetting the old table and destroy leaving the table with empty state; the

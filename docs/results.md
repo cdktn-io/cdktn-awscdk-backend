@@ -58,7 +58,7 @@ branches each sweep ran on; those branches are not published.
   pass `tofu validate` too. Upstream repros: `evidence/round2/upstream-repros/`.
 - **Retain probes:** `bridge/probes-retain.ts` (17 cases: eight removal-policy shapes, among them a bucket, a table, a
   custom resource and a retained nested stack, under each `retainPolicy`, and thirteen `targetVersions` shapes, seven
-  below the floor (terraform 1.16.3, OpenTofu 1.12.4) that cdktn core rejects; `evidence/probes/probes-retain.txt`); 20/20 `terraform validate` (1.17.0)
+  below the floor (terraform 1.16.3, OpenTofu 1.12.4) that cdktn core rejects; `evidence/probes/probes-retain.json`); 20/20 `terraform validate` (1.17.0)
   and `tofu validate` (1.13.2) of the 10 synthesized cases with their settings files (`evidence/retain/validate.txt`); `destroy = false` on `terraform_data` by
   release, through saved plans as the engine runs them (`evidence/retain/e2e-retain-forget.txt`).
 - **Retain on the emulator (T1, 2026-12-17):** the tier synthesizes with `retainPolicy: 'record'`; under `forget`
@@ -67,7 +67,7 @@ branches each sweep ran on; those branches are not published.
   cdktn-image corpus apps with retained resources 22/22, 6 stock corpus apps 8/12 (the 4 failures known gaps). The
   whole tier was not re-run.
 - **Docker image asset probes:** `bridge/probes-dockerassets.ts` (10 cases, each compared with a stock synth:
-  manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.txt`); all 11 stacks
+  manifest entries and image URI / repository expressions; `evidence/probes/probes-dockerassets.json`); all 11 stacks
   pass `terraform validate` and `tofu validate` (`evidence/dockerassets/validate.txt`); `cdk-assets@4.8.0 ls` loads and
   lists every probe manifest without credentials (`evidence/dockerassets/cdk-assets-ls.txt`). Nothing built or pushed.
 - **Aurora DSQL probe:** `bridge/probes-dsql.ts` (3 cases): every `AWS::DSQL::Cluster` property maps, `Ref` is
@@ -76,17 +76,17 @@ branches each sweep ran on; those branches are not published.
   plan empty, destroy clean. The same on OpenTofu 1.13.2 (2026-12-16): create in 93 s, same checks, destroy clean
   (`evidence/dsql/live.txt`).
 - **UpdatePolicy probes:** `bridge/probes-updatepolicy.ts` (60 cases, each with its expected outcome;
-  `evidence/probes/probes-updatepolicy.txt`); the 38 that synthesize pass `terraform validate` and `tofu validate`
+  `evidence/probes/probes-updatepolicy.json`); the 38 that synthesize pass `terraform validate` and `tofu validate`
   against the `0.4.0-dev.rfc009` build (76 runs, `evidence/updatepolicy/validate.txt`). `e2e-replace-trigger.sh` applies the ReplacingUpdate shape on `terraform_data`
   stand-ins with both tools: re-plan empty, a launch-template data change replaces the group and its dependents
   create-before-destroy, the old group destroyed last (`evidence/updatepolicy/e2e-replace-trigger.txt`). No AWS.
 - **Round-3 probes** (one case per finding of an independent review): `bridge/probes-round3.ts`, 24 cases that state what must
-  hold and print PASS/FAIL. All pass (`evidence/probes/probes-round3.txt`); the bridge before the repair fails 22 of
+  hold. All pass (`evidence/probes/probes-round3.json`); the bridge before the repair fails 22 of
   them (`evidence/round3/probes-round3.before.txt`; the 2 others are controls). Every stack of every case passes
   `terraform validate` and `tofu validate` (42 runs recorded in `evidence/round3/validate.txt`; 48 on the current probe set,
   which adds the case `region-option-fallback`). The qualifier cases compare the
   asset manifests (`files` and `dockerImages`) and the bucket, repository and key text with a stock synth.
-- **Cross-stack probes:** `bridge/probes-crossstack.ts` (32 cases, 13 of them from an independent review round; `evidence/probes/probes-crossstack.txt`);
+- **Cross-stack probes:** `bridge/probes-crossstack.ts` (32 cases, 13 of them from an independent review round; `evidence/probes/probes-crossstack.json`);
   every stack of every case, Stage assemblies included, passes `terraform validate` and `tofu validate` on its own
   (136 runs, `evidence/crossstack/validate.txt`). The sweep after that review round is unchanged at 1,174 (0 regressed).
   `e2e-remote-state.sh` applies the bridge's output and remote-state JSON on `terraform_data` stand-ins with the
