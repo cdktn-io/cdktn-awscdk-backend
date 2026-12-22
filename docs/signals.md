@@ -2,6 +2,7 @@
 
 `bridge/src/signals.ts` and `StackBridge.prepareSignals` map [cfncompat RFC 008](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/008-resource-signal-polyfill.md). Signal stacks pin cfncompat
 `0.4.0`, the first release with the wait resources, like every other stack.
+The exceptions, with their exit conditions: [debt-ledger.md](debt-ledger.md).
 
 - **Mapped:**
   - `CreationPolicy.ResourceSignal` on `AWS::EC2::Instance` and `AWS::AutoScaling::AutoScalingGroup` becomes

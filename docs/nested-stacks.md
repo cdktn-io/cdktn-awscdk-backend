@@ -38,3 +38,5 @@ true), and its root's synthesize renders the whole group into the root's one `cd
 - A `CfnStack` the app builds itself (with its own `templateUrl`) is not a nested stack: it stays an
   `awscc_cloudformation_stack`, and the bridge report warns that CloudFormation is in the deploy path for it. awscc
   requires `stack_name`, which the CloudFormation type lacks: the bridge sets it by the rule above (a loss in the report).
+
+Exceptions and their exit conditions: [debt-ledger.md](debt-ledger.md).

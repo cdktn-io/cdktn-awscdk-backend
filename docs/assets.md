@@ -33,3 +33,5 @@ Uploading is the asset pipeline's job (`cdk deploy` through the CLI fork, [cli.m
   `bootstrapStackVersionSsmParameter`, `useLookupRoleForStackOperations` and `fileAssetKeyArnExportName` are
   CloudFormation-only: dropped, with a report warning. Any role prop (deploy, CloudFormation execution, lookup, file or
   image publishing role, external id, additional options) is refused. So is every other synthesizer, subclasses included.
+
+Exceptions and their exit conditions: [debt-ledger.md](debt-ledger.md).

@@ -1,12 +1,16 @@
 # Known limits
 
+The exceptions behind these limits, each with the side that carries it and its exit condition: [debt-ledger.md](debt-ledger.md).
+
 - Not supported: cross-account references, `Fn::ImportValue` of an export made outside the app (unless valued by
   context `@cdktn/bridge:importValues`), cross-stack reads from a producer whose backend is neither `local` nor `s3`,
   signal-dependent RollingUpdate fields, `MinActiveInstancesPercent`, `CodeDeployLambdaAliasUpdate`/`StartFleet`, signal
   shapes the user-data rewrite refuses ([signals.md](signals.md); context `@cdktn/bridge:dropUnsupportedPolicies` drops them), user data
   over 16 KB after inlining cfn-init metadata (always an error), executable file assets, template transforms, deploy-time resource/output `Condition`s (synth error; pin the parameter with context
   `@cdktn/bridge:parameterValues`), a deploy-time `Fn::If` inside a JSON document, `aws-cdk-lib/pipelines` stage deployments (`addStage`) and
-  self-mutation (use `TerraformDeployStep`, [pipelines.md](pipelines.md)), and `Ref` on a `CfnJson`.
+  self-mutation (use `TerraformDeployStep`, [pipelines.md](pipelines.md)), `Ref` on a `CfnJson`, and in a `CfnInclude` template a resource
+  or parameter named inside `Fn::Sub`, or an `Fn::GetAtt` given as one string
+  (`!GetAtt A.B`).
 - awscc's `AWS::Logs::LogGroup` schema (1.109.0 to 1.112.0) lacks `LogGroupClass` `DELIVERY`, which CloudFormation documents: such a
   log group fails `validate` (an awscc schema refresh, not a bridge fix).
 - ReplacingUpdate is shown on `terraform_data` stand-ins only (`bridge/evidence/updatepolicy/e2e-replace-trigger.txt`
@@ -43,6 +47,9 @@
   or image). Either way the destinations are the CDK bootstrap bucket and ECR repository, which must exist, and the
   caller's credentials publish (no publishing roles). An image push and a Lambda function running the image pass on AWS with both tools
   ([results-history-3.md](results-history-3.md#2026-12-16-docker-image-asset-on-aws)), not on the emulator; no other service pulling an image was tried. `cdk gc` would delete these assets (it sees only CloudFormation templates).
+- `AWS::IAM::ManagedPolicy` with `Roles`, `Users` or `Groups` (aws-cdk's `ManagedPolicy` attached to a role): the attachment stays
+  on the policy. Its Cloud Control delete does not detach, so destroy or a replacement fails while the policy is
+  attached ("Cannot delete a policy attached to entities"): detach it by hand first.
 - Custom resources: nothing waits for IAM propagation before the first invoke. Lambda log groups can outlive a destroy.
   Responses go to a bridge-owned, unnamed `awscc_s3_bucket` per stack with a 1-day expiration rule; the synthesizer
   option `customResourceResponseBucket: '<name>'` uses an existing bucket instead (no bucket resource, no rule).
@@ -85,7 +92,8 @@ order (by key, `localeCompare`), the order of the CloudFormation template.
   supported.
 - **No stack tags, recorded as a loss:** an L1 whose tag property is replaced by `addPropertyOverride`, a raw resource
   whose map-shaped tags are JSON text, and the raw resource with several tag properties above.
-- **Synth errors:** tags given as one token or one `Fn::If` (aws-cdk cannot add literal tags to it), and a list item
+- **Synth errors:** tags given as one token or one `Fn::If` (aws-cdk cannot add literal tags to it; the bridge recognises
+  that error by its text), and a list item
   that is a deploy-time `Fn::If` whose branches can set the key of a stack tag (the key would appear twice).
 - **Order:** a tag list in the tag manager's order differs from the code-point order earlier bridge builds wrote
   (`aws-cdk:*` keys now come before upper-case ones). Lists whose CloudFormation schema has no

@@ -55,3 +55,5 @@ Evidence: `bridge/probes-retain.ts` (`evidence/probes/probes-retain.txt`; every 
 SQS queue, both tools) shows a rename forgetting the old table and destroy leaving the table with empty state; the
 rest of the emulator tier synthesizes with `'record'` so that its leftover check still covers every resource
 ([emulator/README.md](../emulator/README.md)).
+
+Exceptions and their exit conditions: [debt-ledger.md](debt-ledger.md).

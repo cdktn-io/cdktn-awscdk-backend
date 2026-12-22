@@ -169,3 +169,5 @@ every run; the bridge writes the known ones in their read-back form ([restarts](
   the self-update selection on app H's assembly.
 - `bridge/test/forks/pipelines.test.ts`: the step's input, install order, tool download, engine binary and selection;
   the empty selection; `s3BackendStatements`. The refusals are owned by `probes-pipelines.ts`.
+
+Exceptions and their exit conditions: [debt-ledger.md](debt-ledger.md).

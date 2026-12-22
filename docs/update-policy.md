@@ -2,7 +2,8 @@
 
 Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what it can
 (`bridge/src/policies.ts`, `materialize.ts`), the rolling policies through cfncompat's
-`cfncompat_autoscaling_update_policy` ([cfncompat RFC 009](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/009-update-policy-rolling-update.md)), and records every gap in the report's `losses`:
+`cfncompat_autoscaling_update_policy` ([cfncompat RFC 009](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/009-update-policy-rolling-update.md)), and records every gap in the report's `losses`.
+The exceptions, with their exit conditions: [debt-ledger.md](debt-ledger.md).
 
 - **Policy values** are read as CloudFormation applies them: an `Fn::If` decided at synth (around the whole attribute,
   a key or a field) is its branch, `AWS::NoValue` removes it, and `WillReplace` / `IgnoreUnmodifiedGroupSizeProperties`
@@ -22,7 +23,9 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   a `terraform_data` (`<group>_ReplaceTrigger`) whose input is the replacement triggers present: `LaunchConfigurationName`,
   `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup` (see "ReplacingUpdate trigger" below). Lifecycle hooks, warm
   pools, scaling policies, scheduled actions and ECS capacity providers of the same module (nested stacks included) whose
-  createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`
+  createOnly property refers to the group get `create_before_destroy`. cdktn core renders `replace_triggered_by`
+  and an output's `depends_on` as `${...}`, which both tools refuse in JSON, so the bridge writes them as plain addresses.
+  A group with an explicit `AutoScalingGroupName`
   gets a warning instead, not an error: a replacement fails at apply with AlreadyExists, as in CloudFormation. A
   capacity provider with an explicit `Name` replaced with the group is still a synth error. Loss: the old group is
   destroyed without waiting for signals or capacity on the new one, and a failed apply leaves it deposed instead of

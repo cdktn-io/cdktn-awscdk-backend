@@ -42,3 +42,5 @@ Between top-level stacks of one app, design B1 (`terraform_remote_state`):
   reference across Stages stays aws-cdk's own error. The consumer must be able to read the producer's whole state.
 - **cdktn core workarounds.** Core's `crossStackReference` refuses hosted stacks and `LocalBackend.getRemoteStateDataSource`
   uses the path verbatim; the bridge builds the outputs and data sources itself (`bridge/src/crossstack.ts`).
+
+Exceptions and their exit conditions: [debt-ledger.md](debt-ledger.md).
