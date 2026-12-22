@@ -1,0 +1,1717 @@
+{
+ "strong-reference": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      },
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputFnGetAttBucketArn436138FE"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputFnGetAttBucketArn436138FE": {
+       "value": "${awscc_s3_bucket.Bucket.arn}"
+      },
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      },
+      "Producer:ExportsOutputFnGetAttBucketArn436138FE": {
+       "output": "ExportsOutputFnGetAttBucketArn436138FE",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "queueName": "${join(\"\", [data.terraform_remote_state.Producer.outputs.ExportsOutputRefBucket239F7DF2, \"-q\"])}",
+   "topic": "${data.terraform_remote_state.Producer.outputs.ExportsOutputFnGetAttBucketArn436138FE}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "export-name": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "TopicArn"
+      }
+     ],
+     "warnings": [
+      {
+       "(message)": "dependency-not-recorded",
+       "producer": "Producer"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "Plain": {
+       "value": "${awscc_sns_topic.Topic.topic_name}"
+      },
+      "TopicArn": {
+       "value": "${awscc_sns_topic.Topic.topic_arn}"
+      }
+     },
+     "exports": {
+      "shared-topic-arn": {
+       "output": "TopicArn",
+       "name": "user"
+      }
+     }
+    }
+   },
+   "queueName": "${provider::cfncompat::select(5, provider::cfncompat::split(\":\", data.terraform_remote_state.Producer.outputs.TopicArn))}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "list-export": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4"
+      },
+      {
+       "producer": "Producer",
+       "output": "Exportvpccidrassocs"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4": {
+       "value": "${provider::cfncompat::join(\"||\", awscc_ec2_vpc.Vpc.cidr_block_associations)}"
+      },
+      "Exportvpccidrassocs": {
+       "value": "${provider::cfncompat::join(\"||\", awscc_ec2_vpc.Vpc.cidr_block_associations)}"
+      }
+     },
+     "exports": {
+      "vpc-cidr-assocs": {
+       "output": "Exportvpccidrassocs",
+       "name": "user"
+      },
+      "Producer:ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4": {
+       "output": "ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "auto": "${provider::cfncompat::select(0, provider::cfncompat::split(\"||\", data.terraform_remote_state.Producer.outputs.ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4))}",
+   "named": "${provider::cfncompat::join(\"+\", provider::cfncompat::split(\"||\", data.terraform_remote_state.Producer.outputs.Exportvpccidrassocs))}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "two-consumers": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "ConsumerA": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ConsumerB": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   }
+  },
+  "data": {
+   "ConsumerA": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "ConsumerB": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "chain": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "A": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "A:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "B": {
+     "outputs": {
+      "ExportsOutputFnGetAttQueueQueueNameDE7FBC08": {
+       "value": "${awscc_sqs_queue.Queue.queue_name}"
+      }
+     },
+     "remoteState": {
+      "A": {
+       "backend": "local",
+       "config": {
+        "path": "../A/terraform.tfstate",
+        "workspace_dir": "../A/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "A/A"
+     ],
+     "imports": [
+      {
+       "producer": "A",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ],
+     "exports": {
+      "B:ExportsOutputFnGetAttQueueQueueNameDE7FBC08": {
+       "output": "ExportsOutputFnGetAttQueueQueueNameDE7FBC08",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "C": {
+     "outputs": {},
+     "remoteState": {
+      "B": {
+       "backend": "local",
+       "config": {
+        "path": "../B/terraform.tfstate",
+        "workspace_dir": "../B/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "B/B"
+     ],
+     "imports": [
+      {
+       "producer": "B",
+       "output": "ExportsOutputFnGetAttQueueQueueNameDE7FBC08"
+      }
+     ]
+    }
+   }
+  },
+  "data": {
+   "B": {
+    "data.terraform_remote_state.A": "{\"backend\":\"local\",\"config\":{\"path\":\"../A/terraform.tfstate\",\"workspace_dir\":\"../A/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "C": {
+    "data.terraform_remote_state.B": "{\"backend\":\"local\",\"config\":{\"path\":\"../B/terraform.tfstate\",\"workspace_dir\":\"../B/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "nested-in-producer": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708"
+      },
+      {
+       "producer": "Producer",
+       "output": "ProducerInnerB2E37C40_InnerExport"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708": {
+       "value": "${awscc_sqs_queue.ProducerInnerB2E37C40_Queue.arn}"
+      },
+      "ProducerInnerB2E37C40_InnerExport": {
+       "value": "${awscc_sqs_queue.ProducerInnerB2E37C40_Queue.queue_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708": {
+       "output": "ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708",
+       "name": "stock-equivalent"
+      },
+      "inner-queue-name": {
+       "output": "ProducerInnerB2E37C40_InnerExport",
+       "name": "user"
+      }
+     }
+    }
+   },
+   "topics": {
+    "Named": {
+     "display_name": "${data.terraform_remote_state.Producer.outputs.ProducerInnerB2E37C40_InnerExport}"
+    },
+    "Topic": {
+     "display_name": "${data.terraform_remote_state.Producer.outputs.ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708}"
+    }
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "nested-in-consumer": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "queues": {
+    "ConsumerInnerFD94B893_Queue": {
+     "queue_name": "${data.terraform_remote_state.Producer.outputs.ExportsOutputRefBucket239F7DF2}"
+    }
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "external-import": {
+  "refused": {
+   "(message)": "unknown-export",
+   "at": "Consumer",
+   "export": "legacy-vpc-id"
+  },
+  "with": {
+   "stockCfn": "OK"
+  }
+ },
+ "external-import-context": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "importValues": {
+      "legacy-vpc-id": "vpc-0123"
+     }
+    }
+   },
+   "queueName": "vpc-0123"
+  }
+ },
+ "backend-s3": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "s3",
+       "config": {
+        "bucket": "tf-state-bucket",
+        "key": "stacks/Producer.tfstate",
+        "region": "us-east-1"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "backend": {
+    "s3": {
+     "bucket": "tf-state-bucket",
+     "key": "stacks/Producer.tfstate",
+     "region": "us-east-1"
+    }
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"s3\",\"config\":{\"bucket\":\"tf-state-bucket\",\"key\":\"stacks/Producer.tfstate\",\"region\":\"us-east-1\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "backend-unsupported": {
+  "refused": {
+   "(message)": "backend-not-readable",
+   "at": "Consumer",
+   "what": "export Producer:ExportsOutputRefBucket239F7DF2 of Producer",
+   "producer": "Producer",
+   "backend": "http"
+  },
+  "with": {
+   "stockCfn": "OK"
+  }
+ },
+ "backend-local-paths": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/state/prod.tfstate",
+        "workspace_dir": "../Producer/ws"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/state/prod.tfstate\",\"workspace_dir\":\"../Producer/ws\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "weak-reference": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "PublishOutputRefBucketA2A73FFE"
+      },
+      {
+       "producer": "Producer",
+       "output": "PublishOutputFnGetAttVpcCidrBlockAssociationsE3E339DA"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "PublishOutputFnGetAttVpcCidrBlockAssociationsE3E339DA": {
+       "value": "${provider::cfncompat::join(\"||\", awscc_ec2_vpc.Vpc.cidr_block_associations)}"
+      },
+      "PublishOutputRefBucketA2A73FFE": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     }
+    }
+   },
+   "queues": {
+    "List": {
+     "queue_name": "${provider::cfncompat::select(0, provider::cfncompat::split(\"||\", data.terraform_remote_state.Producer.outputs.PublishOutputFnGetAttVpcCidrBlockAssociationsE3E339DA))}"
+    },
+    "Queue": {
+     "queue_name": "${data.terraform_remote_state.Producer.outputs.PublishOutputRefBucketA2A73FFE}"
+    }
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "sensitive": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "Exportthesecret"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "Exportthesecret": {
+       "value": "${var.Secret}",
+       "sensitive": true
+      }
+     },
+     "exports": {
+      "the-secret": {
+       "output": "Exportthesecret",
+       "name": "user",
+       "sensitive": true
+      }
+     }
+    }
+   },
+   "queueName": "${sensitive(data.terraform_remote_state.Producer.outputs.Exportthesecret)}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "stage-boundary": {
+  "refused": {
+   "(message)": "cross-stage",
+   "at": "Two/Consumer",
+   "producer": "One/Producer"
+  },
+  "with": {
+   "stockCfn": {
+    "refused": {
+     "(message)": "cross-stage",
+     "at": "Two/Consumer",
+     "producer": "One/Producer"
+    }
+   }
+  }
+ },
+ "cross-region": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "warnings": [
+      {
+       "(message)": "raw-sub-lowered",
+       "property": "Resources.CustomCrossRegionExportReaderCustomResourceProviderRole10531BBD.Properties.ManagedPolicyArns[0]"
+      },
+      {
+       "(message)": "bucket-added",
+       "bucket": "cfncompat_responses"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {},
+     "warnings": [
+      {
+       "(message)": "raw-sub-lowered",
+       "property": "Resources.CustomCrossRegionExportWriterCustomResourceProviderRoleC951B1E1.Properties.ManagedPolicyArns[0]"
+      },
+      {
+       "(message)": "bucket-added",
+       "bucket": "cfncompat_responses"
+      }
+     ]
+    }
+   },
+   "customResources": {
+    "Consumer": [
+     "Custom::CrossRegionExportReader"
+    ],
+    "Producer": [
+     "Custom::CrossRegionExportWriter"
+    ]
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.cfncompat_pseudo_parameters.pseudo": "Consumer/Consumer/Pseudo"
+   },
+   "Producer": {
+    "data.cfncompat_pseudo_parameters.pseudo": "Producer/Producer/Pseudo"
+   }
+  }
+ },
+ "cross-region-flag": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "warnings": [
+      {
+       "(message)": "raw-sub-lowered",
+       "property": "Resources.CustomCrossRegionExportReaderCustomResourceProviderRole10531BBD.Properties.ManagedPolicyArns[0]"
+      },
+      {
+       "(message)": "bucket-added",
+       "bucket": "cfncompat_responses"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {},
+     "warnings": [
+      {
+       "(message)": "raw-sub-lowered",
+       "property": "Resources.CustomCrossRegionExportWriterCustomResourceProviderRoleC951B1E1.Properties.ManagedPolicyArns[0]"
+      },
+      {
+       "(message)": "bucket-added",
+       "bucket": "cfncompat_responses"
+      }
+     ]
+    }
+   },
+   "customResources": {
+    "Consumer": [
+     "Custom::CrossRegionExportReader"
+    ],
+    "Producer": [
+     "Custom::CrossRegionExportWriter"
+    ]
+   }
+  },
+  "data": {
+   "Consumer": {
+    "data.cfncompat_pseudo_parameters.pseudo": "Consumer/Consumer/Pseudo"
+   },
+   "Producer": {
+    "data.cfncompat_pseudo_parameters.pseudo": "Producer/Producer/Pseudo"
+   }
+  }
+ },
+ "cross-region-weak": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "PublishOutputRefBucketA2A73FFE"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "PublishOutputRefBucketA2A73FFE": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     }
+    }
+   },
+   "queueName": "${data.terraform_remote_state.Producer.outputs.PublishOutputRefBucketA2A73FFE}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "cross-account": {
+  "refused": {
+   "(message)": "cross-account",
+   "at": "Consumer"
+  },
+  "with": {
+   "stockCfn": "OK"
+  }
+ },
+ "v-stages-strong": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "BetaConsumer850E4D7D": {
+     "outputs": {},
+     "remoteState": {
+      "BetaProducerAA562298": {
+       "backend": "local",
+       "config": {
+        "path": "../BetaProducerAA562298/terraform.tfstate",
+        "workspace_dir": "../BetaProducerAA562298/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Beta/Producer/BetaProducerAA562298"
+     ],
+     "imports": [
+      {
+       "producer": "BetaProducerAA562298",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "BetaProducerAA562298": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Beta-Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "ProdConsumerB9729712": {
+     "outputs": {},
+     "remoteState": {
+      "ProdProducer15E88541": {
+       "backend": "local",
+       "config": {
+        "path": "../ProdProducer15E88541/terraform.tfstate",
+        "workspace_dir": "../ProdProducer15E88541/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod/Producer/ProdProducer15E88541"
+     ],
+     "imports": [
+      {
+       "producer": "ProdProducer15E88541",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ProdProducer15E88541": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Prod-Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "reads": {
+    "BetaConsumer850E4D7D": {
+     "BetaProducerAA562298": "../BetaProducerAA562298/terraform.tfstate"
+    },
+    "ProdConsumerB9729712": {
+     "ProdProducer15E88541": "../ProdProducer15E88541/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Beta/BetaConsumer850E4D7D": {
+    "data.terraform_remote_state.BetaProducerAA562298": "{\"backend\":\"local\",\"config\":{\"path\":\"../BetaProducerAA562298/terraform.tfstate\",\"workspace_dir\":\"../BetaProducerAA562298/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "assembly-Prod/ProdConsumerB9729712": {
+    "data.terraform_remote_state.ProdProducer15E88541": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProdProducer15E88541/terraform.tfstate\",\"workspace_dir\":\"../ProdProducer15E88541/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-stages-strong-same-env": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "BetaConsumer850E4D7D": {
+     "outputs": {},
+     "remoteState": {
+      "BetaProducerAA562298": {
+       "backend": "local",
+       "config": {
+        "path": "../BetaProducerAA562298/terraform.tfstate",
+        "workspace_dir": "../BetaProducerAA562298/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Beta/Producer/BetaProducerAA562298"
+     ],
+     "imports": [
+      {
+       "producer": "BetaProducerAA562298",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "BetaProducerAA562298": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Beta-Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "ProdConsumerB9729712": {
+     "outputs": {},
+     "remoteState": {
+      "ProdProducer15E88541": {
+       "backend": "local",
+       "config": {
+        "path": "../ProdProducer15E88541/terraform.tfstate",
+        "workspace_dir": "../ProdProducer15E88541/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod/Producer/ProdProducer15E88541"
+     ],
+     "imports": [
+      {
+       "producer": "ProdProducer15E88541",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ProdProducer15E88541": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Prod-Producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "reads": {
+    "BetaConsumer850E4D7D": {
+     "BetaProducerAA562298": "../BetaProducerAA562298/terraform.tfstate"
+    },
+    "ProdConsumerB9729712": {
+     "ProdProducer15E88541": "../ProdProducer15E88541/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Beta/BetaConsumer850E4D7D": {
+    "data.terraform_remote_state.BetaProducerAA562298": "{\"backend\":\"local\",\"config\":{\"path\":\"../BetaProducerAA562298/terraform.tfstate\",\"workspace_dir\":\"../BetaProducerAA562298/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "assembly-Prod/ProdConsumerB9729712": {
+    "data.terraform_remote_state.ProdProducer15E88541": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProdProducer15E88541/terraform.tfstate\",\"workspace_dir\":\"../ProdProducer15E88541/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-stages-literal-per-env": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "BetaConsumer850E4D7D": {
+     "outputs": {},
+     "remoteState": {
+      "BetaProducerAA562298": {
+       "backend": "local",
+       "config": {
+        "path": "../BetaProducerAA562298/terraform.tfstate",
+        "workspace_dir": "../BetaProducerAA562298/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Beta/Producer/BetaProducerAA562298"
+     ],
+     "imports": [
+      {
+       "producer": "BetaProducerAA562298",
+       "output": "O"
+      }
+     ]
+    },
+    "BetaProducerAA562298": {
+     "outputs": {
+      "O": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-bucket": {
+       "output": "O",
+       "name": "user"
+      }
+     }
+    },
+    "ProdConsumerB9729712": {
+     "outputs": {},
+     "remoteState": {
+      "ProdProducer15E88541": {
+       "backend": "local",
+       "config": {
+        "path": "../ProdProducer15E88541/terraform.tfstate",
+        "workspace_dir": "../ProdProducer15E88541/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod/Producer/ProdProducer15E88541"
+     ],
+     "imports": [
+      {
+       "producer": "ProdProducer15E88541",
+       "output": "O"
+      }
+     ]
+    },
+    "ProdProducer15E88541": {
+     "outputs": {
+      "O": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-bucket": {
+       "output": "O",
+       "name": "user"
+      }
+     }
+    }
+   },
+   "reads": {
+    "BetaConsumer850E4D7D": {
+     "BetaProducerAA562298": "../BetaProducerAA562298/terraform.tfstate"
+    },
+    "ProdConsumerB9729712": {
+     "ProdProducer15E88541": "../ProdProducer15E88541/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Beta/BetaConsumer850E4D7D": {
+    "data.terraform_remote_state.BetaProducerAA562298": "{\"backend\":\"local\",\"config\":{\"path\":\"../BetaProducerAA562298/terraform.tfstate\",\"workspace_dir\":\"../BetaProducerAA562298/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "assembly-Prod/ProdConsumerB9729712": {
+    "data.terraform_remote_state.ProdProducer15E88541": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProdProducer15E88541/terraform.tfstate\",\"workspace_dir\":\"../ProdProducer15E88541/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-stages-strong-stackname": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "BetaConsumer850E4D7D": {
+     "outputs": {},
+     "remoteState": {
+      "BetaProducerAA562298": {
+       "backend": "local",
+       "config": {
+        "path": "../BetaProducerAA562298/terraform.tfstate",
+        "workspace_dir": "../BetaProducerAA562298/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Beta/Producer/BetaProducerAA562298"
+     ],
+     "imports": [
+      {
+       "producer": "BetaProducerAA562298",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "BetaProducerAA562298": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "ProdConsumerB9729712": {
+     "outputs": {},
+     "remoteState": {
+      "ProdProducer15E88541": {
+       "backend": "local",
+       "config": {
+        "path": "../ProdProducer15E88541/terraform.tfstate",
+        "workspace_dir": "../ProdProducer15E88541/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod/Producer/ProdProducer15E88541"
+     ],
+     "imports": [
+      {
+       "producer": "ProdProducer15E88541",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ProdProducer15E88541": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "reads": {
+    "BetaConsumer850E4D7D": {
+     "BetaProducerAA562298": "../BetaProducerAA562298/terraform.tfstate"
+    },
+    "ProdConsumerB9729712": {
+     "ProdProducer15E88541": "../ProdProducer15E88541/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Beta/BetaConsumer850E4D7D": {
+    "data.terraform_remote_state.BetaProducerAA562298": "{\"backend\":\"local\",\"config\":{\"path\":\"../BetaProducerAA562298/terraform.tfstate\",\"workspace_dir\":\"../BetaProducerAA562298/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "assembly-Prod/ProdConsumerB9729712": {
+    "data.terraform_remote_state.ProdProducer15E88541": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProdProducer15E88541/terraform.tfstate\",\"workspace_dir\":\"../ProdProducer15E88541/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-stages-weak-stackname": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "BetaConsumer850E4D7D": {
+     "outputs": {},
+     "remoteState": {
+      "BetaProducerAA562298": {
+       "backend": "local",
+       "config": {
+        "path": "../BetaProducerAA562298/terraform.tfstate",
+        "workspace_dir": "../BetaProducerAA562298/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Beta/Producer/BetaProducerAA562298"
+     ],
+     "imports": [
+      {
+       "producer": "BetaProducerAA562298",
+       "output": "PublishOutputRefBucketA2A73FFE"
+      }
+     ]
+    },
+    "BetaProducerAA562298": {
+     "outputs": {
+      "PublishOutputRefBucketA2A73FFE": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     }
+    },
+    "ProdConsumerB9729712": {
+     "outputs": {},
+     "remoteState": {
+      "ProdProducer15E88541": {
+       "backend": "local",
+       "config": {
+        "path": "../ProdProducer15E88541/terraform.tfstate",
+        "workspace_dir": "../ProdProducer15E88541/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod/Producer/ProdProducer15E88541"
+     ],
+     "imports": [
+      {
+       "producer": "ProdProducer15E88541",
+       "output": "PublishOutputRefBucketA2A73FFE"
+      }
+     ]
+    },
+    "ProdProducer15E88541": {
+     "outputs": {
+      "PublishOutputRefBucketA2A73FFE": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     }
+    }
+   },
+   "reads": {
+    "BetaConsumer850E4D7D": {
+     "BetaProducerAA562298": "../BetaProducerAA562298/terraform.tfstate"
+    },
+    "ProdConsumerB9729712": {
+     "ProdProducer15E88541": "../ProdProducer15E88541/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Beta/BetaConsumer850E4D7D": {
+    "data.terraform_remote_state.BetaProducerAA562298": "{\"backend\":\"local\",\"config\":{\"path\":\"../BetaProducerAA562298/terraform.tfstate\",\"workspace_dir\":\"../BetaProducerAA562298/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "assembly-Prod/ProdConsumerB9729712": {
+    "data.terraform_remote_state.ProdProducer15E88541": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProdProducer15E88541/terraform.tfstate\",\"workspace_dir\":\"../ProdProducer15E88541/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-same-stackname-two-envs": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "ConsumerBeta": {
+     "outputs": {},
+     "remoteState": {
+      "ProducerBeta": {
+       "backend": "local",
+       "config": {
+        "path": "../ProducerBeta/terraform.tfstate",
+        "workspace_dir": "../ProducerBeta/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "ProducerBeta/ProducerBeta"
+     ],
+     "imports": [
+      {
+       "producer": "ProducerBeta",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ConsumerProd": {
+     "outputs": {},
+     "remoteState": {
+      "ProducerProd": {
+       "backend": "local",
+       "config": {
+        "path": "../ProducerProd/terraform.tfstate",
+        "workspace_dir": "../ProducerProd/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "ProducerProd/ProducerProd"
+     ],
+     "imports": [
+      {
+       "producer": "ProducerProd",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ]
+    },
+    "ProducerBeta": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "ProducerProd": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "svc-producer:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "reads": {
+    "ConsumerBeta": {
+     "ProducerBeta": "../ProducerBeta/terraform.tfstate"
+    },
+    "ConsumerProd": {
+     "ProducerProd": "../ProducerProd/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "ConsumerBeta": {
+    "data.terraform_remote_state.ProducerBeta": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProducerBeta/terraform.tfstate\",\"workspace_dir\":\"../ProducerBeta/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   },
+   "ConsumerProd": {
+    "data.terraform_remote_state.ProducerProd": "{\"backend\":\"local\",\"config\":{\"path\":\"../ProducerProd/terraform.tfstate\",\"workspace_dir\":\"../ProducerProd/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-stages-literal-same-env": {
+  "refused": {
+   "(message)": "ambiguous-export",
+   "at": "Beta/Consumer",
+   "export": "svc-bucket",
+   "producers": "Beta/Producer (output O) and Prod/Producer (output O)",
+   "env": "account 111111111111 region us-east-1"
+  },
+  "with": {
+   "stockCfn": "OK"
+  }
+ },
+ "v-token-export-name": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "Joined"
+      },
+      {
+       "producer": "Producer",
+       "output": "Subbed"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "Joined": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      },
+      "Subbed": {
+       "value": "${awscc_s3_bucket.Bucket.arn}"
+      }
+     },
+     "exports": {
+      "Producer-bucket": {
+       "output": "Joined",
+       "name": "user"
+      },
+      "Producer-arn-us-east-1": {
+       "output": "Subbed",
+       "name": "user"
+      }
+     }
+    }
+   },
+   "queueName": "${data.terraform_remote_state.Producer.outputs.Joined}",
+   "topic": "${data.terraform_remote_state.Producer.outputs.Subbed}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-token-export-name-no-consumer": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Producer": {
+     "outputs": {
+      "Deploy": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      },
+      "O": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer-bucket": {
+       "output": "O",
+       "name": "user"
+      }
+     },
+     "warnings": [
+      {
+       "(message)": "export-name-deploy-time",
+       "output": "Deploy"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "v-remote-state-name-collide": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Prod_Data": {
+       "backend": "local",
+       "config": {
+        "path": "../Prod.Data/terraform.tfstate",
+        "workspace_dir": "../Prod.Data/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      },
+      "Prod_Data_3cbdbf5c": {
+       "backend": "local",
+       "config": {
+        "path": "../Prod_Data/terraform.tfstate",
+        "workspace_dir": "../Prod_Data/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Prod.Data/Prod.Data",
+      "Prod_Data/Prod_Data"
+     ],
+     "imports": [
+      {
+       "producer": "Prod.Data",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      },
+      {
+       "producer": "Prod_Data",
+       "output": "ExportsOutputRefBucket239F7DF2"
+      }
+     ],
+     "warnings": [
+      {
+       "(message)": "dependency-not-recorded",
+       "producer": "Prod_Data"
+      }
+     ]
+    },
+    "Prod.Data": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "ProdDotData:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    },
+    "Prod_Data": {
+     "outputs": {
+      "ExportsOutputRefBucket239F7DF2": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "ProdUnderData:ExportsOutputRefBucket239F7DF2": {
+       "output": "ExportsOutputRefBucket239F7DF2",
+       "name": "stock-equivalent"
+      }
+     }
+    }
+   },
+   "reads": {
+    "Consumer": {
+     "Prod_Data": "../Prod.Data/terraform.tfstate",
+     "Prod_Data_3cbdbf5c": "../Prod_Data/terraform.tfstate"
+    }
+   },
+   "q1": "${data.terraform_remote_state.Prod_Data.outputs.ExportsOutputRefBucket239F7DF2}",
+   "q2": "${data.terraform_remote_state.Prod_Data_3cbdbf5c.outputs.ExportsOutputRefBucket239F7DF2}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Prod_Data": "{\"backend\":\"local\",\"config\":{\"path\":\"../Prod.Data/terraform.tfstate\",\"workspace_dir\":\"../Prod.Data/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}",
+    "data.terraform_remote_state.Prod_Data_3cbdbf5c": "{\"backend\":\"local\",\"config\":{\"path\":\"../Prod_Data/terraform.tfstate\",\"workspace_dir\":\"../Prod_Data/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-mutual-literal-imports": {
+  "refused": {
+   "(message)": "circular-imports",
+   "at": "B",
+   "export": "a-out",
+   "producer": "A",
+   "other": "b-out"
+  },
+  "with": {
+   "stockCfn": "OK"
+  }
+ },
+ "v-stages-literal-cross-assembly": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "OneProducer7AD6CEE7": {
+     "outputs": {
+      "O": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "cross-stage": {
+       "output": "O",
+       "name": "user"
+      }
+     }
+    },
+    "TwoConsumer5AA831A5": {
+     "outputs": {},
+     "remoteState": {
+      "OneProducer7AD6CEE7": {
+       "backend": "local",
+       "config": {
+        "path": "../../../../assembly-One/terraform/stacks/OneProducer7AD6CEE7/terraform.tfstate",
+        "workspace_dir": "../../../../assembly-One/terraform/stacks/OneProducer7AD6CEE7/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "imports": [
+      {
+       "producer": "OneProducer7AD6CEE7",
+       "output": "O",
+       "manifest": "../../assembly-One/terraform/manifest.json"
+      }
+     ],
+     "warnings": [
+      {
+       "(message)": "producer-in-other-assembly",
+       "producer": "One/Producer"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "TwoConsumer5AA831A5": {
+     "OneProducer7AD6CEE7": "../../../../assembly-One/terraform/stacks/OneProducer7AD6CEE7/terraform.tfstate"
+    }
+   }
+  },
+  "data": {
+   "assembly-Two/TwoConsumer5AA831A5": {
+    "data.terraform_remote_state.OneProducer7AD6CEE7": "{\"backend\":\"local\",\"config\":{\"path\":\"../../../../assembly-One/terraform/stacks/OneProducer7AD6CEE7/terraform.tfstate\",\"workspace_dir\":\"../../../../assembly-One/terraform/stacks/OneProducer7AD6CEE7/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "v-token-import-name": {
+  "ok": {
+   "stock": "export names and output ids = stock",
+   "stacks": {
+    "Consumer": {
+     "outputs": {},
+     "remoteState": {
+      "Producer": {
+       "backend": "local",
+       "config": {
+        "path": "../Producer/terraform.tfstate",
+        "workspace_dir": "../Producer/terraform.tfstate.d"
+       },
+       "workspace": "${terraform.workspace}"
+      }
+     },
+     "dependencies": [
+      "Producer/Producer"
+     ],
+     "imports": [
+      {
+       "producer": "Producer",
+       "output": "O"
+      }
+     ]
+    },
+    "Producer": {
+     "outputs": {
+      "O": {
+       "value": "${awscc_s3_bucket.Bucket.bucket_name}"
+      }
+     },
+     "exports": {
+      "Producer-bucket": {
+       "output": "O",
+       "name": "user"
+      }
+     }
+    }
+   },
+   "queueName": "${data.terraform_remote_state.Producer.outputs.O}"
+  },
+  "data": {
+   "Consumer": {
+    "data.terraform_remote_state.Producer": "{\"backend\":\"local\",\"config\":{\"path\":\"../Producer/terraform.tfstate\",\"workspace_dir\":\"../Producer/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ }
+}

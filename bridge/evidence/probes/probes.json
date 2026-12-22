@@ -1,0 +1,84 @@
+{
+ "top-level-override": {
+  "refused": {
+   "(message)": "unknown-property",
+   "at": "P/Q/Resource",
+   "lid": "Q63C6E3AB",
+   "property": "BogusTopLevel"
+  }
+ },
+ "nested-override": {
+  "ok": [
+   "${jsonencode({\"deadLetterTargetArn\" = tostring(awscc_sqs_queue.DCB28BBFE.arn), \"maxReceiveCount\" = 3, \"BogusNested\" = \"y\"})}"
+  ]
+ },
+ "resource-key-override": {
+  "refused": {
+   "(message)": "unknown-resource-key",
+   "at": "P/Q/Resource",
+   "lid": "Q63C6E3AB",
+   "key": "Version"
+  }
+ },
+ "condition": {
+  "ok": {
+   "awscc_sqs_queue": "absent"
+  }
+ },
+ "raw-intrinsic": {
+  "ok": [
+   "awscc_sqs_queue"
+  ],
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "escaping": {
+  "ok": "lit-$${notatoken}-%%{ if true }x%%{ endif }"
+ },
+ "fn-sub": {
+  "ok": [
+   null,
+   "${provider::cfncompat::sub(\"$${AWS::StackName}-$${Name}-$${B08E7C7AF.QueueName}-$${!Literal}\", {\"Name\" = \"n\", \"AWS::StackName\" = data.cfncompat_pseudo_parameters.pseudo.stack_name, \"B08E7C7AF.QueueName\" = awscc_sqs_queue.B08E7C7AF.queue_name})}"
+  ],
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "retain": {
+  "ok": [
+   {
+    "(message)": "policy-forgets",
+    "lid": "Q63C6E3AB",
+    "deletion": "Retain",
+    "replace": "Retain"
+   }
+  ]
+ },
+ "early-handle": {
+  "ok": {
+   "Renamed": {
+    "lifecycle": {
+     "create_before_destroy": true
+    }
+   }
+  }
+ },
+ "typed-drop-audit": {
+  "ok": [
+   "awscc_sqs_queue"
+  ]
+ },
+ "roundtrip": {
+  "ok": [
+   "InConcat",
+   "InFn",
+   "InJson",
+   "Plain"
+  ]
+ }
+}

@@ -1,9 +1,9 @@
 /**
- * Signal probes (cfncompat RFC 008: signals.ts, StackBridge.prepareSignals). Usage: tsx probes-signals.ts <src|copy-of-src> <outdir>
+ * Signal probes (cfncompat RFC 008: signals.ts, StackBridge.prepareSignals).
  * Each case builds a tiny app, synthesizes it and prints the expected outcome, then OK/ERROR plus what it checks: the
  * cfncompat_wait_condition_handle / cfncompat_wait_condition resources, the rewritten user data, the depends_on that wait
- * for a signal, outputs, the cfncompat pin, the signal losses and warnings and the measured user-data bytes. A line
- * ending in `!! UNEXPECTED` differs from the stated expectation. `validate-signals.sh` validates every case that synthesizes.
+ * for a signal, outputs, the cfncompat pin, the signal losses and warnings and the measured user-data bytes. The
+ * outcome each case states is checked besides the golden. `validate-signals.sh` validates every case that synthesizes.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -13,34 +13,28 @@ import * as autoscaling from 'aws-cdk-lib/aws-autoscaling';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('signals');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const DROP = '@cdktn/bridge:dropUnsupportedPolicies';
 const LT = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
 const SIGNAL_TEXT = /Signal|signal|Metadata|WaitCondition|cfncompat_signals|user data|UpdatePolicy|cfn-init|cfn-signal/;
 
-function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}, backend: Record<string, any> = {}): any {
-  const outdir = path.join(outRoot, name);
+function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}, backend: Record<string, any> = {}): void {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    return show(outdir, reportOf(outdir, build, context, backend));
+  }, { expect });
+}
+/** synthesizes the app; the merged report */
+function reportOf(outdir: string, build: (s: cdk.Stack, app: cdk.App) => void, context: Record<string, any> = {}, backend: Record<string, any> = {}): any {
   fs.rmSync(outdir, { recursive: true, force: true });
   const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...backend }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...context } });
-  let line: string;
-  let got: string;
-  let report: any;
-  try {
-    const s = new cdk.Stack(app, 'P');
-    build(s, app);
-    app.synth();
-    got = 'OK';
-    report = merged(s);
-    line = JSON.stringify(show(outdir, report));
-  } catch (e: any) {
-    got = 'ERROR';
-    line = String(e.message).split('\n')[0].replace(/\$\{Token\[[^\]]+\]\}/g, '<token>').slice(0, 700);
-  }
-  console.log(`${name} expect ${expect} ${got} ${line}${got === expect ? '' : ' !! UNEXPECTED'}`);
-  return report;
+  const s = new cdk.Stack(app, 'P');
+  build(s, app);
+  app.synth();
+  return merged(s);
 }
 
 /** the root stack's report with its flattened nested stacks' losses, warnings and user-data sizes (keys `<nested lid path>/<lid>`) */
@@ -61,7 +55,7 @@ function merged(root: cdk.Stack): any {
 
 /** the signal-relevant parts of the Terraform JSON */
 function show(outdir: string, report: any) {
-  const t = JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'), 'utf8'));
+  const t = readTf(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'));
   const strip = (r: any) => Object.fromEntries(Object.entries<any>(r).filter(([k]) => k !== '//'));
   const out: any = {};
   for (const type of ['cfncompat_wait_condition_handle', 'cfncompat_wait_condition', 'cfncompat_autoscaling_update_policy']) {
@@ -163,7 +157,7 @@ run('wait-condition', 'OK', s => { // Ref handle (sensitive URL output), GetAtt 
   i.userData.addCommands(`/opt/aws/bin/cfn-signal -e 0 -d done '${h.ref}'`);
   const w = new cdk.CfnWaitCondition(s, 'Wait', { handle: h.ref, timeout: '600', count: 1 });
   w.addDependency(cfn(i));
-  new cdk.CfnOutput(s, 'Data', { value: w.attrData });
+  new cdk.CfnOutput(s, 'Data', { value: w.attrData as any });
   new cdk.CfnOutput(s, 'Url', { value: h.ref });
 });
 run('wait-handle-unreferenced', 'OK', s => { new cdk.CfnWaitConditionHandle(s, 'Handle'); });
@@ -239,16 +233,18 @@ run('rolling-wait-on-signals', 'ERROR', s => {
 }, LT);
 
 // ---- the 16 KB user-data limit: metadata inlined to exactly 16384 bytes, then one byte more
-const sized = (n: number) => (s: cdk.Stack) => { instance(s, { init: initOf('x'.repeat(n)) }); };
-const base = run('size-calibration', 'OK', sized(1000));
-const bytes = base?.userDataBytes ? Object.values<number>(base.userDataBytes)[0] : 0;
-run('size-at-limit', 'OK', sized(1000 + 16384 - bytes));
-run('size-over-limit', 'ERROR', sized(1000 + 16384 - bytes + 1));
+const sized = (n: number | (() => number)) => (s: cdk.Stack) => { instance(s, { init: initOf('x'.repeat(typeof n === 'number' ? n : n())) }); };
+run('size-calibration', 'OK', sized(1000));
+let measured: number | undefined;
+/** user-data bytes of the calibration app: its own synth, so that every size case runs alone */
+const bytes = () => (measured ??= Object.values<number>(reportOf(path.join(outRoot, 'size-calibration.measure'), sized(1000)).userDataBytes)[0]);
+run('size-at-limit', 'OK', sized(() => 1000 + 16384 - bytes()));
+run('size-over-limit', 'ERROR', sized(() => 1000 + 16384 - bytes() + 1));
 // a deploy-time value in the metadata counts its literal text and is listed as unknown (0 bytes): over the limit is still an error
-const sizedTok = (n: number) => (s: cdk.Stack) => { instance(s, { init: initOf(cdk.Fn.join('', [cdk.Aws.REGION, 'x'.repeat(n)])) }); };
-run('size-token-over-limit', 'ERROR', sizedTok(1000 + 16384 - bytes + 1));
-run('size-token-over-limit-drop', 'ERROR', sizedTok(1000 + 16384 - bytes + 1), { [DROP]: true }); // the limit is not a policy
-run('size-token-near-limit', 'OK', sizedTok(1000 + 16384 - bytes - 500)); // within 1 KB with an unknown value: a warning
+const sizedTok = (n: () => number) => (s: cdk.Stack) => { instance(s, { init: initOf(cdk.Fn.join('', [cdk.Aws.REGION, 'x'.repeat(n())])) }); };
+run('size-token-over-limit', 'ERROR', sizedTok(() => 1000 + 16384 - bytes() + 1));
+run('size-token-over-limit-drop', 'ERROR', sizedTok(() => 1000 + 16384 - bytes() + 1), { [DROP]: true }); // the limit is not a policy
+run('size-token-near-limit', 'OK', sizedTok(() => 1000 + 16384 - bytes() - 500)); // within 1 KB with an unknown value: a warning
 
 // ---- user data the rewrite cannot parse (Fn::Sub, the CloudFormation-template shape): attributed by its --resource words
 const subInstance = (s: cdk.Stack, lid: string, signal: boolean, init: boolean) => {

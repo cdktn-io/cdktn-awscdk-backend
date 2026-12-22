@@ -1,7 +1,7 @@
 /**
- * Nested-stack (flattened) probes. Usage: tsx probes-nested.ts <src|copy-of-src> <outdir>
+ * Nested-stack (flattened) probes.
  * Each case builds a small app twice: with the bridge (Terraform JSON) and with the stock CloudFormation backend
- * (the reference: which values cross the boundary, and the stock tree.json). It prints OK/ERROR plus static checks:
+ * (the reference: which values cross the boundary, and the stock tree.json). It returns static checks:
  * the Terraform addresses, the references that replace nested Parameters/Outputs, and whether tree.json has exactly
  * the stock paths and construct types. `validate-nested.sh` runs terraform/tofu validate on every <outdir>/<case>/terraform output.
  */
@@ -17,9 +17,9 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import { Fn, Aws, CfnCondition, CfnParameter, CfnOutput, CustomResource, NestedStack, RemovalPolicy } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('nested');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const CTX = { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } };
 const PIN = '@cdktn/bridge:parameterValues';
@@ -34,32 +34,32 @@ function treePaths(file: string): string[] {
 }
 
 function run(name: string, build: (app: cdk.App) => cdk.Stack, check: (tf: any, root: cdk.Stack, cfn: any) => any, opts: { context?: any } = {}) {
-  const outdir = path.join(outRoot, name);
-  const cfnOut = path.join(outRoot, `${name}.cfn`);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  fs.rmSync(cfnOut, { recursive: true, force: true });
-  let cfn: any;
-  try {
-    const capp = new cdk.App({ outdir: cfnOut, context: { ...CTX, ...opts.context } });
-    const cs = build(capp);
-    capp.synth();
-    cfn = { root: JSON.parse(fs.readFileSync(path.join(cfnOut, `${cs.artifactId}.template.json`), 'utf8')), dir: cfnOut };
-  } catch (e: any) { cfn = { error: String(e.message).split('\n')[0] }; }
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    const cfnOut = path.join(outRoot, `${name}.cfn`);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    fs.rmSync(cfnOut, { recursive: true, force: true });
+    let cfn: any;
+    try {
+      const capp = new cdk.App({ outdir: cfnOut, context: { ...CTX, ...opts.context } });
+      const cs = build(capp);
+      capp.synth();
+      cfn = { root: JSON.parse(fs.readFileSync(path.join(cfnOut, `${cs.artifactId}.template.json`), 'utf8')), dir: cfnOut };
+    } catch (e: any) { cfn = { error: String(e.message).split('\n')[0] }; }
     const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { ...CTX, ...opts.context } });
     const s = build(app);
     app.synth();
     const dir = path.join(outdir, 'terraform', 'stacks');
     const stacks = fs.readdirSync(dir);
-    const tf = JSON.parse(fs.readFileSync(path.join(dir, stacks[0], 'cdk.tf.json'), 'utf8'));
+    const tf = readTf(path.join(dir, stacks[0], 'cdk.tf.json'));
     const tree = cfn.error ? 'no CFN reference' : JSON.stringify(treePaths(path.join(outdir, 'tree.json'))) === JSON.stringify(treePaths(path.join(cfnOut, 'tree.json'))) ? 'stock' : 'DIFFERS';
     const files = fs.readdirSync(outdir).filter(f => f.endsWith('.template.json') || f.endsWith('.nested.template.json'));
-    console.log(name, 'OK', JSON.stringify({ stacks, tree, cfnTemplates: files.length, ...check(tf, s, cfn) }));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 400)); }
+    return { stacks, tree, cfnTemplates: files.length, ...check(tf, s, cfn) };
+  });
 }
 const res = (tf: any, type: string) => tf.resource?.[type] ?? {};
 const addresses = (tf: any) => Object.entries<any>(tf.resource ?? {}).flatMap(([t, rs]) => Object.keys(rs).map(n => `${t}.${n}`)).sort();
-const data = (tf: any) => Object.entries<any>(tf.data ?? {}).flatMap(([t, rs]) => Object.keys(rs).map(n => `${t}.${n}`)).sort();
+const data = (tf: any) => Object.entries<any>(tf.data ?? {}).flatMap(([t, rs]) => Object.keys(rs).map(n => `data.${t}.${n}`)).sort();
 /** the CFN templates of the nested stacks (stock synth): <outdir>/*.nested.template.json */
 const nestedTemplates = (cfn: any) => fs.readdirSync(cfn.dir).filter(f => f.endsWith('.nested.template.json')).map(f => JSON.parse(fs.readFileSync(path.join(cfn.dir, f), 'utf8')));
 const cfnStackLids = (t: any) => Object.entries<any>(t.Resources).filter(([, r]) => r.Type === 'AWS::CloudFormation::Stack').map(([k]) => k);

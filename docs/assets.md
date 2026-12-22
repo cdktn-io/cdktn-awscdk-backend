@@ -29,7 +29,7 @@ Uploading is the asset pipeline's job (`cdk deploy` through the CLI fork, [cli.m
   `CliCredentialsStackSynthesizer` or `DefaultStackSynthesizer` is honoured for its asset destinations (`qualifier`,
   `fileAssetsBucketName`, `imageAssetsRepositoryName`, `bucketPrefix`, `dockerTagPrefix`), which win over the backend
   options above; the asset manifest equals stock `CliCredentialsStackSynthesizer`'s with the same props, minus the template
-  entry (`evidence/probes/probes-synthesizer.txt`). `DefaultStackSynthesizer`'s `generateBootstrapVersionRule`,
+  entry (`evidence/probes/probes-synthesizer.json`). `DefaultStackSynthesizer`'s `generateBootstrapVersionRule`,
   `bootstrapStackVersionSsmParameter`, `useLookupRoleForStackOperations` and `fileAssetKeyArnExportName` are
   CloudFormation-only: dropped, with a report warning. Any role prop (deploy, CloudFormation execution, lookup, file or
   image publishing role, external id, additional options) is refused. So is every other synthesizer, subclasses included.

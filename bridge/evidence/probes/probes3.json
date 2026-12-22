@@ -1,0 +1,28 @@
+{
+ "docker-asset": {
+  "ok": "synthesized"
+ },
+ "raw-getatt": {
+  "refused": {
+   "(message)": "raw-intrinsic",
+   "property": "Resources.Q.Properties.QueueName",
+   "value": "{\"Fn::GetAtt\":[\"X\",\"Y\"]}"
+  }
+ },
+ "cr-no-token": {
+  "refused": {
+   "(message)": "no-service-token",
+   "at": "Probe/C",
+   "lid": "C"
+  }
+ },
+ "cr-timeout-range": {
+  "refused": {
+   "(message)": "service-timeout-range",
+   "at": "Probe/C",
+   "lid": "C",
+   "value": "7200",
+   "range": "1..3600"
+  }
+ }
+}

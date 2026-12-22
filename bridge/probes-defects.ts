@@ -1,6 +1,6 @@
 /**
- * Round-1 defect probes (coverage-harness bridge defects). Usage: tsx probes-defects.ts <src|copy-of-src> <outdir>
- * Each case builds a tiny app, synthesizes it and prints OK/ERROR plus what it checks. Same cases on either bridge.
+ * Round-1 defect probes (coverage-harness bridge defects).
+ * Each case builds a tiny app, synthesizes it and returns what it checks. Same cases on either bridge.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -9,7 +9,8 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { Construct, IConstruct } from 'constructs';
 import { DataResource } from 'cdktn';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('defects');
 const bridge = require(`./${srcDir}`);
 
 const BRIDGE_IDS = /(^|\/)(Cc[A-Za-z]*|Tf|Pseudo|Azs\d+)$/;
@@ -23,19 +24,19 @@ const treeIds = (outdir: string): string[] => {
 };
 
 function run(name: string, f: (s: cdk.Stack, app: cdk.App) => any, show: (outdir: string, r: any, s: cdk.Stack) => any, stackId = 'P') {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } } });
     const s = new cdk.Stack(app, stackId);
     const r = f(s, app);
     app.synth();
-    console.log(name, 'OK', JSON.stringify(show(outdir, r, s)));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 260)); }
+    return show(outdir, r, s);
+  });
 }
 const tfOf = (outdir: string) => {
   const dir = path.join(outdir, 'terraform', 'stacks');
-  return Object.fromEntries(fs.readdirSync(dir).map(d => [d, JSON.parse(fs.readFileSync(path.join(dir, d, 'cdk.tf.json'), 'utf8'))]));
+  return Object.fromEntries(fs.readdirSync(dir).map(d => [d, readTf(path.join(dir, d, 'cdk.tf.json'))]));
 };
 const cfn = (c: any) => c.node.defaultChild as cdk.CfnResource;
 

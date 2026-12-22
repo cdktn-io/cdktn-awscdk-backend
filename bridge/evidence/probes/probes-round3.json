@@ -1,0 +1,661 @@
+{
+ "qualifier-context": {
+  "ok": {
+   "manifest": "stock",
+   "refs": [
+    "${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/cdk-myq12345-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>",
+    "cdk-myq12345-assets-${AWS::AccountId}-${AWS::Region}"
+   ],
+   "destinations": [
+    "cdk-myq12345-assets-${AWS::AccountId}-${AWS::Region}/<hash>.<hash>",
+    "cdk-myq12345-container-assets-${AWS::AccountId}-${AWS::Region}/<hash>"
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "qualifier-context-env-nested": {
+  "ok": {
+   "manifest": "stock",
+   "refs": [
+    "111111111111.dkr.ecr.us-east-1.${AWS::URLSuffix}/cdk-myq12345-container-assets-111111111111-us-east-1:<hash>",
+    "cdk-myq12345-assets-111111111111-us-east-1"
+   ],
+   "destinations": [
+    "cdk-myq12345-assets-111111111111-us-east-1/<hash>.<hash>",
+    "cdk-myq12345-container-assets-111111111111-us-east-1/<hash>"
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "qualifier-option-over-context-prefixes": {
+  "ok": {
+   "manifest": "stock",
+   "refs": [
+    "222222222222.dkr.ecr.us-east-1.${AWS::URLSuffix}/cdk-opt12345-container-assets-222222222222-us-east-1:222222222222-<hash>",
+    "cdk-opt12345-assets-222222222222-us-east-1"
+   ],
+   "destinations": [
+    "cdk-opt12345-assets-222222222222-us-east-1/opt12345/files/<hash>.<hash>",
+    "cdk-opt12345-container-assets-222222222222-us-east-1/222222222222-<hash>"
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "qualifier-stage-context": {
+  "ok": {
+   "manifest": "stock",
+   "refs": [
+    "${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/cdk-stg12345-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>",
+    "cdk-stg12345-assets-${AWS::AccountId}-${AWS::Region}"
+   ],
+   "destinations": [
+    "cdk-stg12345-assets-${AWS::AccountId}-${AWS::Region}/<hash>.<hash>",
+    "cdk-stg12345-container-assets-${AWS::AccountId}-${AWS::Region}/<hash>"
+   ]
+  },
+  "data": {
+   "assembly-Prod/ProdSE3C5559C": {
+    "data.cfncompat_pseudo_parameters.pseudo": "Prod/S/ProdSE3C5559C/Pseudo"
+   }
+  }
+ },
+ "policy-willreplace-param": {
+  "refused": {
+   "(message)": "policy-deploy-time",
+   "at": "P/Asg/ASG",
+   "lid": "AsgASGD1D7B4E2",
+   "policy": "UpdatePolicy.AutoScalingReplacingUpdate.WillReplace",
+   "inputs": {
+    "(set)": [
+     "parameter Replace"
+    ]
+   }
+  }
+ },
+ "policy-willreplace-param-pinned": {
+  "ok": {
+   "asg": {
+    "create_before_destroy": true,
+    "replace_triggered_by": {
+     "(set)": [
+      "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "replacing-update",
+     "lid": "AsgASGD1D7B4E2",
+     "trigger": "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger",
+     "properties": {
+      "(set)": [
+       "LaunchConfigurationName",
+       "VPCZoneIdentifier"
+      ]
+     }
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-willreplace-param-pinned-false": {
+  "ok": {
+   "asg": null,
+   "losses": []
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-willreplace-text-True": {
+  "ok": {
+   "asg": {
+    "create_before_destroy": true,
+    "replace_triggered_by": {
+     "(set)": [
+      "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "replacing-update",
+     "lid": "AsgASGD1D7B4E2",
+     "trigger": "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger",
+     "properties": {
+      "(set)": [
+       "LaunchConfigurationName",
+       "VPCZoneIdentifier"
+      ]
+     }
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-willreplace-text-yes": {
+  "refused": {
+   "(message)": "policy-not-boolean",
+   "at": "P/Asg/ASG",
+   "lid": "AsgASGD1D7B4E2",
+   "policy": "UpdatePolicy.AutoScalingReplacingUpdate.WillReplace",
+   "value": "\"yes\""
+  }
+ },
+ "policy-willreplace-nested-default": {
+  "ok": {
+   "asg": {
+    "create_before_destroy": true,
+    "replace_triggered_by": {
+     "(set)": [
+      "terraform_data.PN4EB90CDC_AsgASGD1D7B4E2_ReplaceTrigger"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "replacing-update",
+     "lid": "AsgASGD1D7B4E2",
+     "trigger": "terraform_data.PN4EB90CDC_AsgASGD1D7B4E2_ReplaceTrigger",
+     "properties": {
+      "(set)": [
+       "LaunchConfigurationName",
+       "VPCZoneIdentifier"
+      ]
+     }
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "PN4EB90CDC_mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-ignore-sizes-pinned-false": {
+  "ok": {
+   "asg": null,
+   "losses": []
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-fnif-whole-cfnoptions-true": {
+  "ok": {
+   "asg": {
+    "create_before_destroy": true,
+    "replace_triggered_by": {
+     "(set)": [
+      "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "replacing-update",
+     "lid": "AsgASGD1D7B4E2",
+     "trigger": "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger",
+     "properties": {
+      "(set)": [
+       "LaunchConfigurationName",
+       "VPCZoneIdentifier"
+      ]
+     }
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-fnif-whole-cfnoptions-false": {
+  "ok": {
+   "asg": null,
+   "losses": []
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-fnif-whole-override": {
+  "ok": {
+   "asg": {
+    "create_before_destroy": true,
+    "replace_triggered_by": {
+     "(set)": [
+      "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "replacing-update",
+     "lid": "AsgASGD1D7B4E2",
+     "trigger": "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger",
+     "properties": {
+      "(set)": [
+       "LaunchConfigurationName",
+       "VPCZoneIdentifier"
+      ]
+     }
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-fnif-member-false": {
+  "ok": {
+   "asg": null,
+   "losses": []
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "policy-fnif-flag-deploy-time": {
+  "refused": {
+   "(message)": "policy-deploy-time",
+   "at": "P/Asg/ASG",
+   "lid": "AsgASGD1D7B4E2",
+   "policy": "UpdatePolicy.AutoScalingReplacingUpdate.WillReplace",
+   "inputs": {
+    "(set)": [
+     "parameter Env via condition IsProd"
+    ]
+   }
+  }
+ },
+ "policy-fnif-whole-deploy-time": {
+  "refused": {
+   "(message)": "policy-deploy-time",
+   "at": "P/Asg/ASG",
+   "lid": "AsgASGD1D7B4E2",
+   "policy": "UpdatePolicy",
+   "inputs": {
+    "(set)": [
+     "parameter Env via condition IsProd"
+    ]
+   }
+  }
+ },
+ "policy-resharding-param": {
+  "ok": {
+   "asg": null,
+   "losses": [
+    {
+     "(message)": "in-place-instead-of-replace",
+     "lid": "Rg",
+     "policy": "UpdatePolicy.UseOnlineResharding",
+     "inputs": {
+      "(set)": [
+       "parameter Online"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "sched-by-literal-name": {
+  "ok": {
+   "asg": {
+    "ignore_changes": {
+     "(set)": [
+      "min_size",
+      "max_size",
+      "desired_capacity"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "sizes-ignored",
+     "lid": "AsgASGD1D7B4E2",
+     "attributes": {
+      "(set)": [
+       "min_size",
+       "max_size",
+       "desired_capacity"
+      ]
+     },
+     "action": "Night"
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "sched-in-nested-stack": {
+  "ok": {
+   "asg": {
+    "ignore_changes": {
+     "(set)": [
+      "min_size",
+      "max_size",
+      "desired_capacity"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "sizes-ignored",
+     "lid": "AsgASGD1D7B4E2",
+     "attributes": {
+      "(set)": [
+       "min_size",
+       "max_size",
+       "desired_capacity"
+      ]
+     },
+     "action": "Night (nested stack P/N)"
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "sched-group-in-nested-stack": {
+  "ok": {
+   "asg": {
+    "ignore_changes": {
+     "(set)": [
+      "min_size",
+      "max_size",
+      "desired_capacity"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "sizes-ignored",
+     "lid": "AsgASGD1D7B4E2",
+     "attributes": {
+      "(set)": [
+       "min_size",
+       "max_size",
+       "desired_capacity"
+      ]
+     },
+     "action": "Night (stack P)"
+    }
+   ]
+  },
+  "locals": {
+   "P": {
+    "PN4EB90CDC_mapping_AsgAmiMapA33409F3": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "sched-in-other-stack": {
+  "ok": {
+   "asg": {
+    "ignore_changes": {
+     "(set)": [
+      "min_size",
+      "max_size",
+      "desired_capacity"
+     ]
+    }
+   },
+   "losses": [
+    {
+     "(message)": "sizes-ignored",
+     "lid": "AsgASGD1D7B4E2",
+     "attributes": {
+      "(set)": [
+       "min_size",
+       "max_size",
+       "desired_capacity"
+      ]
+     },
+     "action": "Night (stack B)"
+    },
+    {
+     "(message)": "scheduled-action-elsewhere",
+     "action": "Night",
+     "lid": "AsgASGD1D7B4E2",
+     "stack": "A"
+    }
+   ]
+  },
+  "data": {
+   "B": {
+    "data.terraform_remote_state.A": "{\"backend\":\"local\",\"config\":{\"path\":\"../A/terraform.tfstate\",\"workspace_dir\":\"../A/terraform.tfstate.d\"},\"workspace\":\"${terraform.workspace}\"}"
+   }
+  }
+ },
+ "trigger-identities": {
+  "ok": {
+   "LaunchTemplate": {
+    "LaunchTemplateId": "${awscc_ec2_launch_template.AsgLaunchTemplate6027899F.id}",
+    "Version": "${sha256(jsonencode({\"id\" = awscc_ec2_launch_template.AsgLaunchTemplate6027899F.id, \"data\" = {\"IamInstanceProfile\" = {\"Arn\" = awscc_iam_instance_profile.AsgInstanceProfileBCEDB827.id}, \"ImageId\" = provider::cfncompat::find_in_map(local.mapping_AsgLaunchTemplateAmiMap4B8EDBC1, data.cfncompat_pseudo_parameters.pseudo.region, \"ami\"), \"InstanceType\" = \"t3.micro\", \"Monitoring\" = {\"Enabled\" = false}, \"SecurityGroupIds\" = [awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492.id], \"TagSpecifications\" = [{\"ResourceType\" = \"instance\", \"Tags\" = [{\"Key\" = \"Name\", \"Value\" = \"P/Asg/LaunchTemplate\"}]}, {\"ResourceType\" = \"volume\", \"Tags\" = [{\"Key\" = \"Name\", \"Value\" = \"P/Asg/LaunchTemplate\"}]}], \"UserData\" = provider::cfncompat::base64(\"#!/bin/bash\\necho AWS::CloudFormation::CustomResource Seed.Value\")}}))}"
+   },
+   "VPCZoneIdentifier": [
+    "${awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF.id}",
+    "${awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D.id}"
+   ]
+  },
+  "locals": {
+   "P": {
+    "mapping_AsgLaunchTemplateAmiMap4B8EDBC1": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "mixed-instances-loss": {
+  "ok": [
+   {
+    "(message)": "mixed-instances-not-a-trigger",
+    "lid": "AsgASGD1D7B4E2"
+   }
+  ],
+  "locals": {
+   "P": {
+    "mapping_LtAmiMap4E54FA2E": {
+     "us-east-1": {
+      "ami": "ami-12345678"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_availability_zones.azs": "P/P/Azs0",
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "region-option-fallback": {
+  "ok": {
+   "P": [
+    "us-east-1",
+    "us-east-1"
+   ],
+   "C": [
+    "us-east-2",
+    "us-east-2"
+   ],
+   "Agnostic": [
+    "us-east-1",
+    "us-east-1"
+   ],
+   "warnings": [
+    {
+     "(message)": "region-option-ignored",
+     "option": "us-east-1",
+     "at": "C",
+     "region": "us-east-2"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "renderings": {
+  "ok": [
+   {
+    "name": "output.OutDollar",
+    "rendered": "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "output.OutTricky",
+    "rendered": "q\"uote back\\slash nl\nend tab\t $${notatoken} %%{ if true }d%%{ endif } $$${pre} bell\b",
+    "expected": "q\"uote back\\slash nl\nend tab\t ${notatoken} %{ if true }d%{ endif } $${pre} bell\b",
+    "kind": "text"
+   },
+   {
+    "name": "output.OutBareCr",
+    "rendered": "${\"a\\rb$${c}\"}",
+    "expected": "a\rb${c}",
+    "kind": "text"
+   },
+   {
+    "name": "output.B64Dollar",
+    "rendered": "${provider::cfncompat::base64(join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name]))}",
+    "expected": "YSRRVUVVRV9OQU1F",
+    "kind": "base64"
+   },
+   {
+    "name": "output.B64Quote",
+    "rendered": "${provider::cfncompat::base64(\"q\\\"uote\")}",
+    "expected": "cSJ1b3Rl",
+    "kind": "base64"
+   },
+   {
+    "name": "output.B64Tricky",
+    "rendered": "${provider::cfncompat::base64(\"q\\\"uote back\\\\slash nl\\nend tab\\t $${notatoken} %%{ if true }d%%{ endif } $$${pre} bell\\u0008\")}",
+    "expected": "cSJ1b3RlIGJhY2tcc2xhc2ggbmwKZW5kIHRhYgkgJHtub3RhdG9rZW59ICV7IGlmIHRydWUgfWQleyBlbmRpZiB9ICQke3ByZX0gYmVsbAg=",
+    "kind": "base64"
+   },
+   {
+    "name": "output.SubVarDollar",
+    "rendered": "${provider::cfncompat::sub(\"x-$${V}\", {\"V\" = join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])})}",
+    "expected": "x-a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "output.SubVarQuote",
+    "rendered": "${provider::cfncompat::sub(\"x-$${V}\", {\"V\" = \"q\\\"uote\"})}",
+    "expected": "x-q\"uote",
+    "kind": "text"
+   },
+   {
+    "name": "output.SubBody",
+    "rendered": "${provider::cfncompat::sub(\"q\\\"u $${!Lit} \\\\ $${V}\", {\"V\" = \"v\"})}",
+    "expected": "q\"u ${Lit} \\ v",
+    "kind": "text"
+   },
+   {
+    "name": "output.SelectDollar",
+    "rendered": "${provider::cfncompat::select(0, [join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name]), \"z\"])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "output.JoinDollar",
+    "rendered": "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "output.JoinTokenList",
+    "rendered": "${provider::cfncompat::join(\"a$\\\"\", provider::cfncompat::split(\",\", join(\"\", [\"x,\", awscc_sqs_queue.DCB28BBFE.queue_name])))}",
+    "expected": "xa$\"QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "output.Json",
+    "rendered": "${jsonencode({\"t\" = \"a$\", \"u\" = join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name]), \"q\" = \"q\\\"uote back\\\\slash nl\\nend tab\\t $${notatoken} %%{ if true }d%%{ endif } $$${pre} bell\\u0008\", \"arn\" = tostring(awscc_sqs_queue.DCB28BBFE.arn)})}",
+    "expected": "{\"t\":\"a$\",\"u\":\"a$QUEUE_NAME\",\"q\":\"q\\\"uote back\\\\slash nl\\nend tab\\t ${notatoken} %{ if true }d%{ endif } $${pre} bell\\b\",\"arn\":\"ARN\"}",
+    "kind": "json"
+   },
+   {
+    "name": "output.JsonStatic",
+    "rendered": "{\"a\":[2,1],\"b\":\"x$${y}\"}",
+    "expected": "{\"b\":\"x${y}\",\"a\":[2,1]}",
+    "kind": "json"
+   },
+   {
+    "name": "cr.P",
+    "rendered": "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "cr.Q",
+    "rendered": "q\"uote back\\slash nl\nend tab\t $${notatoken} %%{ if true }d%%{ endif } $$${pre} bell\b",
+    "expected": "q\"uote back\\slash nl\nend tab\t ${notatoken} %{ if true }d%{ endif } $${pre} bell\b",
+    "kind": "text"
+   },
+   {
+    "name": "cr.K${x}",
+    "rendered": "v",
+    "expected": "v",
+    "kind": "text"
+   },
+   {
+    "name": "cr.N",
+    "rendered": "5",
+    "expected": "5",
+    "kind": "text"
+   },
+   {
+    "name": "foreach",
+    "rendered": "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "totf.mixed",
+    "rendered": "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+    "expected": "a$QUEUE_NAME",
+    "kind": "text"
+   },
+   {
+    "name": "totf.lazyLit",
+    "rendered": "q\"$${x}",
+    "expected": "q\"${x}",
+    "kind": "text"
+   },
+   {
+    "name": "crkey",
+    "rendered": "K$${x}",
+    "expected": "K${x}",
+    "kind": "text"
+   }
+  ],
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ }
+}

@@ -1,0 +1,354 @@
+{
+ "other-level-key": {
+  "refused": {
+   "(message)": "unknown-property",
+   "at": "P/B/Resource",
+   "lid": "B08E7C7AF",
+   "property": "LifecycleConfiguration.Rules[0].BucketName"
+  }
+ },
+ "nested-unknown": {
+  "refused": {
+   "(message)": "unknown-property",
+   "at": "P/B/Resource",
+   "lid": "B08E7C7AF",
+   "property": "LifecycleConfiguration.Rules[0].Bogus"
+  }
+ },
+ "dollar-before-token": {
+  "ok": [
+   "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}"
+  ]
+ },
+ "interp-before-token": {
+  "ok": [
+   "${join(\"\", [\"$${x}-\", awscc_sqs_queue.DCB28BBFE.queue_name])}"
+  ]
+ },
+ "stack-tags": {
+  "ok": [
+   {
+    "Project": "p",
+    "Team": "res"
+   },
+   [
+    {
+     "key": "Project",
+     "value": "p"
+    },
+    {
+     "key": "Team",
+     "value": "res"
+    }
+   ]
+  ]
+ },
+ "stack-tags-asg": {
+  "ok": [
+   {
+    "NoLaunch": [
+     {
+      "key": "Project",
+      "propagate_at_launch": true,
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "propagate_at_launch": false,
+      "value": "res"
+     }
+    ],
+    "Own": [
+     {
+      "key": "Project",
+      "propagate_at_launch": true,
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "propagate_at_launch": true,
+      "value": "res"
+     }
+    ],
+    "Plain": [
+     {
+      "key": "Project",
+      "propagate_at_launch": true,
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "propagate_at_launch": true,
+      "value": "stack"
+     }
+    ],
+    "Prop": [
+     {
+      "key": "Owner",
+      "propagate_at_launch": false,
+      "value": "o"
+     },
+     {
+      "key": "Project",
+      "propagate_at_launch": true,
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "propagate_at_launch": true,
+      "value": "stack"
+     }
+    ]
+   },
+   []
+  ]
+ },
+ "stack-tags-named-props": {
+  "ok": [
+   {
+    "Pool": {
+     "Project": "p",
+     "Team": "res"
+    }
+   },
+   {
+    "Zone": {
+     "(set)": [
+      {
+       "key": "Project",
+       "value": "p"
+      },
+      {
+       "key": "Team",
+       "value": "res"
+      }
+     ]
+    }
+   },
+   {
+    "Fs": [
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "stack"
+     }
+    ]
+   },
+   []
+  ]
+ },
+ "stack-tags-json": {
+  "ok": [
+   [
+    {
+     "(json)": {
+      "Project": "p",
+      "Team": "stack"
+     }
+    },
+    {
+     "(json)": {
+      "Project": "p",
+      "Team": "res"
+     }
+    },
+    {
+     "(json)": {
+      "Team": "res"
+     }
+    }
+   ],
+   null,
+   [
+    {
+     "(message)": "tags-not-applied",
+     "at": "P/Text",
+     "lid": "Text",
+     "tags": {
+      "(set)": [
+       "Project",
+       "Team"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "stack-tags-removed-overridden": {
+  "ok": [
+   {
+    "Overridden252EC2AC": [
+     {
+      "key": "Own",
+      "value": "o"
+     }
+    ],
+    "Removed9AB3801D": [
+     {
+      "key": "Project",
+      "value": "p"
+     }
+    ]
+   },
+   [
+    {
+     "(message)": "tags-not-applied",
+     "at": "P/Overridden/Resource",
+     "lid": "Overridden252EC2AC",
+     "tags": {
+      "(set)": [
+       "Project",
+       "Team"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "stack-tags-raw": {
+  "ok": [
+   {
+    "D": [
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "stack"
+     }
+    ],
+    "Raw": [
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Ref",
+      "value": "${awscc_sqs_queue.D.queue_name}"
+     },
+     {
+      "key": "Team",
+      "value": "res"
+     }
+    ]
+   },
+   {
+    "RawAsg": [
+     {
+      "key": "Project",
+      "propagate_at_launch": true,
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "propagate_at_launch": false,
+      "value": "res"
+     }
+    ]
+   },
+   {
+    "RawMap": {
+     "Project": "p",
+     "Team": "res"
+    }
+   },
+   []
+  ]
+ },
+ "stack-tags-raw-token": {
+  "refused": {
+   "(message)": "tags-single-token",
+   "at": "P/Raw",
+   "lid": "Raw",
+   "tags": {
+    "(set)": [
+     "Project",
+     "Team"
+    ]
+   }
+  }
+ },
+ "stack-tags-token-whole": {
+  "refused": {
+   "(message)": "tags-single-token",
+   "at": "P/Q",
+   "tags": {
+    "(set)": [
+     "Project",
+     "Team"
+    ]
+   }
+  }
+ },
+ "stack-tags-token-item": {
+  "ok": {
+   "Q": "${[for x in [{\"key\" = \"Own\", \"value\" = \"o\"}, {\"key\" = \"Project\", \"value\" = \"p\"}, {\"key\" = \"Team\", \"value\" = \"stack\"}, (local.condition_C ? {\"key\" = \"Env\", \"value\" = \"prod\"} : null)] : x if x != null]}"
+  },
+  "locals": {
+   "P": {
+    "condition_C": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   }
+  }
+ },
+ "stack-tags-token-item-clash": {
+  "refused": {
+   "(message)": "tag-key-clash",
+   "at": "P/Q",
+   "lid": "Q",
+   "tag": "Team"
+  }
+ },
+ "stack-tags-after-synth": {
+  "ok": [
+   {
+    "Q63C6E3AB": [
+     {
+      "key": "Own",
+      "value": "o"
+     },
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "stack"
+     }
+    ]
+   },
+   {
+    "Own": "o"
+   },
+   [
+    {
+     "Key": "Own",
+     "Value": "o"
+    }
+   ],
+   "There is already a Construct with name 'backend' in TerraformStack [P]"
+  ]
+ },
+ "dollar-before-token-bridge-owned": {
+  "ok": [
+   "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}",
+   "${join(\"\", [\"a$\", awscc_sqs_queue.DCB28BBFE.queue_name])}"
+  ],
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "scalar-coercion": {
+  "ok": [
+   [
+    30,
+    true
+   ]
+  ]
+ }
+}

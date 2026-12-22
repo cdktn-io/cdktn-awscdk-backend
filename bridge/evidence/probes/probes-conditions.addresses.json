@@ -1,0 +1,223 @@
+{
+ "synth-true-false": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Kept": "P/Kept/Cc",
+    "awscc_sqs_queue.Props": "P/Props/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "OutKept"
+   ]
+  }
+ },
+ "synth-concrete-region": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "deploy-scalar": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "deploy-object": {
+  "P": {
+   "resources": {
+    "awscc_kinesis_stream.S509448A1": "P/S/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "deploy-list-element": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.R": "P/R/Cc",
+    "awscc_lambda_function.F": "P/F/Cc",
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "nested-and-or-not": {
+  "P": {
+   "resources": {},
+   "variables": [
+    "Env"
+   ],
+   "outputs": [
+    "O3",
+    "O4"
+   ]
+  }
+ },
+ "pin-prod": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  }
+ },
+ "pin-dev": {
+  "P": {
+   "resources": {},
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  }
+ },
+ "mapping-const": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "mapping-region": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc",
+    "awscc_sqs_queue.Q2": "P/Q2/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "mapping-lazy": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Const": "P/Const/Cc",
+    "awscc_sqs_queue.Region": "P/Region/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "mapping-concrete-region": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "custom-resource": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "cfncompat_custom_resource.CR": "P/CR/Default/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "strings-escaping": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "fn-argument": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "json-doc-synth-fold": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "rules-deploy-time": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Domain",
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "rules-synth-true": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "rules-synth-false-assert": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "rules-condition-false": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "rules-ssm-loss": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Ami"
+   ],
+   "outputs": []
+  }
+ }
+}

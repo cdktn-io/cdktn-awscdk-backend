@@ -71,14 +71,15 @@ summary in `coverage/results*/`. (The plans in `engine/test/fixtures/` are
 real tool output, an independent source.) A golden produced by the code under
 test is a contract only on these terms:
 
-- The case isolates one shape and its line is small enough to review. Then
-  the reviewed line is the golden, and only its contract part (see
-  [Refactor-proof assertions](#refactor-proof-assertions)) is the contract.
+- The case isolates one shape and its entry is small enough to review. The
+  probes compare it by meaning (`bridge/test/semantic/compare.ts` says what
+  counts as equal), so it holds the contract, not the wording.
 - A case named for a property (a forget floor, a refused key, an escaped
   string) prints that property, not the whole resource or the whole error.
-- Regenerate only the golden line you meant to change: `run-probes.sh` writes
-  `bridge/out/probes/`; copy that one set back and review every changed line
-  against the source change.
+- Accept only the cases you meant to change: `PROBE_UPDATE=<set>/<case>` for
+  meaning, `PROBE_UPDATE_ADDRESSES=<set>/<case>` for addresses. Review every
+  changed line against the source change. A changed address destroys and
+  recreates a user's resource: it needs a reason, not only a new golden.
 - A recorded file that no script compares is a note, not a test.
 
 ## Junk patterns
@@ -110,8 +111,7 @@ matches one, and audits hunt for existing tests that do.
   documented semantics, a real tool run);
 - mocks that implement the asserted behavior, or one identical mock standing in
   for different APIs;
-- runner-output checks that pass when no test ran, such as matching only `ok`
-  or `SAME`, or a script that exits 0 whatever the tool said;
+- runner-output checks that pass when no test ran, such as matching only `ok`, or a script that exits 0 whatever the tool said;
 - negative controls that pass for an unrelated reason, such as a rejection from
   a different guard or one the production path never reaches;
 - names or comments that promise more than the case exercises, or the
@@ -146,12 +146,11 @@ plan action, a report category, or deployed state. Do not assert on:
 In a probe golden, the contract is: OK or ERROR, the construct path and the
 property or key named in an error, which resource types and names exist, the
 attribute values the case is about, and the `lifecycle` or forget floor
-emitted. Incidental: the full message prose and where it is cut, the exact
-HCL expression text (`join(...)`, `provider::cfncompat::...` spelling) when an
-evaluated value would do, logical-id hashes the bridge minted, key order, and
-the evidence JSON after an `expect OK|ERROR` marker. Prefer self-asserting
-cases (`PASS`/`FAIL` on a predicate, `expect OK|ERROR` with `!! UNEXPECTED`)
-whose printed line carries only the verdict and the contract part.
+emitted. The harness (`bridge/test/semantic/`) ignores the incidental part:
+message prose, spelling of an HCL expression, key order, set order, names the
+bridge minted when they change everywhere. It compares addresses in a check of
+their own. State the outcome a case is written for (`expect: 'OK' | 'ERROR'`,
+or a predicate as in `probes-round3.ts`), and return only what it is about.
 
 ## Value bar
 
@@ -243,12 +242,12 @@ Commands for every step are in [TIERS.md](TIERS.md).
 
 1. `pnpm build`, then run the smallest owner and sibling tests.
 2. Confirm in the output that each suite ran rather than skipped (`# tests`,
-   `# skipped`, `SAME` per set), and say which cells (tool, stock or forks)
+   `# skipped`), and say which cells (tool, stock or forks)
    you ran. CI runs only the unit tier and the engine's static gates.
 3. For a removed grep or call-shape assertion, run the real path that owns the
    contract: the synth, the validate, the plan or the emulator test.
 4. A changed golden line is a behavior change. Explain every changed line by
-   the source change before accepting it; all other probe sets stay `SAME`.
+   the source change before accepting it; all other probe cases stay green.
 5. Run `pnpm typecheck` and `git diff --check`.
 6. Name the CI jobs the change touches in `.github/workflows/ci.yml`.
 7. Inspect `git diff --numstat`; report production and tooling separately from

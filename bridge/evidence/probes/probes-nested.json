@@ -1,0 +1,650 @@
+{
+ "param-down": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_s3_bucket.Bucket",
+    "awscc_sqs_queue.ParentChild8B49BB45_Queue"
+   ],
+   "variables": [],
+   "outputs": [],
+   "queueName": "${join(\"\", [awscc_s3_bucket.Bucket.bucket_name, \"-q\"])}",
+   "cfnNestedParameters": [
+    "referencetoParentBucketF1303654Ref"
+   ]
+  }
+ },
+ "output-up": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_sns_topic.Topic",
+    "awscc_sqs_queue.ParentChild8B49BB45_Queue"
+   ],
+   "outputs": {
+    "QueueUrl": {
+     "value": "${awscc_sqs_queue.ParentChild8B49BB45_Queue.queue_url}"
+    }
+   },
+   "topicDisplayName": "${awscc_sqs_queue.ParentChild8B49BB45_Queue.arn}",
+   "cfnNestedOutputs": [
+    "ParentChildQueueF3756401Arn",
+    "ParentChildQueueF3756401Ref"
+   ]
+  }
+ },
+ "two-way": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_iam_role.ParentChild8B49BB45_Reader",
+    "awscc_s3_bucket.Bucket",
+    "awscc_sqs_queue.Audit"
+   ],
+   "rolePolicy": [
+    {
+     "policy_document": "${jsonencode({\"Statement\" = [{\"Action\" = \"s3:GetObject\", \"Effect\" = \"Allow\", \"Resource\" = join(\"\", [awscc_s3_bucket.Bucket.arn, \"/*\"])}], \"Version\" = \"2012-10-17\"})}",
+     "policy_name": "read"
+    }
+   ],
+   "auditQueueName": "${provider::cfncompat::select(1, provider::cfncompat::split(\"/\", awscc_iam_role.ParentChild8B49BB45_Reader.arn))}"
+  }
+ },
+ "nested-in-nested": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_s3_bucket.Bucket",
+    "awscc_sns_topic.ParentSibling5866E18B_SibTopic",
+    "awscc_sns_topic.RootTopic",
+    "awscc_sqs_queue.ParentMid38195BC1_MidQueue",
+    "awscc_sqs_queue.ParentMidDeepCF0566F7_DeepQueue"
+   ],
+   "nestedStacks": {
+    "MidNestedStackMidNestedStackResourceBD703753": {
+     "path": "Parent/Mid",
+     "prefix": "ParentMid38195BC1_",
+     "stackName": "Parent-MidNestedStackMidNestedStackResourceBD703753"
+    },
+    "SiblingNestedStackSiblingNestedStackResourceA54DD25B": {
+     "path": "Parent/Sibling",
+     "prefix": "ParentSibling5866E18B_",
+     "stackName": "Parent-SiblingNestedStackSiblingNestedStackResourceA54DD25B"
+    }
+   },
+   "midQueueName": "${join(\"\", [awscc_sqs_queue.ParentMidDeepCF0566F7_DeepQueue.queue_name, \"-mid\"])}",
+   "sibTopic": "${awscc_sqs_queue.ParentMidDeepCF0566F7_DeepQueue.arn}",
+   "rootTopic": "${awscc_sqs_queue.ParentMidDeepCF0566F7_DeepQueue.arn}"
+  }
+ },
+ "depends-on": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "last": {
+    "(set)": [
+     "awscc_sqs_queue.ParentAB842756C_Q1",
+     "awscc_sqs_queue.ParentAB842756C_Q2"
+    ]
+   },
+   "aQueues": {
+    "ParentAB842756C_Q1": {
+     "(set)": [
+      "awscc_s3_bucket.First"
+     ]
+    },
+    "ParentAB842756C_Q2": {
+     "(set)": [
+      "awscc_s3_bucket.First"
+     ]
+    }
+   },
+   "bTopic": {
+    "ParentB09AA27AC_T": {
+     "(set)": [
+      "awscc_sqs_queue.ParentAB842756C_Q1",
+      "awscc_sqs_queue.ParentAB842756C_Q2"
+     ]
+    }
+   },
+   "cfnDependsOn": {
+    "ANestedStackANestedStackResource5CBB2250": [
+     "First"
+    ],
+    "BNestedStackBNestedStackResource52BC9022": [
+     "ANestedStackANestedStackResource5CBB2250"
+    ],
+    "Last": [
+     "ANestedStackANestedStackResource5CBB2250"
+    ]
+   }
+  }
+ },
+ "cond-unpinned-gating": {
+  "refused": {
+   "(message)": "condition-deploy-time",
+   "at": "Parent/Child/Extra",
+   "lid": "Extra",
+   "kind": "resource",
+   "condition": "NotProd",
+   "inputs": {
+    "(set)": [
+     "parameter Stage (via nested parameter Stage)"
+    ]
+   }
+  }
+ },
+ "cond-pinned-prod": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "queues": [
+    "ParentChild8B49BB45_Main"
+   ],
+   "variables": [],
+   "locals": null,
+   "main": 300,
+   "childConditions": {
+    "IsProd": "true",
+    "NotProd": "false"
+   }
+  }
+ },
+ "cond-pinned-dev": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "queues": [
+    "ParentChild8B49BB45_Extra",
+    "ParentChild8B49BB45_Main"
+   ],
+   "variables": [],
+   "locals": null,
+   "main": 30,
+   "childConditions": {
+    "IsProd": "false",
+    "NotProd": "true"
+   }
+  }
+ },
+ "cond-unpinned-if": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "variables": [
+    "Stage"
+   ],
+   "locals": {
+    "ParentChild8B49BB45_condition_IsProd": "${provider::cfncompat::condition_equals(var.Stage, \"prod\")}"
+   },
+   "main": "${(local.ParentChild8B49BB45_condition_IsProd ? 300 : 30)}"
+  },
+  "locals": {
+   "Parent": {
+    "ParentChild8B49BB45_condition_IsProd": "${provider::cfncompat::condition_equals(var.Stage, \"prod\")}"
+   }
+  }
+ },
+ "cond-nested-default": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "queues": [
+    "ParentChild8B49BB45_Always"
+   ],
+   "always": "q-lite"
+  }
+ },
+ "cond-gated-nested-stack": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_sqs_queue.RootQ"
+   ]
+  }
+ },
+ "pseudo-and-custom-resource": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "data": [
+    "data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo",
+    "data.cfncompat_pseudo_parameters.pseudo"
+   ],
+   "pseudo": {
+    "ParentChild8B49BB45_pseudo": {
+     "stack_name": "Parent-ChildNestedStackChildNestedStackResourceC40294CA"
+    },
+    "pseudo": {
+     "stack_name": "Parent"
+    }
+   },
+   "named": {
+    "kms_master_key_id": "${data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo.stack_id}",
+    "queue_name": "${join(\"\", [data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo.stack_name, \"-q\"])}"
+   },
+   "regional": "${join(\"\", [data.cfncompat_pseudo_parameters.pseudo.region, \"-\", data.cfncompat_pseudo_parameters.pseudo.account_id])}",
+   "seen": {
+    "kms_master_key_id": "${data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo.stack_id}",
+    "queue_name": "${provider::cfncompat::select(1, provider::cfncompat::split(\"/\", data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo.stack_id))}"
+   },
+   "crStackId": "${data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo.stack_id}",
+   "crLogicalId": "Cr",
+   "responseBuckets": [
+    "cfncompat_responses"
+   ],
+   "nestedStacks": {
+    "ChildNestedStackChildNestedStackResourceC40294CA": {
+     "path": "Parent/Child",
+     "prefix": "ParentChild8B49BB45_",
+     "stackName": "Parent-ChildNestedStackChildNestedStackResourceC40294CA"
+    }
+   }
+  },
+  "data": {
+   "Parent": {
+    "data.cfncompat_pseudo_parameters.ParentChild8B49BB45_pseudo": "Parent/Parent/ParentChild8B49BB45_Pseudo",
+    "data.cfncompat_pseudo_parameters.pseudo": "Parent/Parent/Pseudo"
+   }
+  }
+ },
+ "retain-tags-asset": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "kept": [
+    {
+     "key": "layer",
+     "value": "inner"
+    },
+    {
+     "key": "team",
+     "value": "platform"
+    }
+   ],
+   "losses": 1,
+   "childLosses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Kept",
+     "deletion": "Retain"
+    },
+    {
+     "(message)": "policy-forgets",
+     "lid": "UsesAsset",
+     "deletion": "Retain"
+    }
+   ],
+   "rootAssets": 1,
+   "assetManifest": "Parent.assets",
+   "otherTopic": "39fa96399dfe731f2ca777cd454db74c371c9a13b3f3870fa68caa86903ba2f9"
+  }
+ },
+ "loud-param-no-value": {
+  "refused": {
+   "(message)": "parameter-without-value",
+   "at": "Parent/Child",
+   "parameter": "Unset"
+  }
+ },
+ "aws-list-param": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "queueName": "${join(\"\", [provider::cfncompat::select(1, [\"subnet-1\", \"subnet-2\"]), \"-\", provider::cfncompat::select(0, [\"sg-1\", \"sg-2\"])])}",
+   "topic": "${provider::cfncompat::join(\"+\", [\"subnet-1\", \"subnet-2\"])}"
+  }
+ },
+ "aws-list-param-top": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "variable": {
+    "Subnets": {
+     "default": [
+      "subnet-1",
+      "subnet-2"
+     ],
+     "sensitive": false,
+     "type": "list(string)"
+    }
+   },
+   "queueName": "${provider::cfncompat::select(1, var.Subnets)}",
+   "topic": "${provider::cfncompat::select(0, split(\",\", provider::cfncompat::join(\",\", var.Subnets)))}",
+   "losses": [
+    {
+     "(message)": "parameter-type-not-validated",
+     "parameter": "Subnets",
+     "type": "List<AWS::EC2::Subnet::Id>",
+     "as": "list(string)"
+    }
+   ]
+  }
+ },
+ "aws-list-param-pinned": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "variables": [],
+   "queues": [
+    "ParentChild8B49BB45_OnlyWithTwo",
+    "Q"
+   ],
+   "queueName": "${join(\"\", [provider::cfncompat::select(1, [\"subnet-1\", \"subnet-2\"]), \"-\", provider::cfncompat::select(1, [\"a\", \"b\"])])}"
+  }
+ },
+ "cond-output-unread": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_sqs_queue.ParentChild8B49BB45_Q"
+   ],
+   "outputs": null,
+   "childLosses": [
+    {
+     "(message)": "output-dropped",
+     "output": "QArn",
+     "condition": "IsDev"
+    }
+   ]
+  }
+ },
+ "cond-output-read": {
+  "refused": {
+   "(message)": "condition-deploy-time",
+   "at": "Parent/Child",
+   "kind": "output",
+   "condition": "IsDev",
+   "inputs": {
+    "(set)": [
+     "parameter Stage (via nested parameter S)"
+    ]
+   }
+  }
+ },
+ "policies": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_ec2_volume.ParentSnapCC23BB0C_Vol",
+    "awscc_sqs_queue.ParentReplace717868F0_Q",
+    "awscc_sqs_queue.ParentSnapCC23BB0C_Q"
+   ],
+   "lifecycle": [
+    "awscc_ec2_volume.ParentSnapCC23BB0C_Vol"
+   ],
+   "rootLosses": [
+    {
+     "(message)": "policy-of-nested-stack-dropped",
+     "lid": "ReplaceNestedStackReplaceNestedStackResource952D330D",
+     "policy": "UpdateReplacePolicy",
+     "value": "Retain"
+    }
+   ],
+   "childLosses": {
+    "Replace": [],
+    "Snap": [
+     {
+      "(message)": "policy-of-nested-stack-dropped",
+      "lid": "Q",
+      "policy": "DeletionPolicy",
+      "value": "Snapshot",
+      "type": "AWS::SQS::Queue"
+     },
+     {
+      "(message)": "policy-forgets",
+      "lid": "Vol",
+      "deletion": "Snapshot"
+     }
+    ]
+   }
+  }
+ },
+ "depends-on-empty": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_s3_bucket.After"
+   ],
+   "after": {}
+  }
+ },
+ "decompose-clash": {
+  "refused": {
+   "(message)": "duplicate-address",
+   "address": "awscc_iam_role_policy.ParentChild8B49BB45_Roles",
+   "a": "Parent/Child/RP/Cc",
+   "b": "Parent/Pol/CcRoles"
+  }
+ },
+ "long-stack-name": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "nestedStacks": {
+    "Parent/ChildWithAFairlyLongConstructId": {
+     "ChildWithAFairlyLongConstructIdNestedStackChildWithAFairlyLongConstructIdNestedStackResource648FAEF2": {
+      "path": "Parent/ChildWithAFairlyLongConstructId",
+      "prefix": "ParentChildWithAFairlyLongConstructId1D3CC7B5_",
+      "stackName": "pxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-ChildWithAFairlyLo-acf3cd8e"
+     }
+    },
+    "Parent/ChildWithAFairlyLongConstructId/Deeper": {
+     "DeeperNestedStackDeeperNestedStackResource02A56DA5": {
+      "path": "Parent/ChildWithAFairlyLongConstructId/Deeper",
+      "prefix": "ParentChildWithAFairlyLongConstructIdDeeper2F107F07_",
+      "stackName": "pxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-ChildWithAFairlyLo-2f014573"
+     }
+    }
+   },
+   "pseudoStackNames": {
+    "ParentChildWithAFairlyLongConstructId1D3CC7B5_pseudo": "pxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-ChildWithAFairlyLo-acf3cd8e (128)",
+    "ParentChildWithAFairlyLongConstructIdDeeper2F107F07_pseudo": "pxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-ChildWithAFairlyLo-2f014573 (128)"
+   }
+  },
+  "data": {
+   "Parent": {
+    "data.cfncompat_pseudo_parameters.ParentChildWithAFairlyLongConstructId1D3CC7B5_pseudo": "Parent/Parent/ParentChildWithAFairlyLongConstructId1D3CC7B5_Pseudo",
+    "data.cfncompat_pseudo_parameters.ParentChildWithAFairlyLongConstructIdDeeper2F107F07_pseudo": "Parent/Parent/ParentChildWithAFairlyLongConstructIdDeeper2F107F07_Pseudo"
+   }
+  }
+ },
+ "app-built-cfn-stack": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "addresses": [
+    "awscc_cloudformation_stack.Legacy"
+   ],
+   "stack": {
+    "parameters": {
+     "Env": "dev"
+    },
+    "stack_name": "Parent-Legacy",
+    "template_url": "https://s3.amazonaws.com/templates/legacy.json"
+   },
+   "warnings": [
+    {
+     "(message)": "cloudformation-in-deploy-path",
+     "at": "Parent/Legacy",
+     "lid": "Legacy",
+     "type": "awscc_cloudformation_stack"
+    }
+   ],
+   "losses": [
+    {
+     "(message)": "stack-name-generated",
+     "lid": "Legacy",
+     "value": "Parent-Legacy"
+    }
+   ]
+  }
+ },
+ "stack-tags-chain": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "queues": {
+    "ChildQ": [
+     {
+      "key": "Layer",
+      "value": "inner"
+     },
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "cfnstack"
+     }
+    ],
+    "GrandQ": [
+     {
+      "key": "Layer",
+      "value": "inner"
+     },
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "cfnstack"
+     }
+    ],
+    "RootQ": [
+     {
+      "key": "Layer",
+      "value": "root"
+     },
+     {
+      "key": "Project",
+      "value": "p"
+     },
+     {
+      "key": "Team",
+      "value": "root"
+     }
+    ]
+   },
+   "pool": {
+    "Layer": "inner",
+    "Project": "p",
+    "Team": "pool"
+   },
+   "cfnRootQueueTags": null,
+   "losses": []
+  }
+ },
+ "nested-ssm-parameters": {
+  "ok": {
+   "stacks": [
+    "Parent"
+   ],
+   "tree": "stock",
+   "cfnTemplates": 0,
+   "data": {
+    "ParentAB842756C_SsmParameterValuenetsgidC96584B6F00A464EAD1953AFF4B05118Parameter": {
+     "name": "/net/sg-id",
+     "value_type": "String"
+    },
+    "ParentB09AA27AC_Named": {
+     "name": "${var.Path}",
+     "value_type": "String"
+    },
+    "ParentB09AA27AC_SsmParameterValuenetvpcidC96584B6F00A464EAD1953AFF4B05118Parameter": {
+     "name": "/net/vpc-id",
+     "value_type": "AWS::EC2::VPC::Id"
+    }
+   },
+   "queueNames": {
+    "ParentAB842756C_Q": "${data.cfncompat_ssm_parameter_value.ParentAB842756C_SsmParameterValuenetsgidC96584B6F00A464EAD1953AFF4B05118Parameter.value}",
+    "ParentB09AA27AC_Q": "${data.cfncompat_ssm_parameter_value.ParentAB842756C_SsmParameterValuenetsgidC96584B6F00A464EAD1953AFF4B05118Parameter.value}",
+    "ParentB09AA27AC_Q2": "${data.cfncompat_ssm_parameter_value.ParentB09AA27AC_SsmParameterValuenetvpcidC96584B6F00A464EAD1953AFF4B05118Parameter.value}",
+    "ParentB09AA27AC_Q3": "${data.cfncompat_ssm_parameter_value.ParentB09AA27AC_Named.value}"
+   },
+   "variables": [
+    "Path"
+   ]
+  },
+  "data": {
+   "Parent": {
+    "data.cfncompat_ssm_parameter_value.ParentAB842756C_SsmParameterValuenetsgidC96584B6F00A464EAD1953AFF4B05118Parameter": "Parent/A/SsmParameterValue:--net--sg-id:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter/Tf",
+    "data.cfncompat_ssm_parameter_value.ParentB09AA27AC_Named": "Parent/B/Named/Tf",
+    "data.cfncompat_ssm_parameter_value.ParentB09AA27AC_SsmParameterValuenetvpcidC96584B6F00A464EAD1953AFF4B05118Parameter": "Parent/B/SsmParameterValue:--net--vpc-id:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter/Tf"
+   }
+  }
+ }
+}

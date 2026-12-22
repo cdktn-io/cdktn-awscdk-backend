@@ -1,21 +1,24 @@
-/** Loudness and escaping probes: each case synthesizes a tiny stack and reports ok/error. */
+/** Loudness and escaping probes: each case synthesizes a tiny stack. */
 import * as fs from 'fs';
+import { after } from 'node:test';
 import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { CdktnSynthesisBackend, resourceFor } from '@cdktn/awscdk-backend';
+import { probeSet, readTf } from './test/semantic/harness';
 
+const { probe } = probeSet('probes', 'probes');
 let lastStack: cdk.Stack;
 function run(name: string, f: (s: cdk.Stack) => void, show?: (tf: any) => any) {
   const outdir = `out/probe-${name}`;
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
-  const s = new cdk.Stack(app, 'P'); lastStack = s;
-  try {
+  probe(name, () => {
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' } } });
+    const s = new cdk.Stack(app, 'P'); lastStack = s;
     f(s); app.synth();
-    const tf = JSON.parse(fs.readFileSync(`${outdir}/terraform/stacks/P/cdk.tf.json`, 'utf8'));
-    console.log(name, 'OK', JSON.stringify(show ? show(tf) : Object.keys(tf.resource ?? {})));
-  } catch (e: any) { console.log(name, 'ERROR', e.message.split('\n')[0]); }
+    const tf = readTf(`${outdir}/terraform/stacks/P/cdk.tf.json`);
+    return show ? show(tf) : Object.keys(tf.resource ?? {});
+  }, { outdir });
 }
 const q = (tf: any) => Object.values<any>(tf.resource.awscc_sqs_queue)[0];
 run('top-level-override', s => { (new sqs.Queue(s, 'Q').node.defaultChild as cdk.CfnResource).addPropertyOverride('BogusTopLevel', 'x'); });
@@ -44,4 +47,4 @@ run('roundtrip', s => {
   new cdk.CfnOutput(s, 'InFn', { value: cdk.Fn.base64(TRICKY) });
   new cdk.CfnOutput(s, 'InConcat', { value: `${TRICKY}|${qq.queueName}` });
 }, tf => Object.keys(tf.output));
-fs.writeFileSync('out/probe-roundtrip/tricky.json', JSON.stringify(TRICKY));
+after(() => { if (fs.existsSync('out/probe-roundtrip')) { fs.writeFileSync('out/probe-roundtrip/tricky.json', JSON.stringify(TRICKY)); } }); // for roundtrip-check.js

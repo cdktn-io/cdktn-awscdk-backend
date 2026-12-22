@@ -1,0 +1,133 @@
+{
+ "dollar-before-token": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.DCB28BBFE": "P/D/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "interp-before-token": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.DCB28BBFE": "P/D/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc",
+    "awscc_ssm_parameter.ParC85EAD66": "P/Par/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-asg": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.NoLaunch": "P/NoLaunch/Cc",
+    "awscc_autoscaling_auto_scaling_group.Own": "P/Own/Cc",
+    "awscc_autoscaling_auto_scaling_group.Plain": "P/Plain/Cc",
+    "awscc_autoscaling_auto_scaling_group.Prop": "P/Prop/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-named-props": {
+  "P": {
+   "resources": {
+    "awscc_cognito_user_pool.Pool": "P/Pool/Cc",
+    "awscc_efs_file_system.Fs": "P/Fs/Cc",
+    "awscc_route53_hosted_zone.Zone": "P/Zone/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-json": {
+  "P": {
+   "resources": {
+    "awscc_apigatewayv2_api.ApiF70053CD": "P/Api/Resource/Cc",
+    "awscc_apigatewayv2_stage.ApiDefaultStage189A7074": "P/Api/DefaultStage/Resource/Cc",
+    "awscc_apigatewayv2_stage.Tagged": "P/Tagged/Cc",
+    "awscc_apigatewayv2_stage.Text": "P/Text/Cc",
+    "awscc_glue_custom_entity_type.Cet": "P/Cet/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-removed-overridden": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Overridden252EC2AC": "P/Overridden/Resource/Cc",
+    "awscc_sqs_queue.Removed9AB3801D": "P/Removed/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-raw": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.RawAsg": "P/RawAsg/Cc",
+    "awscc_iam_managed_policy.RawPolicy": "P/RawPolicy/Cc",
+    "awscc_sqs_queue.D": "P/D/Cc",
+    "awscc_sqs_queue.Raw": "P/Raw/Cc",
+    "awscc_ssm_parameter.RawMap": "P/RawMap/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-token-item": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q": "P/Q/Cc"
+   },
+   "variables": [
+    "Env"
+   ],
+   "outputs": []
+  }
+ },
+ "stack-tags-after-synth": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "dollar-before-token-bridge-owned": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sqs_queue.DCB28BBFE": "P/D/Resource/Cc",
+    "cfncompat_custom_resource.C": "P/C/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  }
+ },
+ "scalar-coercion": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

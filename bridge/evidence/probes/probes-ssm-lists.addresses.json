@@ -1,0 +1,81 @@
+{
+ "typed-list-subnets": {
+  "P": {
+   "resources": {
+    "awscc_ec2_network_interface.Eni": "P/Eni/Cc",
+    "awscc_rds_db_subnet_group.Sg": "P/Sg/Cc"
+   },
+   "variables": [
+    "SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter"
+   ],
+   "outputs": [
+    "Joined"
+   ]
+  }
+ },
+ "typed-list-string": {
+  "P": {
+   "resources": {},
+   "variables": [
+    "SsmParameterValueapporiginsC96584B6F00A464EAD1953AFF4B05118Parameter"
+   ],
+   "outputs": [
+    "First"
+   ]
+  }
+ },
+ "cfnparam-subnet-list": {
+  "P": {
+   "resources": {
+    "awscc_rds_db_subnet_group.Sg": "P/Sg/Cc"
+   },
+   "variables": [
+    "Subnets"
+   ],
+   "outputs": []
+  }
+ },
+ "cfnparam-commadelimited": {
+  "P": {
+   "resources": {},
+   "variables": [
+    "Names"
+   ],
+   "outputs": [
+    "Joined"
+   ]
+  }
+ },
+ "scalar-image-id": {
+  "P": {
+   "resources": {},
+   "variables": [
+    "SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter"
+   ],
+   "outputs": [
+    "Ami"
+   ]
+  }
+ },
+ "pinned-list": {
+  "P": {
+   "resources": {
+    "awscc_rds_db_subnet_group.Sg": "P/Sg/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "name-variable": {
+  "P": {
+   "resources": {
+    "awscc_ec2_network_interface.Eni": "P/Eni/Cc"
+   },
+   "variables": [
+    "SubnetId",
+    "VpcId"
+   ],
+   "outputs": []
+  }
+ }
+}

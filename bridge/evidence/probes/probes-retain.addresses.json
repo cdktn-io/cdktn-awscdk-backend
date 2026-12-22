@@ -1,0 +1,136 @@
+{
+ "kinds-forget": {
+  "P": {
+   "resources": {
+    "awscc_dynamodb_table.TableCD117FA1": "P/Table/Resource/Cc",
+    "awscc_ec2_volume.Volume": "P/Volume/Cc",
+    "awscc_iam_role.Role1ABCC5F0": "P/Role/Resource/Cc",
+    "awscc_iam_role_policy.Policy23B91518_Roles": "P/Policy/Resource/CcRoles",
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sns_topic.SnapshotTopic": "P/SnapshotTopic/Cc",
+    "awscc_sqs_queue.DeleteRetainOnly": "P/DeleteRetainOnly/Cc",
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": "P/OnUpdateOrDelete/Resource/Cc",
+    "awscc_sqs_queue.PChild208AA2F7_Inner": "P/Child/Inner/Cc",
+    "awscc_sqs_queue.ReplaceRetainOnly": "P/ReplaceRetainOnly/Cc",
+    "cfncompat_custom_resource.Custom": "P/Custom/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "kinds-record": {
+  "P": {
+   "resources": {
+    "awscc_dynamodb_table.TableCD117FA1": "P/Table/Resource/Cc",
+    "awscc_ec2_volume.Volume": "P/Volume/Cc",
+    "awscc_iam_role.Role1ABCC5F0": "P/Role/Resource/Cc",
+    "awscc_iam_role_policy.Policy23B91518_Roles": "P/Policy/Resource/CcRoles",
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sns_topic.SnapshotTopic": "P/SnapshotTopic/Cc",
+    "awscc_sqs_queue.DeleteRetainOnly": "P/DeleteRetainOnly/Cc",
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": "P/OnUpdateOrDelete/Resource/Cc",
+    "awscc_sqs_queue.PChild208AA2F7_Inner": "P/Child/Inner/Cc",
+    "awscc_sqs_queue.ReplaceRetainOnly": "P/ReplaceRetainOnly/Cc",
+    "cfncompat_custom_resource.Custom": "P/Custom/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "kinds-prevent_destroy": {
+  "P": {
+   "resources": {
+    "awscc_dynamodb_table.TableCD117FA1": "P/Table/Resource/Cc",
+    "awscc_ec2_volume.Volume": "P/Volume/Cc",
+    "awscc_iam_role.Role1ABCC5F0": "P/Role/Resource/Cc",
+    "awscc_iam_role_policy.Policy23B91518_Roles": "P/Policy/Resource/CcRoles",
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sns_topic.SnapshotTopic": "P/SnapshotTopic/Cc",
+    "awscc_sqs_queue.DeleteRetainOnly": "P/DeleteRetainOnly/Cc",
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": "P/OnUpdateOrDelete/Resource/Cc",
+    "awscc_sqs_queue.PChild208AA2F7_Inner": "P/Child/Inner/Cc",
+    "awscc_sqs_queue.ReplaceRetainOnly": "P/ReplaceRetainOnly/Cc",
+    "cfncompat_custom_resource.Custom": "P/Custom/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "kinds-default": {
+  "P": {
+   "resources": {
+    "awscc_dynamodb_table.TableCD117FA1": "P/Table/Resource/Cc",
+    "awscc_ec2_volume.Volume": "P/Volume/Cc",
+    "awscc_iam_role.Role1ABCC5F0": "P/Role/Resource/Cc",
+    "awscc_iam_role_policy.Policy23B91518_Roles": "P/Policy/Resource/CcRoles",
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "awscc_sns_topic.SnapshotTopic": "P/SnapshotTopic/Cc",
+    "awscc_sqs_queue.DeleteRetainOnly": "P/DeleteRetainOnly/Cc",
+    "awscc_sqs_queue.OnUpdateOrDelete7A3FDFF7": "P/OnUpdateOrDelete/Resource/Cc",
+    "awscc_sqs_queue.PChild208AA2F7_Inner": "P/Child/Inner/Cc",
+    "awscc_sqs_queue.ReplaceRetainOnly": "P/ReplaceRetainOnly/Cc",
+    "cfncompat_custom_resource.Custom": "P/Custom/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-above-floor": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-undeclared": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-record": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-no-retain": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-undeclared-no-retain": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "targets-undeclared-record": {
+  "P": {
+   "resources": {
+    "awscc_s3_bucket.Bucket83908E77": "P/Bucket/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

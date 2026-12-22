@@ -1,0 +1,84 @@
+{
+ "none": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-default": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-custom": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-custom-concrete-env": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-repo-only": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-over-backend-options": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cli-nested": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.PInner4EA0209D_UsesADAE4A52": "P/Inner/Uses/Resource/Cc",
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "default-asset-props": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "default-cfn-only": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.UsesADAE4A52": "P/Uses/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

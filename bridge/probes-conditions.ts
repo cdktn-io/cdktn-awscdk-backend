@@ -1,35 +1,36 @@
 /**
- * Conditions / Mappings probes. Usage: tsx probes-conditions.ts <src|copy-of-src> <outdir>
+ * Conditions / Mappings probes.
  * Each case builds a tiny app and prints OK/ERROR plus static checks. Deploy-time renderings go to <outdir>/cases.json
  * with the CloudFormation-expected value per input assignment; eval-conditions.sh evaluates them in both consoles.
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { after } from 'node:test';
 import * as cdk from 'aws-cdk-lib';
 import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kinesis from 'aws-cdk-lib/aws-kinesis';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Fn, Aws, CfnCondition, CfnParameter, CfnMapping, CfnOutput, CfnRule, CustomResource } from 'aws-cdk-lib';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('conditions');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 type Assign = { vars: Record<string, string>; expect: any };
 const cases: Array<{ name: string; expr: string; tf: any; assigns: Assign[] }> = [];
 
 function run(name: string, build: (s: cdk.Stack) => void, check: (tf: any, s: cdk.Stack) => any, opts: { env?: cdk.Environment; context?: any } = {}) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...opts.context } });
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.16.3', opentofu: '>=1.12.4' }, ...opts.context } });
     const s = new cdk.Stack(app, 'P', { env: opts.env });
     build(s);
     app.synth();
     const dir = path.join(outdir, 'terraform', 'stacks');
-    const tf = JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir)[0], 'cdk.tf.json'), 'utf8'));
-    console.log(name, 'OK', JSON.stringify(check(tf, s)));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 400)); }
+    const tf = readTf(path.join(dir, fs.readdirSync(dir)[0], 'cdk.tf.json'));
+    return check(tf, s);
+  });
 }
 const res = (tf: any, type: string) => Object.values<any>(tf.resource?.[type] ?? {});
 const evalCase = (name: string, tf: any, expr: any, assigns: Assign[]) => { cases.push({ name, expr, tf, assigns }); return expr; };
@@ -231,7 +232,7 @@ run('rules-deploy-time', s => {
     ruleCondition: Fn.conditionEquals(e.valueAsString, 'prod'),
     assertions: [
       { assert: Fn.conditionEquals(d.valueAsString, 'ai'), assertDescription: 'Domain must be ai in prod' },
-      { assert: Fn.conditionNot(Fn.conditionContains(['x', 'y'], d.valueAsString)) },
+      { assert: Fn.conditionNot(Fn.conditionContains(['x', 'y'], d.valueAsString)) } as any,
     ],
   });
   new sqs.CfnQueue(s, 'Q', { queueName: d.valueAsString });
@@ -262,7 +263,7 @@ run('rules-synth-false-assert', s => {
 }, { context: { '@cdktn/bridge:parameterValues': { Domain: 'z' } } });
 // a RuleCondition false at synth: the rule does not apply
 run('rules-condition-false', s => {
-  new CfnRule(s, 'R', { ruleCondition: Fn.conditionEquals('a', 'b'), assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'never') }] });
+  new CfnRule(s, 'R', { ruleCondition: Fn.conditionEquals('a', 'b'), assertions: [{ assert: Fn.conditionEquals(env(s).valueAsString, 'never') } as any] });
   new sqs.CfnQueue(s, 'Q');
 }, tf => ({ variable: tf.variable }));
 // no faithful mapping: an assertion over an SSM-typed parameter (a data source) is a recorded loss
@@ -274,9 +275,8 @@ run('rules-ssm-loss', s => {
 // rule-only intrinsics stay loud refusals
 run('rules-each-member-error', s => {
   const p = new CfnParameter(s, 'Subnets', { type: 'CommaDelimitedList', default: 'a,b' });
-  new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEachMemberEquals(p.valueAsList, 'a') }] });
+  new CfnRule(s, 'R', { assertions: [{ assert: Fn.conditionEachMemberEquals(p.valueAsList, 'a') } as any] });
   new sqs.CfnQueue(s, 'Q');
 }, () => 'unexpected');
 
-fs.writeFileSync(path.join(outRoot, 'cases.json'), JSON.stringify(cases, null, 1));
-console.log(`${cases.length} eval cases written`);
+after(() => { fs.writeFileSync(path.join(outRoot, 'cases.json'), JSON.stringify(cases, null, 1)); }); // for eval-conditions.sh

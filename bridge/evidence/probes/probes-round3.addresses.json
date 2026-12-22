@@ -1,0 +1,459 @@
+{
+ "qualifier-context": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc",
+    "awscc_ssm_parameter.FileKey5FD2842C": "P/FileKey/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "qualifier-context-env-nested": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.PChild208AA2F7_FnServiceRoleB9001A96": "P/Child/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.PChild208AA2F7_Fn9270CBC0": "P/Child/Fn/Resource/Cc",
+    "awscc_ssm_parameter.PChild208AA2F7_FileKey5FD2842C": "P/Child/FileKey/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "qualifier-option-over-context-prefixes": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc",
+    "awscc_ssm_parameter.FileKey5FD2842C": "P/FileKey/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "qualifier-stage-context": {
+  "assembly-Prod/ProdSE3C5559C": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "Prod/S/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "Prod/S/Fn/Resource/Cc",
+    "awscc_ssm_parameter.FileKey5FD2842C": "Prod/S/FileKey/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-willreplace-param-pinned": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-willreplace-param-pinned-false": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-willreplace-text-True": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-willreplace-nested-default": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.PN4EB90CDC_AsgASGD1D7B4E2": "P/N/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.PN4EB90CDC_AsgLaunchConfig6D4F96BB": "P/N/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.PN4EB90CDC_VpcIGWD7BA715C": "P/N/Vpc/IGW/Cc",
+    "awscc_ec2_route.PN4EB90CDC_VpcpubSubnet1DefaultRouteF020A9EF": "P/N/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.PN4EB90CDC_VpcpubSubnet2DefaultRouteE6D48BA4": "P/N/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.PN4EB90CDC_VpcpubSubnet1RouteTableE0483FDA": "P/N/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.PN4EB90CDC_VpcpubSubnet2RouteTable5A29DF40": "P/N/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.PN4EB90CDC_AsgInstanceSecurityGroupC53F1492": "P/N/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.PN4EB90CDC_VpcpubSubnet1Subnet410C08CF": "P/N/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.PN4EB90CDC_VpcpubSubnet2Subnet44A37A0D": "P/N/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.PN4EB90CDC_VpcpubSubnet1RouteTableAssociation68036D8C": "P/N/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.PN4EB90CDC_VpcpubSubnet2RouteTableAssociationFB826925": "P/N/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.PN4EB90CDC_Vpc8378EB38": "P/N/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.PN4EB90CDC_VpcVPCGWBF912B6E": "P/N/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.PN4EB90CDC_AsgInstanceProfileBCEDB827": "P/N/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.PN4EB90CDC_AsgInstanceRole7946982D": "P/N/Asg/InstanceRole/Resource/Cc",
+    "terraform_data.PN4EB90CDC_AsgASGD1D7B4E2_ReplaceTrigger": "P/N/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-ignore-sizes-pinned-false": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_autoscaling_scheduled_action.AsgScheduledActionNight4C9864A3": "P/Asg/ScheduledActionNight/Resource/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-fnif-whole-cfnoptions-true": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-fnif-whole-cfnoptions-false": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-fnif-whole-override": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-fnif-member-false": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "policy-resharding-param": {
+  "P": {
+   "resources": {
+    "awscc_elasticache_replication_group.Rg": "P/Rg/Cc"
+   },
+   "variables": [
+    "Online"
+   ],
+   "outputs": []
+  }
+ },
+ "sched-by-literal-name": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_autoscaling_scheduled_action.Night": "P/Night/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "sched-in-nested-stack": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "P/Asg/LaunchConfig/Cc",
+    "awscc_autoscaling_scheduled_action.PN4EB90CDC_Night": "P/N/Night/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "sched-group-in-nested-stack": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.PN4EB90CDC_AsgASGD1D7B4E2": "P/N/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.PN4EB90CDC_AsgLaunchConfig6D4F96BB": "P/N/Asg/LaunchConfig/Cc",
+    "awscc_autoscaling_scheduled_action.Night": "P/Night/Cc",
+    "awscc_ec2_internet_gateway.PN4EB90CDC_VpcIGWD7BA715C": "P/N/Vpc/IGW/Cc",
+    "awscc_ec2_route.PN4EB90CDC_VpcpubSubnet1DefaultRouteF020A9EF": "P/N/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.PN4EB90CDC_VpcpubSubnet2DefaultRouteE6D48BA4": "P/N/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.PN4EB90CDC_VpcpubSubnet1RouteTableE0483FDA": "P/N/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.PN4EB90CDC_VpcpubSubnet2RouteTable5A29DF40": "P/N/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.PN4EB90CDC_AsgInstanceSecurityGroupC53F1492": "P/N/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.PN4EB90CDC_VpcpubSubnet1Subnet410C08CF": "P/N/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.PN4EB90CDC_VpcpubSubnet2Subnet44A37A0D": "P/N/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.PN4EB90CDC_VpcpubSubnet1RouteTableAssociation68036D8C": "P/N/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.PN4EB90CDC_VpcpubSubnet2RouteTableAssociationFB826925": "P/N/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.PN4EB90CDC_Vpc8378EB38": "P/N/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.PN4EB90CDC_VpcVPCGWBF912B6E": "P/N/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.PN4EB90CDC_AsgInstanceProfileBCEDB827": "P/N/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.PN4EB90CDC_AsgInstanceRole7946982D": "P/N/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "sched-in-other-stack": {
+  "A": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "A/Asg/ASG/Cc",
+    "awscc_autoscaling_launch_configuration.AsgLaunchConfig6D4F96BB": "A/Asg/LaunchConfig/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "A/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "A/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "A/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "A/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "A/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "A/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "A/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "A/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "A/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "A/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "A/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "A/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "A/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "A/Asg/InstanceRole/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefAsgASGD1D7B4E2B097C993"
+   ]
+  },
+  "B": {
+   "resources": {
+    "awscc_autoscaling_scheduled_action.Night": "B/Night/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "trigger-identities": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_launch_template.AsgLaunchTemplate6027899F": "P/Asg/LaunchTemplate/Resource/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_security_group.AsgInstanceSecurityGroupC53F1492": "P/Asg/InstanceSecurityGroup/Resource/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_iam_instance_profile.AsgInstanceProfileBCEDB827": "P/Asg/InstanceProfile/Cc",
+    "awscc_iam_role.AsgInstanceRole7946982D": "P/Asg/InstanceRole/Resource/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "P/P/CfncompatResponses",
+    "cfncompat_custom_resource.Seed": "P/Seed/Default/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "mixed-instances-loss": {
+  "P": {
+   "resources": {
+    "awscc_autoscaling_auto_scaling_group.AsgASGD1D7B4E2": "P/Asg/ASG/Cc",
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_launch_template.LtFD2A8520": "P/Lt/Resource/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "terraform_data.AsgASGD1D7B4E2_ReplaceTrigger": "P/Asg/ASG/CcReplaceTrigger"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "region-option-fallback": {
+  "Agnostic": {
+   "resources": {
+    "awscc_ssm_parameter.Param165332EC": "Agnostic/Param/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "C": {
+   "resources": {
+    "awscc_ssm_parameter.Param165332EC": "C/Param/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.Param165332EC": "P/Param/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

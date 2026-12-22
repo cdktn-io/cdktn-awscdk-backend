@@ -1,0 +1,31 @@
+{
+ "app": {
+  "P": {
+   "resources": {
+    "awscc_dsql_cluster.Cluster": "P/Cluster/Cc",
+    "awscc_iam_role.AppF1B96344": "P/App/Resource/Cc",
+    "awscc_iam_role_policy.AppDefaultPolicy9F9D1518_Roles": "P/App/DefaultPolicy/Resource/CcRoles"
+   },
+   "variables": [],
+   "outputs": [
+    "Arn",
+    "Endpoint",
+    "Identifier",
+    "Ref",
+    "Status",
+    "VpcEndpoint",
+    "VpcEndpointServiceName"
+   ]
+  }
+ },
+ "all-props": {
+  "P": {
+   "resources": {
+    "awscc_dsql_cluster.Cluster": "P/Cluster/Cc",
+    "awscc_kms_key.Key961B73FD": "P/Key/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

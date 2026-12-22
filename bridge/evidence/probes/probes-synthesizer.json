@@ -1,0 +1,285 @@
+{
+ "none": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/<hash>.zip",
+    "image cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>"
+   ],
+   "notes": []
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-default": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/<hash>.zip",
+    "image cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-default-destinations",
+     "synthesizer": "CliCredentialsStackSynthesizer"
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-custom": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file files-q1x-${AWS::Region}/pre/<hash>.zip",
+    "image images-${AWS::AccountId}:tag-<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "CliCredentialsStackSynthesizer",
+     "props": {
+      "(set)": [
+       "qualifier",
+       "fileAssetsBucketName",
+       "imageAssetsRepositoryName",
+       "bucketPrefix",
+       "dockerTagPrefix"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-custom-concrete-env": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file files-q1x-eu-west-1/pre/<hash>.zip",
+    "image images-111111111111:tag-<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "CliCredentialsStackSynthesizer",
+     "props": {
+      "(set)": [
+       "qualifier",
+       "fileAssetsBucketName",
+       "imageAssetsRepositoryName",
+       "bucketPrefix",
+       "dockerTagPrefix"
+      ]
+     }
+    },
+    {
+     "(message)": "region-option-ignored",
+     "option": "us-east-1",
+     "at": "P",
+     "region": "eu-west-1"
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-repo-only": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/<hash>.zip",
+    "image cdk-integ-lambda-runtime-config:<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "CliCredentialsStackSynthesizer",
+     "props": {
+      "(set)": [
+       "imageAssetsRepositoryName"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-over-backend-options": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file backend-bucket/<hash>.zip",
+    "image cdk-q2-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "CliCredentialsStackSynthesizer",
+     "props": {
+      "(set)": [
+       "qualifier"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "cli-nested": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file files-q1x-${AWS::Region}/pre/<hash>.zip",
+    "image images-${AWS::AccountId}:tag-<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "CliCredentialsStackSynthesizer",
+     "props": {
+      "(set)": [
+       "qualifier",
+       "fileAssetsBucketName",
+       "imageAssetsRepositoryName",
+       "bucketPrefix",
+       "dockerTagPrefix"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "default-asset-props": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file files-q1x-${AWS::Region}/pre/<hash>.zip",
+    "image images-${AWS::AccountId}:tag-<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-props-honoured",
+     "synthesizer": "DefaultStackSynthesizer",
+     "props": {
+      "(set)": [
+       "qualifier",
+       "fileAssetsBucketName",
+       "imageAssetsRepositoryName",
+       "bucketPrefix",
+       "dockerTagPrefix"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "default-cfn-only": {
+  "ok": {
+   "manifest": "stock CliCredentials",
+   "dests": [
+    "file cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/<hash>.zip",
+    "image cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}:<hash>"
+   ],
+   "notes": [
+    {
+     "(message)": "synthesizer-default-destinations",
+     "synthesizer": "DefaultStackSynthesizer"
+    },
+    {
+     "(message)": "synthesizer-props-dropped",
+     "synthesizer": "DefaultStackSynthesizer",
+     "props": {
+      "(set)": [
+       "generateBootstrapVersionRule",
+       "bootstrapStackVersionSsmParameter"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "default-publishing-role": {
+  "refused": {
+   "(message)": "synthesizer-prop-refused",
+   "at": "P",
+   "synthesizer": "DefaultStackSynthesizer",
+   "props": {
+    "(set)": [
+     "fileAssetPublishingRoleArn"
+    ]
+   }
+  }
+ },
+ "default-deploy-roles": {
+  "refused": {
+   "(message)": "synthesizer-prop-refused",
+   "at": "P",
+   "synthesizer": "DefaultStackSynthesizer",
+   "props": {
+    "(set)": [
+     "deployRoleArn",
+     "cloudFormationExecutionRole"
+    ]
+   }
+  }
+ },
+ "legacy": {
+  "refused": {
+   "(message)": "synthesizer-refused",
+   "at": "P",
+   "synthesizer": "LegacyStackSynthesizer"
+  }
+ },
+ "bootstrapless": {
+  "refused": {
+   "(message)": "synthesizer-refused",
+   "at": "P",
+   "synthesizer": "BootstraplessSynthesizer"
+  }
+ },
+ "cli-subclass": {
+  "refused": {
+   "(message)": "synthesizer-refused",
+   "at": "P",
+   "synthesizer": "MySynth"
+  }
+ }
+}

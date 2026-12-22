@@ -1,7 +1,7 @@
 /**
- * Cross-stack reference probes (design B1). Usage: tsx probes-crossstack.ts <src|copy-of-src> <outdir>
+ * Cross-stack reference probes (design B1).
  * Each case builds a multi-stack app twice: with the bridge (one Terraform JSON per top-level stack) and with the stock
- * CloudFormation backend (the reference: export names and output logical ids). It prints OK/ERROR plus static checks:
+ * CloudFormation backend (the reference: export names and output logical ids). It returns static checks:
  * the producer outputs, each consumer's terraform_remote_state config and the expressions that read it, the `imports`
  * and `dependencies` of the Terraform manifest, and whether the export names and output ids equal stock aws-cdk's.
  * `validate-crossstack.sh` runs terraform/tofu validate on every stack directory of every case.
@@ -15,9 +15,9 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { Fn, CfnOutput, CfnParameter, NestedStack } from 'aws-cdk-lib';
 import { S3Backend, HttpBackend, LocalBackend } from 'cdktn';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('crossstack');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
 const IMPORT_VALUES = '@cdktn/bridge:importValues';
@@ -45,51 +45,53 @@ function stockOf(outdir: string): Record<string, { outputs: Record<string, strin
 }
 
 function run(name: string, build: Build, check: (r: any) => any = () => ({}), opts: Opts = {}) {
-  const outdir = path.join(outRoot, name);
-  const cfnOut = path.join(outRoot, `${name}.cfn`);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  fs.rmSync(cfnOut, { recursive: true, force: true });
-  let stock: any;
-  try {
-    const capp = new cdk.App({ outdir: cfnOut, context: { ...CTX, ...opts.context } });
-    build(capp);
-    capp.synth();
-    stock = stockOf(cfnOut);
-  } catch (e: any) { stock = { error: String(e.message).split('\n')[0].slice(0, 200) }; }
-  try {
-    const backendOpts = { ...(opts.region === null ? {} : { region: opts.region ?? 'us-east-1' }), ...(opts.backend ? { backend: opts.backend } : {}) };
-    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend(backendOpts), context: { ...CTX, ...opts.context } });
-    build(app);
-    app.synth();
-    // the app's Terraform manifest, and each Stage's (assembly-<stage>/terraform)
-    const tfDirs = [path.join(outdir, 'terraform'), ...fs.readdirSync(outdir).filter(d => d.startsWith('assembly-')).sort().map(d => path.join(outdir, d, 'terraform'))]
-      .filter(d => fs.existsSync(path.join(d, 'manifest.json')));
-    const stacks: any = {};
-    for (const tfDir of tfDirs) for (const [id, s] of Object.entries<any>(JSON.parse(fs.readFileSync(path.join(tfDir, 'manifest.json'), 'utf8')).stacks)) {
-      const tf = JSON.parse(fs.readFileSync(path.join(tfDir, s.synthesizedStackPath), 'utf8'));
-      const cdkStack = app.node.findAll().find(c => cdk.Stack.isStack(c) && !(c as cdk.Stack).nested && (c as cdk.Stack).artifactId === id) as cdk.Stack;
-      const rep = bridge.reportFor(cdkStack);
-      stacks[id] = {
-        outputs: Object.fromEntries(Object.entries<any>(tf.output ?? {}).map(([k, o]) => [k, { value: o.value, ...(o.sensitive ? { sensitive: true } : {}) }])),
-        remoteState: tf.data?.terraform_remote_state,
-        dependencies: s.dependencies, imports: s.imports,
-        ...(rep.exports ? { exports: rep.exports } : {}),
-        ...(rep.importValues ? { importValues: rep.importValues } : {}),
-        ...(rep.warnings.length ? { warnings: rep.warnings } : {}),
-        tf,
-      };
-    }
-    // stock equivalence: every producer output named and exported as stock aws-cdk does, every import of an export
-    const stockCheck = stock.error ? `no CFN reference (${stock.error})` : Object.entries<any>(stacks).every(([id, s]) => {
-      const st = stock[id];
-      if (!st) { return false; }
-      const exported = Object.entries<any>(st.outputs).filter(([, n]) => n !== null);
-      // a token export name (Fn::Join / Fn::Sub in the stock template) is checked by its output id
-      return exported.every(([lid, n]) => (typeof n !== 'string' ? lid in s.outputs : s.exports?.[n]?.output === lid) || Object.keys(s.outputs).some(k => k.endsWith(`_${lid}`)));
-    }) ? 'export names and output ids = stock' : 'DIFFERS from stock';
-    const summary = Object.fromEntries(Object.entries<any>(stacks).map(([id, s]) => [id, Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== 'tf' && v !== undefined && !(Array.isArray(v) && !v.length)))]));
-    console.log(name, 'OK', JSON.stringify({ stock: stockCheck, stacks: summary, ...check({ stacks, stock }) }));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 500), JSON.stringify({ stockCfn: stock.error ? `ERROR ${stock.error}` : 'OK' })); }
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    const cfnOut = path.join(outRoot, `${name}.cfn`);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    fs.rmSync(cfnOut, { recursive: true, force: true });
+    let stock: any;
+    try {
+      const capp = new cdk.App({ outdir: cfnOut, context: { ...CTX, ...opts.context } });
+      build(capp);
+      capp.synth();
+      stock = stockOf(cfnOut);
+    } catch (e: any) { stock = { error: String(e.message).split('\n')[0] }; }
+    try {
+      const backendOpts = { ...(opts.region === null ? {} : { region: opts.region ?? 'us-east-1' }), ...(opts.backend ? { backend: opts.backend } : {}) };
+      const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend(backendOpts), context: { ...CTX, ...opts.context } });
+      build(app);
+      app.synth();
+      // the app's Terraform manifest, and each Stage's (assembly-<stage>/terraform)
+      const tfDirs = [path.join(outdir, 'terraform'), ...fs.readdirSync(outdir).filter(d => d.startsWith('assembly-')).sort().map(d => path.join(outdir, d, 'terraform'))]
+        .filter(d => fs.existsSync(path.join(d, 'manifest.json')));
+      const stacks: any = {};
+      for (const tfDir of tfDirs) for (const [id, s] of Object.entries<any>(JSON.parse(fs.readFileSync(path.join(tfDir, 'manifest.json'), 'utf8')).stacks)) {
+        const tf = readTf(path.join(tfDir, s.synthesizedStackPath));
+        const cdkStack = app.node.findAll().find(c => cdk.Stack.isStack(c) && !(c as cdk.Stack).nested && (c as cdk.Stack).artifactId === id) as cdk.Stack;
+        const rep = bridge.reportFor(cdkStack);
+        stacks[id] = {
+          outputs: Object.fromEntries(Object.entries<any>(tf.output ?? {}).map(([k, o]) => [k, { value: o.value, ...(o.sensitive ? { sensitive: true } : {}) }])),
+          remoteState: tf.data?.terraform_remote_state,
+          dependencies: s.dependencies, imports: s.imports,
+          ...(rep.exports ? { exports: rep.exports } : {}),
+          ...(rep.importValues ? { importValues: rep.importValues } : {}),
+          ...(rep.warnings.length ? { warnings: rep.warnings } : {}),
+          tf,
+        };
+      }
+      // stock equivalence: every producer output named and exported as stock aws-cdk does, every import of an export
+      const stockCheck = stock.error ? `no CFN reference (${stock.error})` : Object.entries<any>(stacks).every(([id, s]) => {
+        const st = stock[id];
+        if (!st) { return false; }
+        const exported = Object.entries<any>(st.outputs).filter(([, n]) => n !== null);
+        // a token export name (Fn::Join / Fn::Sub in the stock template) is checked by its output id
+        return exported.every(([lid, n]) => (typeof n !== 'string' ? lid in s.outputs : s.exports?.[n]?.output === lid) || Object.keys(s.outputs).some(k => k.endsWith(`_${lid}`)));
+      }) ? 'export names and output ids = stock' : 'DIFFERS from stock';
+      const summary = Object.fromEntries(Object.entries<any>(stacks).map(([id, s]) => [id, Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== 'tf' && v !== undefined && !(Array.isArray(v) && !v.length)))]));
+      return { stock: stockCheck, stacks: summary, ...check({ stacks, stock }) };
+    } catch (e: any) { e.with = { stockCfn: stock.error ? { refused: stock.error } : 'OK' }; throw e; }
+  });
 }
 
 /** the Terraform value of the first resource of a type in a stack's module */

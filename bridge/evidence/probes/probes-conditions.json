@@ -1,0 +1,368 @@
+{
+ "synth-true-false": {
+  "ok": {
+   "queues": [
+    "Kept",
+    "Props"
+   ],
+   "kept": 5,
+   "props": {
+    "tags": [
+     {
+      "key": "a",
+      "value": "1"
+     }
+    ]
+   },
+   "outputs": [
+    "OutKept"
+   ],
+   "locals": null
+  }
+ },
+ "synth-concrete-region": {
+  "ok": {
+   "q": {
+    "delay_seconds": 1,
+    "maximum_message_size": 4096
+   },
+   "locals": null
+  }
+ },
+ "deploy-scalar": {
+  "ok": {
+   "local": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   },
+   "variable": [
+    "Env"
+   ],
+   "vt": "${(local.condition_IsProd ? 300 : 30)}",
+   "name": "${(local.condition_IsProd ? \"prod-q\" : null)}"
+  },
+  "locals": {
+   "P": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   }
+  }
+ },
+ "deploy-object": {
+  "ok": {
+   "local": {
+    "condition_AwsCdkKinesisEncryptedStreamsUnsupportedRegions": "${provider::cfncompat::condition_or(provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"cn-north-1\"), provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"cn-northwest-1\"))}"
+   },
+   "enc": "${(local.condition_AwsCdkKinesisEncryptedStreamsUnsupportedRegions ? null : {\"encryption_type\" = \"KMS\", \"key_id\" = \"alias/aws/kinesis\"})}"
+  },
+  "locals": {
+   "P": {
+    "condition_AwsCdkKinesisEncryptedStreamsUnsupportedRegions": "${provider::cfncompat::condition_or(provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"cn-north-1\"), provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"cn-northwest-1\"))}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "deploy-list-element": {
+  "ok": {
+   "arns": "${[for x in [\"arn:aws:iam::aws:policy/A\", (local.condition_IsAws ? join(\"\", [\"arn:\", data.cfncompat_pseudo_parameters.pseudo.partition, \":iam::aws:policy/B\"]) : null)] : x if x != null]}",
+   "tags": "${[for x in [{\"key\" = \"a\", \"value\" = \"1\"}, (local.condition_IsProd ? {\"key\" = \"env\", \"value\" = var.Env} : null)] : x if x != null]}",
+   "envVars": {
+    "variables": "${{for k, x in {\"A\" = \"x\", \"B\" = (local.condition_IsProd ? \"y\" : null)} : k => x if x != null}}"
+   }
+  },
+  "locals": {
+   "P": {
+    "condition_IsAws": "${provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.partition, \"aws\")}",
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "nested-and-or-not": {
+  "ok": {
+   "queues": [],
+   "locals": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}",
+    "condition_NotProd": "${provider::cfncompat::condition_not(local.condition_IsProd)}",
+    "condition_NotProdOrNever": "${provider::cfncompat::condition_or(local.condition_NotProd, false)}",
+    "condition_ProdInUsEast1": "${provider::cfncompat::condition_and(local.condition_IsProd, provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"us-east-1\"))}"
+   },
+   "o3": "${(local.condition_ProdInUsEast1 ? \"yes\" : \"no\")}",
+   "o4": "${(local.condition_NotProdOrNever ? \"notprod\" : \"prod\")}"
+  },
+  "locals": {
+   "P": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}",
+    "condition_NotProd": "${provider::cfncompat::condition_not(local.condition_IsProd)}",
+    "condition_NotProdOrNever": "${provider::cfncompat::condition_or(local.condition_NotProd, false)}",
+    "condition_ProdInUsEast1": "${provider::cfncompat::condition_and(local.condition_IsProd, provider::cfncompat::condition_equals(data.cfncompat_pseudo_parameters.pseudo.region, \"us-east-1\"))}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "resource-deploy-error": {
+  "refused": {
+   "(message)": "condition-deploy-time",
+   "at": "P/Q",
+   "lid": "Q",
+   "kind": "resource",
+   "condition": "IsProd",
+   "inputs": {
+    "(set)": [
+     "parameter Env"
+    ]
+   }
+  }
+ },
+ "output-deploy-error": {
+  "refused": {
+   "(message)": "condition-deploy-time",
+   "at": "P/O",
+   "lid": "O",
+   "kind": "output",
+   "condition": "IsProd",
+   "inputs": {
+    "(set)": [
+     "parameter Env"
+    ]
+   }
+  }
+ },
+ "pin-prod": {
+  "ok": {
+   "queues": {
+    "Q": {
+     "queue_name": "q-prod"
+    }
+   },
+   "variable": null,
+   "out": "p"
+  }
+ },
+ "pin-dev": {
+  "ok": {
+   "queues": {},
+   "variable": null,
+   "out": "d"
+  }
+ },
+ "ref-to-absent": {
+  "refused": {
+   "(message)": "reference-to-absent",
+   "ref": "Gone.Arn",
+   "condition": "F"
+  }
+ },
+ "mapping-const": {
+  "ok": {
+   "q": {
+    "delay_seconds": 20,
+    "kms_master_key_id": "dflt",
+    "queue_name": "ami-1"
+   },
+   "locals": null
+  }
+ },
+ "mapping-region": {
+  "ok": {
+   "locals": [
+    "mapping_Amis"
+   ],
+   "ami": "${provider::cfncompat::find_in_map(local.mapping_Amis, data.cfncompat_pseudo_parameters.pseudo.region, \"ami\")}",
+   "note": "${provider::cfncompat::find_in_map(local.mapping_Amis, data.cfncompat_pseudo_parameters.pseudo.region, \"note\")}",
+   "dflt": "${provider::cfncompat::find_in_map(local.mapping_Amis, data.cfncompat_pseudo_parameters.pseudo.region, \"ami\", \"fallback\")}"
+  },
+  "locals": {
+   "P": {
+    "mapping_Amis": {
+     "eu-west-1": {
+      "ami": "ami-euw1",
+      "note": "n"
+     },
+     "us-east-1": {
+      "ami": "ami-use1",
+      "note": "a$${b}\"c"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "mapping-lazy": {
+  "ok": {
+   "locals": [
+    "mapping_L"
+   ],
+   "constant": "two",
+   "region": "${provider::cfncompat::find_in_map(local.mapping_L, data.cfncompat_pseudo_parameters.pseudo.region, \"v\")}"
+  },
+  "locals": {
+   "P": {
+    "mapping_L": {
+     "eu-west-1": {
+      "v": "two"
+     },
+     "us-east-1": {
+      "v": "one"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "mapping-concrete-region": {
+  "ok": {
+   "q": "one",
+   "locals": null
+  }
+ },
+ "custom-resource": {
+  "ok": {
+   "rp": "${{for k, x in {\"Items\" = (local.condition_IsProd ? [{\"a\" = \"1\"}, {\"b\" = \"true\"}] : [{\"c\" = \"x\"}]), \"Opt\" = (local.condition_IsProd ? \"o\" : null), \"Keep\" = \"k\", \"Mixed\" = provider::cfncompat::condition_if(local.condition_IsProd, {\"a\" = \"1\"}, \"flat\"), \"Lazy\" = (local.condition_IsProd ? \"x\" : provider::cfncompat::find_in_map(local.mapping_OnlyUsEast1, data.cfncompat_pseudo_parameters.pseudo.region, \"v\"))} : k => x if x != null}}"
+  },
+  "locals": {
+   "P": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}",
+    "mapping_OnlyUsEast1": {
+     "us-east-1": {
+      "v": "one"
+     }
+    }
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "strings-escaping": {
+  "ok": {
+   "join": "${provider::cfncompat::join(\"-\", [for x in [\"a\", (local.condition_IsProd ? \"b\" : null), \"c\"] : x if x != null])}",
+   "concat": "${join(\"\", [\"pre-\", (local.condition_IsProd ? \"x$${y}\\\"z\\\\\" : var.Env)])}",
+   "tags": "${[for x in [provider::cfncompat::condition_if(local.condition_IsProd, {\"key\" = \"k\\\"$${\", \"value\" = \"v\\n%%{w}\"}, {\"key\" = \"plain\", \"value\" = join(\"\", [\"$\", var.Env])})] : x if x != null]}"
+  },
+  "locals": {
+   "P": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   }
+  }
+ },
+ "fn-argument": {
+  "ok": {
+   "sel": "${provider::cfncompat::select(0, (local.condition_IsProd ? [\"x\", \"y\"] : [\"z\"]))}"
+  },
+  "locals": {
+   "P": {
+    "condition_IsProd": "${provider::cfncompat::condition_equals(var.Env, \"prod\")}"
+   }
+  }
+ },
+ "json-doc-deploy-error": {
+  "refused": {
+   "(message)": "if-in-json-document",
+   "type": "AWS::SQS::Queue",
+   "property": "RedrivePolicy"
+  }
+ },
+ "json-doc-synth-fold": {
+  "ok": {
+   "(json)": {
+    "deadLetterTargetArn": "arn:a",
+    "maxReceiveCount": 3
+   }
+  }
+ },
+ "rules-deploy-time": {
+  "ok": {
+   "first": "${provider::cfncompat::condition_or(provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\")), provider::cfncompat::condition_equals(var.Domain, \"ai\"))}",
+   "firstMessage": "Domain must be ai in prod",
+   "second": "${provider::cfncompat::condition_or(provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\")), provider::cfncompat::condition_not(provider::cfncompat::condition_contains([\"x\", \"y\"], var.Domain)))}",
+   "secondMessage": "Rule R (P/R) assertion 2 failed",
+   "envValidation": null,
+   "losses": []
+  }
+ },
+ "rules-synth-true": {
+  "ok": {
+   "variables": null
+  }
+ },
+ "rules-synth-false": {
+  "refused": {
+   "(message)": "rule-false",
+   "lid": "R",
+   "at": "P/R",
+   "assertion": "1",
+   "description": "Env must be prod"
+  }
+ },
+ "rules-synth-false-assert": {
+  "ok": {
+   "env": "${provider::cfncompat::condition_not(provider::cfncompat::condition_equals(var.Env, \"prod\"))}",
+   "message": "Domain must be ai in prod",
+   "variables": [
+    "Env"
+   ]
+  }
+ },
+ "rules-condition-false": {
+  "ok": {
+   "variable": {
+    "Env": {
+     "default": "dev",
+     "sensitive": false,
+     "type": "string"
+    }
+   }
+  }
+ },
+ "rules-ssm-loss": {
+  "ok": {
+   "losses": [
+    {
+     "(message)": "rule-not-mapped",
+     "lid": "R",
+     "at": "P/R",
+     "assertion": "1",
+     "description": "pinned AMI",
+     "inputs": {
+      "(set)": [
+       "parameter Ami"
+      ]
+     }
+    }
+   ]
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_value.Ami": "P/Ami/Tf"
+   }
+  }
+ },
+ "rules-each-member-error": {
+  "refused": {
+   "(message)": "intrinsic-unsupported",
+   "intrinsic": "Fn::EachMemberEquals",
+   "at": "P"
+  }
+ }
+}

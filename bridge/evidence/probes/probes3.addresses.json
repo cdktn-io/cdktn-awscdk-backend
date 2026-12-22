@@ -1,0 +1,9 @@
+{
+ "docker-asset": {
+  "Probe": {
+   "resources": {},
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

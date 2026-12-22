@@ -70,6 +70,7 @@ jobs:
       # aws-cdk-lib, and the resolver without @cdktn/awscc installed (its error path)
       - name: Install stock test dependencies
         run: pnpm --dir bridge/test/stock install --frozen-lockfile
+      # semantic.test.ts: the comparison the probes use and the form of their goldens, not the probes themselves
       - name: Unit tests (src through tsx)
         run: NODE_PATH="$PWD/bridge/test/stock/node_modules" node --require "$PWD/bridge/test/stock/node_modules/tsx/dist/cjs/index.cjs" --test bridge/test/*.test.ts
 
@@ -99,4 +100,4 @@ jobs:
     steps:
       - name: Report what CI does not run
         run: |
-          echo "::notice title=Not run in CI::The backend's tsc build, the showcase synth, the probes, the coverage sweep and the engine e2e need the aws-cdk fork build, the patched cdktn core and @cdktn/awscc with bridge data, none of them published. Run them locally (README Prerequisites, Running)."
+          echo "::notice title=Not run in CI::The backend's tsc build, the showcase synth, the probe cases (pnpm probes; only their comparison is tested here), the coverage sweep and the engine e2e need the aws-cdk fork build, the patched cdktn core and @cdktn/awscc with bridge data, none of them published. Run them locally (README Prerequisites, Running)."

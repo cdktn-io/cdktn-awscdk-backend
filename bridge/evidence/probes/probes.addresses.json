@@ -1,0 +1,88 @@
+{
+ "nested-override": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.DCB28BBFE": "P/D/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "condition": {
+  "P": {
+   "resources": {},
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "raw-intrinsic": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "escaping": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "fn-sub": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.B08E7C7AF": "P/B/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "retain": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "early-handle": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Renamed": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "typed-drop-audit": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "roundtrip": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "InConcat",
+    "InFn",
+    "InJson",
+    "Plain"
+   ]
+  }
+ }
+}

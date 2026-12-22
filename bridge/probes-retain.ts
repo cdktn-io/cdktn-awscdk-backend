@@ -1,5 +1,5 @@
 /**
- * Retain probes (synthesizer option retainPolicy). Usage: tsx probes-retain.ts <src|copy-of-src> <outdir>
+ * Retain probes (synthesizer option retainPolicy).
  * Each case synthesizes a small app with the bridge and prints OK/ERROR plus the lifecycle of every resource that has
  * one, the policy losses (root and nested), cdktn's lifecycle destroy warnings and the required_version of both
  * settings files. The `kinds` cases run once per policy value; the `targets-*` cases vary targetVersions under the
@@ -15,39 +15,39 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('retain');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const PROBE_TARGETS = { terraform: '>=1.8.0', opentofu: '>=1.7.0' };
 const POLICY = /Policy|lifecycle\.destroy|lifecycle destroy/;
 
 function run(name: string, build: (s: cdk.Stack) => void, opts: { retainPolicy?: string; targets?: any } = {}) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const context = opts.targets === null ? {} : { targetVersions: opts.targets ?? PROBE_TARGETS };
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const context = opts.targets === null ? {} : { targetVersions: opts.targets ?? PROBE_TARGETS };
     const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', retainPolicy: opts.retainPolicy }), context });
     const s = new cdk.Stack(app, 'P');
     build(s);
     app.synth();
     const dir = path.join(outdir, 'terraform', 'stacks', 'P');
-    const tf = JSON.parse(fs.readFileSync(path.join(dir, 'cdk.tf.json'), 'utf8'));
+    const tf = readTf(path.join(dir, 'cdk.tf.json'));
     const lifecycles: Record<string, any> = {};
     for (const [t, rs] of Object.entries<any>(tf.resource ?? {})) {
       for (const [n, r] of Object.entries<any>(rs)) { if (r.lifecycle) { lifecycles[`${t}.${n}`] = r.lifecycle; } }
     }
     const settings = (f: string) => { const p = path.join(dir, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).terraform?.required_version ?? '(none)' : '(no file)'; };
     const nested = s.node.findAll().filter(c => cdk.NestedStack.isNestedStack(c));
-    console.log(name, 'OK', JSON.stringify({
+    return {
       lifecycles,
       losses: [s, ...nested].flatMap(x => bridge.reportFor(x).losses.filter((l: string) => POLICY.test(l))),
       warnings: bridge.reportFor(s).warnings.filter((w: string) => POLICY.test(w)),
       cdktnWarnings: (JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'manifest.json'), 'utf8')).stacks.P.annotations ?? [])
         .filter((a: any) => a.level === '@cdktf/warn' && POLICY.test(a.message)).map((a: any) => a.message),
       requiredVersion: { 'settings.tf.json': settings('settings.tf.json'), 'settings.tofu.json': settings('settings.tofu.json') },
-    }));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('Validation failed') && !l.startsWith('If you wish')).join(' | ').slice(0, 1200)); }
+    };
+  });
 }
 
 /** a bucket and a table (L2 defaults: RETAIN), a custom resource, RETAIN_ON_UPDATE_OR_DELETE, Snapshot (supported and not),

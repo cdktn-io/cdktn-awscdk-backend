@@ -1,0 +1,85 @@
+{
+ "set-context": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "user-tree": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "early-native": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q23A7FF710": "P/Q2/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc",
+    "terraform_data.P_Seed_90B2885D": "P/P/Seed",
+    "terraform_data.P_UsesArn_097C5859": "P/P/UsesArn"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "id-collision": {
+  "P-terraform": {
+   "resources": {
+    "awscc_sqs_queue.P4E0919BE": "P/P/Resource/Cc",
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "digit-lid": {
+  "P": {
+   "resources": {
+    "awscc_iam_role._5Role": "P/R/Resource/Cc",
+    "awscc_iam_role_policy._7Pol_Roles": "P/Pol/Resource/CcRoles",
+    "awscc_sqs_queue.Q23A7FF710": "P/Q2/Resource/Cc",
+    "awscc_sqs_queue._01234test": "P/Q/Resource/Cc"
+   },
+   "variables": [
+    "_9Param"
+   ],
+   "outputs": [
+    "_1Out"
+   ]
+  }
+ },
+ "validate-once": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "no-value-ref": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "P/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "json-undefined": {
+  "P": {
+   "resources": {
+    "awscc_sqs_queue.R": "P/R/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}

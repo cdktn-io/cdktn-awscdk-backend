@@ -1,8 +1,8 @@
 /**
- * List-valued SSM parameter probes. Usage: tsx probes-ssm-lists.ts <src|copy-of-src> <outdir>
+ * List-valued SSM parameter probes.
  * An `AWS::SSM::Parameter::Value<T>` parameter whose inner type T is a list (List<String>, CommaDelimitedList,
  * List<AWS::...>) reads cfncompat_ssm_parameter_list_value and resolves to its `values`; any other T reads the scalar
- * cfncompat_ssm_parameter_value. Each case prints OK/ERROR, the SSM data sources and where the value lands.
+ * cfncompat_ssm_parameter_value. Each case returns the SSM data sources and where the value lands.
  * `validate-ssm-lists.sh` runs terraform/tofu validate on every case that synthesizes.
  */
 import * as fs from 'fs';
@@ -11,21 +11,22 @@ import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as rds from 'aws-cdk-lib/aws-rds';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('ssm-lists');
 const bridge = require(`./${srcDir}`);
 const PINS = '@cdktn/bridge:parameterValues';
 
 function run(name: string, f: (s: cdk.Stack) => any, show: (t: any, s: cdk.Stack) => any, context: Record<string, any> = {}) {
-  const outdir = path.join(outRoot, name);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, ...context } });
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1' }), context: { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' }, ...context } });
     const s = new cdk.Stack(app, 'P');
     f(s);
     app.synth();
-    const t = JSON.parse(fs.readFileSync(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'), 'utf8'));
-    console.log(name, 'OK', JSON.stringify(show(t, s)));
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 300)); }
+    const t = readTf(path.join(outdir, 'terraform', 'stacks', 'P', 'cdk.tf.json'));
+    return show(t, s);
+  });
 }
 /** the SSM data sources, without metadata */
 const ssmData = (t: any) => Object.fromEntries(Object.entries<any>(t.data ?? {}).filter(([k]) => k.startsWith('cfncompat_ssm_'))

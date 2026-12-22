@@ -1,0 +1,95 @@
+{
+ "stage-beside-pipeline": {
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.PipelineBuildSynthCdkBuildProject6BEFA8E6": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Resource/Cc",
+    "awscc_codepipeline_pipeline.Pipeline9850B417": "P/Pipeline/Pipeline/Resource/Cc",
+    "awscc_iam_role.PipelineBuildSynthCdkBuildProjectRole231EEA2A": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/Resource/Cc",
+    "awscc_iam_role.PipelineCodeBuildActionRole226DB0CB": "P/Pipeline/CodeBuildActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineRoleB27FAA37": "P/Pipeline/Pipeline/Role/Resource/Cc",
+    "awscc_iam_role.PipelineSourceorCodePipelineActionRoleA9F747E5": "P/Pipeline/Pipeline/Source/o_r/CodePipelineActionRole/Resource/Cc",
+    "awscc_iam_role_policy.PipelineBuildSynthCdkBuildProjectRoleDefaultPolicyFB6C941C_Roles": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineCodeBuildActionRoleDefaultPolicy1D62A6FE_Roles": "P/Pipeline/CodeBuildActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineRoleDefaultPolicy7BDC1ABB_Roles": "P/Pipeline/Pipeline/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineSourceorCodePipelineActionRoleDefaultPolicy3CF10B1A_Roles": "P/Pipeline/Pipeline/Source/o_r/CodePipelineActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_s3_bucket.PipelineArtifactsBucketAEA9A052": "P/Pipeline/Pipeline/ArtifactsBucket/Resource/Cc",
+    "awscc_s3_bucket_policy.PipelineArtifactsBucketPolicyF53CCC52": "P/Pipeline/Pipeline/ArtifactsBucket/Policy/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdServiceC810982D": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "Prod/Service/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "deploy-steps": {
+  "Other": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "Other/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.PipelineBuildSynthCdkBuildProject6BEFA8E6": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Resource/Cc",
+    "awscc_codebuild_project.PipelineOtherDeployOther16C12D53": "P/Pipeline/Pipeline/Other/DeployOther/DeployOther/Resource/Cc",
+    "awscc_codebuild_project.PipelineProdDeployProd71762D67": "P/Pipeline/Pipeline/Prod/DeployProd/DeployProd/Resource/Cc",
+    "awscc_codebuild_project.PipelineUpdatePipelineSelfUpdate4DD96B98": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Resource/Cc",
+    "awscc_codepipeline_pipeline.Pipeline9850B417": "P/Pipeline/Pipeline/Resource/Cc",
+    "awscc_iam_role.PipelineBuildSynthCdkBuildProjectRole231EEA2A": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/Resource/Cc",
+    "awscc_iam_role.PipelineCodeBuildActionRole226DB0CB": "P/Pipeline/CodeBuildActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineOtherDeployOtherRole9C0D3563": "P/Pipeline/Pipeline/Other/DeployOther/DeployOther/Role/Resource/Cc",
+    "awscc_iam_role.PipelineProdDeployProdRoleE38FA821": "P/Pipeline/Pipeline/Prod/DeployProd/DeployProd/Role/Resource/Cc",
+    "awscc_iam_role.PipelineRoleB27FAA37": "P/Pipeline/Pipeline/Role/Resource/Cc",
+    "awscc_iam_role.PipelineSourceorCodePipelineActionRoleA9F747E5": "P/Pipeline/Pipeline/Source/o_r/CodePipelineActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineUpdatePipelineSelfUpdateRole0A9AC423": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Role/Resource/Cc",
+    "awscc_iam_role_policy.PipelineBuildSynthCdkBuildProjectRoleDefaultPolicyFB6C941C_Roles": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineCodeBuildActionRoleDefaultPolicy1D62A6FE_Roles": "P/Pipeline/CodeBuildActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineOtherDeployOtherRoleDefaultPolicy98764068_Roles": "P/Pipeline/Pipeline/Other/DeployOther/DeployOther/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineProdDeployProdRoleDefaultPolicyD3008779_Roles": "P/Pipeline/Pipeline/Prod/DeployProd/DeployProd/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineRoleDefaultPolicy7BDC1ABB_Roles": "P/Pipeline/Pipeline/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineSourceorCodePipelineActionRoleDefaultPolicy3CF10B1A_Roles": "P/Pipeline/Pipeline/Source/o_r/CodePipelineActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineUpdatePipelineSelfUpdateRoleDefaultPolicy7646B9F6_Roles": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_s3_bucket.PipelineArtifactsBucketAEA9A052": "P/Pipeline/Pipeline/ArtifactsBucket/Resource/Cc",
+    "awscc_s3_bucket_policy.PipelineArtifactsBucketPolicyF53CCC52": "P/Pipeline/Pipeline/ArtifactsBucket/Policy/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdServiceC810982D": {
+   "resources": {
+    "awscc_sqs_queue.Q63C6E3AB": "Prod/Service/Q/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "read-back-forms": {
+  "P": {
+   "resources": {
+    "awscc_codebuild_project.PipelineBuildSynthCdkBuildProject6BEFA8E6": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Resource/Cc",
+    "awscc_codebuild_project.PipelineUpdatePipelineSelfUpdate4DD96B98": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Resource/Cc",
+    "awscc_codepipeline_pipeline.Pipeline9850B417": "P/Pipeline/Pipeline/Resource/Cc",
+    "awscc_iam_role.PipelineBuildSynthCdkBuildProjectRole231EEA2A": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/Resource/Cc",
+    "awscc_iam_role.PipelineCodeBuildActionRole226DB0CB": "P/Pipeline/CodeBuildActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineRoleB27FAA37": "P/Pipeline/Pipeline/Role/Resource/Cc",
+    "awscc_iam_role.PipelineSourcesrcCodePipelineActionRoleF2151F1C": "P/Pipeline/Pipeline/Source/src/CodePipelineActionRole/Resource/Cc",
+    "awscc_iam_role.PipelineUpdatePipelineSelfUpdateRole0A9AC423": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Role/Resource/Cc",
+    "awscc_iam_role_policy.PipelineBuildSynthCdkBuildProjectRoleDefaultPolicyFB6C941C_Roles": "P/Pipeline/Pipeline/Build/Synth/CdkBuildProject/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineCodeBuildActionRoleDefaultPolicy1D62A6FE_Roles": "P/Pipeline/CodeBuildActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineRoleDefaultPolicy7BDC1ABB_Roles": "P/Pipeline/Pipeline/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineSourcesrcCodePipelineActionRoleDefaultPolicyF770A6B4_Roles": "P/Pipeline/Pipeline/Source/src/CodePipelineActionRole/DefaultPolicy/Resource/CcRoles",
+    "awscc_iam_role_policy.PipelineUpdatePipelineSelfUpdateRoleDefaultPolicy7646B9F6_Roles": "P/Pipeline/Pipeline/UpdatePipeline/SelfUpdate/SelfUpdate/Role/DefaultPolicy/Resource/CcRoles",
+    "awscc_s3_bucket.PipelineArtifactsBucketAEA9A052": "P/Pipeline/Pipeline/ArtifactsBucket/Resource/Cc",
+    "awscc_s3_bucket_policy.PipelineArtifactsBucketPolicyF53CCC52": "P/Pipeline/Pipeline/ArtifactsBucket/Policy/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ }
+}
