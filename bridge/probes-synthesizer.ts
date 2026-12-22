@@ -1,5 +1,5 @@
 /**
- * Explicit stack synthesizer probes (requested-synthesizer.ts). Usage: tsx probes-synthesizer.ts <src|copy-of-src> <outdir>
+ * Explicit stack synthesizer probes (requested-synthesizer.ts).
  * Each case builds a small app with a file asset and a Docker image asset, once with the bridge and, for an accepted
  * case, once with stock aws-cdk and the reference synthesizer: a CliCredentialsStackSynthesizer with the honoured
  * props. It prints OK/ERROR, whether the bridge's asset manifest equals stock's (stock's template entry left out), the
@@ -7,14 +7,15 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { isDeepStrictEqual } from 'util';
 import * as cdk from 'aws-cdk-lib';
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets';
 import * as s3Assets from 'aws-cdk-lib/aws-s3-assets';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import type { Construct } from 'constructs';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('synthesizer');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
 const DIR = path.join(__dirname, 'apps', 'docker-image');
@@ -59,27 +60,26 @@ const dests = (m: Record<string, any>) => Object.values(m).flatMap((x: any) => [
 ]).sort();
 
 function run(name: string, c: Case) {
-  const outdir = path.join(outRoot, name);
-  const cfnOut = path.join(outRoot, `${name}.cfn`);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  fs.rmSync(cfnOut, { recursive: true, force: true });
-  let stock: any;
-  if (c.stock) {
-    const capp = new cdk.App({ outdir: cfnOut, context: CTX });
-    build(capp, new cdk.CliCredentialsStackSynthesizer(c.stock), c);
-    capp.synth();
-    stock = manifests(cfnOut);
-  }
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    const cfnOut = path.join(outRoot, `${name}.cfn`);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    fs.rmSync(cfnOut, { recursive: true, force: true });
+    let stock: any;
+    if (c.stock) {
+      const capp = new cdk.App({ outdir: cfnOut, context: CTX });
+      build(capp, new cdk.CliCredentialsStackSynthesizer(c.stock), c);
+      capp.synth();
+      stock = manifests(cfnOut);
+    }
     const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...c.bridgeOpts }), context: CTX });
     const s = build(app, c.synth?.(), c);
     app.synth();
     const mine = manifests(outdir);
-    const manifest = !stock ? 'no stock reference' : JSON.stringify(mine) === JSON.stringify(stock) ? 'stock CliCredentials' : 'DIFFERS';
+    const manifest = !stock ? 'no stock reference' : isDeepStrictEqual(mine, stock) ? 'stock CliCredentials' : { bridge: JSON.parse(h(JSON.stringify(mine))), stock: JSON.parse(h(JSON.stringify(stock))) };
     const notes = bridge.reportFor(s).warnings.filter((w: string) => /synthesizer|explicit/i.test(w));
-    console.log(name, 'OK', JSON.stringify({ manifest, dests: dests(mine), notes }));
-    if (manifest === 'DIFFERS') { console.log(`  bridge ${h(JSON.stringify(mine))}\n  stock  ${h(JSON.stringify(stock))}`); }
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].slice(0, 600)); }
+    return { manifest, dests: dests(mine), notes };
+  });
 }
 
 const custom = { qualifier: 'q1x', fileAssetsBucketName: 'files-${Qualifier}-${AWS::Region}', imageAssetsRepositoryName: 'images-${AWS::AccountId}', bucketPrefix: 'pre/', dockerTagPrefix: 'tag-' };

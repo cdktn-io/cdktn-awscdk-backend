@@ -1,0 +1,241 @@
+{
+ "param-down": {
+  "Parent": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Parent/Bucket/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Queue": "Parent/Child/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "output-up": {
+  "Parent": {
+   "resources": {
+    "awscc_sns_topic.Topic": "Parent/Topic/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Queue": "Parent/Child/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "QueueUrl"
+   ]
+  }
+ },
+ "two-way": {
+  "Parent": {
+   "resources": {
+    "awscc_iam_role.ParentChild8B49BB45_Reader": "Parent/Child/Reader/Cc",
+    "awscc_s3_bucket.Bucket": "Parent/Bucket/Cc",
+    "awscc_sqs_queue.Audit": "Parent/Audit/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "nested-in-nested": {
+  "Parent": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Parent/Bucket/Cc",
+    "awscc_sns_topic.ParentSibling5866E18B_SibTopic": "Parent/Sibling/SibTopic/Cc",
+    "awscc_sns_topic.RootTopic": "Parent/RootTopic/Cc",
+    "awscc_sqs_queue.ParentMid38195BC1_MidQueue": "Parent/Mid/MidQueue/Cc",
+    "awscc_sqs_queue.ParentMidDeepCF0566F7_DeepQueue": "Parent/Mid/Deep/DeepQueue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "depends-on": {
+  "Parent": {
+   "resources": {
+    "awscc_s3_bucket.First": "Parent/First/Cc",
+    "awscc_s3_bucket.Last": "Parent/Last/Cc",
+    "awscc_sns_topic.ParentB09AA27AC_T": "Parent/B/T/Cc",
+    "awscc_sqs_queue.ParentAB842756C_Q1": "Parent/A/Q1/Cc",
+    "awscc_sqs_queue.ParentAB842756C_Q2": "Parent/A/Q2/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cond-pinned-prod": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_Main": "Parent/Child/Main/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cond-pinned-dev": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_Extra": "Parent/Child/Extra/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Main": "Parent/Child/Main/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cond-unpinned-if": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_Main": "Parent/Child/Main/Cc"
+   },
+   "variables": [
+    "Stage"
+   ],
+   "outputs": []
+  }
+ },
+ "cond-nested-default": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_Always": "Parent/Child/Always/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cond-gated-nested-stack": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.RootQ": "Parent/RootQ/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "pseudo-and-custom-resource": {
+  "Parent": {
+   "resources": {
+    "awscc_s3_bucket.cfncompat_responses": "Parent/Parent/CfncompatResponses",
+    "awscc_sqs_queue.ParentChild8B49BB45_Named": "Parent/Child/Named/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Regional": "Parent/Child/Regional/Cc",
+    "awscc_sqs_queue.Seen": "Parent/Seen/Cc",
+    "cfncompat_custom_resource.ParentChild8B49BB45_Cr": "Parent/Child/Cr/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "retain-tags-asset": {
+  "Parent": {
+   "resources": {
+    "awscc_sns_topic.ParentOther68378AC7_T": "Parent/Other/T/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Kept": "Parent/Child/Kept/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_UsesAsset": "Parent/Child/UsesAsset/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "aws-list-param": {
+  "Parent": {
+   "resources": {
+    "awscc_sns_topic.ParentChild8B49BB45_T": "Parent/Child/T/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_Q": "Parent/Child/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "aws-list-param-top": {
+  "Parent": {
+   "resources": {
+    "awscc_sns_topic.ParentChild8B49BB45_T": "Parent/Child/T/Cc",
+    "awscc_sqs_queue.Q": "Parent/Q/Cc"
+   },
+   "variables": [
+    "Subnets"
+   ],
+   "outputs": []
+  }
+ },
+ "aws-list-param-pinned": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_OnlyWithTwo": "Parent/Child/OnlyWithTwo/Cc",
+    "awscc_sqs_queue.Q": "Parent/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cond-output-unread": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChild8B49BB45_Q": "Parent/Child/Q/Cc"
+   },
+   "variables": [
+    "Stage"
+   ],
+   "outputs": []
+  }
+ },
+ "policies": {
+  "Parent": {
+   "resources": {
+    "awscc_ec2_volume.ParentSnapCC23BB0C_Vol": "Parent/Snap/Vol/Cc",
+    "awscc_sqs_queue.ParentReplace717868F0_Q": "Parent/Replace/Q/Cc",
+    "awscc_sqs_queue.ParentSnapCC23BB0C_Q": "Parent/Snap/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "depends-on-empty": {
+  "Parent": {
+   "resources": {
+    "awscc_s3_bucket.After": "Parent/After/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "long-stack-name": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentChildWithAFairlyLongConstructId1D3CC7B5_Q": "Parent/ChildWithAFairlyLongConstructId/Q/Cc",
+    "awscc_sqs_queue.ParentChildWithAFairlyLongConstructIdDeeper2F107F07_Q": "Parent/ChildWithAFairlyLongConstructId/Deeper/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "app-built-cfn-stack": {
+  "Parent": {
+   "resources": {
+    "awscc_cloudformation_stack.Legacy": "Parent/Legacy/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "stack-tags-chain": {
+  "Parent": {
+   "resources": {
+    "awscc_cognito_user_pool.ParentChild8B49BB45_Pool": "Parent/Child/Pool/Cc",
+    "awscc_sqs_queue.ParentChild8B49BB45_ChildQ": "Parent/Child/ChildQ/Cc",
+    "awscc_sqs_queue.ParentChildGrandFE51BAE9_GrandQ": "Parent/Child/Grand/GrandQ/Cc",
+    "awscc_sqs_queue.RootQ": "Parent/RootQ/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "nested-ssm-parameters": {
+  "Parent": {
+   "resources": {
+    "awscc_sqs_queue.ParentAB842756C_Q": "Parent/A/Q/Cc",
+    "awscc_sqs_queue.ParentB09AA27AC_Q": "Parent/B/Q/Cc",
+    "awscc_sqs_queue.ParentB09AA27AC_Q2": "Parent/B/Q2/Cc",
+    "awscc_sqs_queue.ParentB09AA27AC_Q3": "Parent/B/Q3/Cc"
+   },
+   "variables": [
+    "Path"
+   ],
+   "outputs": []
+  }
+ }
+}

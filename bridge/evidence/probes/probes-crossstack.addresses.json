@@ -1,0 +1,603 @@
+{
+ "strong-reference": {
+  "Consumer": {
+   "resources": {
+    "awscc_sns_topic.Topic": "Consumer/Topic/Cc",
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputFnGetAttBucketArn436138FE",
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "export-name": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_sns_topic.Topic": "Producer/Topic/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "Plain",
+    "TopicArn"
+   ]
+  }
+ },
+ "list-export": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Auto": "Consumer/Auto/Cc",
+    "awscc_sqs_queue.Named": "Consumer/Named/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_ec2_vpc.Vpc": "Producer/Vpc/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputFnGetAttVpcCidrBlockAssociationsFEA1CED4",
+    "Exportvpccidrassocs"
+   ]
+  }
+ },
+ "two-consumers": {
+  "ConsumerA": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "ConsumerA/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "ConsumerB": {
+   "resources": {
+    "awscc_sns_topic.Topic": "ConsumerB/Topic/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "chain": {
+  "A": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "A/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "B": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "B/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputFnGetAttQueueQueueNameDE7FBC08"
+   ]
+  },
+  "C": {
+   "resources": {
+    "awscc_sns_topic.Topic": "C/Topic/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "nested-in-producer": {
+  "Consumer": {
+   "resources": {
+    "awscc_sns_topic.Named": "Consumer/Named/Cc",
+    "awscc_sns_topic.Topic": "Consumer/Topic/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_sqs_queue.ProducerInnerB2E37C40_Queue": "Producer/Inner/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputFnGetAttInnerNestedStackInnerNestedStackResource745E041BOutputsProducerInnerQueueE62E42DCArnFE418708",
+    "ProducerInnerB2E37C40_InnerExport"
+   ]
+  }
+ },
+ "nested-in-consumer": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.ConsumerInnerFD94B893_Queue": "Consumer/Inner/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "external-import-context": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "backend-s3": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "backend-local-paths": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "weak-reference": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.List": "Consumer/List/Cc",
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_ec2_vpc.Vpc": "Producer/Vpc/Cc",
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "PublishOutputFnGetAttVpcCidrBlockAssociationsE3E339DA",
+    "PublishOutputRefBucketA2A73FFE"
+   ]
+  }
+ },
+ "sensitive": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_sns_topic.Topic": "Producer/Topic/Cc"
+   },
+   "variables": [
+    "Secret"
+   ],
+   "outputs": [
+    "Exportthesecret"
+   ]
+  }
+ },
+ "cross-region": {
+  "Consumer": {
+   "resources": {
+    "awscc_iam_role.CustomCrossRegionExportReaderCustomResourceProviderRole10531BBD": "Consumer/Custom::CrossRegionExportReaderCustomResourceProvider/Role/Cc",
+    "awscc_lambda_function.CustomCrossRegionExportReaderCustomResourceProviderHandler46647B68": "Consumer/Custom::CrossRegionExportReaderCustomResourceProvider/Handler/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "Consumer/Consumer/CfncompatResponses",
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc",
+    "cfncompat_custom_resource.ExportsReader8B249524": "Consumer/ExportsReader/Resource/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_iam_role.CustomCrossRegionExportWriterCustomResourceProviderRoleC951B1E1": "Producer/Custom::CrossRegionExportWriterCustomResourceProvider/Role/Cc",
+    "awscc_lambda_function.CustomCrossRegionExportWriterCustomResourceProviderHandlerD8786E8A": "Producer/Custom::CrossRegionExportWriterCustomResourceProvider/Handler/Cc",
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "Producer/Producer/CfncompatResponses",
+    "cfncompat_custom_resource.ExportsWriteruseast10F67B507DDE2E818": "Producer/ExportsWriteruseast10F67B507/Resource/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cross-region-flag": {
+  "Consumer": {
+   "resources": {
+    "awscc_iam_role.CustomCrossRegionExportReaderCustomResourceProviderRole10531BBD": "Consumer/Custom::CrossRegionExportReaderCustomResourceProvider/Role/Cc",
+    "awscc_lambda_function.CustomCrossRegionExportReaderCustomResourceProviderHandler46647B68": "Consumer/Custom::CrossRegionExportReaderCustomResourceProvider/Handler/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "Consumer/Consumer/CfncompatResponses",
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc",
+    "cfncompat_custom_resource.ExportsReader8B249524": "Consumer/ExportsReader/Resource/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_iam_role.CustomCrossRegionExportWriterCustomResourceProviderRoleC951B1E1": "Producer/Custom::CrossRegionExportWriterCustomResourceProvider/Role/Cc",
+    "awscc_lambda_function.CustomCrossRegionExportWriterCustomResourceProviderHandlerD8786E8A": "Producer/Custom::CrossRegionExportWriterCustomResourceProvider/Handler/Cc",
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc",
+    "awscc_s3_bucket.cfncompat_responses": "Producer/Producer/CfncompatResponses",
+    "cfncompat_custom_resource.ExportsWriteruseast10F67B507DDE2E818": "Producer/ExportsWriteruseast10F67B507/Resource/Default/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "cross-region-weak": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Queue": "Consumer/Queue/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "PublishOutputRefBucketA2A73FFE"
+   ]
+  }
+ },
+ "v-stages-strong": {
+  "assembly-Beta/BetaConsumer850E4D7D": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Beta/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Beta/BetaProducerAA562298": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Beta/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "assembly-Prod/ProdConsumerB9729712": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Prod/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdProducer15E88541": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "v-stages-strong-same-env": {
+  "assembly-Beta/BetaConsumer850E4D7D": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Beta/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Beta/BetaProducerAA562298": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Beta/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "assembly-Prod/ProdConsumerB9729712": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Prod/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdProducer15E88541": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "v-stages-literal-per-env": {
+  "assembly-Beta/BetaConsumer850E4D7D": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Beta/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Beta/BetaProducerAA562298": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Beta/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  },
+  "assembly-Prod/ProdConsumerB9729712": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Prod/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdProducer15E88541": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  }
+ },
+ "v-stages-strong-stackname": {
+  "assembly-Beta/BetaConsumer850E4D7D": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Beta/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Beta/BetaProducerAA562298": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Beta/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "assembly-Prod/ProdConsumerB9729712": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Prod/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdProducer15E88541": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "v-stages-weak-stackname": {
+  "assembly-Beta/BetaConsumer850E4D7D": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Beta/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Beta/BetaProducerAA562298": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Beta/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "PublishOutputRefBucketA2A73FFE"
+   ]
+  },
+  "assembly-Prod/ProdConsumerB9729712": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Prod/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "assembly-Prod/ProdProducer15E88541": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "PublishOutputRefBucketA2A73FFE"
+   ]
+  }
+ },
+ "v-same-stackname-two-envs": {
+  "ConsumerBeta": {
+   "resources": {
+    "awscc_sqs_queue.Q": "ConsumerBeta/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "ConsumerProd": {
+   "resources": {
+    "awscc_sqs_queue.Q": "ConsumerProd/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "ProducerBeta": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "ProducerBeta/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "ProducerProd": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "ProducerProd/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "v-token-export-name": {
+  "Consumer": {
+   "resources": {
+    "awscc_sns_topic.T": "Consumer/T/Cc",
+    "awscc_sqs_queue.Q": "Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "Joined",
+    "Subbed"
+   ]
+  }
+ },
+ "v-token-export-name-no-consumer": {
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "Deploy",
+    "O"
+   ]
+  }
+ },
+ "v-remote-state-name-collide": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Q1": "Consumer/Q1/Cc",
+    "awscc_sqs_queue.Q2": "Consumer/Q2/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Prod.Data": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod.Data/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  },
+  "Prod_Data": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Prod_Data/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "ExportsOutputRefBucket239F7DF2"
+   ]
+  }
+ },
+ "v-stages-literal-cross-assembly": {
+  "assembly-One/OneProducer7AD6CEE7": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "One/Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  },
+  "assembly-Two/TwoConsumer5AA831A5": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Two/Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "v-token-import-name": {
+  "Consumer": {
+   "resources": {
+    "awscc_sqs_queue.Q": "Consumer/Q/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_s3_bucket.Bucket": "Producer/Bucket/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "O"
+   ]
+  }
+ }
+}

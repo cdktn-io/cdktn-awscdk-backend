@@ -1,0 +1,157 @@
+{
+ "typed-list-subnets": {
+  "ok": {
+   "data": {
+    "cfncompat_ssm_parameter_list_value": {
+     "SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter": {
+      "name": "${var.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter}",
+      "value_type": "List<AWS::EC2::Subnet::Id>"
+     }
+    }
+   },
+   "subnetIds": "${data.cfncompat_ssm_parameter_list_value.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter.values}",
+   "eniSubnet": "${provider::cfncompat::select(0, data.cfncompat_ssm_parameter_list_value.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter.values)}",
+   "outputs": {
+    "Joined": "${provider::cfncompat::join(\",\", data.cfncompat_ssm_parameter_list_value.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter.values)}"
+   },
+   "parameters": {
+    "SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter": "data.cfncompat_ssm_parameter_list_value.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter (AWS::SSM::Parameter::Value<List<AWS::EC2::Subnet::Id>>), name var.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter (default \"/net/private-subnet-ids\")"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_list_value.SsmParameterValuenetprivatesubnetidsC96584B6F00A464EAD1953AFF4B05118Parameter": "P/SsmParameterValue:--net--private-subnet-ids:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter/Tf"
+   }
+  }
+ },
+ "typed-list-string": {
+  "ok": {
+   "data": {
+    "cfncompat_ssm_parameter_list_value": {
+     "SsmParameterValueapporiginsC96584B6F00A464EAD1953AFF4B05118Parameter": {
+      "name": "${var.SsmParameterValueapporiginsC96584B6F00A464EAD1953AFF4B05118Parameter}",
+      "value_type": "List<String>"
+     }
+    }
+   },
+   "outputs": {
+    "First": "${provider::cfncompat::select(1, data.cfncompat_ssm_parameter_list_value.SsmParameterValueapporiginsC96584B6F00A464EAD1953AFF4B05118Parameter.values)}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_list_value.SsmParameterValueapporiginsC96584B6F00A464EAD1953AFF4B05118Parameter": "P/SsmParameterValue:--app--origins:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter/Tf"
+   }
+  }
+ },
+ "cfnparam-subnet-list": {
+  "ok": {
+   "data": {
+    "cfncompat_ssm_parameter_list_value": {
+     "Subnets": {
+      "name": "${var.Subnets}",
+      "value_type": "List<AWS::EC2::Subnet::Id>"
+     }
+    }
+   },
+   "subnetIds": "${data.cfncompat_ssm_parameter_list_value.Subnets.values}",
+   "parameters": {
+    "Subnets": "data.cfncompat_ssm_parameter_list_value.Subnets (AWS::SSM::Parameter::Value<List<AWS::EC2::Subnet::Id>>), name var.Subnets (default \"/net/subnets\")"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_list_value.Subnets": "P/Subnets/Tf"
+   }
+  }
+ },
+ "cfnparam-commadelimited": {
+  "ok": {
+   "data": {
+    "cfncompat_ssm_parameter_list_value": {
+     "Names": {
+      "name": "${var.Names}",
+      "value_type": "CommaDelimitedList"
+     }
+    }
+   },
+   "outputs": {
+    "Joined": "${provider::cfncompat::join(\"+\", data.cfncompat_ssm_parameter_list_value.Names.values)}"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_list_value.Names": "P/Names/Tf"
+   }
+  }
+ },
+ "scalar-image-id": {
+  "ok": {
+   "data": {
+    "cfncompat_ssm_parameter_value": {
+     "SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter": {
+      "name": "${var.SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter}",
+      "value_type": "AWS::EC2::Image::Id"
+     }
+    }
+   },
+   "outputs": {
+    "Ami": "${data.cfncompat_ssm_parameter_value.SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter.value}"
+   },
+   "parameters": {
+    "SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter": "data.cfncompat_ssm_parameter_value.SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter (AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>), name var.SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter (default \"/ami/al2023\")"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_value.SsmParameterValueamial2023C96584B6F00A464EAD1953AFF4B05118Parameter": "P/SsmParameterValue:--ami--al2023:C96584B6-F00A-464E-AD19-53AFF4B05118.Parameter/Tf"
+   }
+  }
+ },
+ "pinned-list": {
+  "ok": {
+   "data": {},
+   "subnetIds": [
+    "subnet-1",
+    "subnet-2"
+   ]
+  }
+ },
+ "name-variable": {
+  "ok": {
+   "variables": {
+    "SubnetId": {
+     "description": "SSM parameter name (AWS::SSM::Parameter::Value<String>)",
+     "type": "string"
+    },
+    "VpcId": {
+     "default": "/net/vpc/id",
+     "description": "SSM parameter name (AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>): the VPC",
+     "type": "string"
+    }
+   },
+   "data": {
+    "cfncompat_ssm_parameter_value": {
+     "SubnetId": {
+      "name": "${var.SubnetId}",
+      "value_type": "String"
+     },
+     "VpcId": {
+      "name": "${var.VpcId}",
+      "value_type": "AWS::EC2::VPC::Id"
+     }
+    }
+   },
+   "parameters": {
+    "VpcId": "data.cfncompat_ssm_parameter_value.VpcId (AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>), name var.VpcId (default \"/net/vpc/id\")",
+    "SubnetId": "data.cfncompat_ssm_parameter_value.SubnetId (AWS::SSM::Parameter::Value<String>), name var.SubnetId (default null)"
+   }
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_ssm_parameter_value.SubnetId": "P/SubnetId/Tf",
+    "data.cfncompat_ssm_parameter_value.VpcId": "P/VpcId/Tf"
+   }
+  }
+ }
+}

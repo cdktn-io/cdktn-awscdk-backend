@@ -1,0 +1,96 @@
+{
+ "app": {
+  "ok": {
+   "cluster": {
+    "deletion_protection_enabled": true,
+    "lifecycle": {
+     "destroy": false
+    },
+    "tags": [
+     {
+      "key": "env",
+      "value": "prod"
+     },
+     {
+      "key": "team",
+      "value": "payments"
+     }
+    ]
+   },
+   "policy": "${jsonencode({\"Statement\" = [{\"Action\" = \"dsql:DbConnect\", \"Effect\" = \"Allow\", \"Resource\" = join(\"\", [\"arn:\", data.cfncompat_pseudo_parameters.pseudo.partition, \":dsql:\", data.cfncompat_pseudo_parameters.pseudo.region, \":\", data.cfncompat_pseudo_parameters.pseudo.account_id, \":cluster/\", awscc_dsql_cluster.Cluster.identifier])}], \"Version\" = \"2012-10-17\"})}",
+   "outputs": {
+    "Arn": "${awscc_dsql_cluster.Cluster.resource_arn}",
+    "Endpoint": "${awscc_dsql_cluster.Cluster.endpoint}",
+    "Identifier": "${awscc_dsql_cluster.Cluster.identifier}",
+    "Ref": "${awscc_dsql_cluster.Cluster.identifier}",
+    "Status": "${awscc_dsql_cluster.Cluster.status}",
+    "VpcEndpoint": "${awscc_dsql_cluster.Cluster.vpc_endpoint}",
+    "VpcEndpointServiceName": "${awscc_dsql_cluster.Cluster.vpc_endpoint_service_name}"
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Cluster",
+     "deletion": "Retain",
+     "replace": "Retain"
+    }
+   ],
+   "warnings": []
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "all-props": {
+  "ok": {
+   "cluster": {
+    "deletion_protection_enabled": false,
+    "kms_encryption_key": "${awscc_kms_key.Key961B73FD.arn}",
+    "metric_groups": {
+     "(set)": [
+      {
+       "metric_group": "STATEMENT_STATISTICS"
+      }
+     ]
+    },
+    "multi_region_properties": {
+     "clusters": {
+      "(set)": [
+       "arn:aws:dsql:us-east-2:111111111111:cluster/abc"
+      ]
+     },
+     "witness_region": "us-west-2"
+    },
+    "policy_document": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"dsql:*\",\"Resource\":\"*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}",
+    "tags": [
+     {
+      "key": "k",
+      "value": "v"
+     }
+    ]
+   },
+   "losses": [
+    {
+     "(message)": "policy-forgets",
+     "lid": "Key961B73FD",
+     "deletion": "Retain",
+     "replace": "Retain"
+    }
+   ],
+   "warnings": []
+  },
+  "data": {
+   "P": {
+    "data.cfncompat_pseudo_parameters.pseudo": "P/P/Pseudo"
+   }
+  }
+ },
+ "getatt-nested": {
+  "refused": {
+   "(message)": "no-attribute",
+   "attribute": "AWS::DSQL::Cluster.EncryptionDetails.KmsKeyArn"
+  }
+ }
+}

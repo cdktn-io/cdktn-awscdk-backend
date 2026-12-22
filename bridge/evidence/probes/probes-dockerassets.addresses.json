@@ -1,0 +1,129 @@
+{
+ "ecs-fromasset": {
+  "P": {
+   "resources": {
+    "awscc_ecs_task_definition.Task79114B6B": "P/Task/Resource/Cc",
+    "awscc_iam_role.TaskExecutionRoleEF964934": "P/Task/ExecutionRole/Resource/Cc",
+    "awscc_iam_role.TaskTaskRoleE98524A1": "P/Task/TaskRole/Resource/Cc",
+    "awscc_iam_role_policy.TaskExecutionRoleDefaultPolicy72339918_Roles": "P/Task/ExecutionRole/DefaultPolicy/Resource/CcRoles"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "lambda-docker-function": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.FnServiceRoleB9001A96": "P/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.Fn9270CBC0": "P/Fn/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "ecr-asset-direct": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.Uri91F6BBCB": "P/Uri/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "Repo",
+    "Tag"
+   ]
+  }
+ },
+ "tarball": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.Uri91F6BBCB": "P/Uri/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "nested": {
+  "P": {
+   "resources": {
+    "awscc_iam_role.PChild208AA2F7_FnServiceRoleB9001A96": "P/Child/Fn/ServiceRole/Resource/Cc",
+    "awscc_lambda_function.PChild208AA2F7_Fn9270CBC0": "P/Child/Fn/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": [
+    "FnName"
+   ]
+  }
+ },
+ "cross-stack": {
+  "Consumer": {
+   "resources": {
+    "awscc_ssm_parameter.Uri91F6BBCB": "Consumer/Uri/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  },
+  "Producer": {
+   "resources": {
+    "awscc_ssm_parameter.Tag94437B57": "Producer/Tag/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "custom-repository-name": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.Uri91F6BBCB": "P/Uri/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "concrete-env": {
+  "P": {
+   "resources": {
+    "awscc_ecs_task_definition.Task79114B6B": "P/Task/Resource/Cc",
+    "awscc_iam_role.TaskExecutionRoleEF964934": "P/Task/ExecutionRole/Resource/Cc",
+    "awscc_iam_role.TaskTaskRoleE98524A1": "P/Task/TaskRole/Resource/Cc",
+    "awscc_iam_role_policy.TaskExecutionRoleDefaultPolicy72339918_Roles": "P/Task/ExecutionRole/DefaultPolicy/Resource/CcRoles"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "custom-repo-and-prefix": {
+  "P": {
+   "resources": {
+    "awscc_ssm_parameter.Uri91F6BBCB": "P/Uri/Resource/Cc"
+   },
+   "variables": [],
+   "outputs": []
+  }
+ },
+ "ecs-shared-asset": {
+  "P": {
+   "resources": {
+    "awscc_ec2_internet_gateway.VpcIGWD7BA715C": "P/Vpc/IGW/Cc",
+    "awscc_ec2_route.VpcpubSubnet1DefaultRouteF020A9EF": "P/Vpc/pubSubnet1/DefaultRoute/Cc",
+    "awscc_ec2_route.VpcpubSubnet2DefaultRouteE6D48BA4": "P/Vpc/pubSubnet2/DefaultRoute/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet1RouteTableE0483FDA": "P/Vpc/pubSubnet1/RouteTable/Cc",
+    "awscc_ec2_route_table.VpcpubSubnet2RouteTable5A29DF40": "P/Vpc/pubSubnet2/RouteTable/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet1Subnet410C08CF": "P/Vpc/pubSubnet1/Subnet/Cc",
+    "awscc_ec2_subnet.VpcpubSubnet2Subnet44A37A0D": "P/Vpc/pubSubnet2/Subnet/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet1RouteTableAssociation68036D8C": "P/Vpc/pubSubnet1/RouteTableAssociation/Cc",
+    "awscc_ec2_subnet_route_table_association.VpcpubSubnet2RouteTableAssociationFB826925": "P/Vpc/pubSubnet2/RouteTableAssociation/Cc",
+    "awscc_ec2_vpc.Vpc8378EB38": "P/Vpc/Resource/Cc",
+    "awscc_ec2_vpc_gateway_attachment.VpcVPCGWBF912B6E": "P/Vpc/VPCGW/Cc",
+    "awscc_ecs_cluster.ClusterEB0386A7": "P/Cluster/Resource/Cc",
+    "awscc_ecs_task_definition.Task79114B6B": "P/Task/Resource/Cc",
+    "awscc_iam_role.TaskExecutionRoleEF964934": "P/Task/ExecutionRole/Resource/Cc",
+    "awscc_iam_role.TaskTaskRoleE98524A1": "P/Task/TaskRole/Resource/Cc",
+    "awscc_iam_role_policy.TaskExecutionRoleDefaultPolicy72339918_Roles": "P/Task/ExecutionRole/DefaultPolicy/Resource/CcRoles"
+   },
+   "variables": [],
+   "outputs": [
+    "ClusterName"
+   ]
+  }
+ }
+}

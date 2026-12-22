@@ -1,13 +1,14 @@
 /**
- * Docker image asset probes (synthesizer addDockerImageAsset). Usage: tsx probes-dockerassets.ts <src|copy-of-src> <outdir>
+ * Docker image asset probes (synthesizer addDockerImageAsset).
  * Each case builds a small app twice: with the bridge and with stock aws-cdk (DefaultStackSynthesizer, the reference).
- * It prints OK/ERROR plus static checks: whether the `dockerImages` entries of the bridge's asset manifest equal stock's
+ * It returns static checks: whether the `dockerImages` entries of the bridge's asset manifest equal stock's
  * apart from the fields that legitimately differ (DIFFERING below), and the image URI / repository name expressions the
  * resources receive (Terraform) next to stock's Fn::Sub. Asset hashes are shown as <hash>. Nothing is built or pushed.
  * `validate-dockerassets.sh` runs terraform/tofu validate on every case that synthesizes.
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { isDeepStrictEqual } from 'util';
 import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
@@ -15,9 +16,9 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets';
 import type { Construct } from 'constructs';
-const [srcDir, outRoot] = process.argv.slice(2);
+import { probeSet, readTf, srcDir } from './test/semantic/harness';
+const { probe, outRoot } = probeSet('dockerassets');
 const bridge = require(`./${srcDir}`);
-fs.mkdirSync(outRoot, { recursive: true });
 
 const CTX = { targetVersions: { terraform: '>=1.8.0', opentofu: '>=1.7.0' } };
 const DIR = path.join(__dirname, 'apps', 'docker-image');
@@ -69,20 +70,20 @@ function imageRefs(node: any, cfn: boolean, out = new Set<string>()): Set<string
 }
 
 function run(name: string, c: Case) {
-  const outdir = path.join(outRoot, name);
-  const cfnOut = path.join(outRoot, `${name}.cfn`);
-  fs.rmSync(outdir, { recursive: true, force: true });
-  fs.rmSync(cfnOut, { recursive: true, force: true });
-  let stock: any;
-  try {
-    const capp = new cdk.App({ outdir: cfnOut, context: CTX });
-    const ss = c.build(capp, o => ({ synthesizer: new cdk.DefaultStackSynthesizer({ ...c.stockOpts, ...o }) }));
-    capp.synth();
-    const refs = new Set<string>();
-    for (const f of fs.readdirSync(cfnOut).filter(x => x.endsWith('.template.json')).sort()) { imageRefs(JSON.parse(fs.readFileSync(path.join(cfnOut, f), 'utf8')), true, refs); }
-    stock = { images: images(cfnOut), refs: [...refs], dropped: droppedFields(cfnOut) };
-  } catch (e: any) { stock = { error: String(e.message).split('\n')[0] }; }
-  try {
+  probe(name, () => {
+    const outdir = path.join(outRoot, name);
+    const cfnOut = path.join(outRoot, `${name}.cfn`);
+    fs.rmSync(outdir, { recursive: true, force: true });
+    fs.rmSync(cfnOut, { recursive: true, force: true });
+    let stock: any;
+    try {
+      const capp = new cdk.App({ outdir: cfnOut, context: CTX });
+      const ss = c.build(capp, o => ({ synthesizer: new cdk.DefaultStackSynthesizer({ ...c.stockOpts, ...o }) }));
+      capp.synth();
+      const refs = new Set<string>();
+      for (const f of fs.readdirSync(cfnOut).filter(x => x.endsWith('.template.json')).sort()) { imageRefs(JSON.parse(fs.readFileSync(path.join(cfnOut, f), 'utf8')), true, refs); }
+      stock = { images: images(cfnOut), refs: [...refs], dropped: droppedFields(cfnOut) };
+    } catch (e: any) { stock = { error: String(e.message).split('\n')[0] }; }
     const app = new cdk.App({ outdir, synthesisBackendBeta1: new bridge.CdktnSynthesisBackend({ region: 'us-east-1', ...c.bridgeOpts }), context: CTX });
     const ss = c.build(app, () => ({}));
     app.synth();
@@ -90,15 +91,14 @@ function run(name: string, c: Case) {
     const refs: Record<string, string[]> = {};
     for (const st of fs.readdirSync(dir).sort()) { refs[st] = [...imageRefs(JSON.parse(fs.readFileSync(path.join(dir, st, 'cdk.tf.json'), 'utf8')), false)]; }
     const mine = images(outdir);
-    const manifest = stock.error ? `no stock reference (${stock.error})` : JSON.stringify(mine) === JSON.stringify(stock.images) ? `stock except ${JSON.stringify(stock.dropped)}` : 'DIFFERS';
+    const manifest = stock.error ? `no stock reference (${stock.error})` : isDeepStrictEqual(mine, stock.images) ? `stock except ${JSON.stringify(stock.dropped)}` : { bridge: JSON.parse(h(JSON.stringify(mine))), stock: JSON.parse(h(JSON.stringify(stock.images))) };
     const reported = ss.flatMap(s => (bridge.reportFor(s).images ?? []).map((i: any) => `${i.source}:${h(i.repositoryName)}:${h(i.imageTag)}`));
     // the cfncompat sub templates of the Terraform JSON against stock's Fn::Sub templates (same set: same strings, same placeholders)
     const tfSubs = new Set(Object.values(refs).flat().flatMap(r => [...r.matchAll(/provider::cfncompat::sub\("((?:[^"\\]|\\.)*)"/g)].map(m => JSON.parse(`"${m[1]}"`).replace(/\$\$\{/g, '${'))));
     const cfnSubs = new Set((stock.refs ?? []).map((r: string) => { const v = JSON.parse(r); return Array.isArray(v) ? v[0] : v; }));
     const uri = stock.error ? 'no stock reference' : JSON.stringify([...tfSubs].sort()) === JSON.stringify([...cfnSubs].sort()) ? 'stock' : 'DIFFERS';
-    console.log(name, 'OK', JSON.stringify({ manifest, uri, entries: Object.fromEntries(Object.entries(mine).map(([f, e]) => [f, Object.keys(e).map(h)])), reported, tf: refs, stockSub: stock.refs }));
-    if (manifest === 'DIFFERS') { console.log(`  bridge ${h(JSON.stringify(mine))}\n  stock  ${h(JSON.stringify(stock.images))}`); }
-  } catch (e: any) { console.log(name, 'ERROR', String(e.message).split('\n')[0].replace(/\$\{Token\[[^\]]+\]\}/g, '<token>').slice(0, 400)); }
+    return { manifest, uri, entries: Object.fromEntries(Object.entries(mine).map(([f, e]) => [f, Object.keys(e).map(h)])), reported, tf: refs, stockSub: stock.refs };
+  });
 }
 
 /** a resource that reads the value (a stack of outputs only would trip stock's empty-Resources validation warning) */
@@ -170,7 +170,7 @@ run('cross-stack', { build: (app, synth) => {
 // 7. deprecated custom repositoryName: stock ignores it for the destination (warning + hash input only); so does the bridge
 run('custom-repository-name', { build: (app, synth) => {
   const s = new cdk.Stack(app, 'P', synth());
-  const a = new ecrAssets.DockerImageAsset(s, 'Image', { directory: DIR, repositoryName: 'my-custom-repo' });
+  const a = new ecrAssets.DockerImageAsset(s, 'Image', { directory: DIR, repositoryName: 'my-custom-repo' } as any);
   use(s, 'Uri', a.imageUri);
   return [s];
 } });
