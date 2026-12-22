@@ -54,7 +54,7 @@ code.
   error category and construct path of a refused synth. `run-probes.sh` diffs
   each probe line against its golden; `compare.js` checks per-type counts and
   property counterparts, but prints to stdout and nothing diffs its output.
-- **Run:** `cd bridge && ./run-probes.sh` (19 sets, about 25 s; prints
+- **Run:** `cd bridge && ./run-probes.sh` (18 sets, about 25 s; prints
   `SAME`/`DIFF` per set, exit 1 on any DIFF). One set:
   `mise x node@22 -- node_modules/.bin/tsx probes-<set>.ts lib out/probes/<set>`.
   Coverage: `COV_FORK=<fork> bash ../coverage/run-all.sh` (about 20 minutes).

@@ -8,6 +8,8 @@ cfnjson-static/P terraform init 0 validate 0
 cfnjson-static/P tofu init 0 validate 0
 event-source-function-nested/P terraform init 0 validate 0
 event-source-function-nested/P tofu init 0 validate 0
+event-source-function-nested-param/P terraform init 0 validate 0
+event-source-function-nested-param/P tofu init 0 validate 0
 event-source-function-other-stack/Consumer terraform init 0 validate 0
 event-source-function-other-stack/Consumer tofu init 0 validate 0
 event-source-function-other-stack/P terraform init 0 validate 0

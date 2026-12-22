@@ -49,8 +49,9 @@ The exceptions among these, with their exit conditions: [debt-ledger.md](debt-le
   returns the ARN, so the name planned an in-place update every time (4 mappings in the Construct Hub run). A `Ref` to a
   function of the same module, also through nested stack parameters and outputs, is written as `<function>.arn`, with a
   report warning. The property is not create-only: a deployed mapping plans no change, and a replaced function an in-place
-  update of the mapping (offline plans on hand-written state, both tools, awscc 1.112.1; not applied on AWS). Alias and
-  version names, literal names and functions of another stack stay as written and can still show the recurring update.
+  update of the mapping (offline plans on hand-written state, both tools, awscc 1.112.1; not applied on AWS). These stay
+  as written and can still show the recurring update: alias and version names, literal names, functions of another stack,
+  and a `Ref` inside `Fn::Sub`, `Fn::Select` or an `Fn::If` that is decided at deploy time.
 - **SNS and SQS policies.** awscc has no resource for `AWS::SNS::TopicPolicy` and `AWS::SQS::QueuePolicy`: like
   `AWS::IAM::Policy` they are split, into one `awscc_sns_topic_inline_policy` per topic and one
   `awscc_sqs_queue_inline_policy` per queue, each with the whole document.

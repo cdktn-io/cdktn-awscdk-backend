@@ -981,7 +981,10 @@ export class StackBridge {
   private functionRef(v: any): { b: StackBridge; lid: string } | undefined {
     if (!isCarrier(v)) { return undefined; }
     const n = v[CARRIER];
-    if (n.t === 'param' && this.parentBridge) { return this.parentBridge.functionRef(this.passedValue(n.lid)); }
+    if (n.t === 'param' && this.parentBridge) {
+      // an SSM-typed parameter is passed the name of an SSM parameter, not the function's name
+      return SSM_PARAM.test(this.paramDef(n.lid).Type) ? undefined : this.parentBridge.functionRef(this.parentBridge.fold(this.passedValue(n.lid)));
+    }
     if (n.t !== 'ref') { return undefined; }
     if (n.type === 'AWS::Lambda::Function' && n.attr === 'Ref') { return { b: this, lid: n.lid }; }
     const child = n.type === CFN_STACK && n.attr.startsWith('Outputs.') ? this.nestedByLid.get(n.lid) : undefined;

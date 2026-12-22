@@ -169,6 +169,15 @@ run('event-source-function-nested', s => {
   mapping(child, 'InChild', fn(s, 'ParentFn'));
   mapping(s, 'InParent', fn(child, 'ChildFn'));
 }, o => functionNames(o));
+run('event-source-function-nested-param', s => {
+  const [a, b] = [fn(s, 'A'), fn(s, 'B')];
+  new cdk.CfnCondition(s, 'Always', { expression: cdk.Fn.conditionEquals('x', 'x') });
+  const child = new cdk.NestedStack(s, 'Child', { parameters: { Ssm: a.functionName, If: cdk.Fn.conditionIf('Always', a.functionName, b.functionName).toString() } });
+  const param = (id: string, type: string) => new cdk.CfnParameter(child, id, { type }).valueAsString;
+  const map = (id: string, functionName: string) => new lambda.CfnEventSourceMapping(child, id, { functionName, eventSourceArn: 'arn:aws:sqs:us-east-1:111111111111:q' });
+  map('FromSsm', param('Ssm', 'AWS::SSM::Parameter::Value<String>'));
+  map('FromIf', param('If', 'String'));
+}, o => functionNames(o));
 let consumer: cdk.Stack;
 run('event-source-function-other-stack', (s, app) => {
   consumer = new cdk.Stack(app, 'Consumer');
