@@ -900,6 +900,7 @@ export class StackBridge {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
       this.hydrate(res, this.readBackForms(def.Type, lid, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {})), where);
+      if (def.Type === 'AWS::Lambda::EventSourceMapping') { this.functionArn(res, lid, def.Properties?.FunctionName); }
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       const sig = this.signalWaits.get(lid);
       if (sig) { extra.push(sig.handle, sig.res); }
@@ -961,6 +962,32 @@ export class StackBridge {
     this.report.mapping[lid] = { type: def.Type, tf: [...made, ...extra].map(r => `${r.terraformResourceType}.${r.friendlyUniqueId}`), path: l1.node.path };
   }
 
+  private rewritten(lid: string, what: string, form: string) {
+    this.report.warnings.push(`${lid} ${what} written as ${form}, the form Cloud Control reads back (the same value; otherwise every plan shows an update)`);
+  }
+
+  /**
+   * An event source mapping's FunctionName that is a Ref to a function of this module becomes the function's ARN, which
+   * Lambda returns. Alias and version names, literals and imports from another stack stay as written.
+   */
+  private functionArn(res: TerraformResource, lid: string, value: any) {
+    const f = this.functionRef(value);
+    if (!f) { return; }
+    (res as any).functionName = f.b.attrToken(f.lid, 'AWS::Lambda::Function', 'Arn', 'string');
+    this.rewritten(lid, `FunctionName (Ref ${f.lid})`, 'the ARN of the function');
+  }
+
+  /** the function whose Ref `v` is, traced through nested stack parameters and outputs; undefined for anything else */
+  private functionRef(v: any): { b: StackBridge; lid: string } | undefined {
+    if (!isCarrier(v)) { return undefined; }
+    const n = v[CARRIER];
+    if (n.t === 'param' && this.parentBridge) { return this.parentBridge.functionRef(this.passedValue(n.lid)); }
+    if (n.t !== 'ref') { return undefined; }
+    if (n.type === 'AWS::Lambda::Function' && n.attr === 'Ref') { return { b: this, lid: n.lid }; }
+    const child = n.type === CFN_STACK && n.attr.startsWith('Outputs.') ? this.nestedByLid.get(n.lid) : undefined;
+    return child?.functionRef(child.items.find(i => i.section === 'Outputs' && i.lid === n.attr.slice('Outputs.'.length))?.def.Value);
+  }
+
   /**
    * Values Cloud Control reads back in another form than the template writes, written in the read-back form (the same
    * value); otherwise every plan shows an update, and each update of a pipeline starts a new execution of it.
@@ -968,7 +995,7 @@ export class StackBridge {
    * One report warning per property or action rewritten.
    */
   private readBackForms(type: string, lid: string, props: any): any {
-    const rewritten = (what: string, form: string) => this.report.warnings.push(`${lid} ${what} written as ${form}, the form Cloud Control reads back (the same value; otherwise every plan shows an update)`);
+    const rewritten = (what: string, form: string) => this.rewritten(lid, what, form);
     const isMap = (x: any) => x != null && typeof x === 'object' && !Array.isArray(x) && !isCarrier(x);
     if (type === 'AWS::CodeBuild::Project' && typeof props.EncryptionKey === 'string' && props.EncryptionKey.startsWith('alias/')) {
       const p = (name: string) => carrier({ t: 'pseudo', name });

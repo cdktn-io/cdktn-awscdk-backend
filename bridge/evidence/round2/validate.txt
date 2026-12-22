@@ -6,6 +6,14 @@ cfnjson-param/P terraform init 0 validate 0
 cfnjson-param/P tofu init 0 validate 0
 cfnjson-static/P terraform init 0 validate 0
 cfnjson-static/P tofu init 0 validate 0
+event-source-function-nested/P terraform init 0 validate 0
+event-source-function-nested/P tofu init 0 validate 0
+event-source-function-other-stack/Consumer terraform init 0 validate 0
+event-source-function-other-stack/Consumer tofu init 0 validate 0
+event-source-function-other-stack/P terraform init 0 validate 0
+event-source-function-other-stack/P tofu init 0 validate 0
+event-source-function-ref/P terraform init 0 validate 0
+event-source-function-ref/P tofu init 0 validate 0
 events-rule-custom-bus/P terraform init 0 validate 0
 events-rule-custom-bus/P tofu init 0 validate 0
 events-rule-default-bus/P terraform init 0 validate 0
@@ -26,3 +34,7 @@ flowlog-destination-options/P terraform init 0 validate 0
 flowlog-destination-options/P tofu init 0 validate 0
 pipelines-waves-only/P terraform init 0 validate 0
 pipelines-waves-only/P tofu init 0 validate 0
+read-back-codebuild-key/P terraform init 0 validate 0
+read-back-codebuild-key/P tofu init 0 validate 0
+read-back-codepipeline-configuration/P terraform init 0 validate 0
+read-back-codepipeline-configuration/P tofu init 0 validate 0

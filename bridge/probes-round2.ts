@@ -5,6 +5,7 @@
  *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus) and the Name written where the template has none;
  *  - a Stage passed to aws-cdk-lib/pipelines addStage refused by name;
  *  - ec2.FlowLog DestinationOptions written in camelCase by the L2;
+ *  - the function an event source mapping names;
  *  - values written in the form Cloud Control reads back are reported (the values themselves: probes-pipelines read-back-forms).
  * `validate-round2.sh` runs terraform/tofu validate on every case that synthesizes.
  */
@@ -149,3 +150,27 @@ run('read-back-codepipeline-configuration', s => {
     { name: 'Approve', actions: [{ name: 'Ok', actionTypeId: { category: 'Approval', owner: 'AWS', provider: 'Manual', version: '1' } }] },
   ] });
 }, (_o, s) => readBack(s));
+
+// 6. an event source mapping names its function by ARN when it refers to a function of the module (nested stacks included);
+// an alias, a version, a literal name and another stack's function stay what the app wrote
+const fn = (scope: Construct, id: string) => new lambda.Function(scope, id, { runtime: lambda.Runtime.NODEJS_22_X, handler: 'index.handler', code: lambda.Code.fromInline('x') });
+const mapping = (scope: Construct, id: string, target: lambda.IFunction) => new lambda.EventSourceMapping(scope, id, { target, eventSourceArn: 'arn:aws:sqs:us-east-1:111111111111:q' });
+const functionNames = (o: string, stack = 'P') => Object.fromEntries(Object.entries<any>(tf(o, stack).resource.awscc_lambda_event_source_mapping).map(([k, v]) => [k, v.function_name]));
+run('event-source-function-ref', s => {
+  const f = fn(s, 'Fn');
+  mapping(s, 'Ref', f);
+  mapping(s, 'Alias', f.addAlias('live'));
+  mapping(s, 'Version', f.currentVersion);
+  new lambda.CfnEventSourceMapping(s, 'Arn', { functionName: f.functionArn, eventSourceArn: 'arn:aws:sqs:us-east-1:111111111111:q' });
+  new lambda.CfnEventSourceMapping(s, 'Literal', { functionName: 'my-function', eventSourceArn: 'arn:aws:sqs:us-east-1:111111111111:q' });
+}, (o, s) => ({ names: functionNames(o), reported: readBack(s) }));
+run('event-source-function-nested', s => {
+  const child = new cdk.NestedStack(s, 'Child');
+  mapping(child, 'InChild', fn(s, 'ParentFn'));
+  mapping(s, 'InParent', fn(child, 'ChildFn'));
+}, o => functionNames(o));
+let consumer: cdk.Stack;
+run('event-source-function-other-stack', (s, app) => {
+  consumer = new cdk.Stack(app, 'Consumer');
+  mapping(consumer, 'Map', fn(s, 'Fn'));
+}, o => ({ names: functionNames(o, 'Consumer'), reported: readBack(consumer) }));

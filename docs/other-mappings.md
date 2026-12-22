@@ -1,4 +1,4 @@
-# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, pipelines
+# Token object keys, CfnJson, Events::Rule Ref and Name, Rules, pipelines, event source mappings
 
 - **Token object keys.** `Stack.toJsonString` (the backend's `stringify`) resolves with `allowIntrinsicKeys`, as stock
   CloudFormation rendering does. A key that is a token becomes `zipmap([keys], [values])` inside the document's
@@ -40,3 +40,9 @@
   ([pipelines.md](pipelines.md)).
 - **`ec2.FlowLog` DestinationOptions:** the L2 writes the keys in camelCase into a JSON-typed L1 property; the bridge
   reads them as the schema's `FileFormat`, `HiveCompatiblePartitions`, `PerHourPartition` (a warning per key).
+- **`FunctionName` of `AWS::Lambda::EventSourceMapping`.** aws-cdk's L2 writes `Ref` of the function, its name; Lambda
+  returns the ARN, so the name planned an in-place update every time (4 mappings in the Construct Hub run). A `Ref` to a
+  function of the same module, also through nested stack parameters and outputs, is written as `<function>.arn`, with a
+  report warning. The property is not create-only: a deployed mapping plans no change, and a replaced function an in-place
+  update of the mapping (offline plans on hand-written state, both tools, awscc 1.112.1; not applied on AWS). Alias and
+  version names, literal names and functions of another stack stay as written and can still show the recurring update.
