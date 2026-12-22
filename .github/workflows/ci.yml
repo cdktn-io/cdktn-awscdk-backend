@@ -73,6 +73,25 @@ jobs:
       - name: Unit tests (src through tsx)
         run: NODE_PATH="$PWD/bridge/test/stock/node_modules" node --require "$PWD/bridge/test/stock/node_modules/tsx/dist/cjs/index.cjs" --test bridge/test/*.test.ts
 
+  emulator-unit:
+    name: "emulator tier: unit tests (guard, image pin, known gaps)"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # node built-ins only: no install, no emulator, no Docker
+      - name: Unit tests
+        run: node --test emulator/test/*.test.js
+
   backend-needs-forks:
     name: "@cdktn/awscdk-backend: build, showcase, probes, coverage, engine e2e (NOT RUN: unpublished forks)"
     runs-on: ubuntu-latest
