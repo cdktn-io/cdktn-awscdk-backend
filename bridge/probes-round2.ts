@@ -4,7 +4,8 @@
  *  - token object keys (CfnJson, as EKS service accounts and IAM conditions build them; a BuildSpec keyed by an ARN);
  *  - Ref on AWS::Events::Rule (default bus, custom bus, imported bus) and the Name written where the template has none;
  *  - a Stage passed to aws-cdk-lib/pipelines addStage refused by name;
- *  - ec2.FlowLog DestinationOptions written in camelCase by the L2.
+ *  - ec2.FlowLog DestinationOptions written in camelCase by the L2;
+ *  - values written in the form Cloud Control reads back are reported (the values themselves: probes-pipelines read-back-forms).
  * `validate-round2.sh` runs terraform/tofu validate on every case that synthesizes.
  */
 import * as fs from 'fs';
@@ -17,6 +18,7 @@ import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as events from 'aws-cdk-lib/aws-events';
 import * as codebuild from 'aws-cdk-lib/aws-codebuild';
+import * as codepipeline from 'aws-cdk-lib/aws-codepipeline';
 import * as pipelines from 'aws-cdk-lib/pipelines';
 import type { Construct } from 'constructs';
 const [srcDir, outRoot] = process.argv.slice(2);
@@ -129,3 +131,21 @@ run('flowlog-destination-options', s => {
   const vpc = new ec2.Vpc(s, 'Vpc', { maxAzs: 1, natGateways: 0, subnetConfiguration: [{ name: 'p', subnetType: ec2.SubnetType.PUBLIC }] });
   vpc.addFlowLog('Fl', { destination: ec2.FlowLogDestination.toS3(new s3.Bucket(s, 'B'), undefined, { fileFormat: ec2.FlowLogFileFormat.PARQUET, hiveCompatiblePartitions: true, perHourPartition: true }) });
 }, (o, s) => ({ destinationOptions: firstOf(tf(o), 'awscc_ec2_flow_log').destination_options, warnings: bridge.reportFor(s).warnings.filter((w: string) => w.includes('DestinationOptions')) }));
+
+// 5. a value rewritten to its read-back form is a report warning naming the resource and property; one already in that form is not
+const readBack = (s: cdk.Stack) => bridge.reportFor(s).warnings.filter((w: string) => w.includes('reads back')).map((w: string) => w.split(' written as ')[0]);
+const buildProject = (s: cdk.Stack, id: string, encryptionKey: string) => new codebuild.CfnProject(s, id, {
+  encryptionKey, serviceRole: 'arn:aws:iam::111111111111:role/build', artifacts: { type: 'NO_ARTIFACTS' }, source: { type: 'NO_SOURCE', buildSpec: 'version: 0.2' },
+  environment: { type: 'LINUX_CONTAINER', computeType: 'BUILD_GENERAL1_SMALL', image: 'aws/codebuild/standard:7.0' },
+});
+run('read-back-codebuild-key', s => {
+  buildProject(s, 'Alias', 'alias/aws/s3');
+  buildProject(s, 'Arn', 'arn:aws:kms:us-east-1:111111111111:alias/aws/s3');
+}, (_o, s) => readBack(s));
+run('read-back-codepipeline-configuration', s => {
+  const source = (name: string, configuration: any) => ({ name, actionTypeId: { category: 'Source', owner: 'AWS', provider: 'S3', version: '1' }, configuration, outputArtifacts: [{ name }] });
+  new codepipeline.CfnPipeline(s, 'Pipe', { roleArn: 'arn:aws:iam::111111111111:role/pipe', artifactStore: { type: 'S3', location: 'artifacts' }, stages: [
+    { name: 'Source', actions: [source('Scalars', { S3Bucket: 'src', S3ObjectKey: 'a.zip', PollForSourceChanges: false, Size: 1 }), source('Text', { S3Bucket: 'src', S3ObjectKey: 'b.zip', PollForSourceChanges: 'false' })] },
+    { name: 'Approve', actions: [{ name: 'Ok', actionTypeId: { category: 'Approval', owner: 'AWS', provider: 'Manual', version: '1' } }] },
+  ] });
+}, (_o, s) => readBack(s));

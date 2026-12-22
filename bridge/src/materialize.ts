@@ -899,7 +899,7 @@ export class StackBridge {
     } else if (e.state === 'generated') {
       const res = this.resourceFor(l1) as TerraformResource;
       res.overrideLogicalId(this.tfName(lid));
-      this.hydrate(res, this.readBackForms(def.Type, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {})), where);
+      this.hydrate(res, this.readBackForms(def.Type, lid, this.cfnKeyAliases(def.Type, lid, def.Properties ?? {})), where);
       extra.push(...this.applyPolicies(l1, res, lid, def, plan));
       const sig = this.signalWaits.get(lid);
       if (sig) { extra.push(sig.handle, sig.res); }
@@ -965,17 +965,24 @@ export class StackBridge {
    * Values Cloud Control reads back in another form than the template writes, written in the read-back form (the same
    * value); otherwise every plan shows an update, and each update of a pipeline starts a new execution of it.
    * CodeBuild EncryptionKey `alias/x` reads back as the alias ARN; CodePipeline action Configuration values as strings.
+   * One report warning per property or action rewritten.
    */
-  private readBackForms(type: string, props: any): any {
+  private readBackForms(type: string, lid: string, props: any): any {
+    const rewritten = (what: string, form: string) => this.report.warnings.push(`${lid} ${what} written as ${form}, the form Cloud Control reads back (the same value; otherwise every plan shows an update)`);
     const isMap = (x: any) => x != null && typeof x === 'object' && !Array.isArray(x) && !isCarrier(x);
     if (type === 'AWS::CodeBuild::Project' && typeof props.EncryptionKey === 'string' && props.EncryptionKey.startsWith('alias/')) {
       const p = (name: string) => carrier({ t: 'pseudo', name });
+      rewritten(`EncryptionKey ${props.EncryptionKey}`, 'the ARN of the alias');
       return { ...props, EncryptionKey: concatOf(['arn:', p('AWS::Partition'), ':kms:', p('AWS::Region'), ':', p('AWS::AccountId'), `:${props.EncryptionKey}`]) };
     }
     if (type === 'AWS::CodePipeline::Pipeline' && Array.isArray(props.Stages)) {
-      const scalarText = (x: any) => (typeof x === 'boolean' || typeof x === 'number' ? String(x) : x);
-      const action = (a: any) => (isMap(a) && isMap(a.Configuration)
-        ? { ...a, Configuration: Object.fromEntries(Object.entries(a.Configuration).map(([k, x]) => [k, scalarText(x)])) } : a);
+      const isScalar = (x: any) => typeof x === 'boolean' || typeof x === 'number';
+      const action = (a: any) => {
+        const keys = isMap(a) && isMap(a.Configuration) ? Object.keys(a.Configuration).filter(k => isScalar(a.Configuration[k])) : [];
+        if (!keys.length) { return a; }
+        rewritten(`action ${typeof a.Name === 'string' ? a.Name : '?'} Configuration ${keys.join(', ')}`, 'text');
+        return { ...a, Configuration: { ...a.Configuration, ...Object.fromEntries(keys.map(k => [k, String(a.Configuration[k])])) } };
+      };
       return { ...props, Stages: props.Stages.map((s: any) => (isMap(s) && Array.isArray(s.Actions) ? { ...s, Actions: s.Actions.map(action) } : s)) };
     }
     return props;

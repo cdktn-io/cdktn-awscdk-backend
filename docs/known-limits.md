@@ -55,8 +55,8 @@
   not tried there: removing a wave, V2/`QUEUED`/`PARALLEL` pipelines, connection sources, assets, cross-account
   Stages, narrowed IAM policies, lock contention. The read-back and destroy fixes made after that run are not run on
   AWS. Every pipeline update restarts the execution, so a value Cloud Control reads back in another form than the
-  bridge writes (only CodeBuild `EncryptionKey` aliases and action `Configuration` scalars are handled) restarts it on
-  every run. A failed create can leave a tainted resource whose refresh fails (awscc): `terraform state rm` it.
+  bridge writes (only CodeBuild `EncryptionKey` aliases and action `Configuration` scalars are handled, each a report
+  warning) restarts it on every run. A failed create can leave a tainted resource whose refresh fails (awscc): `terraform state rm` it.
   `npm install` needs `--legacy-peer-deps` while `@cdktn/awscc` declares the peer `cdktn ^0.25.1`.
   The CLI fork and the engine must be installed in each build from tarballs you host. The `addStage` refusal patches
   `StageDeployment.fromStage` of the aws-cdk-lib the backend resolves: an app on another copy gets aws-cdk's own error.
