@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.build.json",
   "compilerOptions": { "noEmit": true, "rootDir": "." },
-  "include": ["src/**/*.ts", "apps/**/*.ts", "run.ts", "cli-app.ts", "probes.ts", "test/semantic/*.ts"]
+  "include": ["src/**/*.ts", "apps/**/*.ts", "run.ts", "cli-app.ts", "probes*.ts", "test/semantic/*.ts"]
 }
