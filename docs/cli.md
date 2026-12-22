@@ -143,6 +143,9 @@ next `cdk deploy` plans the rest. A second Ctrl-C is forwarded too and stops the
 This holds while the CLI has no SIGINT handler of its own, which is the case with CLI telemetry off. With telemetry on,
 the CLI exits on its own handler; the tool still gets its one SIGINT and finishes stopping in the background.
 
+The engine recognises two failures by the tool's error text, a held state lock and a stale saved plan, and adds what to
+do; the tools give no error codes. Exceptions like this one are in [debt-ledger.md](debt-ledger.md).
+
 ## Checks
 
 The engine's unit tests and the end-to-end scripts: [cli-examples.md](cli-examples.md#checks).

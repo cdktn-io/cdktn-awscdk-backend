@@ -161,11 +161,11 @@ import `@cdktn/awscdk-backend` (the package's own name resolves to `lib/`), the 
 | [docs/signals.md](docs/signals.md) | CreationPolicy signals and WaitConditions, user-data rewrite |
 | [docs/assets.md](docs/assets.md) | file and Docker image assets through an aws-cdk asset manifest |
 | [docs/removal-policy.md](docs/removal-policy.md) | `DeletionPolicy`/`UpdateReplacePolicy` Retain and Snapshot: `lifecycle { destroy = false }` by default (`retainPolicy`) |
-| [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref` and `Name`, pipelines, FlowLog options |
+| [docs/other-mappings.md](docs/other-mappings.md) | token object keys, `CfnJson`, `Events::Rule` `Ref` and `Name`, pipelines, FlowLog options, event source mappings |
 | [docs/cli.md](docs/cli.md), [docs/cli-examples.md](docs/cli-examples.md) | the CDK CLI path: `cdk:deployable` artifacts and the terraform deployment engine; worked examples |
 | [docs/pipelines.md](docs/pipelines.md) | CDK Pipelines on Terraform: `TerraformDeployStep`, the self-update wave, state and permissions |
 | [docs/results.md](docs/results.md), history [1](docs/results-history-1.md), [2](docs/results-history-2.md), [3](docs/results-history-3.md) | showcase, probe and coverage results in detail; earlier dated results |
-| [docs/known-limits.md](docs/known-limits.md) | what is not supported or not shown |
+| [docs/known-limits.md](docs/known-limits.md), [docs/debt-ledger.md](docs/debt-ledger.md) | what is not supported or not shown; every exception for a named type, provider or tool, with its exit condition |
 
 The cfncompat design documents cited there are in that repository's
 [`RFCs/`](https://github.com/cdktn-io/terraform-provider-cfncompat/tree/main/RFCs) directory.

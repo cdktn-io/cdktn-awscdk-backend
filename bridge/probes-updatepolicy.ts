@@ -25,7 +25,7 @@ fs.mkdirSync(outRoot, { recursive: true });
 
 const DROP = '@cdktn/bridge:dropUnsupportedPolicies';
 const POLICY_LOSS = /UpdatePolicy|CreationPolicy|WaitCondition|dropped \(context|MixedInstancesPolicy/;
-const POLICY_WARNING = /UpdatePolicy|AutoScalingGroupName|terraform-provider-awscc#3440/;
+const POLICY_WARNING = /UpdatePolicy|AutoScalingGroupName/;
 const LT = { '@aws-cdk/aws-autoscaling:generateLaunchTemplateInsteadOfLaunchConfig': true };
 
 function run(name: string, expect: 'OK' | 'ERROR', build: (s: cdk.Stack) => void, context: Record<string, any> = {}) {

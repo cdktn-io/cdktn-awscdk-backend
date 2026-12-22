@@ -2,7 +2,8 @@
 
 Cloud Control updates a resource in place and has no way to carry a CloudFormation policy. The bridge maps what it can
 (`bridge/src/policies.ts`, `materialize.ts`), the rolling policies through cfncompat's
-`cfncompat_autoscaling_update_policy` ([cfncompat RFC 009](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/009-update-policy-rolling-update.md)), and records every gap in the report's `losses`:
+`cfncompat_autoscaling_update_policy` ([cfncompat RFC 009](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/009-update-policy-rolling-update.md)), and records every gap in the report's `losses`.
+The exceptions, with their exit conditions: [debt-ledger.md](debt-ledger.md).
 
 - **Policy values** are read as CloudFormation applies them: an `Fn::If` decided at synth (around the whole attribute,
   a key or a field) is its branch, `AWS::NoValue` removes it, and `WillReplace` / `IgnoreUnmodifiedGroupSizeProperties`
@@ -22,7 +23,9 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   a `terraform_data` (`<group>_ReplaceTrigger`) whose input is the replacement triggers present: `LaunchConfigurationName`,
   `LaunchTemplate`, `VPCZoneIdentifier`, `PlacementGroup` (see "ReplacingUpdate trigger" below). Lifecycle hooks, warm
   pools, scaling policies, scheduled actions and ECS capacity providers of the same module (nested stacks included) whose
-  createOnly property refers to the group get `create_before_destroy`. A group with an explicit `AutoScalingGroupName`
+  createOnly property refers to the group get `create_before_destroy`. cdktn core renders `replace_triggered_by`
+  and an output's `depends_on` as `${...}`, which both tools refuse in JSON, so the bridge writes them as plain addresses.
+  A group with an explicit `AutoScalingGroupName`
   gets a warning instead, not an error: a replacement fails at apply with AlreadyExists, as in CloudFormation. A
   capacity provider with an explicit `Name` replaced with the group is still a synth error. Loss: the old group is
   destroyed without waiting for signals or capacity on the new one, and a failed apply leaves it deposed instead of
@@ -62,9 +65,10 @@ Cloud Control updates a resource in place and has no way to carry a CloudFormati
   - Version: cfncompat 0.4.0 is the first release with the resource, and `bridge/gen` has no binding for it. The
     bridge emits it as a plain `TerraformResource` with the exact type name (`bridge/src/update-policy.ts`) and
     pins cfncompat `0.4.0`, as in every stack (the `cfncompatVersion` option wins).
-- **Every awscc Auto Scaling group gets a warning**: in-place updates of the group fail at apply today (the Cloud
-  Control handler refuses the `SuspendedProcesses` it reads back; hashicorp/terraform-provider-awscc#3440). The update
-  policy's own template switch does not go through Cloud Control.
+- **In-place updates of the group** (a size, subnet or other property edit) need `cdktn-io/awscc` 1.112.0 or later, which
+  the bridge pins (1.112.1). Auto Scaling's Cloud Control handler refuses the `SuspendedProcesses` it reads back
+  (hashicorp/terraform-provider-awscc#3440), so with `hashicorp/awscc` every such update fails; the fork takes that
+  property out of the update.
 - **Errors naming the planned cfncompat resource**: `CodeDeployLambdaAliasUpdate`
   (`cfncompat_codedeploy_lambda_alias_update`, [cfncompat RFC 008](https://github.com/cdktn-io/terraform-provider-cfncompat/blob/main/RFCs/008-resource-signal-polyfill.md)); `StartFleet` has none planned. `CreationPolicy` and
   the WaitCondition types are mapped ([signals.md](signals.md)). A resource with a supported and an unsupported policy fails on the
